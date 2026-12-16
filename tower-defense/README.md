@@ -52,25 +52,42 @@ Die erfolgreichen Titel nutzen beides: **eine dauerhafte Heimatbasis** (Meta-For
 | Exo-Kaserne | 3 Soldaten stürmen Gegnern im Einsatzradius entgegen und blockieren sie; Gefallene werden nach 8 s nachproduziert | Schwere Exos | Jetpack-Trupp (Fernkampf, trifft Flieger) |
 | Railgun *(Forschung)* | Durchschlägt alles in einer Linie | Overcharge | Gauss-Kaskade |
 
-**Gegner:** Cyborg-Drohne, Vael-Jäger (schnell), Ghul-Cyborg, Brecher-Cyborg (Panzerung 6), Psi-Wächter (regenerierender Schild), Schwarmflieger (fliegt, für Raketen unerreichbar), Behemoth (Boss, zerfällt in Drohnen).
+**Schadensarten & Schwächen** (jeder Gegner trägt einen Farbring = seine Schwäche; passend ×1,8, Widerstand ×0,45):
+| Schadensart | Farbe | Türme / Waffen |
+|---|---|---|
+| Kinetik | gelb | Gatling, Railgun, Exo-Soldaten, Rotationskanone |
+| Feuer | rot | Raketen, Napalm, Gatling „Brandmunition“, Plasmaklinge |
+| Energie | magenta | Laser, Strahlgewehr |
+| Kryo | eisblau | Kryo-Turm (EMP: Gegner nehmen +30 % Schaden) |
 
-**Bauplätze:** 13–15 pro Einsatz an strategischen Punkten. Das Spiel bewertet hunderte Kandidaten danach, wie viel Weg sie abdecken (Kurven, Serpentinen, Kreuzungen), plus Bonus für Anhöhen, und wählt die besten mit Mindestabstand aus.
+| Gegner | Fraktion | schwach gegen | widersteht |
+|---|---|---|---|
+| Cyborg-Drohne (Masse) | Kollektiv | Feuer | – |
+| Brecher-Cyborg (Panzer) | Kollektiv | Energie | Kinetik |
+| Vael-Jäger (schnell) | Vael-Brut | Kryo | Feuer |
+| Psi-Wächter (Psi-Schild) | Vael-Brut | Kinetik | Energie |
+| Schwarmflieger (Luft) | Vael-Brut | Kinetik | Feuer |
+| Behemoth (Boss) | Vael-Brut | Energie | Kinetik |
 
-**Gelände:** Prozedurale 3D-Höhenkarte mit echtem Licht und Schatten, Gesteinsschichten an Klippen, Plateaus und in die Landschaft gefrästen Schluchten. Bauplätze auf der Anhöhe (▲) bringen +20 % Reichweite und +15 % Schaden. Lava (28 Schaden/s) und Säure (Schaden + Panzerung −3) treffen Gegner, die hindurchlaufen.
+**Große Karten (3200 × 1800):** Die Karte passt nicht auf einen Bildschirm, die Kamera folgt ARES-7.
+- Mehrere Risse und Anmarschwege, die sich gabeln und wieder vereinen. Flieger nehmen eigene, direkte Luftrouten.
+- **Kriegsnebel:** Am Anfang ist nur das Gebiet um die Basis sichtbar. Jeder gebaute Turm deckt sein Umfeld dauerhaft auf; ARES-7 sieht ein Stück in den Nebel.
+- **Versorgungsnetz:** Gebaut wird nur im Umkreis von Basis und Außenposten (je Zone maximal 7–8 Bauplätze) und nur in der Nähe von ARES-7. Tippst du einen fernen Platz an, läuft er hin und das Baumenü öffnet sich bei Ankunft.
+- **Außenposten** (Lichtsäulen, 4 pro Karte): ARES-7 hinschicken und für 120 Schrott errichten. Ein Außenposten lichtet den Nebel weiträumig, erweitert das Versorgungsnetz, bringt +25 Schrott pro Welle und hat ein eigenes kleines Geschütz.
+  - Vorbeiziehende Gegner beschießen ihn. Fällt er, gehen alle Türme offline, die nur er versorgt (rotes ⚡); der Wiederaufbau kostet 70.
+  - Steht ARES-7 daneben, repariert er den Außenposten.
+- **Anmarsch-Anzeigen:** Am Bildschirmrand zeigt je Riss ein Symbol Gegnertyp, Anzahl und im Farbring die Schwäche. Zwischen den Wellen erscheint dort die *nächste* Welle. Antippen öffnet Details.
+- **Minikarte** oben rechts mit Nebel, Versorgungsradien, Türmen, Gegnern und Sichtfeld. Antippen schickt ARES-7 hin.
 
-**Einsätze:**
-1. Rostschlucht – Tutorial, 8 Wellen
-2. Säurefelder – Säurepfützen, Schildträger
-3. Schmelzgrat – 2 Anmarschwege, die sich kreuzen, Lava
-4. Ruinen von Ashgrad – Drohnen-Luftangriffe
-5. Kryo-Abgrund – 2 getrennte Pässe, Juggernaut-Boss
+**Tutorial & Lore:** Beim ersten Auftauchen jedes Gegners, jeder Mechanik und jedes Turms pausiert das Spiel. Dann erklären KORA (die Schiffs-KI) oder Kommandantin Sera Vahn kurz, worum es geht. Alles bleibt im **Archiv** (Hauptmenü oder „?“ im Spiel) nachlesbar, mit Suche.
+- *Lore:* Der Stahlbund (die letzten 40 000 Menschen) erreicht mit der Arche Exodus die Galaxie „Kepler-Schleier“. Die Welten dort gehören dem Kollektiv (Cyborgs, gelenkt vom „Synod“) und der Vael-Brut (Insektoide unter Brutmutter Ysh'Kara).
 
-**Balance-Test:** Ein Bot hat alle Einsätze mit dem Held vor der Basis und ohne Bastion-Upgrades durchgespielt. Ein optimal verteilter, gemischter Aufbau gewinnt alle 5. Wer nur Gatlings baut, verliert ab Einsatz 3.
+**Balance-Test:** Ein Bot spielt jeden Einsatz zweimal durch. Der gute Bot baut je nach kommenden Schwächen die passenden Türme, errichtet Außenposten und rüstet auf. Er gewinnt die Einsätze 1–4, Einsatz 3 nur knapp; Einsatz 5 ist bewusst ein Grind-Einsatz. Ein Bot, der nur Gatlings baut, rettet Einsatz 1 mit 5 von 20 Leben und verliert ab Einsatz 2.
 
 **Steuerung:**
 - Bauplatz antippen → Turm wählen → nochmal tippen zum Bauen. Turm antippen → aufrüsten, spezialisieren, verkaufen.
 - Boden antippen: ARES-7 bewegen.
-- Kamera: zwei Finger zum Zoomen und Verschieben, ein Finger zum Verschieben, wenn hineingezoomt. Am PC: Mausrad, rechte Maustaste ziehen.
+- Kamera folgt ARES-7. Ziehen = kurz umschauen (springt zurück), zwei Finger / Mausrad = zoomen.
 - Tastatur: Leertaste = nächste Welle (früh rufen gibt Bonus-Schrott), Q = Salve, O = Orbitalschlag. 1×/2×/3× Tempo.
 
 ## 3. Empfehlung für das echte Spiel
@@ -89,10 +106,22 @@ Die erfolgreichen Titel nutzen beides: **eine dauerhafte Heimatbasis** (Meta-For
 - **PvP – „Rift War“** (bewährt bei *Bloons Battles* und *Clash-TD-Hybriden*): Zwei Spieler verteidigen nebeneinander. Mit Schrott **schickt** man Gegner in die Lane des anderen; das erhöht das eigene Einkommen. Wer zuerst fällt, verliert. Das funktioniert asynchron und auf Touch sehr gut.
 - **Technik:** deterministische Simulation mit festem Zeitschritt (der Prototyp trennt `update` und `render` schon), Lockstep oder Server-autoritativ.
 
-## 5. Nächste Schritte (Vorschlag)
+## 5. Fahrplan (Wünsche gesammelt)
 
-1. ~~3D mit schräger Kamera~~ ✓, ~~Fraktionen~~ ✓, ~~Held mit Ausrüstung~~ ✓
-2. Echte 3D-Modelle und Animationen (z. B. Blender) statt Grundformen, Sound und Musik.
-3. Forschungsbaum in der Bastion, dazu Gebäude, die man sichtbar ausbaut.
-4. Godot-Projekt aufsetzen und den Prototyp übertragen.
-5. Koop für 2 Spieler im lokalen Netz, danach online.
+1. ✓ Große Karten, Nebel, Außenposten, Schadensarten, Anmarsch-Anzeigen, Tutorial/Archiv
+2. **Held:**
+   - Twin-Stick-Steuerung mit Ziellaser; ohne Steuerung greift er automatisch an.
+   - Waffen: Mörser (ballistisch, hoher Bogen, Flächenschaden), Sniper, Flammenwerfer, Minigun. Jede Waffe in mehreren Schadensarten freischaltbar, Munition im Kampf wechselbar.
+   - Fähigkeiten mit Abklingzeit: Rundumschlag, Teleport, Phasenmodus (unverwundbar, durch Gegner laufen).
+3. **Freieres Gelände & freies Bauen:**
+   - Offene Welten mit Hügeln, Tälern und einzelnen Schluchten; die Gegner bleiben auf festen Routen.
+   - Lange drücken bzw. Rechtsklick öffnet ein Kontextmenü: hier bauen (Turmauswahl), Truppen hierher, Fähigkeit hier.
+4. **Gore & Effekte:** Blut, das liegen bleibt, fliegende Fleisch- und Metallteile, Schrott-Drops, bessere Schuss- und Einschlageffekte, Sound.
+5. **Galaxie-Kampagne:**
+   - Sonnensysteme mit Planeten (= Welten), jede Welt mit eigener Rasse, eigener Story, eigenen Eigenheiten und einem Endboss mit Spezialfähigkeit.
+   - Übersichtskarte wie bei Mario mit Abzweigungen: gleich schwere Alternativen, danach wieder eine Steigerung.
+   - Level sind wiederholbar zum Grinden. Wiederholungen decken Geheimnisse auf (z. B. ab dem 5. Durchlauf eine besondere Belohnung).
+6. **Multiplayer** über den Artefakt-Link (Echtzeit-„Room“ der Claude-Artefakte):
+   - *Koop:* Host-Simulation, zweiter Spieler mit eigenem Mech.
+   - *Versus:* Jeder verteidigt seine eigene Karte und schickt dem anderen mit Schrott Gegner.
+7. Später: Godot-Projekt für Android, Windows und Quest; echte 3D-Modelle.
