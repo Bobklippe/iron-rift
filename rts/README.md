@@ -100,10 +100,19 @@ Der Held regeneriert sich außerhalb des Kampfes, erobert doppelt so schnell und
 
 ### Balance – wie geprüft
 
-Mit `tools/balance-sim.js` spielt die KI alle sechs Paarungen gegeneinander, jeweils von beiden Startpositionen, mit zufälligen Helden-Ausrüstungen. Die KI benutzt nur die normalen Befehle, so wie ein Spieler, und baut auch Türme und Gebäude. Partien ohne zerstörtes HQ werden nach 40 Minuten nach Punkten gewertet. Stand mit Türmen und Gebäudebau, 90 Partien (alte 2-Spieler-Karte):
+Mit `tools/balance-sim.js` spielt die KI alle 20 geordneten Paarungen der fünf Fraktionen gegeneinander (beide Startpositionen), mit zufälliger Helden-Ausrüstung und einem NPC-Zentrallager. Die KI nutzt nur normale Befehle wie ein Spieler, baut also auch Türme und Extraktoren und forscht Verbesserungen. Partien ohne zerstörtes HQ werden nach 40 Minuten nach Punkten gewertet.
 
-| Paarung (30 Partien) | Ergebnis |
-|---|---|
+Stand nach 5 Abstimmungsrunden (160 Partien, je Fraktion 32):
+
+| Stahlbund | Kh'tar | Skarr | Arachnae | Lumen |
+|---|---|---|---|---|
+| 53 % | 50 % | 53 % | 44 % | 50 % |
+
+Bei 32 Partien liegt die zufällige Schwankung bei etwa ±9 Prozentpunkten, alle Werte liegen innerhalb davon. Vor der Abstimmung lagen die Arachnae bei 25 % und Stahlbund und Lumen bei rund 65 %.
+
+Einschränkung: Das ist KI gegen KI. Menschen spielen Stärken anders aus (Mikro, Höhenvorteil, Netzfallen). Echtes Balancing braucht später Spieltests.
+
+---|---|
 | Stahlbund – Kollektiv | 14 : 16 |
 | Stahlbund – Vael-Brut | 14 : 16 |
 | Kollektiv – Vael-Brut | 13 : 17 |

@@ -12,7 +12,7 @@ _Zuletzt aktualisiert: 2026-12-16_
 - Gore: Gibs, Leichen, Blut/Säure/Licht je Fraktion.
 
 ## Offene Punkte / Ideen
-- Balance der 5 Fraktionen weiter feinjustieren (Arachnae lagen zuletzt zu schwach, Stahlbund/Lumen zu stark).
+- Balance (KI-Sim, 160 Partien): Stahlbund 53 %, Kh'tar 50 %, Skarr 53 %, Arachnae 44 %, Lumen 50 %. Nach echten Spieltests nachjustieren.
 - Lumen-Gebäude nutzen umgefärbte Stahlbund-Modelle → eigene Licht-Architektur bauen.
 - Relikte: Shop/Freischaltungen (Kosmetik) fehlen noch, bisher nur Zähler.
 - Helden-Skilltree & Respawn-Ortwahl (laut Lore „für beide Spiele“) im RTS noch nicht umgesetzt.

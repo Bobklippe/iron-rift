@@ -7,7 +7,7 @@ Ziel: Android (Handy und Tablet), Windows-PC und Meta Quest, später mit Koop un
 |---|---|
 | [`tower-defense/`](tower-defense/) | 3D-Tower-Defense (Three.js). `index.html`: Solo-Kampagne mit 5 Einsätzen. `arena.html`: **Arena** für 4 Fraktionen (Spieler/KI) um ein NPC-Hauptlager in der Mitte. [Direkt spielen (Artefakt)](https://claude.ai/artifact/CdmAG1NwW9LqaPj98xaiAC) |
 | [`lore/`](lore/) | Gemeinsames Universum: Fraktionen, Rassen, Schadensarten, Plattform-Leitlinie (gilt für beide Spiele) |
-| [`rts/`](rts/) | 3D-Echtzeitstrategie-Prototyp (Three.js): alle drei Fraktionen spielbar, Held mit Ausrüstung, Türme und Gebäudebau, KI-Gegner, **Online-Multiplayer bis 4 Spieler** (Koop und gegeneinander), Balance-Simulation. [Direkt spielen (Artefakt)](https://claude.ai/artifact/V5HmWZCHqfr4g42Uvcpnxq) |
+| [`rts/`](rts/) | 3D-Echtzeitstrategie-Prototyp (Three.js): 5 spielbare Fraktionen + NPC-Zentrallager, Xenit-Abbau mit Verbesserungen, Held mit Ausrüstung, Türme und Gebäudebau, KI-Gegner, **Online-Multiplayer bis 4 Spieler** (Koop und gegeneinander), Balance-Simulation. [Direkt spielen (Artefakt)](https://claude.ai/artifact/V5HmWZCHqfr4g42Uvcpnxq) |
 
 Jeden Prototyp startest du, indem du seine `index.html` im Browser öffnest.
 
