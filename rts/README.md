@@ -1,6 +1,6 @@
 # Rostfront – RTS-Prototyp in 3D
 
-Spielbarer Inspirations-Prototyp für ein Echtzeitstrategie-Spiel mit eigenem Setting: ein postapokalyptischer Fremdplanet (Keth-9) mit Rostwüsten, Lavaseen, Giftsümpfen, Ruinen und den Skeletten riesiger Kriegsmaschinen.
+Spielbarer Inspirations-Prototyp (direkt spielen: https://claude.ai/artifact/V5HmWZCHqfr4g42Uvcpnxq) für ein Echtzeitstrategie-Spiel mit eigenem Setting: ein postapokalyptischer Fremdplanet (Keth-9) mit Rostwüsten, Lavaseen, Giftsümpfen, Ruinen und den Skeletten riesiger Kriegsmaschinen.
 
 - **`index.html`** – die 3D-Version (Three.js 0.160 über CDN, schräge Kamera, Bloom-Glow, Schatten). Einfach im Browser öffnen.
 - **`prototyp-2d.html`** – die erste 2D-Version (Canvas, ohne Abhängigkeiten) als Vergleich.
@@ -10,47 +10,54 @@ Spielbarer Inspirations-Prototyp für ein Echtzeitstrategie-Spiel mit eigenem Se
 
 ---
 
-## Drei spielbare Fraktionen
+## Fünf spielbare Fraktionen + zwei NPC-Völker
 
-Alle drei Fraktionen sind vollwertig spielbar, im Einzelspieler gegen die KI und in der Architektur auch für Multiplayer (siehe unten). Jede Fraktion hat dieselben vier Rollen (Infanterie, Späher, Artillerie, schwere Tech-2-Einheit), einen Helden und drei Gebäude. Unterschiedlich sind aber Werte, Waffen, Eigenheiten und Design.
+Die Fraktionen folgen der gemeinsamen Lore in [`../lore/UNIVERSUM.md`](../lore/UNIVERSUM.md). Alle fünf sind im Einzelspieler und online spielbar. Jede hat 6 Einheiten (Infanterie, Späher, Heiler, Spezialist, Artillerie, schwere Tech-2-Einheit), einen Helden mit Ausrüstung, eigene Türme und Gebäude.
 
-| | **Stahlbund** (Menschen) | **Kollektiv** (Cyborgs) | **Vael-Brut** (Aliens) |
-|---|---|---|---|
-| Idee | Qualität statt Masse: Mechs und Exosuits | Masse aus Schrott | Biomasse, Säure, Regeneration |
-| Design | Weißer Panzerstahl, Kobaltblau, bernsteinfarbene Visiere, kantige Gundam-artige Silhouetten mit V-Antenne (eigenes Design) | Rost, Stahlgrau, rote Optiken, freiliegende Kabel, Stacheln, Glutöfen | Violett-schwarzes Chitin, organische Rundungen, Knochenstacheln, türkis-grün leuchtende Adern |
-| Stärken | Robust, große Reichweite; **Feldreparatur** außerhalb des Kampfes; **versiegelte Panzerung** (halber Schaden durch Lava & Gift) | Billig, schnell gebaut, **Versorgung 46**; **Ausschlachten** (15 % Schrott aus jedem Wrack in der Nähe); **immun gegen Gift** | **Ständige Regeneration**, sehr schnell, starker Nahkampf; **Giftsymbiose** (Giftsumpf heilt); Säure ätzt nach |
-| Schwächen | Teuer, langsam, **Versorgung 30** | Wenig Lebenspunkte, keine Selbstheilung, anfällig für Flächenschaden | Kurze Reichweiten, **doppelter Lavaschaden**, wenig Panzerung |
-| Infanterie | Exo-Trooper (Gewehr) | Schrottgardist (MG) | Stachler (Dornenwerfer) |
-| Heiler | Feldtechniker (repariert Einheiten & Gebäude) | Schrottsammler (Krabbe mit Greifarmen) | Brutpfleger (leuchtender Heilsack) |
-| Spezialist | Scharfschütze (Durchschlag, 340 Reichweite, Kopfschüsse) | EMP-Läufer (lähmt Mechs, Cyborgs, Türme) | Sprengkäfer (läuft rein und explodiert) |
-| Späher | Falke (Läufer-Mech, Zwillings-MG) | Sprinter (Spinnenläufer, erobert doppelt so schnell) | Kriecher (Nahkampf-Schwärmer) |
-| Artillerie | Lanze (Raketen-Mech) | Mörserläufer (Mörser im Bogen) | Spucker (Säure im Bogen, Schaden über Zeit) |
-| Tech 2 | Paladin (Railgun-Mech, durchschlagend gegen Panzer) | Moloch (Flammenwerfer-Kettenkoloss) | Behemoth (Nahkampf-Gigant mit Flächenschlag) |
-| Held | Valkyr (Plasma) | Archon (Laser) | Schwarmfürstin (Säurespeer) |
-| Gebäude | Kommandozitadelle, Raffinerie, Mech-Hangar, Versorgungsdepot (+15 % LP) | Kernzikkurat, Schmelze, Montagegrube, Schrottlager (25 % schneller, 15 % billiger gebaut) | Brutherz, Nährschlund, Brutstätte, Brutkammer (regenerieren sich, Türme nicht) |
-| Leichter Turm | Wachturm (Zwillings-MG, große Reichweite) | Flammensäule (Flammen, Flächenschaden, kurz) | Dornenspire (schnelle Dornensalven) |
-| Schwerer Turm | Railbunker (Railgun gegen Panzer) | Laserpylon (Laser) | Säurespeier (Säure im Bogen, Schaden über Zeit) |
+| | **Stahlbund** (Menschen) | **Kh'tar-Schwarm** (Insektoide) | **Skarr-Horde** (Echsen) | **Arachnae** (Spinnen) | **Lumen-Chor** (Energiewesen) |
+|---|---|---|---|---|---|
+| Held | Serra Vahn (Mech ARES-7) | Schwarmkönigin Ixa | Kriegshäuptling Grath | Matriarchin Sel'Vyra | Aion, der erste Funke |
+| Stärken | vielseitig (Kinetik, Feuer, Energie, Kryo), Feldreparatur, Türme +15 % Reichweite, halber Lava-/Giftschaden | billig, schnell, Versorgung 48, Verbesserungen 25 % billiger, immun gegen Giftsumpf, Königin heilt sich mit jedem Hieb | sehr zäh, Blutrausch (+25 % Schaden unter halber Lebenskraft), halber Lavaschaden | jeder Treffer verlangsamt, Netzfalle, immun gegen Giftsumpf | selbstladende Licht-Schilde, Türme +35 % Schaden, Kettenblitze, immun gegen Lava und Gift |
+| Schwächen | teuer, langsam, Versorgung 30, Truppen schwach gegen Toxin | schwache Einzelkämpfer, alle schwach gegen Feuer | langsam, Türme kürzer, schwach gegen Kryo | weniger Schaden, alle schwach gegen Feuer | sehr einseitig, wenig Lebenskraft unter dem Schild, schwach gegen Kryo |
+| Infanterie | Exo-Soldat | Schwarmkrieger | Skarr-Schlächter | Weberin | Funkengeist |
+| Späher | Falke | Säurespäher | Raptorreiter | Springspinne | Irrlicht |
+| Heiler | Feldtechniker | Brutamme | Knochenschamane | Seidenpflegerin | Lichtweber |
+| Spezialist | Kryo-Scharfschütze | Frostklinge | Brandwerfer | Netzwerferin | Frostfunke |
+| Artillerie | Lanze | Giftmörser | Giftschleuder | Giftbrüterin | Blitzwandler (Kettenblitz) |
+| Tech 2 | Belagerungs-Mech | Brutkoloss | Kriegsechse | Brutmutter | Sternenkern |
+| Türme | Wachturm · Kryo-Bunker | Stachelturm · Giftkessel | Speerwerfer · Feuerschlund | Netzposten · Giftbrüter | Funkensäule · Prismenturm |
+| Heldenmodule | Orbitalschlag · Reparaturfeld | Schwarmruf · Giftwolke | Kriegsschrei · Feuersturm | Netzfalle · Giftwolke | Lichtimpuls · Schildchor |
+| Design | weißer Panzerstahl, Kobalt, Bernstein-Visiere | Chitin in Ocker und Giftgelb, Sichelarme | Schuppen in Oliv und Knochen, Glut | violett-schwarzes Chitin, acht Beine, Seide | schwebende Lichtkörper mit kreisenden Ringen |
 
-**Schadensarten (8):**
+**NPC-Lager in der Kartenmitte:** Auf der Zentral-Mesa sitzt das Hauptlager eines einheimischen Volkes, wahlweise **Das Kollektiv** (Cyborgs, Der Synod) oder **Die Vael-Brut** (Brutmutter Ysh'Kara). Im Menü unter „Zentrallager“: Zufall, Kollektiv, Vael-Brut oder keines.
+- Das Lager hat 2 Türme, einen Helden und eine Garnison, die nachrückt.
+- Es greift ab Minute 5 regelmäßig an.
+- Der zentrale Punkt lässt sich erst erobern, wenn das Lager zerstört ist. Wer es zerstört, bekommt +300 Schrott und +120 Xenit (das ganze Team).
 
-| Art | Waffen | Wirkung |
+### Schadensarten (gemeinsamer Farbcode)
+
+| Art | Farbe | Wirkung |
 |---|---|---|
-| Kinetisch | Gewehr, MG, Dornen | stark gegen Infanterie |
-| Explosiv | Raketen, Mörser, Sprengkäfer, Flächenschlag | Fläche, stark gegen Panzer und Gebäude, zerfetzt Körper |
-| Feuer | Flammenwerfer, Flammensäule | setzt Ziele 3 s in Brand |
-| Säure | Spucker, Säurespeier, Säureregen | ätzt über Zeit nach |
-| Energie | Laser, Plasma | ausgewogen |
-| Durchschlag | Railgun, Scharfschütze | hoher Einzelschaden |
-| EMP | EMP-Läufer, EMP-Welle | lähmt Maschinen und Cyborgs; Aliens werden nicht gelähmt |
-| Klinge | Kriecher | Nahkampf |
+| Kinetik | gelb #ffcf4a | stark gegen Infanterie |
+| Feuer | rot #ff5a2a | setzt in Brand (Schaden über Zeit) |
+| Energie | magenta #ff3bd0 | durchschlägt Panzer, EMP lähmt Maschinen |
+| Kryo | eisblau #5ae0ff | verlangsamt das Ziel |
+| Toxin | grün #7aff3a | macht verwundbar (+30 % Schaden) |
 
-Dazu kommen die Panzerklassen Infanterie, leicht, schwer und Gebäude. Der Tooltip jeder Einheit in der Fabrik nennt Schadensart, Panzerung und Wirkung.
+Jede Einheit hat eine **Schwäche** (×1,8 Schaden), manche auch eine **Resistenz** (×0,45). **Der farbige Ring unter jeder Einheit zeigt ihre Schwäche.** Schüsse, Strahlen und Einschläge leuchten in der Farbe ihrer Schadensart. Dazu kommen die Panzerklassen Infanterie, leicht, schwer und Gebäude mit Waffen-Modifikatoren. Der Tooltip jeder Einheit in der Fabrik nennt Schadensart, Schwäche, Resistenz und Schild.
 
-**Konter-System:** Jede Waffe hat Modifikatoren gegen die Panzerklassen Infanterie, leicht, schwer und Gebäude. Zum Beispiel ist MG gegen Infanterie stark und gegen Panzer schwach, Raketen und Railgun umgekehrt. Flammen gegen Infanterie sind sehr stark, und Nahkampf richtet gegen Gebäude wenig aus. Wer clever spielt, nutzt die richtigen Konter, das Gelände und die Fraktionseigenheiten.
+### Ressourcen & Fortschritt
+
+- **Schrott und Energie:** wie bisher, aus HQ, Raffinerien und eroberten Strategiepunkten.
+- **Xenit (neu):** Jede Basis hat eine türkis leuchtende **Xenit-Ader** und einen **Schrotthügel** in der Nähe. Ein **Extraktor** (je Fraktion eigener Name, z. B. Nektarbohrer, Lichtbohrer) wird direkt daraufgesetzt.
+  - Er fördert 1,2 Xenit/s bzw. 3 Schrott/s, bis das Vorkommen leer ist (1500 bzw. 4000). Das Vorkommen schrumpft sichtbar.
+  - Freie Ecken der Karte haben ebenfalls Vorkommen, um die es sich zu kämpfen lohnt.
+- **Verbesserungen im HQ (mit Xenit):** Waffen und Panzerung je 2 Stufen, +12 % pro Stufe, 25 s Forschung. Kh'tar zahlen 25 % weniger.
+- **Relikte (Meta):** Nach jeder Partie gibt es Relikte, 1 pro 20 gefördertes Xenit plus 25 für einen Sieg (5 bei Niederlage). Sie werden im Browser gespeichert. Gedacht sind sie für Kosmetik und Seitwärts-Freischaltungen, nicht für Stärke im PvP.
 
 ### Brutalität & Effekte
 
-- **Treffer je nach Material:** Fleisch spritzt Blut, Alien-Chitin grüne Säure, Metall Funken. Blutflecken bleiben am Boden liegen (bis zu 420); verwundete Infanterie hinterlässt eine Blutspur.
+- **Treffer je nach Material:** Fleisch spritzt Blut, Chitin grüne Säure, Metall Funken, Lumen-Wesen zerstieben in Licht. Blutflecken bleiben am Boden liegen (bis zu 420); verwundete Infanterie hinterlässt eine Blutspur.
 - **Tod:**
   - Explosive Treffer, Railgun, Kopfschüsse und große Überschuss-Schäden zerfetzen Einheiten in fliegende Fleisch-, Metall- oder Chitinteile. Die Teile prallen ab, ziehen Blutspuren und bleiben liegen.
   - Sonst bleiben verkohlte Leichen und Wracks fast eine Minute liegen.
@@ -75,6 +82,7 @@ Das Gebäude wächst dann sichtbar aus dem Boden. Während des Baus ist es schon
 | Versorgungsdepot | 120 · 0 | 20 s | 3 | +8 Versorgung |
 | Raffinerie | 200 · 0 | 30 s | 3 | +2 Schrott/s |
 | Fabrik | 260 · 60 | 35 s | 2 | Zweite Produktion (Taste F wechselt zwischen Fabriken) |
+| Extraktor | 150 · 0 | 20 s | 4 | Nur auf Xenit-Ader oder Schrotthügel; fördert Xenit bzw. Schrott |
 
 Türme bekommen ebenfalls Höhenvorteil. Artillerie hat mehr Reichweite als Türme und ist deshalb der Konter gegen Turmstellungen; Mörser richten zusätzlichen Gebäudeschaden an. Die KI baut selbst Depots, Raffinerien und Türme, auch an ihren Strategiepunkten.
 
@@ -86,7 +94,7 @@ Vor jeder Partie wählt man **Waffe**, **Panzerung** und **Modul** des Helden:
 |---|---|---|
 | Waffe | Weitschuss / Nahkampf-Salve / Ausgewogen (z. B. Railgewehr, Schrotkanone, Plasmagewehr) | Reichweite und Schaden gegen Feuerrate und Flächenschaden; das Modell trägt sichtbar eine andere Waffe |
 | Panzerung | Schwer / Leicht / Regeneration | +40 % LP bei −15 % Tempo, +25 % Tempo und Sicht, oder starke Selbstheilung |
-| Modul (je Fraktion 2) | Stahlbund: Orbitalschlag, Reparaturfeld · Kollektiv: EMP-Welle, Übertaktung · Vael-Brut: Brutnest, Säureregen | Aktive Fähigkeit (Taste E), Abklingzeit 40–50 s |
+| Modul (je Fraktion 2) | siehe Fraktionstabelle (z. B. Orbitalschlag, Schwarmruf, Feuersturm, Netzfalle, Lichtimpuls) | Aktive Fähigkeit (Taste E), Abklingzeit 40–50 s |
 
 Der Held regeneriert sich außerhalb des Kampfes, erobert doppelt so schnell und kehrt nach dem Tod nach 30 s am Hauptquartier zurück.
 

@@ -6,14 +6,14 @@ Wenn sich hier etwas ändert, wird es in **beiden** Spielen nachgezogen (sofern 
 ## Setting
 Jahr 2311. Die Erde ist verloren. Die letzten 40 000 Menschen (der **Stahlbund**) fliegen mit der
 Arche *Exodus* in den **Kepler-Schleier**, eine Galaxie voller bewohnter Welten. Schiffs-KI: **KORA**.
-Kommandantin: **Sera Vahn**. Waffenmeisterin: **Okonkwo**.
+Kommandantin: **Serra Vahn**. Waffenmeisterin: **Okonkwo**.
 Jede Welt hat eine **einheimische Rasse** (NPC), deren Hauptlager erobert werden muss –
 und andere Fraktionen, die denselben Planeten wollen.
 
 ## Spielbare Fraktionen (5)
 | Kürzel | Fraktion | Rasse | Anführer | Truppe | Truppen-Schwäche | Eigene Schadensarten | Stärke | Schwäche |
 |---|---|---|---|---|---|---|---|---|
-| st | Stahlbund | Menschen in Exo-Rüstungen und Mechs | Sera Vahn (Mech ARES-7) | Exo-Soldat (Fernkampf) | Toxin | Kinetik, Feuer, Energie, Kryo | vielseitig, +Turmreichweite | kein Toxin |
+| st | Stahlbund | Menschen in Exo-Rüstungen und Mechs | Serra Vahn (Mech ARES-7) | Exo-Soldat (Fernkampf) | Toxin | Kinetik, Feuer, Energie, Kryo | vielseitig, +Turmreichweite | kein Toxin |
 | kt | Kh'tar-Schwarm | Insektoide (Gottesanbeter-artig) | Schwarmkönigin Ixa | Schwarmkrieger (schnell, Nahkampf) | Feuer | Toxin, Kinetik, Kryo | große Trupps (5), Aufrüstung 25 % billiger, Königin heilt sich mit jedem Hieb | schwache Einzelkämpfer, kein Feuer/Energie |
 | sk | Skarr-Horde | hässliche Echsen-Humanoide | Kriegshäuptling Grath | Skarr-Schlächter (zäh, Nahkampf) | Kryo | Feuer, Toxin, Kinetik | sehr zähe Truppen und Held | kürzere Turmreichweite, keine Energie/Kryo |
 | ar | Arachnae | Spinnenwesen | Matriarchin Sel'Vyra | Weberin (Fernkampf, verlangsamt) | Feuer | Toxin, Kinetik, Energie, Kryo | alles verlangsamt | weniger Schaden, kein Feuer |
@@ -30,6 +30,25 @@ Gilt sinngemäß für beide Spiele.
 ## Einheimische (NPC) Rassen
 - **Das Kollektiv** – Cyborgs, gelenkt vom **Synod**. Drohnen (schwach: Feuer), Brecher (schwach: Energie, hart gegen Kinetik).
 - **Die Vael-Brut** – Insektoide Jäger der **Brutmutter Ysh'Kara**. Jäger (schwach: Kryo), Psi-Wächter (schwach: Kinetik, Schild blockt Energie), Schwarmflieger (Luft).
+
+## Ressourcen & Fortschritt (beide Spiele)
+Drei Ebenen, damit Abbau sich lohnt, ohne PvP käuflich zu machen:
+
+1. **Im Gefecht – Schrott & Energie** (wie bisher): Grundwährung für Einheiten, Türme und Gebäude.
+2. **Im Gefecht – Xenit** (neu): leuchtend türkise Kristalladern (#3fffc8) und Schrotthügel liegen auf jeder Karte.
+   Ein **Bohrer/Extraktor** (fraktionsspezifischer Name, z. B. Stahlbund *Extraktor*, Kh'tar *Nektarbohrer*,
+   Skarr *Knochenbohrer*, Arachnae *Seidenbohrer*, Lumen *Lichtbohrer*) wird direkt auf das Vorkommen gesetzt und
+   fördert, bis es erschöpft ist (Xenit-Ader 1500, Schrotthügel 4000). **Xenit bezahlt Verbesserungen**
+   (Waffen/Panzerung je +12 % pro Stufe). Bohrer sind verwundbar → Kampf um die Adern.
+   Das NPC-Hauptlager in der Kartenmitte zu zerstören bringt einmalig Xenit und Schrott.
+3. **Zwischen den Partien – Relikte** (Meta): Aus gefördertem Xenit und Siegen entstehen Relikte.
+   Damit werden nur Kosmetik (Skins, Farben, Banner), Kampagnenfortschritt und Seitwärts-Optionen
+   (andere Helden-Ausrüstung, kein reiner Stärkegewinn) freigeschaltet. Im PvP gelten immer die gleichen Werte.
+
+**Im RTS umgesetzt:** Xenit-Adern + Schrotthügel je Basis, Extraktor-Gebäude, Waffen-/Panzerungs-Verbesserung im HQ
+(2 Stufen, 25 s, Kh'tar 25 % billiger), Relikte nach jeder Partie (lokal gespeichert).
+**Vorschlag Tower Defense:** Xenit-Adern als Bauplätze auf der Karte – ein Bohrer-Turm darauf fördert Xenit statt zu schießen
+(Risiko/Ertrag: muss verteidigt werden). Xenit schaltet Turm-Verbesserungen im Skilltree frei; Relikte wie oben als Meta-Währung.
 
 ## Schadensarten (Farbcode überall gleich)
 Kinetik **#ffcf4a** (gelb) · Feuer **#ff5a2a** (rot) · Energie **#ff3bd0** (magenta) · Kryo **#5ae0ff** (eisblau) · Toxin **#7aff3a** (grün).
