@@ -65,7 +65,7 @@ Der Held regeneriert sich außerhalb des Kampfes, erobert doppelt so schnell und
 
 ### Balance – wie geprüft
 
-Mit `tools/balance-sim.js` spielt die KI alle sechs Paarungen gegeneinander, jeweils von beiden Startpositionen, mit zufälligen Helden-Ausrüstungen. Die KI benutzt nur die normalen Befehle, so wie ein Spieler, und baut auch Türme und Gebäude. Partien ohne zerstörtes HQ werden nach 40 Minuten nach Punkten gewertet. Stand mit Türmen und Gebäudebau, 90 Partien:
+Mit `tools/balance-sim.js` spielt die KI alle sechs Paarungen gegeneinander, jeweils von beiden Startpositionen, mit zufälligen Helden-Ausrüstungen. Die KI benutzt nur die normalen Befehle, so wie ein Spieler, und baut auch Türme und Gebäude. Partien ohne zerstörtes HQ werden nach 40 Minuten nach Punkten gewertet. Stand mit Türmen und Gebäudebau, 90 Partien (alte 2-Spieler-Karte):
 
 | Paarung (30 Partien) | Ergebnis |
 |---|---|
@@ -74,7 +74,7 @@ Mit `tools/balance-sim.js` spielt die KI alle sechs Paarungen gegeneinander, jew
 | Kollektiv – Vael-Brut | 13 : 17 |
 | **Siegquote gesamt** | Stahlbund 47 %, Kollektiv 48 %, Vael-Brut 55 % |
 
-Bei 30 Partien pro Paarung liegt die zufällige Schwankung bei etwa ±9 Prozentpunkten. Alle Paarungen liegen innerhalb davon.
+Bei 30 Partien pro Paarung liegt die zufällige Schwankung bei etwa ±9 Prozentpunkten. Alle Paarungen liegen innerhalb davon. Auf der neuen 4-Basen-Karte (60 Partien, 1 gegen 1): Stahlbund 48 %, Kollektiv 48 %, Vael-Brut 55 %.
 
 Einschränkungen: Das ist KI gegen KI. Menschliche Spieler nutzen Stärken anders, zum Beispiel Mikro-Management oder Höhenvorteil. Echtes Balancing braucht später Spieltests und Statistiken aus Online-Partien.
 
@@ -102,23 +102,26 @@ Im Modus **„KI gegen KI zuschauen“** gibt es einen Tempo-Button (1×/2×/4×
 
 ---
 
-## Multiplayer – so ist es vorbereitet
+## Multiplayer (online, bis 4 Spieler)
 
-Die Simulation ist von Anfang an so gebaut, wie Online-RTS (Age of Empires, StarCraft) es brauchen: **deterministischer Lockstep**.
+**So spielst du mit Freunden:**
+1. Öffne das Artefakt in claude.ai und lade deine Mitspieler über das **Teilen-Menü per E-Mail** ein. Sie brauchen ein Claude-Konto; ein öffentlicher Link reicht nicht.
+2. Im Menü **Partie → Online mit Freunden** wählen und einen Namen eintragen.
+3. Einer tippt **Spiel eröffnen** und wird damit Gastgeber. Die anderen sehen das Spiel unter „Offene Spiele“ und tippen auf **Beitreten**.
+4. Der Gastgeber stellt die 4 Plätze ein (Mitspieler / KI / geschlossen, Team A–D). Jeder wählt oben seine Fraktion und Ausrüstung. Dann tippt der Gastgeber auf **Spiel starten**.
 
-- **Feste Taktung:** 20 Simulationsschritte pro Sekunde, unabhängig von der Bildrate. Die Grafik interpoliert dazwischen.
-- **Eigener Zufallsgenerator mit Startwert** für alles, was das Spiel beeinflusst. Effekte nutzen getrennten Zufall.
-- **Alles läuft über Befehle:** Spieler und KI können die Welt nur über `send({p, t:'move'|'amove'|'attack'|'prod'|'research'|'ability'|…, ids, x, y})` verändern. Jeder Befehl trägt die Nummer des Takts, in dem er ausgeführt wird.
-- Für Online-Spiel müssen nur noch diese Befehle über einen Relay-Server an alle Teilnehmer verteilt werden. Jeder Rechner simuliert dann dasselbe. Das kostet wenig Bandbreite und liefert Replays gratis.
-- Die Fraktionswahl ist pro Spieler frei, auch Spiegelpartien wie Stahlbund gegen Stahlbund. Teamfarben (Cyan/Rot) sind von den Fraktionsfarben getrennt.
+**Modi:** Was möglich ist, ergibt sich aus der Team-Einteilung: 1 gegen 1, 2 gegen 2, 1 gegen 1 gegen 1 (gegen 1), Koop (alle Menschen in einem Team gegen KI-Teams) oder Menschen gemischt mit KI. Verbündete teilen Sicht, Punkte erobern sie gemeinsam.
 
-Im Browser-Artefakt gibt es noch keinen echten Online-Modus, weil dafür ein eigener Server nötig ist (WebRTC und fremde Server sind dort gesperrt). Für das echte Spiel geplant:
+**Technik:**
+- Das Spiel nutzt den Echtzeit-Kanal der Artefakte (`room`), und darin nur `presence`. Die darf jeder Eingeladene setzen, auch ohne Bearbeitungsrechte.
+- Der Gastgeber rechnet die Simulation und schickt den Spielstand 10× pro Sekunde binär kodiert (Base64) zurück, inklusive Effekt- und Meldungs-Ereignissen. Die Mitspieler schicken nur Befehle.
+- Bei sehr großen Armeen wird der Spielstand auf mehrere Pakete verteilt, damit die 4-KB-Grenze des Kanals eingehalten wird. Getestet mit 185 Einheiten: 3,4 KB.
+- Verlässt ein Mitspieler das Spiel, übernimmt die KI seine Armee.
+- Die Simulation selbst ist deterministisch und befehlsbasiert. Für ein späteres echtes Spiel (Godot) ist ebenso Lockstep über einen eigenen Server möglich.
 
-- **Koop:** 2 Spieler gegen KI, geteilte Sicht
-- **PvP:** 1v1 und 2v2 mit Ranglisten
-- **Technik:** Fixpunkt-Mathematik statt Gleitkomma, damit Android, Windows und Quest garantiert gleich rechnen. Matchmaking z. B. über Epic Online Services (kostenlos) oder einen eigenen Relay-Server.
+**Lokal testen ohne claude.ai:** `index.html?mockroom` über einen lokalen Webserver in zwei Tabs öffnen; die Tabs tauschen sich dann per BroadcastChannel aus.
 
----
+**Karte:** Vier spiegelsymmetrische Basen in den Ecken, kreuzförmige Bergkämme mit Schluchten (zwei mit Giftsumpf, zwei mit Lava), eine Zentral-Mesa mit vier Rampen und 9 Strategiepunkten. Im 1-gegen-1 starten die Spieler in gegenüberliegenden Ecken; die freien Ecken sind Ausbaugebiet.
 
 ## Ideen für Tech-Stufen
 
