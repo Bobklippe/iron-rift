@@ -19,3 +19,10 @@ Jeden Prototyp startest du, indem du seine `index.html` im Browser öffnest.
 - Modi: Jeder gegen jeden, 2 gegen 2, Koop gegen die Einheimischen. Freie Plätze spielt die KI.
 - Steuerung: Twin-Stick am Handy (linke/rechte Bildschirmhälfte unten), WASD + Maus am PC, Gamepad, Pinch-Zoom (zwei Finger antippen = Standard-Zoom, Taste Z, Knopf ⊙).
 - Balance (Simulation, 20 Partien je Karte, nur KI): durchschnittliche Platzierung je Fraktion zwischen 2,1 und 2,8.
+
+### Online-Mehrspieler (Arena)
+- Im Arena-Menü „Online-Spiel eröffnen“. Jeder Platz ist entweder **KI** oder **Mitspieler**; gestartet wird erst, wenn alle Mitspieler-Plätze belegt sind (oder du sie auf KI stellst).
+- Dein Kumpel öffnet dasselbe Artefakt und sieht dein Spiel unter „Gerade online“ → **Beitreten**, dann wählt er seine Fraktion.
+- Er braucht ein Claude-Konto und muss über **Teilen → per E-Mail** eingeladen sein; ein öffentlicher Link reicht nicht.
+- Technik wie im RTS: Der Gastgeber rechnet das Gefecht, Mitspieler schicken nur Twin-Stick-Eingaben und Befehle und bekommen ~12× pro Sekunde den Spielstand. Der Gastgeber sollte das Spiel im Vordergrund lassen.
+- Lokal testen: `arena.html?mockroom` in zwei Tabs desselben Browsers öffnen.
