@@ -25,9 +25,31 @@ Alle drei Fraktionen sind vollwertig spielbar, im Einzelspieler gegen die KI und
 | Artillerie | Lanze (Raketen-Mech) | Mörserläufer (Mörser im Bogen) | Spucker (Säure im Bogen, Schaden über Zeit) |
 | Tech 2 | Paladin (Railgun-Mech, durchschlagend gegen Panzer) | Moloch (Flammenwerfer-Kettenkoloss) | Behemoth (Nahkampf-Gigant mit Flächenschlag) |
 | Held | Valkyr (Plasma) | Archon (Laser) | Schwarmfürstin (Säurespeer) |
-| Gebäude | Kommandozitadelle, Raffinerie, Mech-Hangar | Kernzikkurat, Schmelze, Montagegrube | Brutherz, Nährschlund, Brutstätte (regenerieren sich) |
+| Gebäude | Kommandozitadelle, Raffinerie, Mech-Hangar, Versorgungsdepot (+15 % LP) | Kernzikkurat, Schmelze, Montagegrube, Schrottlager (25 % schneller, 15 % billiger gebaut) | Brutherz, Nährschlund, Brutstätte, Brutkammer (regenerieren sich, Türme nicht) |
+| Leichter Turm | Wachturm (Zwillings-MG, große Reichweite) | Flammensäule (Flammen, Flächenschaden, kurz) | Dornenspire (schnelle Dornensalven) |
+| Schwerer Turm | Railbunker (Railgun gegen Panzer) | Laserpylon (Laser) | Säurespeier (Säure im Bogen, Schaden über Zeit) |
 
 **Konter-System:** Jede Waffe hat Modifikatoren gegen die Panzerklassen Infanterie, leicht, schwer und Gebäude. Zum Beispiel ist MG gegen Infanterie stark und gegen Panzer schwach, Raketen und Railgun umgekehrt. Flammen gegen Infanterie sind sehr stark, und Nahkampf richtet gegen Gebäude wenig aus. Wer clever spielt, nutzt die richtigen Konter, das Gelände und die Fraktionseigenheiten.
+
+### Bauen: Türme & Gebäude
+
+Gebaut wird wie bei Command & Conquer ohne Bauarbeiter:
+
+1. **Bau-Button** (Kran-Symbol, Taste C) öffnet das Baumenü.
+2. Gebäude wählen. Der gelbe Kreis zeigt, wo gebaut werden darf: im Umkreis der eigenen Gebäude, Türme zusätzlich an eigenen Strategiepunkten.
+3. Bauplatz antippen. Am PC zeigt eine grüne oder rote Vorschau unter dem Mauszeiger, ob der Platz passt.
+
+Das Gebäude wächst dann sichtbar aus dem Boden. Während des Baus ist es schon angreifbar.
+
+| Bauwerk | Kosten (Schrott · Energie) | Bauzeit | Max. | Wirkung |
+|---|---|---|---|---|
+| Leichter Turm | 110 · 0 | 18 s | 6 | Gegen Infanterie |
+| Schwerer Turm | 170 · 70 | 26 s | 4 | Gegen Mechs und Panzer |
+| Versorgungsdepot | 120 · 0 | 20 s | 3 | +8 Versorgung |
+| Raffinerie | 200 · 0 | 30 s | 3 | +2 Schrott/s |
+| Fabrik | 260 · 60 | 35 s | 2 | Zweite Produktion (Taste F wechselt zwischen Fabriken) |
+
+Türme bekommen ebenfalls Höhenvorteil. Artillerie hat mehr Reichweite als Türme und ist deshalb der Konter gegen Turmstellungen; Mörser richten zusätzlichen Gebäudeschaden an. Die KI baut selbst Depots, Raffinerien und Türme, auch an ihren Strategiepunkten.
 
 ### Held mit Ausrüstung
 
@@ -43,14 +65,16 @@ Der Held regeneriert sich außerhalb des Kampfes, erobert doppelt so schnell und
 
 ### Balance – wie geprüft
 
-Mit `tools/balance-sim.js` spielt die KI alle sechs Paarungen gegeneinander, jeweils von beiden Startpositionen, mit zufälligen Helden-Ausrüstungen. Die KI benutzt nur die normalen Befehle, so wie ein Spieler. Nach mehreren Runden Feinabstimmung ergaben sich bei 90 Partien:
+Mit `tools/balance-sim.js` spielt die KI alle sechs Paarungen gegeneinander, jeweils von beiden Startpositionen, mit zufälligen Helden-Ausrüstungen. Die KI benutzt nur die normalen Befehle, so wie ein Spieler, und baut auch Türme und Gebäude. Partien ohne zerstörtes HQ werden nach 40 Minuten nach Punkten gewertet. Stand mit Türmen und Gebäudebau, 90 Partien:
 
 | Paarung (30 Partien) | Ergebnis |
 |---|---|
-| Stahlbund – Kollektiv | 15 : 15 |
+| Stahlbund – Kollektiv | 14 : 16 |
 | Stahlbund – Vael-Brut | 14 : 16 |
-| Kollektiv – Vael-Brut | 16 : 14 |
-| **Siegquote gesamt** | Stahlbund 48 %, Kollektiv 52 %, Vael-Brut 50 % |
+| Kollektiv – Vael-Brut | 13 : 17 |
+| **Siegquote gesamt** | Stahlbund 47 %, Kollektiv 48 %, Vael-Brut 55 % |
+
+Bei 30 Partien pro Paarung liegt die zufällige Schwankung bei etwa ±9 Prozentpunkten. Alle Paarungen liegen innerhalb davon.
 
 Einschränkungen: Das ist KI gegen KI. Menschliche Spieler nutzen Stärken anders, zum Beispiel Mikro-Management oder Höhenvorteil. Echtes Balancing braucht später Spieltests und Statistiken aus Online-Partien.
 
@@ -69,6 +93,7 @@ Einschränkungen: Das ist KI gegen KI. Menschliche Spieler nutzen Stärken ander
 | Kontrollgruppen 1–4 | Kurz = auswählen (2× = Kamera hin), lang = speichern | 1–4 / Strg+1–4 oder Shift+1–4 |
 | Angriffsbewegung · Patrouille · Stopp · Zur Basis | Buttons | X · R · H · B |
 | Heldenfähigkeit | Stern-Button, dann Ziel | E |
+| Bauen (Türme & Gebäude) | Kran-Button, Gebäude wählen, Platz antippen | C |
 | Fabrik / ganze Armee / Abbrechen | Buttons | F / Q / Esc |
 | Produktion abbrechen | Einheiten-Button gedrückt halten | Rechtsklick auf Einheiten-Button |
 | Menü & Pause | ☰-Button | Leertaste |
