@@ -79,7 +79,7 @@ Die erfolgreichen Titel nutzen beides: **eine dauerhafte Heimatbasis** (Meta-For
 - **Anmarsch-Anzeigen:** Am Bildschirmrand zeigt je Riss ein Symbol Gegnertyp, Anzahl und im Farbring die Schwäche. Zwischen den Wellen erscheint dort die *nächste* Welle. Antippen öffnet Details.
 - **Minikarte** oben rechts mit Nebel, Versorgungsradien, Türmen, Gegnern und Sichtfeld. Antippen schickt ARES-7 hin.
 
-**Tutorial & Lore:** Beim ersten Auftauchen jedes Gegners, jeder Mechanik und jedes Turms pausiert das Spiel. Dann erklären KORA (die Schiffs-KI) oder Kommandantin Sera Vahn kurz, worum es geht. Alles bleibt im **Archiv** (Hauptmenü oder „?“ im Spiel) nachlesbar, mit Suche.
+**Tutorial & Lore:** Beim ersten Auftauchen jedes Gegners, jeder Mechanik und jedes Turms pausiert das Spiel. Dann erklären KORA (die Schiffs-KI) oder Kommandantin Serra Vahn kurz, worum es geht. Alles bleibt im **Archiv** (Hauptmenü oder „?“ im Spiel) nachlesbar, mit Suche.
 - *Lore:* Der Stahlbund (die letzten 40 000 Menschen) erreicht mit der Arche Exodus die Galaxie „Kepler-Schleier“. Die Welten dort gehören dem Kollektiv (Cyborgs, gelenkt vom „Synod“) und der Vael-Brut (Insektoide unter Brutmutter Ysh'Kara).
 
 **Balance-Test:** Ein Bot spielt jeden Einsatz zweimal durch. Der gute Bot baut je nach kommenden Schwächen die passenden Türme, errichtet Außenposten und rüstet auf. Er gewinnt die Einsätze 1–4, Einsatz 3 nur knapp; Einsatz 5 ist bewusst ein Grind-Einsatz. Ein Bot, der nur Gatlings baut, rettet Einsatz 1 mit 5 von 20 Leben und verliert ab Einsatz 2.

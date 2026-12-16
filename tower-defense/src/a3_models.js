@@ -1,0 +1,50 @@
+/* ========== ARENA: faction models ========== */
+Object.assign(MT,{scale:std(0x5a6a2a,.1,.7,{flatShading:true}),scale2:std(0x8a6a30,.1,.6,{flatShading:true}),mant:std(0x7a9a20,.2,.4,{flatShading:true}),mant2:std(0x3a4a10,.3,.4,{flatShading:true}),
+ spid:std(0x2a1a30,.3,.35,{flatShading:true}),spid2:std(0x50305a,.2,.4,{flatShading:true}),bone:std(0xd8ccb0,.05,.6),eLime:emi(0xb8ff30,3.5),eWh:emi(0xfff2a0,5),eVi:emi(0xc080ff,4)});
+for(const k of['scale','scale2','mant','mant2','spid','spid2','bone','eLime','eWh','eVi'])wf(MT[k]);
+{ // Kh'tar mantis warrior
+ const g=new THREE.Group();leg(g,-.2,1.2,.35,1.2,.14,MT.mant2,'leg0');leg(g,-.2,1.2,-.35,1.2,.14,MT.mant2,'leg1');
+ const ab=P(Sp(.5,8,6),MT.mant,-.7,1.3,0,g);ab.scale.set(1.6,.7,.7);const th=P(Bx(.5,1.2,.45),MT.mant,.15,1.9,0,g);th.rotation.z=-.5;
+ const hd=P(Co(.32,.7,4),MT.mant,.75,2.55,0,g);hd.rotation.z=-1.57;for(const z of[.17,-.17])P(Sp(.12,6,4),MT.eLime,.6,2.65,z,g);
+ for(const z of[.35,-.35]){const a=piv(g,.4,2.2,z,'arm');const u=P(Bx(.12,.9,.12),MT.mant2,0,-.3,0,a);u.rotation.z=.6;const s=P(Bx(.08,1.1,.18),MT.bone,.55,-.2,0,a);s.rotation.z=-.9}
+ for(const z of[.2,-.2])P(Bx(.04,1.2,.5),new THREE.MeshStandardMaterial({color:0xc8e080,transparent:true,opacity:.35,side:THREE.DoubleSide}),-.6,1.8,z,g).rotation.x=z>0?.5:-.5;
+ TPL.mantis=g}
+{ // Skarr lizard butcher
+ const g=new THREE.Group();leg(g,0,1.2,.38,1.2,.36,MT.scale,'leg0',1);leg(g,0,1.2,-.38,1.2,.36,MT.scale,'leg1',1);
+ const b=P(Sp(.75,10,8),MT.scale,.1,1.9,0,g);b.scale.set(1.1,1.05,.95);P(Sp(.5,8,6),MT.scale2,.45,1.75,0,g).scale.set(.7,1,.9);
+ const t=P(Co(.35,1.8,6),MT.scale,-1.1,1.3,0,g);t.rotation.z=1.9;
+ const hd=P(Bx(.85,.45,.5),MT.scale,.85,2.55,0,g);hd.rotation.z=-.15;P(Bx(.5,.15,.45),MT.bone,1.2,2.35,0,g);for(const z of[.2,-.2])P(Sp(.08,6,4),MT.eOr,1.05,2.7,z,g);
+ for(let k=0;k<4;k++)P(Co(.12,.5,4),MT.bone,-.3+k*.25,2.6-k*.08,0,g);
+ const cl=P(Bx(.15,1.6,.5),MT.rust,.9,1.6,.6,g);cl.rotation.z=-.4;P(Bx(.06,1.2,.4),MT.steel,1.25,1.2,.6,g).rotation.z=-.4;
+ TPL.lizard=g}
+{ // Arachnae weaver
+ const g=new THREE.Group();const ab=P(Sp(.8,10,8),MT.spid,-.8,1.3,0,g);ab.scale.set(1.3,.9,1);P(Sp(.25,6,4),MT.eVi,-1.6,1.45,0,g);
+ const ce=P(Sp(.5,8,6),MT.spid2,.25,1.15,0,g);ce.scale.set(1.2,.7,1);for(const z of[-.15,-.05,.05,.15])P(Sp(.06,6,4),MT.eVi,.8,1.3,z,g);
+ for(let i=0;i<8;i++){const s=i<4?1:-1,k=i%4,lg=piv(g,.4-k*.3,1.15,s*.3,'leg'+i);P(Bx(.08,1,.08),MT.spid,0,.2,s*.45,lg).rotation.x=s*-1.1;P(Bx(.07,1.3,.07),MT.spid2,0,-.45,s*.95,lg).rotation.x=s*.35}
+ P(Bx(.5,.06,.06),MT.bone,1,1,.12,g);P(Bx(.5,.06,.06),MT.bone,1,1,-.12,g);TPL.spider=g}
+{ // Lumen spark spirit (floats)
+ const g=new THREE.Group();const c=P(new THREE.OctahedronGeometry(.55),MT.eWh,0,1.9,0,g);c.name='core';c.castShadow=false;
+ for(let k=0;k<2;k++){const r=P(new THREE.TorusGeometry(.85+k*.25,.05,6,24),k?MT.eYel:MT.eWh,0,1.9,0,g);r.name='ring'+k;r.castShadow=false}
+ for(let k=0;k<4;k++){const s=P(Co(.1,.7,4),MT.eYel,Math.cos(k*1.57)*.5,1.2,Math.sin(k*1.57)*.5,g);s.rotation.x=Math.PI;s.castShadow=false}TPL.spark=g}
+Object.values(TPL).forEach(wfTree);
+function makeHeroModel(fk){if(fk==='st')return makeMech();const g=new THREE.Group(),m=cloneT(FA[fk].u.m);m.scale.setScalar(2.3);g.add(m);
+ const cr=new THREE.Group();cr.position.y=fk==='spider'?4:6;for(let k=0;k<5;k++){const c=P(Co(.18,.9,4),fk==='lu'?MT.eWh:fk==='kt'?MT.eLime:fk==='sk'?MT.eOr:MT.eVi,Math.cos(k*1.256)*.6,0,Math.sin(k*1.256)*.6,cr);c.castShadow=false}g.add(cr);
+ g.userData.legs=m.userData.legs;g.userData.inner=m;return g}
+// towers: faction primary material + damage-type glow
+const FMATS={st:MT.olive,kt:MT.mant,sk:MT.scale,ar:MT.spid2,lu:MT.white};
+const TYM={K:MT.eYel,F:MT.eOr,E:MT.ePk,C:MT.eCy,T:MT.eLime};
+function makeTower(tw){if(tw.obj)entG.remove(tw.obj);const g=new THREE.Group(),y0=tw.gh;g.scale.setScalar(1.2);g.position.set(WX(tw.x),y0,WZ(tw.y));
+ const F=FMATS[tw.fac],gl=TYM[tw.ty];
+ P(Cy(2.1,3.2,4,7),L.padM,0,-1.8,0,g);P(Cy(1.95,2.05,.35,8),MT.conc,0,.15,0,g);P(new THREE.TorusGeometry(2.05,.12,6,24),FMAT(tw.own),0,.5,0,g).rotation.x=Math.PI/2;
+ for(let k=0;k<tw.lvl;k++)P(Bx(.3,.15,.3),tw.br!=null?MT.eOr:MT.eCy,1.6,.55,-.6+k*.6,g);
+ const T=tw.type,sc=1+.08*(tw.lvl-1)+(tw.br!=null?.08:0),t=piv(g,0,.6,0,'tur');t.scale.setScalar(sc);tw.top=y0+.6*1.2;
+ if(tw.fac==='lu'){P(Cy(.6,1.1,1.4,6),MT.dk,0,.4,0,t);const o=P(new THREE.OctahedronGeometry(.6+tw.lvl*.1),gl,0,2.1,0,t);o.name='spinY';const r=piv(t,0,2.1,0,'spin');P(new THREE.TorusGeometry(1.1,.06,6,24),MT.eWh,0,0,0,r).rotation.x=Math.PI/2;if(T!=='cry')P(Bx(1.4,.12,.12),gl,1,2.1,0,t)}
+ else if(tw.fac==='kt'||tw.fac==='ar'){const nest=P(Sp(1.1,10,8),F,0,.7,0,t);nest.scale.set(1,1.3,1);for(let k=0;k<5;k++){const s=P(Co(.15,1.2,4),tw.fac==='kt'?MT.mant2:MT.spid,Math.cos(k*1.256)*.8,1.1,Math.sin(k*1.256)*.8,t);s.rotation.set(Math.sin(k*1.256)*.5,0,-Math.cos(k*1.256)*.5)}
+  P(Sp(.4,8,6),gl,.9,1.4,0,t);if(T==='bar'){for(let k=0;k<3;k++)P(Sp(.35,6,4),gl,Math.cos(k*2.1)*.9,.3,Math.sin(k*2.1)*.9,t)}else P(Co(.25,1.4,6),MT.bone,1.4,1.4,0,t).rotation.z=-1.57}
+ else{ // st + sk: mechanical
+  if(T==='gat'){P(Cy(1,1.2,.6),MT.gun,0,.3,0,t);P(Bx(1.6,1,1.4),F,0,1,0,t);const sp=piv(t,.9,1.1,0,'spin');const n=tw.br===1?6:3+(tw.lvl>1?1:0);for(let k=0;k<n;k++){const c=P(Cy(.08,.08,1.9,5),MT.steel,.9,Math.cos(k/n*6.28)*.22,Math.sin(k/n*6.28)*.22,sp);c.rotation.z=Math.PI/2}P(Bx(.6,.5,.5),gl,-.3,1,.85,t)}
+  else if(T==='roc'){P(Cy(1,1.2,.6),MT.gun,0,.3,0,t);P(Bx(1.8,1.3,2),F,0,1.2,0,t);const n=tw.lvl>=2?3:2;for(let i=0;i<2;i++)for(let j=0;j<n;j++){const z=(j-(n-1)/2)*.6,yy=.95+i*.55;P(Cy(.22,.22,.2,8),MT.dk,.92,yy,z,t).rotation.z=Math.PI/2;P(Sp(.13,6,4),gl,.98,yy,z,t)}}
+  else if(T==='las'){for(let k=0;k<3;k++){const l=P(Bx(.15,1.6,.15),MT.gun,Math.cos(k*2.1)*.6,.6,Math.sin(k*2.1)*.6,t);l.rotation.set(Math.sin(k*2.1)*.4,0,-Math.cos(k*2.1)*.4)}P(Bx(1.4,.8,.9),F,0,1.5,0,t);P(new THREE.OctahedronGeometry(.45+tw.lvl*.08),gl,1,1.6,0,t)}
+  else if(T==='cry'){P(new THREE.SphereGeometry(1.2,16,8,0,Math.PI*2,0,Math.PI/2),tw.fac==='sk'?MT.scale2:MT.steel,0,.2,0,t);const rg=piv(t,0,1.1,0,'spin');for(let k=0;k<2+(tw.lvl>2?1:0);k++){const r=P(new THREE.TorusGeometry(.7+k*.35,.07,6,24),gl,0,k*.25,0,rg);r.rotation.x=Math.PI/2+k*.5}}
+  else{P(Bx(3,1.6,2.6),F,0,.8,0,t);P(Bx(3.2,.3,2.8),MT.gun,0,1.7,0,t);P(Bx(.1,.9,.9),gl,1.52,.6,0,t);if(tw.fac==='sk')for(let k=0;k<4;k++)P(Co(.12,.8,4),MT.bone,-1.4+k*.9,2.2,0,t)}}
+ tw.obj=g;tw.tur=t;tw.spinO=t.getObjectByName('spin');wfTree(g);entG.add(g)}

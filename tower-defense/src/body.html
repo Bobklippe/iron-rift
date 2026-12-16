@@ -1,0 +1,49 @@
+<div id="load">Lade 3D-Engine …</div>
+<canvas id="cv"></canvas>
+<canvas id="ov"></canvas>
+<div id="top" class="hud" style="display:none">
+  <div class="chip"><span class="scr">⛭ <b id="hS">0</b></span><span class="liv">⌂ <b id="hL">0</b></span><span class="wav">Trupp <b id="hT">1</b> · <span id="trT"></span></span></div>
+  <div class="row"><button id="bSpd">1×</button><button id="bPau">❚❚</button><button id="bSnd">♪</button><button id="bZoom" aria-label="Standard-Zoom">⊙</button><button id="bHelp" aria-label="Archiv">?</button><button id="bMen">Menü</button></div>
+</div>
+<div id="pstrip" class="hud" style="display:none"></div>
+<div id="heroP" class="hud" style="display:none"><div class="chip hero"><div><b id="hN">Held</b> <span id="hLv" style="color:var(--cy)">Stufe 1</span><div class="bar"><i id="hHp"></i></div><div class="bar xp"><i id="hXp"></i></div><button id="bSk" class="sk">SKILLS</button></div><button id="abil" class="rnd">SPEZIAL<i id="abT"></i></button><button id="tele" class="rnd" style="display:none">SPRUNG<i id="teT"></i></button></div></div>
+<div id="bot" class="hud" style="display:none"><button id="bTroop">☰ Truppen</button><button id="orb" class="rnd">ORBITAL<i id="orbT"></i></button></div>
+<div id="pop"></div>
+<div id="ctx"></div>
+<div id="resp"></div>
+<canvas id="mini" style="display:none"></canvas>
+<div id="toast"></div>
+<div id="tip"><div class="tb2"><small id="tipW"></small><h3 id="tipT"></h3><div id="tipK"></div><p id="tipX"></p><div class="row"><button id="tipN" style="border-color:var(--cy);font-weight:700">Verstanden</button><button id="tipS" style="font-size:13px;margin-left:auto">Tipps aus</button></div></div></div>
+
+<div id="menu" class="screen"><div class="box">
+  <h1>IRON RIFT · ARENA</h1>
+  <p class="sub">Vier Fraktionen, ein Planet. In der Mitte das Hauptlager der Einheimischen, am Rand eure Basen. Truppen strömen über das Wegenetz, Türme halten die Zufahrten, Helden entscheiden die Schlacht. Nur einer behält den Planeten.</p>
+  <div class="row"><button id="bArena" style="border-color:var(--acc);font-weight:700;font-size:20px;padding:12px 22px">Gefecht starten ▸</button><button id="bCodex">Archiv</button><a href="index.html" class="btn">Solo-Kampagne</a></div>
+  <div id="mnG"></div>
+  <p class="sub" style="font-size:13px;margin:14px 0 0">Steuerung: Boden antippen = Held hinschicken · gedrückt halten / Rechtsklick = Befehlsmenü (bauen, Abzweigungen, Angriffsziel) · Daumen unten links/rechts = Twin-Stick · WASD + Maus · Gamepad · zwei Finger = Zoom, zwei Finger kurz tippen = Standard-Zoom.</p>
+</div></div>
+
+<div id="lobby" class="screen"><div class="box">
+  <h2>Gefecht vorbereiten</h2>
+  <h3>Online mit Freunden</h3><div id="lbN"></div>
+  <h3>Karte</h3><div id="lbM" class="lbm"></div>
+  <h3>Modus</h3><div id="lbG" class="row"></div>
+  <h3>Fraktionen</h3><p class="sub" style="margin:0 0 6px;font-size:14px">Jeder wählt eine Fraktion – doppelte Wahl ist erlaubt, alle sehen die Wahl der anderen. Freie Plätze übernimmt die KI.</p>
+  <div id="lbS" class="lbs"></div>
+  <div class="row" style="margin-top:12px"><button id="lbGo" style="border-color:var(--acc);font-weight:700">Alle bereit – Start ▸</button><button id="lbR">KI zufällig</button><button id="lbBack">Zurück</button></div>
+</div></div>
+
+<div id="tpan" class="screen"><div class="box"><h2>Truppen</h2><div id="tpB" class="tpb"></div><button id="tpX">Weiter kämpfen</button></div></div>
+<div id="skill" class="screen"><div class="box"><h2>Skilltree</h2><p class="sub" id="skH"></p><div id="skT" class="skt"></div><p class="sub" id="skS" style="font-size:13px;margin-top:12px"></p><button id="skX">Zurück ins Gefecht</button></div></div>
+
+<div id="codex" class="screen"><div class="box">
+  <h2>Archiv</h2><p class="sub">Alles, was KORA dir erklärt hat – zum Nachlesen.</p>
+  <input id="cxQ" placeholder="Suchen … (z. B. Toxin, Abzweigung, Lumen)">
+  <div class="cxg"><div id="cxL"></div><div id="cxV"><p class="sub" style="margin:0">Eintrag wählen.</p></div></div>
+  <div class="row"><button id="cxBack">Zurück</button><button id="cxTips" style="font-size:13px">Tipps zurücksetzen &amp; einschalten</button></div>
+</div></div>
+
+<div id="end" class="screen"><div class="box" style="max-width:560px;text-align:center">
+  <h2 id="enT"></h2><div id="enS" style="font-size:40px;color:#ffc15a;letter-spacing:4px"></div><p class="sub" id="enD"></p>
+  <div class="row" style="justify-content:center"><button id="enSp">Zuschauen</button><button id="enRe">Nochmal</button><button id="enMe">Menü</button></div>
+</div></div>
