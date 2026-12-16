@@ -77,7 +77,7 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 
 <div id="menu" class="screen"><div class="box">
   <h1>IRON RIFT</h1>
-  <p class="sub">Jahr 2311. Durch die Risse strömen Cyborg-Legionen und die Xeno-Brut. Die letzten Menschen halten die Schluchten – mit Exo-Rüstungen, Geschütztürmen und dem Kampfrahmen ARES-7.</p>
+  <p class="sub">Jahr 2311. Durch die Risse strömen die Cyborgs des Kollektivs und die Vael-Brut. Der Stahlbund – die letzten Menschen – hält die Schluchten – mit Exo-Rüstungen, Geschütztürmen und dem Kampfrahmen ARES-7.</p>
   <div class="row"><span class="cores">◆ <span id="mC">0</span> Energiekerne</span><button id="bBase">Bastion &amp; Hangar</button><button id="bReset" style="margin-left:auto;font-size:13px">Fortschritt löschen</button></div>
   <div id="lvls"></div>
   <p class="sub" style="font-size:13px;margin:0">Bauplatz antippen = Turm bauen. Boden antippen = ARES-7 dorthin schicken. Zwei Finger / Mausrad = zoomen, ziehen = verschieben. Plätze mit ▲ liegen auf der Anhöhe: +20 % Reichweite, +15 % Schaden.</p>
@@ -157,7 +157,7 @@ function sfx(t){if(mute)return;const now=performance.now();if(now-(lastS[t]||0)<
 /* ---------- data ---------- */
 const ET={
  sc:{n:'Cyborg-Drohne',hp:42,sp:52,ar:0,b:6,r:11,dmg:1,iv:.8,atk:6,bio:'r'},
- ru:{n:'Xeno-Jäger',hp:26,sp:102,ar:0,b:5,r:10,dmg:1,iv:.45,atk:5,bio:'g'},
+ ru:{n:'Vael-Jäger',hp:26,sp:102,ar:0,b:5,r:10,dmg:1,iv:.45,atk:5,bio:'g'},
  cy:{n:'Ghul-Cyborg',hp:62,sp:60,ar:1,b:7,r:11,dmg:1,iv:.7,atk:10,bio:'r'},
  br:{n:'Brecher-Cyborg',hp:175,sp:35,ar:6,b:15,r:17,dmg:2,iv:1.6,atk:22},
  sh:{n:'Psi-Wächter',hp:90,sh:95,sp:47,ar:2,b:12,r:13,dmg:1,iv:1.2,atk:9,bio:'g'},
@@ -197,7 +197,7 @@ const LV=[
   pal:{lo:'#3b2418',hi:'#b5683c',cl:'#4a2a1c',fl:'#6e4b32'},seed:11,hp:1,start:220,w:'dust',lt:{sky:0xffc9a0,gr:0x3a2010,sun:0xffd8b0,si:2.8,fog:0x24140c},
   paths:[[[-40,190],[260,200],[500,400],[380,640],[690,770],[1000,610],[1080,350],[1330,280],[1490,470]]],hz:[],
   waves:['sc6','sc10','sc8 ru6','cy8 sc8','ru12 cy6','br2 sc10','cy10 br3 ru8','br5 sc14 ru10']},
- {n:'Säurefelder',d:'Die Chemiewerke von Kordaz sind geborsten, die Xeno-Brut nistet in den Ruinen. Säure frisst Panzerung – lock die Gegner hindurch. Achtung: Psi-Wächter mit Schilden.',
+ {n:'Säurefelder',d:'Die Chemiewerke von Kordaz sind geborsten, die Vael-Brut nistet in den Ruinen. Säure frisst Panzerung – lock die Gegner hindurch. Achtung: Psi-Wächter mit Schilden.',
   pal:{lo:'#1d2418',hi:'#6e7a48',cl:'#2a2f1e',fl:'#3d4430'},seed:23,hp:1.5,start:260,w:'spores',lt:{sky:0xc8e0a0,gr:0x1a2410,sun:0xe0f0c0,si:2.4,fog:0x141a10},alien:1,
   paths:[[[-40,760],[240,700],[400,460],[250,230],[560,120],[820,300],[700,590],[960,790],[1260,660],[1210,380],[1490,250]]],
   hz:[{p:0,t:.33,r:42,k:'acid'},{p:0,t:.62,r:40,k:'acid'},{p:0,t:.86,r:36,k:'acid'}],
@@ -212,7 +212,7 @@ const LV=[
   paths:[[[-40,450],[220,440],[320,200],[620,160],[700,420],[520,700],[860,800],[1100,620],[980,330],[1240,160],[1420,330],[1500,560]]],
   hz:[{p:0,t:.5,r:34,k:'lava'}],
   waves:['sc12','fl6','cy12 fl4','br4 fl6','sh8 ru12','fl12','br6 cy14','sh10 fl10','ru20 br6','fl16 sh8','br10 cy16','fl14 br10 sh12']},
- {n:'Kryo-Abgrund',d:'Der Eismond Veyra. Am Grund des Abgrunds erwacht ein Behemoth der Xeno-Brut. Halte beide Pässe – um jeden Preis.',
+ {n:'Kryo-Abgrund',d:'Der Eismond Veyra. Am Grund des Abgrunds erwacht ein Behemoth der Vael-Brut. Halte beide Pässe – um jeden Preis.',
   pal:{lo:'#0c1a26',hi:'#8ab6c8',cl:'#1a3040',fl:'#243a48'},seed:53,hp:2.15,start:520,w:'snow',lt:{sky:0xa0d8ff,gr:0x0a1a2a,sun:0xd0f0ff,si:2.4,fog:0x08141e},alien:1,
   paths:[[[-40,180],[300,150],[520,330],[440,560],[760,620],[1000,460],[1260,480],[1500,450]],[[-40,760],[280,800],[600,780],[820,830],[980,660],[1260,480],[1500,450]]],
   hz:[{p:1,t:.45,r:40,k:'acid'},{p:0,t:.5,r:36,k:'lava'}],

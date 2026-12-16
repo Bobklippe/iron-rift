@@ -1,6 +1,6 @@
 # IRON RIFT – Tower-Defense-Prototyp
 
-Spielbarer 3D-Prototyp. **Menschen** in Exo-Rüstungen und im Kampf-Mech **ARES-7** verteidigen die Schluchten gegen **Cyborgs und Aliens** (die Xeno-Brut).
+Spielbarer 3D-Prototyp. **Menschen** in Exo-Rüstungen und im Kampf-Mech **ARES-7** verteidigen die Schluchten gegen **Cyborgs und Aliens** (die Vael-Brut).
 Der Prototyp hat 5 Einsätze, 6 Turmtypen mit je 2 Spezialisierungen, einen steuerbaren Helden-Mech, 7 Gegnertypen inklusive Boss, Anhöhen-Bonus, Gefahrenzonen und eine dauerhafte Basis mit Hangar.
 
 **Technik:** eine einzige `index.html` mit **Three.js** (WebGL) über CDN. Schräge 3D-Kamera, echte Höhenkarte, Schatten, Bloom-Leuchteffekte und Partikel. Läuft im Browser auf Handy, Tablet, PC und im Quest-Browser.
@@ -27,8 +27,8 @@ Die erfolgreichen Titel nutzen beides: **eine dauerhafte Heimatbasis** (Meta-For
 ## 2. Inhalt des Prototyps
 
 **Fraktionen:**
-- *Menschen (Spieler):* Geschütztürme, Exo-Soldaten aus der Kaserne und der Kampfrahmen ARES-7 (eigenes Mech-Design).
-- *Gegner:* Cyborg-Legion (Cyborg-Drohne, Ghul-Cyborg, Brecher-Cyborg; sie bluten rot) und Xeno-Brut (Xeno-Jäger, Psi-Wächter, Schwarmflieger, Behemoth; sie bluten grün).
+- *Stahlbund (Menschen, Spieler):* Geschütztürme, Exo-Soldaten aus der Kaserne und der Kampfrahmen ARES-7 (eigenes Mech-Design).
+- *Gegner:* Kollektiv (Cyborgs: Cyborg-Drohne, Ghul-Cyborg, Brecher-Cyborg; sie bluten rot) und Vael-Brut (Aliens: Vael-Jäger, Psi-Wächter, Schwarmflieger, Behemoth; sie bluten grün).
 
 **Held ARES-7:**
 - Boden antippen: Der Mech läuft dorthin und hält bis zu 3 Gegner auf (Kingdom-Rush-Prinzip).
@@ -52,7 +52,7 @@ Die erfolgreichen Titel nutzen beides: **eine dauerhafte Heimatbasis** (Meta-For
 | Exo-Kaserne | 3 Soldaten blockieren den Weg | Schwere Exos | Jetpack-Trupp (Fernkampf, trifft Flieger) |
 | Railgun *(Forschung)* | Durchschlägt alles in einer Linie | Overcharge | Gauss-Kaskade |
 
-**Gegner:** Cyborg-Drohne, Xeno-Jäger (schnell), Ghul-Cyborg, Brecher-Cyborg (Panzerung 6), Psi-Wächter (regenerierender Schild), Schwarmflieger (fliegt, für Raketen unerreichbar), Behemoth (Boss, zerfällt in Drohnen).
+**Gegner:** Cyborg-Drohne, Vael-Jäger (schnell), Ghul-Cyborg, Brecher-Cyborg (Panzerung 6), Psi-Wächter (regenerierender Schild), Schwarmflieger (fliegt, für Raketen unerreichbar), Behemoth (Boss, zerfällt in Drohnen).
 
 **Gelände:** Prozedurale 3D-Höhenkarte mit echtem Licht und Schatten, Gesteinsschichten an Klippen, Plateaus und in die Landschaft gefrästen Schluchten. Bauplätze auf der Anhöhe (▲) bringen +20 % Reichweite und +15 % Schaden. Lava (28 Schaden/s) und Säure (Schaden + Panzerung −3) treffen Gegner, die hindurchlaufen.
 

@@ -1,6 +1,6 @@
 # IRON RIFT
 
-Sci-Fi-Strategiespiel im Aufbau: Menschen in Mechs und Exo-Rüstungen gegen Cyborgs und Aliens.
+Sci-Fi-Strategiespiel im Aufbau: Der Stahlbund (Menschen in Mechs und Exo-Rüstungen) gegen das Kollektiv (Cyborgs) und die Vael-Brut (Aliens).
 Ziel: Android (Handy und Tablet), Windows-PC und Meta Quest, später mit Koop und PvP.
 
 | Ordner | Inhalt |
