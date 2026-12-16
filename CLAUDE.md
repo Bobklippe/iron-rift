@@ -31,6 +31,7 @@ Aktueller Stand und offene Punkte stehen je Spiel in einer eigenen Statusdatei (
 ## Arbeitsweise
 - **Nach jedem eingearbeiteten Stand dem Nutzer den Spiel-Link geben** (er testet am Smartphone, auch mit Freunden).
   Links stehen in der CLAUDE.md des jeweiligen Spiels.
+- **Letzte Zeile jeder Antwort = Link zur aktuellen Spielversion**, damit er direkt über der nächsten Nachricht des Nutzers steht.
 - Nutzer arbeitet oft nur vom Smartphone: keine Schritte verlangen, die einen PC brauchen.
 - Kontext sichern: Statusdatei bei Meilensteinen, vor großen Umbauten und spätestens bei knappem Kontext aktualisieren
   und committen. Beim Komprimieren Entscheidungen, offene Bugs und offene Punkte behalten.
