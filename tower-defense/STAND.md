@@ -13,6 +13,7 @@
 - Ob die Room-Capability auch in `arena.html` (zweite Datei des Artefakts) greift, muss am echten Artefakt getestet werden.
 
 ## Nächste Ideen
+- Vorschlag (aus dem RTS, mit dem Nutzer abzustimmen): Xenit-Adern als Bauplätze. Ein Bohrer-Turm fördert dort Xenit statt zu schießen und muss verteidigt werden. Xenit bezahlt Turm-Verbesserungen. Relikte als Meta-Währung nur für Kosmetik.
 - Heldenwaffen mit Munitionsarten, sichtbare Schrott-Drops, mehr Gore.
 - Galaxie-Karte für die Kampagne (Mario-artig, Abzweigungen, Bosse, Geheimnisse), Fraktions-Kampagnen.
 - Quellen liegen in `src/`.
