@@ -21,6 +21,8 @@ Alle drei Fraktionen sind vollwertig spielbar, im Einzelspieler gegen die KI und
 | Stärken | Robust, große Reichweite; **Feldreparatur** außerhalb des Kampfes; **versiegelte Panzerung** (halber Schaden durch Lava & Gift) | Billig, schnell gebaut, **Versorgung 46**; **Ausschlachten** (15 % Schrott aus jedem Wrack in der Nähe); **immun gegen Gift** | **Ständige Regeneration**, sehr schnell, starker Nahkampf; **Giftsymbiose** (Giftsumpf heilt); Säure ätzt nach |
 | Schwächen | Teuer, langsam, **Versorgung 30** | Wenig Lebenspunkte, keine Selbstheilung, anfällig für Flächenschaden | Kurze Reichweiten, **doppelter Lavaschaden**, wenig Panzerung |
 | Infanterie | Exo-Trooper (Gewehr) | Schrottgardist (MG) | Stachler (Dornenwerfer) |
+| Heiler | Feldtechniker (repariert Einheiten & Gebäude) | Schrottsammler (Krabbe mit Greifarmen) | Brutpfleger (leuchtender Heilsack) |
+| Spezialist | Scharfschütze (Durchschlag, 340 Reichweite, Kopfschüsse) | EMP-Läufer (lähmt Mechs, Cyborgs, Türme) | Sprengkäfer (läuft rein und explodiert) |
 | Späher | Falke (Läufer-Mech, Zwillings-MG) | Sprinter (Spinnenläufer, erobert doppelt so schnell) | Kriecher (Nahkampf-Schwärmer) |
 | Artillerie | Lanze (Raketen-Mech) | Mörserläufer (Mörser im Bogen) | Spucker (Säure im Bogen, Schaden über Zeit) |
 | Tech 2 | Paladin (Railgun-Mech, durchschlagend gegen Panzer) | Moloch (Flammenwerfer-Kettenkoloss) | Behemoth (Nahkampf-Gigant mit Flächenschlag) |
@@ -29,7 +31,32 @@ Alle drei Fraktionen sind vollwertig spielbar, im Einzelspieler gegen die KI und
 | Leichter Turm | Wachturm (Zwillings-MG, große Reichweite) | Flammensäule (Flammen, Flächenschaden, kurz) | Dornenspire (schnelle Dornensalven) |
 | Schwerer Turm | Railbunker (Railgun gegen Panzer) | Laserpylon (Laser) | Säurespeier (Säure im Bogen, Schaden über Zeit) |
 
+**Schadensarten (8):**
+
+| Art | Waffen | Wirkung |
+|---|---|---|
+| Kinetisch | Gewehr, MG, Dornen | stark gegen Infanterie |
+| Explosiv | Raketen, Mörser, Sprengkäfer, Flächenschlag | Fläche, stark gegen Panzer und Gebäude, zerfetzt Körper |
+| Feuer | Flammenwerfer, Flammensäule | setzt Ziele 3 s in Brand |
+| Säure | Spucker, Säurespeier, Säureregen | ätzt über Zeit nach |
+| Energie | Laser, Plasma | ausgewogen |
+| Durchschlag | Railgun, Scharfschütze | hoher Einzelschaden |
+| EMP | EMP-Läufer, EMP-Welle | lähmt Maschinen und Cyborgs; Aliens werden nicht gelähmt |
+| Klinge | Kriecher | Nahkampf |
+
+Dazu kommen die Panzerklassen Infanterie, leicht, schwer und Gebäude. Der Tooltip jeder Einheit in der Fabrik nennt Schadensart, Panzerung und Wirkung.
+
 **Konter-System:** Jede Waffe hat Modifikatoren gegen die Panzerklassen Infanterie, leicht, schwer und Gebäude. Zum Beispiel ist MG gegen Infanterie stark und gegen Panzer schwach, Raketen und Railgun umgekehrt. Flammen gegen Infanterie sind sehr stark, und Nahkampf richtet gegen Gebäude wenig aus. Wer clever spielt, nutzt die richtigen Konter, das Gelände und die Fraktionseigenheiten.
+
+### Brutalität & Effekte
+
+- **Treffer je nach Material:** Fleisch spritzt Blut, Alien-Chitin grüne Säure, Metall Funken. Blutflecken bleiben am Boden liegen (bis zu 420); verwundete Infanterie hinterlässt eine Blutspur.
+- **Tod:**
+  - Explosive Treffer, Railgun, Kopfschüsse und große Überschuss-Schäden zerfetzen Einheiten in fliegende Fleisch-, Metall- oder Chitinteile. Die Teile prallen ab, ziehen Blutspuren und bleiben liegen.
+  - Sonst bleiben verkohlte Leichen und Wracks fast eine Minute liegen.
+- **Explosionen:** schleudern Metalltrümmer; Gebäude zerfallen in große Bruchstücke.
+- **Status sichtbar:** Brennende Einheiten lodern, gelähmte zeigen „EMP“ und Funken.
+- **Neue Sounds:** Aufklatschen, Scharfschützenknall, EMP-Summen.
 
 ### Bauen: Türme & Gebäude
 
@@ -74,7 +101,7 @@ Mit `tools/balance-sim.js` spielt die KI alle sechs Paarungen gegeneinander, jew
 | Kollektiv – Vael-Brut | 13 : 17 |
 | **Siegquote gesamt** | Stahlbund 47 %, Kollektiv 48 %, Vael-Brut 55 % |
 
-Bei 30 Partien pro Paarung liegt die zufällige Schwankung bei etwa ±9 Prozentpunkten. Alle Paarungen liegen innerhalb davon. Auf der neuen 4-Basen-Karte (60 Partien, 1 gegen 1): Stahlbund 48 %, Kollektiv 48 %, Vael-Brut 55 %.
+Bei 30 Partien pro Paarung liegt die zufällige Schwankung bei etwa ±9 Prozentpunkten. Alle Paarungen liegen innerhalb davon. Auf der neuen 4-Basen-Karte mit allen 6 Einheiten pro Fraktion (60 Partien, 1 gegen 1): **Stahlbund 50 %, Kollektiv 50 %, Vael-Brut 50 %** (Paarungen 9:11, 11:9, 9:11).
 
 Einschränkungen: Das ist KI gegen KI. Menschliche Spieler nutzen Stärken anders, zum Beispiel Mikro-Management oder Höhenvorteil. Echtes Balancing braucht später Spieltests und Statistiken aus Online-Partien.
 
