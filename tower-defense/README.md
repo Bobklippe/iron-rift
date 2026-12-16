@@ -49,7 +49,7 @@ Die erfolgreichen Titel nutzen beides: **eine dauerhafte Heimatbasis** (Meta-For
 | Raketen | Flächenschaden am Boden | Napalm (brennender Boden) | Flak-Salven (trifft Luft) |
 | Laser | Dauerstrahl, heizt sich auf, ignoriert Panzerung | Prisma (springt auf 3 Ziele) | Lanze (doppelte Hitze) |
 | Kryo | Verlangsamt alles im Umkreis | EMP (betäubt, zerstört Schilde) | Permafrost |
-| Exo-Kaserne | 3 Soldaten blockieren den Weg | Schwere Exos | Jetpack-Trupp (Fernkampf, trifft Flieger) |
+| Exo-Kaserne | 3 Soldaten stürmen Gegnern im Einsatzradius entgegen und blockieren sie; Gefallene werden nach 8 s nachproduziert | Schwere Exos | Jetpack-Trupp (Fernkampf, trifft Flieger) |
 | Railgun *(Forschung)* | Durchschlägt alles in einer Linie | Overcharge | Gauss-Kaskade |
 
 **Gegner:** Cyborg-Drohne, Vael-Jäger (schnell), Ghul-Cyborg, Brecher-Cyborg (Panzerung 6), Psi-Wächter (regenerierender Schild), Schwarmflieger (fliegt, für Raketen unerreichbar), Behemoth (Boss, zerfällt in Drohnen).

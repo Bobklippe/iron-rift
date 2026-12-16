@@ -165,17 +165,17 @@ const ET={
  ju:{n:'Behemoth',hp:2600,sp:21,ar:8,b:220,r:36,dmg:12,iv:1,boss:1,atk:110,bio:'g'}
 };
 const TT={
- gat:{n:'Gatling',d:'Schnelles Einzelfeuer, trifft Luftziele. Schwach gegen Panzerung.',cost:60,dmg:5,range:130,rate:.13,air:1,col:'#ffcf4a',
+ gat:{n:'Gatling',d:'Schnelles Einzelfeuer, trifft Luftziele. Schwach gegen Panzerung.',cost:60,dmg:5,range:175,rate:.13,air:1,col:'#ffcf4a',
   br:[{n:'Vulkan',d:'Feuerrate +80 %',f:s=>s.rate*=.55},{n:'Panzerbrecher',d:'Ignoriert Panzerung, Schaden +40 %',f:s=>{s.pierce=1;s.dmg*=1.4}}]},
- roc:{n:'Raketen',d:'Flächenschaden gegen Bodentruppen. Kann keine Luftziele treffen.',cost:100,dmg:36,range:175,rate:1.5,splash:62,col:'#ff7a3a',
+ roc:{n:'Raketen',d:'Flächenschaden gegen Bodentruppen. Kann keine Luftziele treffen.',cost:100,dmg:36,range:230,rate:1.5,splash:62,col:'#ff7a3a',
   br:[{n:'Napalm',d:'Setzt den Boden in Brand',f:s=>s.burn=34},{n:'Flak-Salven',d:'Trifft Luftziele, Feuerrate +30 %',f:s=>{s.air=1;s.rate*=.75}}]},
- las:{n:'Laser',d:'Dauerstrahl, heizt sich auf. Ignoriert Panzerung.',cost:120,dmg:20,range:140,rate:0,ramp:2,air:1,pierce:1,col:'#ff3bd0',
+ las:{n:'Laser',d:'Dauerstrahl, heizt sich auf. Ignoriert Panzerung.',cost:120,dmg:20,range:190,rate:0,ramp:2,air:1,pierce:1,col:'#ff3bd0',
   br:[{n:'Prisma',d:'Strahl springt auf 2 weitere Ziele',f:s=>s.chain=2},{n:'Lanze',d:'Maximale Hitze ×2,2',f:s=>s.ramp*=2.2}]},
- cry:{n:'Kryo',d:'Pulsiert und verlangsamt alles in Reichweite, auch Flieger.',cost:80,dmg:5,range:105,rate:1.1,slow:.35,air:1,col:'#5ae0ff',
+ cry:{n:'Kryo',d:'Pulsiert und verlangsamt alles in Reichweite, auch Flieger.',cost:80,dmg:5,range:140,rate:1.1,slow:.35,air:1,col:'#5ae0ff',
   br:[{n:'EMP',d:'Betäubt kurz, zerstört Schilde',f:s=>{s.stun=.45;s.emp=1}},{n:'Permafrost',d:'Verlangsamung 60 %, Reichweite +25 %',f:s=>{s.slow=.6;s.range*=1.25}}]},
- bar:{n:'Exo-Kaserne',d:'3 Exo-Soldaten blockieren den Weg und kämpfen im Nahkampf. Fallen sie, rücken neue nach.',cost:90,dmg:9,range:120,rate:.8,hp:110,col:'#9ad0ff',
+ bar:{n:'Exo-Kaserne',d:'Bildet 3 Exo-Soldaten aus. Sie stürmen jedem Gegner im Einsatzradius entgegen und halten ihn auf. Gefallene werden nach 8 s nachproduziert.',cost:90,dmg:9,range:190,rate:.8,hp:110,col:'#9ad0ff',
   br:[{n:'Schwere Exos',d:'Leben +80 %, Schaden +30 %',f:s=>{s.hp*=1.8;s.dmg*=1.3}},{n:'Jetpack-Trupp',d:'Schießen auf 90 Reichweite, auch auf Flieger',f:s=>{s.air=1;s.sr=90;s.dmg*=1.2}}]},
- rai:{n:'Railgun',d:'Durchschlägt alles in einer Linie. Enormer Schaden, langsam.',cost:170,dmg:150,range:300,rate:2.6,pierce:1,col:'#8cf0ff',
+ rai:{n:'Railgun',d:'Durchschlägt alles in einer Linie. Enormer Schaden, langsam.',cost:170,dmg:150,range:370,rate:2.6,pierce:1,col:'#8cf0ff',
   br:[{n:'Overcharge',d:'Schaden +80 %',f:s=>s.dmg*=1.8},{n:'Gauss-Kaskade',d:'Feuerrate +65 %',f:s=>s.rate*=.6}]}
 };
 const HW={
@@ -371,7 +371,7 @@ function buildLevel(i){
  L.slots=[];const nearPath=(x,y)=>{let d=1e9;for(const p of L.paths)for(let j=0;j<p.pts.length;j+=2){const q=p.pts[j];const e=(q[0]-x)**2+(q[1]-y)**2;if(e<d)d=e}return Math.sqrt(d)};L.nearPath=nearPath;
  for(const p of L.paths)for(let d=60;d<p.total-60;d+=40)for(const s of[-1,1]){const[x0,y0,a]=posOn(p,d),off=s*(72+hash(d|0,s+5,S)*20),x=x0-Math.sin(a)*off,y=y0+Math.cos(a)*off;
   if(x<50||x>W-50||y<95||y>H-45)continue;const np=nearPath(x,y);if(np<64||np>105)continue;if(hyp(x-L.base[0],y-L.base[1])<120)continue;
-  if(L.slots.some(o=>hyp(o.x-x,o.y-y)<118))continue;if(L.hz.some(h=>hyp(h.x-x,h.y-y)<h.r+30))continue;if(x>W-250&&y>H-140)continue;if(x<230&&y>H-130)continue;L.slots.push({x,y,h:hB(x,y),tw:null})}
+  if(L.slots.some(o=>hyp(o.x-x,o.y-y)<195))continue;if(L.hz.some(h=>hyp(h.x-x,h.y-y)<h.r+30))continue;if(x>W-250&&y>H-140)continue;if(x<230&&y>H-130)continue;L.slots.push({x,y,h:hB(x,y),tw:null})}
  L.slots.forEach(s=>{let m=-1e9;for(let k=0;k<9;k++){const a=k*.785,r=k?22:0;m=Math.max(m,hB(s.x+Math.cos(a)*r,s.y+Math.sin(a)*r))}s.gh=m*HS});
  const hs=L.slots.map(s=>s.h).sort((a,b)=>a-b),thr=hs[Math.floor(hs.length*.68)]||1;L.slots.forEach(s=>s.hg=s.h>=thr);
  L.spawns=L.paths.map(p=>p.pts.find(q=>q[0]>25)||p.pts[0]);
@@ -473,16 +473,17 @@ function solStats(tw){const s=stats(tw);return{dmg:s.dmg,range:s.sr||24,rate:tw.
 function makeSoldiers(tw){let best=null,bd=1e9;for(const p of L.paths)for(const q of p.pts){const d=hyp(q[0]-tw.x,q[1]-tw.y);if(d<bd){bd=d;best=q}}tw.rally=best;tw.sol=[];
  for(let k=0;k<3;k++){const a=k*2.09,hx=best[0]+Math.cos(a)*14,hy=best[1]+Math.sin(a)*14,o=cloneT('sol');o.scale.setScalar(1.4);entG.add(o);const b={kind:'sol',tw,x:tw.x,y:tw.y,hx,hy,hp:stats(tw).hp,max:stats(tw).hp,cap:1,eng:[],alive:1,cd:0,rt:0,a:0,walk:0,obj:o};tw.sol.push(b);G.bl.push(b)}}
 function release(b){for(const e of b.eng)if(e.blk===b)e.blk=null;b.eng=[]}
-function blockerDie(b){b.alive=0;release(b);b.obj.visible=false;b.rt=b.kind==='hero'?15:10;boom(b.x,b.y,b.kind==='hero'?40:18,'#ff9a40',2);if(b.kind==='hero'){toast('ARES-7 ausgefallen – Neustart in 15 s');G.shake=.6}}
+function blockerDie(b){b.alive=0;release(b);b.obj.visible=false;b.rt=b.kind==='hero'?15:8;boom(b.x,b.y,b.kind==='hero'?40:18,'#ff9a40',2);if(b.kind==='hero'){toast('ARES-7 ausgefallen – Neustart in 15 s');G.shake=.6}}
 function updBlocker(b,dt){
  if(!b.alive){b.rt-=dt;if(b.rt<=0){b.alive=1;b.hp=b.max;const sp=b.kind==='hero'?[L.base[0]-50,L.base[1]]:[b.tw.x,b.tw.y];b.x=sp[0];b.y=sp[1];if(b.kind==='hero'){b.hx=b.x;b.hy=b.y}b.obj.visible=true}return}
- b.eng=b.eng.filter(e=>e.alive&&e.blk===b);const hero=b.kind==='hero',s=hero?heroStats(b):solStats(b.tw),spd=hero?78:62;let tgt=null;
+ b.eng=b.eng.filter(e=>e.alive&&e.blk===b);const hero=b.kind==='hero',s=hero?heroStats(b):solStats(b.tw),spd=hero?78:85;let tgt=null;
  if(b.order){tgt=[b.hx,b.hy];if(hyp(b.hx-b.x,b.hy-b.y)<4)b.order=false}
- else{if(b.eng.length<b.cap){let best=null,bd=hero?80:62;for(const e of G.en){if(!e.alive||e.t.air||e.blk)continue;const d=hyp(e.x-b.hx,e.y-b.hy);if(d<bd){bd=d;best=e}}if(best){best.blk=b;b.eng.push(best)}}
-  const e0=b.eng[0];if(e0){const d=hyp(e0.x-b.x,e0.y-b.y);if(d>(hero?26:18)&&hyp(e0.x-b.hx,e0.y-b.hy)<110)tgt=[e0.x,e0.y]}else if(hyp(b.hx-b.x,b.hy-b.y)>3)tgt=[b.hx,b.hy]}
+ else{const cx=hero?b.hx:b.tw.x,cy=hero?b.hy:b.tw.y,lr=hero?80:stats(b.tw).range;if(b.eng.length<b.cap){let best=null,bd=lr;for(const e of G.en){if(!e.alive||e.t.air||e.blk)continue;const d=hyp(e.x-cx,e.y-cy);if(d<bd){bd=d;best=e}}if(best){best.blk=b;b.eng.push(best)}}
+  let e0=b.eng[0];b.assist=null;if(!e0&&!hero){let bd=lr;for(const e of G.en){if(!e.alive||e.t.air)continue;const d=hyp(e.x-cx,e.y-cy);if(d<bd){bd=d;e0=e}}b.assist=e0}
+  if(e0){const d=hyp(e0.x-b.x,e0.y-b.y);if(d>(hero?26:18)&&hyp(e0.x-cx,e0.y-cy)<lr+30)tgt=[e0.x,e0.y]}else if(hyp(b.hx-b.x,b.hy-b.y)>3)tgt=[b.hx,b.hy]}
  b.moving=0;if(tgt){const dx=tgt[0]-b.x,dy=tgt[1]-b.y,d=hyp(dx,dy),st=spd*dt;if(d>.5){const k=Math.min(1,st/d);b.x+=dx*k;b.y+=dy*k;b.a=Math.atan2(dy,dx);b.walk+=st*.12;b.moving=1}}
  if(!b.eng.length)b.hp=Math.min(b.max,b.hp+(hero?9:7)*dt);
- b.cd-=dt;let tg=b.eng[0]&&hyp(b.eng[0].x-b.x,b.eng[0].y-b.y)<=s.range+14?b.eng[0]:null;
+ b.cd-=dt;const t0=b.eng[0]||b.assist;let tg=t0&&t0.alive&&hyp(t0.x-b.x,t0.y-b.y)<=s.range+14?t0:null;
  if(!tg&&s.range>50){let bd=s.range;for(const e of G.en){if(!e.alive||(e.t.air&&!s.air))continue;const d=hyp(e.x-b.x,e.y-b.y);if(d<bd){bd=d;tg=e}}}
  if(tg){if(!b.moving)b.a=Math.atan2(tg.y-b.y,tg.x-b.x);if(b.cd<=0){b.cd=s.rate;fireB(b,s,tg)}}}
 function fireB(b,s,tg){const hero=b.kind==='hero',mz=[b.x+Math.cos(b.a)*(hero?26:10),b.y+Math.sin(b.a)*(hero?26:10),gy(b.x,b.y)+(hero?3:1.6)],tb=ab(tg.x,tg.y,eh(tg));
