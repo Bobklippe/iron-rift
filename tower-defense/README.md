@@ -54,6 +54,8 @@ Die erfolgreichen Titel nutzen beides: **eine dauerhafte Heimatbasis** (Meta-For
 
 **Gegner:** Cyborg-Drohne, Vael-Jäger (schnell), Ghul-Cyborg, Brecher-Cyborg (Panzerung 6), Psi-Wächter (regenerierender Schild), Schwarmflieger (fliegt, für Raketen unerreichbar), Behemoth (Boss, zerfällt in Drohnen).
 
+**Bauplätze:** 13–15 pro Einsatz an strategischen Punkten. Das Spiel bewertet hunderte Kandidaten danach, wie viel Weg sie abdecken (Kurven, Serpentinen, Kreuzungen), plus Bonus für Anhöhen, und wählt die besten mit Mindestabstand aus.
+
 **Gelände:** Prozedurale 3D-Höhenkarte mit echtem Licht und Schatten, Gesteinsschichten an Klippen, Plateaus und in die Landschaft gefrästen Schluchten. Bauplätze auf der Anhöhe (▲) bringen +20 % Reichweite und +15 % Schaden. Lava (28 Schaden/s) und Säure (Schaden + Panzerung −3) treffen Gegner, die hindurchlaufen.
 
 **Einsätze:**

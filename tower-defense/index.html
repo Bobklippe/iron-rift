@@ -369,9 +369,12 @@ function buildLevel(i){
  albTex.needsUpdate=true;emTex.needsUpdate=true;
  // slots
  L.slots=[];const nearPath=(x,y)=>{let d=1e9;for(const p of L.paths)for(let j=0;j<p.pts.length;j+=2){const q=p.pts[j];const e=(q[0]-x)**2+(q[1]-y)**2;if(e<d)d=e}return Math.sqrt(d)};L.nearPath=nearPath;
- for(const p of L.paths)for(let d=60;d<p.total-60;d+=40)for(const s of[-1,1]){const[x0,y0,a]=posOn(p,d),off=s*(72+hash(d|0,s+5,S)*20),x=x0-Math.sin(a)*off,y=y0+Math.cos(a)*off;
-  if(x<50||x>W-50||y<95||y>H-45)continue;const np=nearPath(x,y);if(np<64||np>105)continue;if(hyp(x-L.base[0],y-L.base[1])<120)continue;
-  if(L.slots.some(o=>hyp(o.x-x,o.y-y)<195))continue;if(L.hz.some(h=>hyp(h.x-x,h.y-y)<h.r+30))continue;if(x>W-250&&y>H-140)continue;if(x<230&&y>H-130)continue;L.slots.push({x,y,h:hB(x,y),tw:null})}
+ // strategic slots: score candidates by path coverage (bends, switchbacks, crossings) and height
+ const samp=[];for(const p of L.paths)for(let j=0;j<p.pts.length;j+=3)samp.push(p.pts[j]);const cand=[];
+ for(let y=100;y<H-45;y+=24)for(let x=55;x<W-55;x+=24){const np=nearPath(x,y);if(np<62||np>112)continue;if(hyp(x-L.base[0],y-L.base[1])<125)continue;if(L.hz.some(h=>hyp(h.x-x,h.y-y)<h.r+30))continue;if(x>W-250&&y>H-140)continue;if(x<230&&y>H-130)continue;
+  let c=0;for(const q of samp){const d=hyp(q[0]-x,q[1]-y);if(d<175)c+=1-d/260}cand.push({x,y,h:hB(x,y),c})}
+ const hmax=Math.max(...cand.map(c=>c.h)),hmin=Math.min(...cand.map(c=>c.h));cand.forEach(c=>c.sc=c.c*(1+.45*(c.h-hmin)/((hmax-hmin)||1)));cand.sort((a,b)=>b.sc-a.sc);
+ const N=11+L.paths.length*2;for(const c of cand){if(L.slots.length>=N)break;if(L.slots.some(o=>hyp(o.x-c.x,o.y-c.y)<150))continue;L.slots.push({x:c.x,y:c.y,h:c.h,tw:null})}
  L.slots.forEach(s=>{let m=-1e9;for(let k=0;k<9;k++){const a=k*.785,r=k?22:0;m=Math.max(m,hB(s.x+Math.cos(a)*r,s.y+Math.sin(a)*r))}s.gh=m*HS});
  const hs=L.slots.map(s=>s.h).sort((a,b)=>a-b),thr=hs[Math.floor(hs.length*.68)]||1;L.slots.forEach(s=>s.hg=s.h>=thr);
  L.spawns=L.paths.map(p=>p.pts.find(q=>q[0]>25)||p.pts[0]);
