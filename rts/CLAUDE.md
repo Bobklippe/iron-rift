@@ -1,0 +1,18 @@
+# RTS „Rostfront“ – Regeln & Technik
+
+Gemeinsame Regeln: `../CLAUDE.md`. Stand und offene Punkte: `STAND.md` (bei Meilensteinen und vor knappem Kontext aktualisieren).
+
+- Spiel-Link (nach jedem eingearbeiteten Stand nennen): https://claude.ai/artifact/V5HmWZCHqfr4g42Uvcpnxq
+  Freunde lädt der Nutzer per E-Mail über das Teilen-Menü ein. Neu veröffentlichen mit gleicher URL, Capability `room` bleibt.
+- Diese Sitzung ändert nie `tower-defense/`.
+
+## Technische Eckpunkte
+- Three.js 0.160 per importmap von cdn.jsdelivr.net. Im Container ist das CDN gesperrt: Tests leiten per Playwright
+  auf lokales npm-three um (Skripte im Scratchpad, z. B. `r.js`, `u1.js`, `bau5.js`, `net2.js`, `bal.js`).
+- Deterministische Simulation (20 Hz, Befehle über `send()`, Seed-RNG `sr()`); Effekte nur über `fx()`/`ev()`.
+- Online: Artefakt-`room`-Capability, nur `presence` (≤ 4 KB), Gastgeber rechnet und sendet Binär-Snapshots.
+  Jede neue Zustandsgröße muss in `encSnap`/`netApply` mit; neue Effekte in `netRecFx`/`netPlay`.
+- Testschnittstelle `window.__rts` (u. a. `simMatch(fa,fb,seed,maxT,la,lb,npc)`).
+- Artefakt neu veröffentlichen mit gleicher URL und Capability `room`.
+- Balance: `tools/balance-sim.js` (Playwright, `node balance-sim.js <N>`), Ziel je Fraktion ~50 %.
+  Bei Statänderungen per Skript prüfen, dass die Änderung wirklich in der Datei gelandet ist.

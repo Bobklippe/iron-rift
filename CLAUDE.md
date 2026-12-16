@@ -1,6 +1,8 @@
 # Iron Rift – Arbeitsregeln für Claude (beide Spiele)
 
-Diese Datei wird in jeder Sitzung geladen. Hier stehen Regeln und Entscheidungen, die nicht verloren gehen dürfen.
+Diese Datei enthält nur das **Gemeinsame** beider Spiele. Spielspezifische Regeln und Technik stehen in
+`rts/CLAUDE.md` bzw. `tower-defense/CLAUDE.md` (werden zusätzlich geladen, wenn dort gearbeitet wird).
+So können sich die Spiele später auch getrennt weiterentwickeln.
 Aktueller Stand und offene Punkte stehen je Spiel in einer eigenen Statusdatei (siehe unten). **Beide regelmäßig pflegen.**
 
 ## Projekt
@@ -27,18 +29,9 @@ Aktueller Stand und offene Punkte stehen je Spiel in einer eigenen Statusdatei (
 - Balance-Ziel: alle Fraktionen gleich stark bei cleverem Spiel; per KI-gegen-KI-Simulation prüfen.
 
 ## Arbeitsweise
-- **Nach jedem eingearbeiteten Stand dem Nutzer den Spiel-Link geben** (er testet am Smartphone, auch mit Freunden):
-  RTS: https://claude.ai/artifact/V5HmWZCHqfr4g42Uvcpnxq (Freunde per E-Mail über das Teilen-Menü einladen).
+- **Nach jedem eingearbeiteten Stand dem Nutzer den Spiel-Link geben** (er testet am Smartphone, auch mit Freunden).
+  Links stehen in der CLAUDE.md des jeweiligen Spiels.
 - Nutzer arbeitet oft nur vom Smartphone: keine Schritte verlangen, die einen PC brauchen.
 - Kontext sichern: Statusdatei bei Meilensteinen, vor großen Umbauten und spätestens bei knappem Kontext aktualisieren
   und committen. Beim Komprimieren Entscheidungen, offene Bugs und offene Punkte behalten.
 - Keine persönlichen Daten des Nutzers in externe Anfragen.
-
-## RTS – technische Eckpunkte
-- Three.js 0.160 per importmap von cdn.jsdelivr.net. Im Container ist das CDN gesperrt: Tests leiten per Playwright
-  auf lokales npm-three um (Skripte im Scratchpad, z. B. `r.js`, `u1.js`, `bau5.js`, `net2.js`, `bal.js`).
-- Deterministische Simulation (20 Hz, Befehle über `send()`, Seed-RNG `sr()`); Effekte nur über `fx()`/`ev()`.
-- Online: Artefakt-`room`-Capability, nur `presence` (≤ 4 KB), Gastgeber rechnet und sendet Binär-Snapshots.
-  Jede neue Zustandsgröße muss in `encSnap`/`netApply` mit; neue Effekte in `netRecFx`/`netPlay`.
-- Testschnittstelle `window.__rts` (u. a. `simMatch(fa,fb,seed,maxT,la,lb,npc)`).
-- Artefakt neu veröffentlichen mit gleicher URL und Capability `room`.
