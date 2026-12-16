@@ -1,0 +1,43 @@
+# Iron Rift – gemeinsames Universum (für Tower Defense UND Echtzeitstrategie)
+
+Diese Datei ist die gemeinsame Quelle für Lore, Fraktionen, Schadensarten und Designregeln.
+Wenn sich hier etwas ändert, wird es in **beiden** Spielen nachgezogen (sofern sinnvoll).
+
+## Setting
+Jahr 2311. Die Erde ist verloren. Die letzten 40 000 Menschen (der **Stahlbund**) fliegen mit der
+Arche *Exodus* in den **Kepler-Schleier**, eine Galaxie voller bewohnter Welten. Schiffs-KI: **KORA**.
+Kommandantin: **Sera Vahn**. Waffenmeisterin: **Okonkwo**.
+Jede Welt hat eine **einheimische Rasse** (NPC), deren Hauptlager erobert werden muss –
+und andere Fraktionen, die denselben Planeten wollen.
+
+## Spielbare Fraktionen (5)
+| Kürzel | Fraktion | Rasse | Anführer | Truppe | Truppen-Schwäche | Eigene Schadensarten | Stärke | Schwäche |
+|---|---|---|---|---|---|---|---|---|
+| st | Stahlbund | Menschen in Exo-Rüstungen und Mechs | Sera Vahn (Mech ARES-7) | Exo-Soldat (Fernkampf) | Toxin | Kinetik, Feuer, Energie, Kryo | vielseitig, +Turmreichweite | kein Toxin |
+| kt | Kh'tar-Schwarm | Insektoide (Gottesanbeter-artig) | Schwarmkönigin Ixa | Schwarmkrieger (schnell, Nahkampf) | Feuer | Toxin, Kinetik, Kryo | große Trupps (5), Aufrüstung 25 % billiger, Königin heilt sich mit jedem Hieb | schwache Einzelkämpfer, kein Feuer/Energie |
+| sk | Skarr-Horde | hässliche Echsen-Humanoide | Kriegshäuptling Grath | Skarr-Schlächter (zäh, Nahkampf) | Kryo | Feuer, Toxin, Kinetik | sehr zähe Truppen und Held | kürzere Turmreichweite, keine Energie/Kryo |
+| ar | Arachnae | Spinnenwesen | Matriarchin Sel'Vyra | Weberin (Fernkampf, verlangsamt) | Feuer | Toxin, Kinetik, Energie, Kryo | alles verlangsamt | weniger Schaden, kein Feuer |
+| lu | Lumen-Chor | Energiewesen aus Blitzen und Licht | Aion, der erste Funke | Funkengeist (schwebend, Fernkampf) | Kryo | Energie, Kryo | höchster Turmschaden (+35 %) | sehr einseitig (Psi-Schilde blocken Energie) |
+
+**Juggernauts** (Belagerungseinheit, schließt sich ab Minute 3 jedem 3. Trupp an, greift bevorzugt Gebäude an):
+Stahlbund *Belagerungs-Mech* · Kh'tar *Brutkoloss* · Skarr *Kriegsechse* · Arachnae *Brutmutter* · Lumen *Sternenkern*.
+
+**Helden** leveln im Gefecht (Erfahrung für Abschüsse, Turmbau, zerstörte Türme, eroberte Posten, ausgelöschte Basen) und haben einen
+Skilltree mit drei Ästen: Angriff · Überleben · Taktik (u. a. Teleport, Kommandeur-Aura). Gefallene Helden respawnen nach 20–60 s
+an einem frei wählbaren Ort: Basis, eigene Außenposten, Zentrum oder die Ruine einer ausgelöschten Basis.
+Gilt sinngemäß für beide Spiele.
+
+## Einheimische (NPC) Rassen
+- **Das Kollektiv** – Cyborgs, gelenkt vom **Synod**. Drohnen (schwach: Feuer), Brecher (schwach: Energie, hart gegen Kinetik).
+- **Die Vael-Brut** – Insektoide Jäger der **Brutmutter Ysh'Kara**. Jäger (schwach: Kryo), Psi-Wächter (schwach: Kinetik, Schild blockt Energie), Schwarmflieger (Luft).
+
+## Schadensarten (Farbcode überall gleich)
+Kinetik **#ffcf4a** (gelb) · Feuer **#ff5a2a** (rot) · Energie **#ff3bd0** (magenta) · Kryo **#5ae0ff** (eisblau) · Toxin **#7aff3a** (grün).
+Schwäche ×1,8 · Resistenz ×0,45. Toxin macht das Ziel kurz verwundbar (+30 % Schaden).
+Jede Einheit trägt einen Ring in der Farbe ihrer Schwäche.
+
+## Plattform & Vertrieb (Leitlinie)
+- Browser-first (HTML5/WebGL): läuft auf PC, Mac, Android, iOS und Quest 3 im Browser. Später als App
+  verpackt (Capacitor/Android, Steam via Electron/Tauri, Quest als PWA/Android-Build).
+- Monetarisierung nur fair: kosmetische Skins, Fraktions-/Kampagnen-Pakete, optionale Werbung gegen
+  Belohnung. **Kein Pay-to-win im PvP.**
