@@ -1,7 +1,9 @@
 # IRON RIFT – Tower-Defense-Prototyp
 
-Spielbarer Mini-Prototyp: 5 Einsätze, 5 Turmtypen mit je 2 Spezialisierungen, 7 Gegnertypen inklusive Boss, Anhöhen-Bonus, Gefahrenzonen und eine dauerhafte Basis mit Meta-Upgrades.
-Alles steckt in einer einzigen `index.html` (Canvas 2D, keine Abhängigkeiten). Die Datei läuft im Browser auf Handy, Tablet, PC und im Quest-Browser.
+Spielbarer 3D-Prototyp. **Menschen** in Exo-Rüstungen und im Kampf-Mech **ARES-7** verteidigen die Schluchten gegen **Cyborgs und Aliens** (die Xeno-Brut).
+Der Prototyp hat 5 Einsätze, 6 Turmtypen mit je 2 Spezialisierungen, einen steuerbaren Helden-Mech, 7 Gegnertypen inklusive Boss, Anhöhen-Bonus, Gefahrenzonen und eine dauerhafte Basis mit Hangar.
+
+**Technik:** eine einzige `index.html` mit **Three.js** (WebGL) über CDN. Schräge 3D-Kamera, echte Höhenkarte, Schatten, Bloom-Leuchteffekte und Partikel. Läuft im Browser auf Handy, Tablet, PC und im Quest-Browser.
 
 **Starten:** `index.html` im Browser öffnen. Gerät quer halten.
 
@@ -24,6 +26,20 @@ Die erfolgreichen Titel nutzen beides: **eine dauerhafte Heimatbasis** (Meta-For
 
 ## 2. Inhalt des Prototyps
 
+**Fraktionen:**
+- *Menschen (Spieler):* Geschütztürme, Exo-Soldaten aus der Kaserne und der Kampfrahmen ARES-7 (eigenes Mech-Design).
+- *Gegner:* Cyborg-Legion (Cyborg-Drohne, Ghul-Cyborg, Brecher-Cyborg; sie bluten rot) und Xeno-Brut (Xeno-Jäger, Psi-Wächter, Schwarmflieger, Behemoth; sie bluten grün).
+
+**Held ARES-7:**
+- Boden antippen: Der Mech läuft dorthin und hält bis zu 3 Gegner auf (Kingdom-Rush-Prinzip).
+- Er sammelt Erfahrung und steigt bis Stufe 12 auf.
+- Fähigkeit **Salve:** 8 Lenkraketen, 18 s Abklingzeit.
+- Fällt er, startet er nach 15 s an der Basis neu.
+- Im **Hangar** wählst du die Bewaffnung:
+  - Strahlgewehr: Fernkampf, trifft Flieger.
+  - Rotationskanone: Dauerfeuer.
+  - Plasmaklinge: Nahkampf mit Flächenschaden; der Mech hält mehr aus und blockiert 5 Gegner.
+
 **Ressourcen:** Schrott (im Einsatz) und Energiekerne (dauerhaft).
 
 **Türme** (je Stufe 1–3, danach Wahl einer von 2 Spezialisierungen):
@@ -33,11 +49,12 @@ Die erfolgreichen Titel nutzen beides: **eine dauerhafte Heimatbasis** (Meta-For
 | Raketen | Flächenschaden am Boden | Napalm (brennender Boden) | Flak-Salven (trifft Luft) |
 | Laser | Dauerstrahl, heizt sich auf, ignoriert Panzerung | Prisma (springt auf 3 Ziele) | Lanze (doppelte Hitze) |
 | Kryo | Verlangsamt alles im Umkreis | EMP (betäubt, zerstört Schilde) | Permafrost |
+| Exo-Kaserne | 3 Soldaten blockieren den Weg | Schwere Exos | Jetpack-Trupp (Fernkampf, trifft Flieger) |
 | Railgun *(Forschung)* | Durchschlägt alles in einer Linie | Overcharge | Gauss-Kaskade |
 
-**Gegner:** Schrotter, Jagdhund (schnell), Ghul-Cyborg (blutet), Brecher (Panzerung 6), Schildträger (regenerierender Schild), Raptor-Drohne (fliegt, für Raketen unerreichbar), Juggernaut (Boss, zerfällt in Schrotter).
+**Gegner:** Cyborg-Drohne, Xeno-Jäger (schnell), Ghul-Cyborg, Brecher-Cyborg (Panzerung 6), Psi-Wächter (regenerierender Schild), Schwarmflieger (fliegt, für Raketen unerreichbar), Behemoth (Boss, zerfällt in Drohnen).
 
-**Gelände:** Prozedurale Höhenkarte mit Hillshading, Gesteinsschichten an Klippen, Plateaus und in die Landschaft gefrästen Schluchten. Bauplätze auf der Anhöhe (▲) bringen +20 % Reichweite und +15 % Schaden. Lava (28 Schaden/s) und Säure (Schaden + Panzerung −3) treffen Gegner, die hindurchlaufen.
+**Gelände:** Prozedurale 3D-Höhenkarte mit echtem Licht und Schatten, Gesteinsschichten an Klippen, Plateaus und in die Landschaft gefrästen Schluchten. Bauplätze auf der Anhöhe (▲) bringen +20 % Reichweite und +15 % Schaden. Lava (28 Schaden/s) und Säure (Schaden + Panzerung −3) treffen Gegner, die hindurchlaufen.
 
 **Einsätze:**
 1. Rostschlucht – Tutorial, 8 Wellen
@@ -46,9 +63,13 @@ Die erfolgreichen Titel nutzen beides: **eine dauerhafte Heimatbasis** (Meta-For
 4. Ruinen von Ashgrad – Drohnen-Luftangriffe
 5. Kryo-Abgrund – 2 getrennte Pässe, Juggernaut-Boss
 
-**Balance-Test:** Ein Bot hat alle Einsätze automatisch durchgespielt. Ein gemischter Aufbau gewinnt alle 5, ab Einsatz 4 aber nicht mehr fehlerfrei. Wer nur Gatlings baut, verliert ab Einsatz 3.
+**Balance-Test:** Ein Bot hat alle Einsätze mit dem Held vor der Basis und ohne Bastion-Upgrades durchgespielt. Ein optimal verteilter, gemischter Aufbau gewinnt alle 5. Wer nur Gatlings baut, verliert ab Einsatz 3.
 
-**Steuerung:** Bauplatz antippen → Turm wählen → nochmal tippen zum Bauen. Turm antippen → aufrüsten, spezialisieren, verkaufen. Leertaste = nächste Welle (früh rufen gibt Bonus-Schrott), O = Orbitalschlag, 1×/2×/3× Tempo.
+**Steuerung:**
+- Bauplatz antippen → Turm wählen → nochmal tippen zum Bauen. Turm antippen → aufrüsten, spezialisieren, verkaufen.
+- Boden antippen: ARES-7 bewegen.
+- Kamera: zwei Finger zum Zoomen und Verschieben, ein Finger zum Verschieben, wenn hineingezoomt. Am PC: Mausrad, rechte Maustaste ziehen.
+- Tastatur: Leertaste = nächste Welle (früh rufen gibt Bonus-Schrott), Q = Salve, O = Orbitalschlag. 1×/2×/3× Tempo.
 
 ## 3. Empfehlung für das echte Spiel
 
@@ -68,8 +89,8 @@ Die erfolgreichen Titel nutzen beides: **eine dauerhafte Heimatbasis** (Meta-For
 
 ## 5. Nächste Schritte (Vorschlag)
 
-1. Mit dir abstimmen: Look in 3D oder in 2D? Welche Fraktion bist du (Menschen/Cyborgs gegen Maschinenschwarm)?
-2. Helden-Einheit (steuerbar, mit Ausrüstung). Das ist auch die Brücke zur RTS-Variante.
+1. ~~3D mit schräger Kamera~~ ✓, ~~Fraktionen~~ ✓, ~~Held mit Ausrüstung~~ ✓
+2. Echte 3D-Modelle und Animationen (z. B. Blender) statt Grundformen, Sound und Musik.
 3. Forschungsbaum in der Bastion, dazu Gebäude, die man sichtbar ausbaut.
 4. Godot-Projekt aufsetzen und den Prototyp übertragen.
 5. Koop für 2 Spieler im lokalen Netz, danach online.
