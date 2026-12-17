@@ -34,6 +34,14 @@ Die Fraktionen folgen der gemeinsamen Lore in [`../lore/UNIVERSUM.md`](../lore/U
 - Es greift ab Minute 5 regelmäßig an.
 - Der zentrale Punkt lässt sich erst erobern, wenn das Lager zerstört ist. Wer es zerstört, bekommt +300 Schrott und +120 Xenit (das ganze Team).
 
+### Juggernauts
+
+Juggernauts sind die schwere Belagerungseinheit jeder Fraktion: Belagerungs-Mech, Brutkoloss, Kriegsechse, Brutmutter und Sternenkern. Die Regel folgt der gemeinsamen Lore.
+- **Ab Minute 3** zählt jede produzierte Einheit (außer Held und schwerer Einheit) ihren Schrottwert. Bei **1000 Schrott**, also etwa 3 Trupps, schließt sich **gratis ein Juggernaut** an. Er braucht keine Tech-Stufe.
+- Es kann immer nur **ein** Gratis-Juggernaut gleichzeitig leben. Erst wenn er fällt, zählt der Fortschritt wieder.
+- Juggernauts (auch selbst gebaute schwere Einheiten) **greifen bevorzugt Gebäude an** und machen **+25 % Gebäudeschaden**.
+- Erkennbar am **goldenen Ring**. Ein Hinweis erscheint, wenn ein eigener oder feindlicher Juggernaut dazukommt. Der Fortschritt steht im HQ-Fenster.
+
 ### Schadensarten (gemeinsamer Farbcode)
 
 | Art | Farbe | Wirkung |
@@ -131,13 +139,11 @@ Der **Stern-Button mit Plus** (Taste **T**) öffnet den Skilltree. Eine goldene 
 
 Mit `tools/balance-sim.js` spielt die KI alle 20 geordneten Paarungen der fünf Fraktionen gegeneinander (beide Startpositionen), mit zufälliger Helden-Ausrüstung und einem NPC-Zentrallager. Die KI nutzt nur normale Befehle wie ein Spieler, baut also auch Türme und Extraktoren und forscht Verbesserungen. Partien ohne zerstörtes HQ werden nach 40 Minuten nach Punkten gewertet.
 
-Stand mit Helden-Skilltree (160 Partien, je Fraktion 32):
+Stand mit Helden-Skilltree und Juggernauts (160 Partien, je Fraktion 32):
 
 | Stahlbund | Kh'tar | Skarr | Arachnae | Lumen |
 |---|---|---|---|---|
-| 44 % | 63 % | 47 % | 47 % | 50 % |
-
-Die Kh'tar liegen am oberen Rand; ihr Held profitiert stark vom Lebensraub-Ast. Nach Spieltests wird nachjustiert.
+| 41 % | 50 % | 59 % | 44 % | 56 % |
 
 Bei 32 Partien liegt die zufällige Schwankung bei etwa ±9 Prozentpunkten. Vor der Abstimmung lagen die Arachnae bei 25 % und Stahlbund und Lumen bei rund 65 %.
 

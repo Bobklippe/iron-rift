@@ -12,12 +12,12 @@ _Zuletzt aktualisiert: 2026-12-17_
 - Gore: Gibs, Leichen, Blut/Säure/Licht je Fraktion.
 - Helden-Skilltree (3 Äste × 3, Stufe 1–7), Erfahrung im Gefecht, wählbarer Rückkehrort, Teleport; KI lernt selbst.
 - Eigene Architektur für alle 5 Fraktionen: Lumen (luBld, Kristalle/Lichtringe), Kh'tar (ktBld, Waben/Bienenstock), Arachnae (arBld, Spinnenbeine/Seide/Kokons), Skarr (skBld, Zelte/Knochen/Feuer).
+- Juggernaut-Regel: ab Minute 3 je 1000 Schrott Einheitenwert ein Gratis-Juggernaut (max. 1 lebend), schwere Einheiten bevorzugen Gebäude, +25 % Gebäudeschaden.
 - Vollbild: Button oben rechts + im Menü, mit webkit-Präfix und Hinweis, wenn blockiert.
 
 ## Offene Punkte / Ideen
-- Balance mit Skilltree (KI-Sim, 160 Partien): Stahlbund 44 %, Kh'tar 63 % (etwas zu stark, Held-Lebensraub stapelt), Skarr 47 %, Arachnae 47 %, Lumen 50 %. Nach Spieltests nachjustieren.
+- Balance mit Skilltree + Juggernauts (KI-Sim, 160 Partien): Stahlbund 41 %, Kh'tar 50 %, Skarr 59 %, Arachnae 44 %, Lumen 56 % – alles im Rauschen (±9). Nach Spieltests nachjustieren.
 - Relikte-Shop ist da (7 Lackierungen, localStorage `rf-relikte`/`rf-shop`, CFG.paint je Fraktion, Paint reist in `load.p` mit). Ideen: Banner, Helden-Skins, Siegesanimationen.
-- Juggernaut-Regel aus der Lore (ab Minute 3 jedem 3. Trupp) im RTS noch nicht umgesetzt.
 - Tech 3 / Titanen (Idee).
 
 ## Bekannte Bugs
