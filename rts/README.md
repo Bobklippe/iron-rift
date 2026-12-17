@@ -258,6 +258,11 @@ Im Menü unter **Rangliste** (nur im Claude-Artefakt, nicht auf der GitHub-Vollb
 - Angezeigt werden die Top 25 mit Siegen und Niederlagen sowie der meistgespielten Fraktion.
 - Da es keinen eigenen Server gibt, ist die Rangliste ein Freundschaftsvergleich und nicht fälschungssicher.
 
+## Schwierigkeit & Spieltempo
+
+- **Schwierigkeit** (Menü): Leicht 60 %, Normal 100 %, Schwer 135 %, Brutal 175 % Einkommen der KI-Gegner. Ein KI-Verbündeter im 2-gegen-2 bleibt normal.
+- **Spieltempo:** Der Tempo-Button oben rechts schaltet im Einzelspiel zwischen 0,5×, 1×, 1,5× und 2× um, im Zuschauermodus bis 4×. Online ist er ausgeblendet.
+
 ## Verhalten der Einheiten
 
 Mit dem **Schild-Button (G)** wechselt die Auswahl ihr Verhalten. Der Buchstabe am Button zeigt den Modus (A/D/P):
