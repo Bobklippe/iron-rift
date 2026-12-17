@@ -53,7 +53,7 @@ _Zuletzt aktualisiert: 2026-12-17_
 ## Großes Paket (Nutzerauftrag 2026-12-17): ALLE Vorschläge, Reihenfolge von Claude
 0. ✅ „Wachsam“ → „Defensiv“ umbenennen und Standard für Spieler-Einheiten (KI bleibt aggressiv; Angriffsbewegung/Patrouille greifen immer an).
 1. ✅ Schwierigkeitsgrade (leicht/normal/schwer/brutal) + Spielgeschwindigkeit im Einzelspiel.
-2. Wegpunkt-Ketten (Shift/Doppel-Befehl) + Sammelpunkt per Minikarte.
+2. ✅ Wegpunkt-Ketten (Shift/Doppel-Befehl) + Sammelpunkt per Minikarte.
 3. Endstatistik mit Verlaufsgrafik (Armee, Ressourcen) + Schlüsselmomente.
 4. Spezialgebäude je Fraktion (Radar, Tunnelnetz, Kriegstrommel, Netzfeld, Teleporter).
 5. Kartenereignisse (Meteoritenregen mit Xenit, Wildtier-Herden, Nachschubkapsel).

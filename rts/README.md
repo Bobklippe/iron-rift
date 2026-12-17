@@ -291,6 +291,8 @@ Beim **Bauen** ist das Baumenü eine kompakte Leiste. Nach der Wahl eines Gebäu
 | Fabrik / ganze Armee / Abbrechen | Buttons | F / Q / Esc |
 | Produktion abbrechen | Einheiten-Button gedrückt halten | Rechtsklick auf Einheiten-Button |
 | Verhalten der Auswahl (aggressiv → defensiv → passiv) | Schild-Button | G |
+| Wegpunkt-Kette | Wegpunkt-Button, dann Ziele nacheinander antippen; nochmal Button = fertig | Shift + Klick auf Boden (auch Shift + Rechtsklick auf Minikarte) |
+| Sammelpunkt der Fabrik | Fabrik wählen → „Sammelpunkt“ → Boden oder Minikarte antippen | Rechtsklick auf Boden oder Minikarte, während die Fabrik ausgewählt ist |
 | Menü & Pause | ☰-Button | Leertaste |
 
 Im Modus **„KI gegen KI zuschauen“** gibt es einen Tempo-Button (1×/2×/4×).
