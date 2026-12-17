@@ -59,10 +59,18 @@ _Zuletzt aktualisiert: 2026-12-17_
 Gebäude-Details: Ebene `DSTY`/`addDetail`/`animDet` (Raycast-Platzierung der Fenster/Tore, Cache `DETC`); Tor-fx 'gate' (Netz 'G').
 Danach: 9) Koop-Kampagne, dann Balance.
 
+## NEU – hat Vorrang (Nutzerwunsch 2026-12-17): brutalere Einheiten-Designs
+- Je Fraktion 5 grundverschiedene, brutale/furchteinflößende/böse Konzepte, je als Gruppenbild: Held + Infanterie + schwere Einheit + Artillerie.
+  Nutzer wählt je Fraktion eins → dann ALLE Einheiten dieses Konzepts ausbauen und Gruppenbild aller Einheiten mit Held zeigen.
+- Nacheinander: Stahlbund → Kh'tar → Skarr → Arachnae → Lumen (Feedback fließt in nächste Runde).
+- Lumen: engelartig bleibt Pflicht, aber dunkle/bedrohliche Engel (gefallene Engel, Seraphim mit Augen/Feuerflügeln, Racheengel …).
+- Technik: Konzepte über `window.__defHook(f,role,lo)` aus Scratchpad-Skripten einspeisen (kein Ballast in index.html), je Konzept frische Seite (Geometrie-Cache).
+- Danach weiter mit I (Gebäude Runde 2), Koop-Kampagne, Balance.
+
 ## In Arbeit (2026-12-17, Nutzerwunsch): Reihenfolge
 ✅ F. Im Spiel: Knopf „Menü“ → „Beenden“, zweimal nachfragen.
 ✅ G. Speicherstände: in den Optionen anlegen, dort und im Hauptmenü laden (lokal; Technik: Startwerte+Befehle, Laden = schnelles Nachrechnen).
-H. Lumen komplett neu: engelartige Licht-/Energiewesen (Flügel, Heiligenschein, Gewänder), keine Kristallklötze.
+H. (Zwischenstand gepusht: helle Engel) Lumen komplett neu: engelartige Licht-/Energiewesen (Flügel, Heiligenschein, Gewänder), keine Kristallklötze.
 I. Gebäude Runde 2: imposanter (höher, Türme, Anbauten) für alle Fraktionen; Lumen als Lichttempel.
 Danach Koop-Kampagne, dann Balance.
 
