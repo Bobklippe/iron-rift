@@ -15,6 +15,12 @@ _Zuletzt aktualisiert: 2026-12-17_
 - Juggernaut-Regel: ab Minute 3 je 1000 Schrott Einheitenwert ein Gratis-Juggernaut (max. 1 lebend), schwere Einheiten bevorzugen Gebäude, +25 % Gebäudeschaden.
 - Vollbild: Button oben rechts + im Menü, mit webkit-Präfix und Hinweis, wenn blockiert.
 
+## Nächste Schritte (vom Nutzer festgelegt, 2026-12-17)
+1. **Grafik überarbeiten** (Wunsch für beide Spiele): Einheiten filigraner (Lathe/Capsule/abgeschrägte Platten, Gelenke, Leuchtstreifen),
+   Türme/Gebäude detaillierter und unterschiedlicher. Fraktionsweise: Stahlbund → Kh'tar → Skarr → Arachnae → Lumen → NPC. Nach jeder Fraktion Link geben.
+2. **Kampagne** (Missionen).
+3. **Tech 3 / Titanen**.
+
 ## Offene Punkte / Ideen
 - Balance mit Skilltree + Juggernauts (KI-Sim, 160 Partien): Stahlbund 41 %, Kh'tar 50 %, Skarr 59 %, Arachnae 44 %, Lumen 56 % – alles im Rauschen (±9). Nach Spieltests nachjustieren.
 - Relikte-Shop ist da (7 Lackierungen, localStorage `rf-relikte`/`rf-shop`, CFG.paint je Fraktion, Paint reist in `load.p` mit). Ideen: Banner, Helden-Skins, Siegesanimationen.
