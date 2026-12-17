@@ -4,6 +4,7 @@ Gemeinsame Regeln: `../CLAUDE.md`. Stand und offene Punkte: `STAND.md` (bei Meil
 
 - Spiel-Link (nach jedem eingearbeiteten Stand nennen): https://claude.ai/artifact/V5HmWZCHqfr4g42Uvcpnxq
   Freunde lädt der Nutzer per E-Mail über das Teilen-Menü ein. Neu veröffentlichen mit gleicher URL, Capability `room` bleibt.
+- Vollbild-Version (GitHub Pages, ohne Online-Mehrspieler): https://bobklippe.github.io/iron-rift/rts/ – baut `web/build.sh` bei jedem Push auf main; braucht das RTS weitere lokale Dateien, dort mitkopieren.
 - Diese Sitzung ändert nie `tower-defense/`.
 
 ## Technische Eckpunkte
