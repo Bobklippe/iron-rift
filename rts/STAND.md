@@ -44,6 +44,11 @@ _Zuletzt aktualisiert: 2026-12-17_
 - Danach: Online-Rangliste.
 - Erledigt heute: Doppeltipp = gleiche Einheiten im Haufen, Dreifachtipp = alle dieses Typs auf dem Bildschirm.
 
+## In Arbeit (2026-12-17 spät)
+- Einheiten-Modi aggressiv/wachsam/passiv (wachsam = wehrt sich auch, wenn Nachbarn angegriffen werden, verfolgt nicht weit, kehrt zurück).
+- Baumenü: kompakte Leiste + klappt beim Platzieren weg (schmale Leiste oben, Kamera zoomt leicht raus).
+- Danach: neue Ideen sammeln (Nutzerwunsch).
+
 ## Offene Punkte / Ideen
 - Balance mit Skilltree + Juggernauts (KI-Sim, 160 Partien): Stahlbund 41 %, Kh'tar 50 %, Skarr 59 %, Arachnae 44 %, Lumen 56 % – alles im Rauschen (±9). Nach Spieltests nachjustieren.
 - Relikte-Shop ist da (7 Lackierungen, localStorage `rf-relikte`/`rf-shop`, CFG.paint je Fraktion, Paint reist in `load.p` mit). Ideen: Banner, Helden-Skins, Siegesanimationen.
