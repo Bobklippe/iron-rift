@@ -51,10 +51,10 @@ _Zuletzt aktualisiert: 2026-12-17_
 - Danach: neue Ideen sammeln (Nutzerwunsch).
 
 ## In Arbeit (2026-12-17, Nutzerwunsch, VOR Koop-Kampagne)
-A. Folgeaktionen (Sammelpunkt, Fähigkeit, Wegpunkt usw.): Menüs klappen weg wie beim Bauen.
-B. Baureichweite statt fetter gelber Kreise dezent darstellen.
-C. Bauen per Touch: 3D-Schatten setzen, verschieben, „✓ Bau starten“. Maus: Klick baut sofort (Nutzerentscheid).
-D. Abreißen eigener Gebäude: Rückerstattung 75 % × Lebensbalken (Nutzerentscheid); unfertige Bauten 100 %.
+✅ A. Folgeaktionen (Sammelpunkt, Fähigkeit, Wegpunkt usw.): Menüs klappen weg wie beim Bauen.
+✅ B. Baureichweite statt fetter gelber Kreise dezent darstellen.
+✅ C. Bauen per Touch: 3D-Schatten setzen, verschieben, „✓ Bau starten“. Maus: Klick baut sofort (Nutzerentscheid).
+✅ D. Abreißen eigener Gebäude: Rückerstattung 75 % × Lebensbalken (Nutzerentscheid); unfertige Bauten 100 %.
 E. Gebäude detailreicher, je Fraktion verschieden, Licht, Fenster, Tore; Tor-Animation bei Einheitenausstoß.
 Danach: 9) Koop-Kampagne, dann Balance.
 

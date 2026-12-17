@@ -53,6 +53,15 @@ Titanen haben etwa 3,2-mal so viel Lebenskraft und 2,3-mal so viel Schaden wie d
 - Alle 8 Minuten wird es Nacht: Sichtweite der Einheiten −25 %, die Karte wird dunkel.
 - Etwa alle 6 Minuten zieht ein Sandsturm auf (60–95 s): Sichtweite −40 %, orangener Dunst. Gebäude sehen unverändert.
 
+## Bauen & Abreißen
+
+- Gebäude wählen → am Handy erscheint ein durchsichtiger 3D-Schatten des Gebäudes (grün = passt, rot = nicht möglich).
+  Woanders tippen verschiebt ihn, **✓ Bau starten** baut. Mit Maus folgt der Schatten dem Zeiger, Klick baut sofort (Shift: mehrere).
+- Die erlaubte Bauzone zeigt eine dünne, gestrichelte Leuchtlinie am Rand.
+- Eigene Gebäude (außer HQ) lassen sich **abreißen**: 75 % der Kosten × verbleibende Lebenspunkte zurück; unfertige Bauten
+  bringen die vollen Kosten zurück. Zur Sicherheit zweimal tippen.
+- Bei allen Zielaktionen (Bauplatz, Sammelpunkt, Fähigkeit, Wegpunkte, Angriffsbewegung) klappt das Menü weg.
+
 ## Replays
 
 Jede Partie (Gefecht, Kampagne, Online als Gastgeber) wird aufgezeichnet: nur Startwerte und eure Befehle, die Simulation
