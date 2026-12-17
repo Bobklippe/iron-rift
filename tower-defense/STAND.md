@@ -17,3 +17,12 @@
 - Heldenwaffen mit Munitionsarten, sichtbare Schrott-Drops, mehr Gore.
 - Galaxie-Karte für die Kampagne (Mario-artig, Abzweigungen, Bosse, Geheimnisse), Fraktions-Kampagnen.
 - Quellen liegen in `src/`.
+
+## Update: Twin-Stick, freies Bauen, Xenit & Relikte (Kampagne)
+- Feste Bauplätze entfernt: Gedrückt halten (Touch) bzw. Rechtsklick öffnet ein Befehlsmenü (Turm hier bauen, ARES-7 hierhin, Orbitalschlag, Außenposten, Bohrturm, nächste Welle). Ungültige Orte zeigen den Grund.
+- Schimmernder, animierter Energie-Ring um Basis und aktive Außenposten = Baubereich.
+- Twin-Stick für ARES-7: Daumen unten links laufen / unten rechts zielen+feuern, WASD + linke Maustaste, Gamepad (Quest-Controller). Roter Ziellaser. Ohne Eingabe Auto-Angriff wie bisher.
+- Vollbild-Knopf (⛶) in Kampagne und Arena.
+- Xenit-Adern (bis 4 pro Einsatz, meist im Bereich der Außenposten). Bohrturm 80 Schrott, +1 ✦ alle 4 s während Wellen, wird von Gegnern in 150 Reichweite beschossen, ARES-7 repariert. Spezialisierungen (ab Stufe 3) kosten 6 ✦.
+- Relikte ⟡: 1 pro Sieg + 1 pro überlebendem Bohrturm + 1 für 3 Sterne. Ausgabe nur für Lackierungen von ARES-7 (Relikt-Kammer in der Bastion).
+- Offen: Xenit/Relikte noch nicht in der Arena; Twin-Stick in der Arena gab es schon.

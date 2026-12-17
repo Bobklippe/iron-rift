@@ -45,6 +45,7 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 .up{background:#16120f;border:1px solid #3a3028;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .up.sel{border-color:var(--cy);background:#0f1c22}
 .up p{margin:0;color:#b9a998;font-size:14px}.dots{color:var(--acc);letter-spacing:3px}
+#ctx{position:fixed;z-index:9;display:none;flex-direction:column;gap:4px;background:var(--pan);border:1px solid var(--cy);border-radius:10px;padding:8px;max-width:min(380px,92vw);box-shadow:0 8px 30px #000}#ctx button{text-align:left;min-height:40px;font-size:14px;padding:6px 12px}
 #pop{position:fixed;z-index:8;display:none;background:var(--pan);border:1px solid #5a4a3a;border-radius:10px;padding:10px;width:min(360px,92vw);box-shadow:0 8px 30px #000}
 #pop .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}
 .tb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;font-size:12px}
@@ -78,10 +79,11 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 <canvas id="cv"></canvas>
 <canvas id="ov"></canvas>
 <div id="top" class="hud" style="display:none">
-  <div class="chip"><span class="scr">⛭ <b id="hS">0</b></span><span class="liv">♥ <b id="hL">0</b></span><span class="wav">Welle <b id="hW">0</b></span></div>
-  <div class="row"><button id="bSpd">1×</button><button id="bPau">❚❚</button><button id="bSnd">♪</button><button id="bHelp" aria-label="Archiv">?</button><button id="bMen">Menü</button></div>
+  <div class="chip"><span class="scr">⛭ <b id="hS">0</b></span><span class="xen" style="color:#3fffc8">✦ <b id="hX">0</b></span><span class="liv">♥ <b id="hL">0</b></span><span class="wav">Welle <b id="hW">0</b></span></div>
+  <div class="row"><button id="bSpd">1×</button><button id="bPau">❚❚</button><button id="bSnd">♪</button><button id="bFs" aria-label="Vollbild">⛶</button><button id="bHelp" aria-label="Archiv">?</button><button id="bMen">Menü</button></div>
 </div>
 <div id="heroP" class="hud" style="display:none"><div class="chip hero"><div><b>ARES-7</b> <span id="hLv" style="color:var(--cy)">Stufe 1</span><div class="bar"><i id="hHp"></i></div></div><button id="abil" class="rnd">SALVE<i id="abT"></i></button></div></div>
+<div id="ctx"></div>
 <div id="bot" class="hud" style="display:none"><button id="next">Welle starten ▸</button><button id="orb" class="rnd">ORBITAL<i id="orbT"></i></button></div>
 <div id="pop"></div>
 <canvas id="mini" style="display:none"></canvas>
@@ -110,6 +112,9 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
   <div id="ups"></div>
   <h3>Hangar – Bewaffnung ARES-7</h3>
   <div id="hang"></div>
+  <h3>Relikt-Kammer – Lackierungen (rein kosmetisch)</h3>
+  <div class="cores" style="color:#e8c070">⟡ <span id="bR">0</span> Relikte</div>
+  <div id="skins"></div>
   <button id="bBack">Zurück</button>
 </div></div>
 
@@ -449,10 +454,11 @@ function buildLevel(i){
  const take=(c,cap)=>{const z=zone(c);if(z<0||zc[z]>=cap||L.slots.some(o=>hyp(o.x-c.x,o.y-c.y)<(z?140:112)))return false;zc[z]++;L.slots.push({x:c.x,y:c.y,h:c.h,tw:null});return true};
  const bc=cand.filter(c=>zone(c)===0);for(const c of bc)take(c,8);for(const c of cand)take(c,5);for(const c of cand)take(c,7);
  L.slots.forEach(s=>{let m=-1e9;for(let k=0;k<9;k++){const a=k*.785,r=k?22:0;m=Math.max(m,hB(s.x+Math.cos(a)*r,s.y+Math.sin(a)*r))}s.gh=m*HS});
- const hs=L.slots.map(s=>s.h).sort((a,b)=>a-b),thr=hs[Math.floor(hs.length*.68)]||1;L.slots.forEach(s=>s.hg=s.h>=thr);
+ L.veins=[];for(let z=0;z<L.sup.length&&L.veins.length<4;z++){const c=cand.filter(c=>zone(c)===z&&(z>0||hyp(c.x-L.base[0],c.y-L.base[1])>SRB-140)&&!L.ops.some(o=>hyp(o.x-c.x,o.y-c.y)<100)&&!L.veins.some(v=>hyp(v.x-c.x,v.y-c.y)<300)).sort((a,b)=>a.c-b.c)[0];if(c)L.veins.push({x:c.x,y:c.y,h:c.h})}
+ const hs=L.slots.map(s=>s.h).sort((a,b)=>a-b),thr=hs[Math.floor(hs.length*.68)]||1;L.slots.forEach(s=>s.hg=s.h>=thr);L.hgThr=thr;L.slots=[];
  L.spawns=[];L.pr=L.paths.map(p=>{const q=p.pts.find(q=>q[0]>25&&q[0]<W-25&&q[1]>25&&q[1]<H-25)||p.pts[0];let k=L.spawns.findIndex(s=>hyp(s[0]-q[0],s[1]-q[1])<60);if(k<0){L.spawns.push([q[0],q[1],p.air]);k=L.spawns.length-1}return k});
  L.rev=[{x:L.base[0],y:L.base[1],r:620}];
- build3D(D,pal,S,nearPath)}
+ L.np=nearPath;build3D(D,pal,S,nearPath)}
 function mergeStatic(grp,par){grp.updateMatrixWorld(true);const by=new Map();
  grp.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);if(!g.attributes.uv||!g.attributes.normal)return;if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(g)});
  for(const[mat,gs]of by){const mg=mergeGeometries(gs);gs.forEach(g=>g.dispose());if(!mg)continue;const m=new THREE.Mesh(mg,mat);m.castShadow=m.receiveShadow=true;par.add(m)}}
@@ -515,14 +521,37 @@ function build3D(D,pal,S,nearPath){
 /* ---------- game state ---------- */
 const entG=new THREE.Group();scene.add(entG);
 const rocketPool=[];function rocketMesh(){let m=rocketPool.pop();if(!m){m=new THREE.Group();P(Cy(.13,.13,.9,6),MT.white,0,0,0,m).rotation.z=Math.PI/2;P(Sp(.18,6,4),MT.eOr,-.5,0,0,m)}entG.add(m);return m}
-function mkHero(n){const hw=HW[save.hw]||HW.rifle;const h={kind:'hero',pid:n,x:L.base[0]-90+n*40,y:L.base[1]-20,hp:1,max:1,cap:hw.cap||3,eng:[],alive:1,cd:0,rt:0,a:Math.PI,walk:0,lvl:1+up('mech'),xp:0,obj:makeMech()};
+const SKINS={std:{n:'Stahlbund-Standard',c:0,a:0xaeb4bc,b:0x2a58a8,r:0xa82a2a},fox:{n:'Wüstenfuchs',c:3,a:0xc8a874,b:0x6a5030,r:0x3a3020},night:{n:'Nachtschatten',c:6,a:0x2c2f36,b:0x15171c,r:0x8a1010},blood:{n:'Blutgarde',c:8,a:0x6a1414,b:0x2a0a0a,r:0xd0b060},xen:{n:'Xenit-Glut',c:12,a:0x20302c,b:0x0e4a3c,r:0x3fffc8,e:1}};
+function skinMech(o){const sk=SKINS[save.skin]||SKINS.std;if(sk===SKINS.std)return o;const m={[MT.white.uuid]:std(sk.a,.4,.45),[MT.blue.uuid]:std(sk.b,.45,.4),[MT.red.uuid]:sk.e?emi(sk.r,2.5):std(sk.r,.3,.5)};o.traverse(c=>{if(c.isMesh&&m[c.material.uuid])c.material=m[c.material.uuid]});return o}
+function mkHero(n){const hw=HW[save.hw]||HW.rifle;const h={kind:'hero',pid:n,x:L.base[0]-90+n*40,y:L.base[1]-20,hp:1,max:1,cap:hw.cap||3,eng:[],alive:1,cd:0,rt:0,a:Math.PI,walk:0,lvl:1+up('mech'),xp:0,obj:skinMech(makeMech())};
  h.hx=h.x;h.hy=h.y;h.max=h.hp=heroStats(h).max;entG.add(h.obj);G.bl.push(h);G.heroes.push(h);return h}
 function newGame(i){buildLevel(i);while(entG.children.length)entG.remove(entG.children[0]);
- G={scrap:(L.start||220)+up('press')*40,lives:20+up('armor')*5,maxL:20+up('armor')*5,wave:0,ev:[],evT:0,en:[],tw:[],pr:[],fx:[],tx:[],fire:[],strikes:[],bl:[],heroes:[],t:0,spd:1,pause:false,timer:-1,orbCd:0,orbMode:false,shake:0,over:false,sel:null,abCd:0,pend:null,eid:0,badges:[]};
+ G={scrap:(L.start||220)+up('press')*40,lives:20+up('armor')*5,maxL:20+up('armor')*5,wave:0,ev:[],evT:0,en:[],tw:[],pr:[],fx:[],tx:[],fire:[],strikes:[],bl:[],heroes:[],t:0,spd:1,pause:false,timer:-1,orbCd:0,orbMode:false,shake:0,over:false,sel:null,abCd:0,pend:null,eid:0,badges:[],xen:0,drills:[],dPend:null,ctl:{mx:0,my:0,ax:0,ay:0,fire:false,aim:false}};
+ for(const v of L.veins){v.dr=null;v.seen=0;v.obj=mkVein();V3(v.x,v.y,0,v.obj.position);entG.add(v.obj)}
  G.hero=mkHero(0);
  hideAll();for(const id of['top','bot','heroP','mini'])$(id).style.display='';cam.z=1;cam.ox=cam.oz=0;cam.tx=WX(G.hero.x);cam.tz=WZ(G.hero.y);updHud();
  toast(L.n+' – Türme nahe der Basis lichten den Nebel. Lichtsäulen sind Außenposten: hinlaufen und errichten!',5000);setTimeout(()=>G&&tip('intro','vahn','stahlbund','hero','fog','build','outpost'),600)}
 function parseWave(str){const ev=[],tp={};str.split(' ').forEach(g=>{const m=g.match(/^([a-z]{2})(\d+)(?::(\d))?$/);const code=m[1],n=+m[2],p=m[3]!=null?+m[3]:0,r=L.pr[p];let t=tp[r]||0;for(let k=0;k<n;k++){ev.push({t,code,p});t+=ET[code].iv}tp[r]=t+2});return ev.sort((a,b)=>a.t-b.t)}
+// ---- Xenit: veins, drills ----
+const MX2={x:emi(0x3fffc8,3.2),xd:emi(0x3fffc8,1.2)};
+function mkVein(){const g=new THREE.Group();for(let k=0;k<7;k++){const a=k*.9,r=k?1.4+k%3*.5:0,c=P(Co(.45+R(0,.35),2.2+R(0,2.4),5),MX2.x,Math.cos(a)*r,0,Math.sin(a)*r,g);c.rotation.set(R(-.5,.5),R(0,6),R(-.5,.5));c.castShadow=false}
+ const d=new THREE.Mesh(new THREE.CircleGeometry(3.6,20),new THREE.MeshBasicMaterial({color:0x3fffc8,transparent:true,opacity:.18,depthWrite:false,blending:THREE.AdditiveBlending}));d.rotation.x=-Math.PI/2;d.position.y=.25;g.add(d);g.userData.glow=d;return g}
+function mkDrill(){const g=new THREE.Group();P(Cy(2.6,3,1.2,8),MT.gun,0,.6,0,g);for(let k=0;k<3;k++){const a=k*2.094,l=P(Bx(.5,5,.5),MT.yel,Math.cos(a)*1.9,3,Math.sin(a)*1.9,g);l.rotation.set(Math.sin(a)*.25,0,-Math.cos(a)*.25)}
+ P(Bx(2.2,1,2.2),MT.dk,0,5.3,0,g);const bit=new THREE.Group();bit.position.y=2.6;g.add(bit);P(Co(.8,3.4,6),MT.steel,0,-1,0,bit).rotation.x=Math.PI;P(Cy(.35,.35,3,6),MT.steel,0,1.2,0,bit);
+ const tank=P(Cy(.9,.9,2.2,10),MX2.xd,2.6,1.6,0,g);P(Cy(1,1,.3,10),MT.gun,2.6,2.8,0,g);g.userData.bit=bit;g.userData.tank=tank;return g}
+const DRC=80;
+function veinAt(x,y,r=60){return L.veins.find(v=>hyp(v.x-x,v.y-y)<r)}
+function drillErr(v){if(v.dr)return'Hier steht schon ein Bohrturm';if(!revealed(v.x,v.y))return'Im Kriegsnebel';if(!supplied(v.x,v.y))return'Keine Energie – erst den Außenposten in der Nähe errichten';if(G.scrap<DRC)return'Zu wenig Schrott ('+DRC+')';return''}
+function orderDrill(v){const e=drillErr(v);if(e){toast(e);return}const h=G.hero;if(h.alive&&hyp(h.x-v.x,h.y-v.y)<=BR){buildDrill(v);return}G.dPend=v;moveHero(v.x+40,v.y+20,true);toast('ARES-7 marschiert zur Xenit-Ader …')}
+function buildDrill(v){if(drillErr(v)){toast(drillErr(v));return}G.scrap-=DRC;const o=mkDrill();V3(v.x,v.y,0,o.position);entG.add(o);v.dr={hp:260,max:260,acc:0,obj:o,hit:0};G.drills.push(v);sfx('build');boom(v.x,v.y,30,'#3fffc8',.6);tip('xen');updHud()}
+function updDrills(dt){const h=G.hero,run=G.ev.length>0||G.en.some(e=>e.alive);
+ if(G.dPend){const v=G.dPend;if(!h.alive||!h.order&&hyp(h.x-v.x,h.y-v.y)>BR)G.dPend=null;else if(hyp(h.x-v.x,h.y-v.y)<=BR){G.dPend=null;buildDrill(v)}}
+ for(const v of L.veins){if(!v.seen&&visible(v.x,v.y)){v.seen=1;tip('xenv')}v.obj.userData.glow.material.opacity=.14+.08*Math.sin(G.t*3+v.x)}
+ for(const v of G.drills){const d=v.dr;if(!d)continue;d.obj.userData.bit.rotation.y+=dt*(run?9:2);d.obj.userData.bit.position.y=2.6+Math.sin(G.t*(run?8:1))*.25;
+  if(run){d.acc+=dt;if(d.acc>=4){d.acc-=4;G.xen++;G.tx.push({x:v.x,y:v.y,h:9,s:'+1 ✦',c:'#3fffc8',l:1.2});updHud()}}
+  let dps=0;for(const e of G.en)if(e.alive&&!e.t.air&&hyp(e.x-v.x,e.y-v.y)<150)dps+=e.t.boss?40:5;if(dps){d.hp-=dps*dt;d.hit+=dt;if(d.hit>1.5){d.hit=0;G.fx.push({k:'tr',a:[v.x+R(-60,60),v.y+R(-60,60),3],b:ab(v.x,v.y,4),l:.1,m:.1,c:'#ff6a4a',w:.15})}}
+  if(h.alive&&hyp(h.x-v.x,h.y-v.y)<80&&d.hp<d.max)d.hp=Math.min(d.max,d.hp+30*dt);
+  if(d.hp<=0){boom(v.x,v.y,60,'#3fffc8',2);entG.remove(d.obj);v.dr=null;G.drills=G.drills.filter(o=>o!==v);toast('Ein Xenit-Bohrturm wurde zerstört!');sfx('leak')}}}
 function startWave(){if(G.wave>=L.waves.length)return;let msg='';if(G.timer>0&&G.wave>0){const bonus=Math.ceil(G.timer*2);G.scrap+=bonus;msg='+'+bonus+' Schrott für Frühstart'}
  const inc=L.ops.filter(o=>o.st==='on').length*25;if(inc&&G.wave>0){G.scrap+=inc;msg+=(msg?' · ':'')+'+'+inc+' Schrott von Außenposten'}if(msg)toast(msg);
  G.ev=parseWave(L.waves[G.wave]);G.evT=0;G.wave++;tip('dmg','badges');if(G.wave===3)tip('abil');G.timer=-1;G.prev=null;updHud();sfx('leak')}
@@ -580,6 +609,7 @@ function blockerDie(b){b.alive=0;release(b);b.obj.visible=false;b.rt=b.kind==='h
 function updBlocker(b,dt){
  if(!b.alive){if(b.kind==='hero'||b.tw.on!==false)b.rt-=dt;if(b.rt<=0){b.alive=1;b.hp=b.max;const sp=b.kind==='hero'?[L.base[0]-50,L.base[1]]:[b.tw.x,b.tw.y];b.x=sp[0];b.y=sp[1];if(b.kind==='hero'){b.hx=b.x;b.hy=b.y}b.obj.visible=true}return}
  b.eng=b.eng.filter(e=>e.alive&&e.blk===b);const hero=b.kind==='hero',s=hero?heroStats(b):solStats(b.tw),spd=hero?125:85;let tgt=null;
+ if(hero&&b===G.hero&&twinStick(b,s,dt))return;
  if(b.order){tgt=[b.hx,b.hy];if(hyp(b.hx-b.x,b.hy-b.y)<4)b.order=false}
  else{const cx=hero?b.hx:b.tw.x,cy=hero?b.hy:b.tw.y,lr=hero?80:stats(b.tw).range;if(b.eng.length<b.cap){let best=null,bd=lr;for(const e of G.en){if(!e.alive||e.t.air||e.blk)continue;const d=hyp(e.x-cx,e.y-cy);if(d<bd){bd=d;best=e}}if(best){best.blk=b;b.eng.push(best)}}
   let e0=b.eng[0];b.assist=null;if(!e0&&!hero){let bd=lr;for(const e of G.en){if(!e.alive||e.t.air)continue;const d=hyp(e.x-cx,e.y-cy);if(d<bd){bd=d;e0=e}}b.assist=e0}
@@ -595,10 +625,18 @@ function fireB(b,s,tg){const hero=b.kind==='hero',mz=[b.x+Math.cos(b.a)*(hero?26
  if(w==='blade'){for(const e of G.en)if(e.alive&&!e.t.air&&hyp(e.x-tg.x,e.y-tg.y)<s.cleave)hurt(e,s.dmg,s.ty);V3(tg.x,tg.y,2,_v);for(let k=0;k<18;k++){const a=b.a+R(-1.2,1.2);PSA.add(_v.x,_v.y,_v.z,Math.cos(a)*14,R(1,5),Math.sin(a)*14,.3,.6,'#ff8a2a',2.5)}flash(_v,3,'#ff7a1a',.2,3);sfx('hit')}
  else if(w==='gat'){hurt(tg,s.dmg,s.ty);G.fx.push({k:'tr',a:mz,b:tb,l:.05,m:.05,c:'#ffd070',w:.08});sparks(tg.x,tg.y,eh(tg),2,'#ffd070',6,.2,.35);sfx('gat')}
  else{hurt(tg,s.dmg,s.ty);G.fx.push({k:'tr',a:mz,b:tb,l:.18,m:.18,c:'#5ae0ff',w:.22});V3(tg.x,tg.y,eh(tg),_v);flash(_v,2,'#5ae0ff',.2,3);sfx('beam')}}
+function twinStick(b,s,dt){const c=G.ctl,st=Math.abs(c.mx)+Math.abs(c.my)>.15;if(!st&&!c.aim)return false;release(b);b.order=false;G.pend=null;G.dPend=null;b.cd-=dt;b.moving=0;
+ if(st){const l=Math.min(1,hyp(c.mx,c.my)),d=Math.max(1,hyp(c.mx,c.my)),sp=140;b.x=clamp(b.x+c.mx/d*l*sp*dt,40,W-40);b.y=clamp(b.y+c.my/d*l*sp*dt,40,H-40);b.hx=b.x;b.hy=b.y;b.walk+=sp*dt*.12;b.moving=1;if(!c.aim)b.a=Math.atan2(c.my,c.mx)}
+ if(c.aim){b.a=Math.atan2(c.ay,c.ax);if(c.fire&&b.cd<=0){b.cd=s.rate;heroShotDir(b,s)}}
+ else if(b.cd<=0){let tg=null,bd=s.range;for(const e of G.en){if(!e.alive||(e.t.air&&!s.air))continue;const d=hyp(e.x-b.x,e.y-b.y);if(d<bd){bd=d;tg=e}}if(tg){b.cd=s.rate;fireB(b,s,tg)}}
+ b.hp=Math.min(b.max,b.hp+4*dt);return true}
+function heroShotDir(b,s){const a=b.a,len=Math.max(s.range,60);let best=null,bt=1e9;for(const e of G.en){if(!e.alive||(e.t.air&&!s.air))continue;const dx=e.x-b.x,dy=e.y-b.y,t=dx*Math.cos(a)+dy*Math.sin(a);if(t<0||t>len)continue;if(Math.abs(-dx*Math.sin(a)+dy*Math.cos(a))<12+e.t.r*.6&&t<bt){bt=t;best=e}}
+ if(best){fireB(b,s,best);return}const w=save.hw,c=w==='gat'?'#ffd070':w==='blade'?'#ff8a2a':'#5ae0ff';if(w==='blade'){V3(b.x+Math.cos(a)*30,b.y+Math.sin(a)*30,2,_v);for(let k=0;k<10;k++){const q=a+R(-1,1);PSA.add(_v.x,_v.y,_v.z,Math.cos(q)*12,R(1,4),Math.sin(q)*12,.3,.5,c,2)}sfx('hit');return}
+ G.fx.push({k:'tr',a:[b.x+Math.cos(a)*26,b.y+Math.sin(a)*26,gy(b.x,b.y)+3],b:ab(b.x+Math.cos(a)*len,b.y+Math.sin(a)*len,2),l:.1,m:.1,c,w:w==='gat'?.08:.18});sfx(w==='gat'?'gat':'beam')}
 function salvo(){const h=G.hero;if(!h.alive||G.abCd>0)return;const ts=G.en.filter(e=>e.alive&&hyp(e.x-h.x,e.y-h.y)<280).sort((a,b)=>b.d/b.path.total-a.d/a.path.total);if(!ts.length){toast('Keine Ziele in Reichweite von ARES-7');return}
  G.abCd=18;const m=1+.12*(h.lvl-1);for(let k=0;k<8;k++){const e=ts[k%ts.length];G.pr.push({x:h.x,y:h.y,h0:6,a:R(0,6.28),v:120,tg:e,tx:e.x,ty:e.y,dt2:'F',dmg:70*m,sp:38,burn:0,air:1,l:4,tr:0,tot:hyp(e.x-h.x,e.y-h.y)+60,o:rocketMesh()})}sfx('roc')}
 
-function update(dt){G.t+=dt;
+function update(dt){G.t+=dt;updDrills(dt);
  if(G.ev.length){G.evT+=dt;while(G.ev.length&&G.ev[0].t<=G.evT){const v=G.ev.shift();spawn(v.code,v.p)}if(!G.ev.length&&G.wave<L.waves.length)G.timer=25}
  if(G.timer>0){G.timer-=dt;if(G.timer<=0){G.timer=0;startWave()}}
  G.orbCd=Math.max(0,G.orbCd-dt);G.abCd=Math.max(0,G.abCd-dt);
@@ -614,7 +652,7 @@ function update(dt){G.t+=dt;
  for(const tw of G.tw)tw.on=supplied(tw.x,tw.y);updOps(dt);
  for(const tw of G.tw)updTower(tw,dt);
  for(const b of G.bl)updBlocker(b,dt);
- {const h=G.hero;if(G.pend){const t=G.pend;if(!h.alive)G.pend=null;else if(hyp(h.x-t.x,h.y-t.y)<BR-60){G.pend=null;h.order=false;h.hx=h.x;h.hy=h.y;L.mark.visible=false;if(!window.__sim)openPop(t)}}
+ {const h=G.hero;if(G.pend){const t=G.pend;if(!h.alive)G.pend=null;else if(hyp(h.x-t.x,h.y-t.y)<BR-60){G.pend=null;h.order=false;h.hx=h.x;h.hy=h.y;L.mark.visible=false;if(!window.__sim){if(t.st==null&&!t.tw&&siteErrC(t.x,t.y))toast(siteErrC(t.x,t.y));else openPop(t)}}}
   if(G.sel&&h.alive&&G.sel.st!=='on'&&!G.sel.tw&&hyp(h.x-G.sel.x,h.y-G.sel.y)>BR+80)closePop()}
  for(const p of G.pr){p.l-=dt;if(p.tg&&p.tg.alive){p.tx=p.tg.x;p.ty=p.tg.y}const want=Math.atan2(p.ty-p.y,p.tx-p.x);let da=((want-p.a+Math.PI*3)%(Math.PI*2))-Math.PI;p.a+=clamp(da,-dt*7,dt*7);p.v=Math.min(520,p.v+dt*700);const st=p.v*dt;p.x+=Math.cos(p.a)*st;p.y+=Math.sin(p.a)*st;p.tr+=st;
   if(hyp(p.tx-p.x,p.ty-p.y)<12||p.l<0){p.dead=1;entG.remove(p.o);rocketPool.push(p.o);boom(p.x,p.y,p.sp*.5,'#ff8a3a',1.5);for(const e of G.en)if((p.air||!e.t.air)&&hyp(e.x-p.x,e.y-p.y)<p.sp+e.t.r*.5)hurt(e,p.dmg,p.dt2);if(p.burn)G.fire.push({x:p.x,y:p.y,r:44,dps:p.burn,l:3});ax.fillStyle='rgba(0,0,0,.2)';ax.beginPath();ax.arc(p.x,p.y,p.sp*.45,0,7);ax.fill();albDirty=1}}
@@ -678,7 +716,7 @@ function syncLevel(t,dt){
  L.rifts.forEach((r,i)=>{r.children[0].rotation.z=t*.8;r.children[1].material.opacity=.45+Math.sin(t*4+i)*.15;if(Math.random()<.5){_v.set(R(-3,3),R(-3,3),0).applyMatrix4(r.matrixWorld);PSA.add(_v.x,_v.y,_v.z,R(-1,1),R(-1,1),R(-1,1),.8,R(.4,.8),'#c060ff',2)}});
  const rad=L.baseObj.getObjectByName('radar');rad.rotation.y=t*.9;L.baseObj.getObjectByName('beacon').visible=(t*1.5|0)%2===0;
  const bs=L.baseObj.getObjectByName('bshield');bs.material.opacity=G?.04+.14*G.lives/G.maxL:.1;
- for(const s of L.slots){s.obj.visible=!s.tw;const ok=G?avail(s):true,c=s.obj.getObjectByName('chev');if(ok!==s.ok){s.ok=ok;s.ring.material=ok?(s.hg?MT.eGold:MT.eDim):MT.dk;if(c)c.visible=ok}if(c){c.position.y=2.4+Math.sin(t*3+s.x)*.3;c.rotation.y=t}}
+ for(const s of L.slots){if(!s.obj)continue;s.obj.visible=!s.tw;const ok=G?avail(s):true,c=s.obj.getObjectByName('chev');if(ok!==s.ok){s.ok=ok;s.ring.material=ok?(s.hg?MT.eGold:MT.eDim):MT.dk;if(c)c.visible=ok}if(c){c.position.y=2.4+Math.sin(t*3+s.x)*.3;c.rotation.y=t}}
  // weather
  weatherT+=dt;const wc={dust:'#c09070',spores:'#a0ff60',embers:'#ff7020',ash:'#b0a8a0',snow:'#e0f4ff'}[L.w];const n=mobile?2:4;
  for(let k=0;k<n;k++){const vy=L.w==='snow'?-3:L.w==='embers'?2.5:-.4;PSA.add(cam.tx+R(-85,85),R(2,22),cam.tz+R(-50,50),R(-1,1)+(L.w==='snow'?-1.5:1),vy,R(-1,1),5,R(.15,.35),wc,L.w==='embers'||L.w==='spores'?1.6:.6)}
@@ -711,7 +749,7 @@ function drawBadges(){G.badges=[];const W2=innerWidth,H2=innerHeight;let next=fa
   ks.forEach(([c,m],j)=>{const bx=x0+j*gap,T=ET[c],cl=DT[T.wk].c;ox.fillStyle='rgba(12,10,14,.9)';ox.beginPath();ox.arc(bx,y,18,0,7);ox.fill();ox.lineWidth=3.5;ox.strokeStyle=cl;ox.stroke();ox.fillStyle='#fff';glyph(T.g,bx,y,16);
    ox.font='700 13px Chakra Petch,sans-serif';ox.textAlign='center';const s=String(m),w=ox.measureText(s).width+10;ox.fillStyle=cl;ox.fillRect(bx-w/2,y+14,w,16);ox.fillStyle='#000';ox.fillText(s,bx,y+27);
    G.badges.push({x:bx,y,r:22,info:`${T.n}${T.air?' (Flieger)':''} – schwach gegen ${DT[T.wk].n}${T.rs?', widersteht '+DT[T.rs].n:''}. ${T.d}`})});ox.globalAlpha=1})}
-function drawOv(){const d=devicePixelRatio;ox.setTransform(d,0,0,d,0,0);ox.clearRect(0,0,innerWidth,innerHeight);if(!G)return;
+function drawOv(){const d=devicePixelRatio;ox.setTransform(d,0,0,d,0,0);ox.clearRect(0,0,innerWidth,innerHeight);if(!G)return;drawSupply(performance.now()/1000);drawSticks();drawAim();
  const bar=(x,y,w,f,c)=>{ox.fillStyle='rgba(0,0,0,.65)';ox.fillRect(x-w/2-1,y-1,w+2,5);ox.fillStyle=c;ox.fillRect(x-w/2,y,w*clamp(f,0,1),3)};
  const k=clamp(innerHeight/700,.6,1.3)/cam.z,on=(x,y,z)=>z<1&&x>-60&&x<innerWidth+60&&y>-60&&y<innerHeight+60;
  for(const e of G.en){if(!e.vis||(e.hp>=e.max&&!e.t.boss))continue;const[x,y,z]=toScr(e.x,e.y,(e.t.air?9:e.t.r*.18+2.4)+(e.t.boss?5:0));if(!on(x,y,z))continue;const f=e.hp/e.max;bar(x,y,(e.t.boss?90:24)*k,f,f>.5?'#7aff6a':f>.25?'#ffd040':'#ff4a3a')}
@@ -744,9 +782,14 @@ const CX=[
  {id:'stahlbund',c:'Fraktionen',t:'Der Stahlbund',w:'KORA',x:'Die Menschen. Zu wenige, um Soldaten zu verheizen – deshalb kämpfen sie in Exo-Rüstungen und Kampfrahmen wie ARES-7 und lassen Geschütztürme die Arbeit machen. Ihre Stärke ist Vielseitigkeit: für jede Bedrohung gibt es die passende Waffe.'},
  {id:'kollektiv',c:'Fraktionen',t:'Das Kollektiv',w:'KORA',x:'Ein Schwarm aus Fleisch und Maschine, gelenkt vom Synod – einer Intelligenz, die in tausend Körpern gleichzeitig denkt. Cyborgs des Kollektivs sind zäh und zahlreich. Ihr Fleisch brennt, ihre schweren Panzerungen schmelzen unter Energiewaffen.'},
  {id:'vael',c:'Fraktionen',t:'Die Vael-Brut',w:'KORA',x:'Insektoide Jäger mit Chitinpanzern, beherrscht von der Brutmutter Ysh\'Kara. Sie nisten auf den Welten des Schleiers seit Jahrtausenden und sehen in uns nur Beute. Ihr Chitin hält Hitze ab – aber Kälte macht sie träge und spröde.'},
- {id:'hero',c:'Grundlagen',t:'ARES-7 steuern',w:'Kommandantin Vahn',x:'Tippe auf den Boden oder die Minikarte – ARES-7 marschiert hin, die Kamera folgt ihm. Er kämpft von selbst gegen alles in seiner Nähe und hält bis zu drei Gegner auf. Fällt er, baut die Basis ihn nach 15 Sekunden neu. Ziehen mit dem Finger = kurz umschauen, zwei Finger = zoomen.'},
+ {id:'hero',c:'Grundlagen',t:'ARES-7 steuern',w:'Kommandantin Vahn',x:'Tippe auf den Boden oder die Minikarte – ARES-7 marschiert hin, die Kamera folgt ihm. Er kämpft von selbst gegen alles in seiner Nähe und hält bis zu drei Gegner auf – oder du steuerst ihn per Twin-Stick (Daumen unten links/rechts, WASD+Maus, Gamepad). Fällt er, baut die Basis ihn nach 15 Sekunden neu. Ziehen mit dem Finger = kurz umschauen, zwei Finger = zoomen.'},
  {id:'fog',c:'Grundlagen',t:'Kriegsnebel',w:'KORA',x:'Wir sehen nur, was unsere Sensoren erfassen. Jeder Turm, den du baust, deckt sein Umfeld dauerhaft auf – dort tauchen neue Bauplätze auf. ARES-7 sieht ein Stück weit in den Nebel, aber bauen kann man dort nicht.'},
- {id:'build',c:'Grundlagen',t:'Bauen & Versorgung',w:'Kommandantin Vahn',x:'Türme brauchen Energie. Bauen kannst du nur im Versorgungsnetz der Basis oder eines Außenpostens – und nur, wenn ARES-7 in der Nähe ist. Tippe einen fernen Bauplatz an, dann läuft er hin und das Baumenü öffnet sich, sobald er da ist.'},
+ {id:'build',c:'Grundlagen',t:'Bauen & Energie',w:'Kommandantin Vahn',x:'Türme brauchen Energie – und die gibt es nur im leuchtenden, schimmernden Ring um die Basis und um jeden Außenposten. Halte den Finger irgendwo im Ring gedrückt (am PC: Rechtsklick) und wähle „Turm hier bauen“. Feste Bauplätze gibt es nicht: du entscheidest, wo die Linie steht. Ist ARES-7 zu weit weg, läuft er erst hin. Anhöhen (▲) geben Türmen mehr Reichweite.'},
+ {id:'xenv',c:'Ressourcen',t:'Xenit-Ader entdeckt',w:'Kommandantin Vahn',x:'Das türkise Leuchten ist Xenit – der Rohstoff, aus dem der Rift entstanden ist. Halte den Finger auf die Ader gedrückt (Rechtsklick am PC) und bau einen Bohrturm, sobald sie im Energiering liegt. Oft musst du dafür erst den Außenposten in der Nähe errichten.'},
+ {id:'xen',c:'Ressourcen',t:'Xenit-Bohrturm',w:'KORA',x:'Der Bohrturm fördert 1 Xenit ✦ alle 4 Sekunden, solange eine Welle läuft. Xenit bezahlt die Spezialisierungen ab Turmstufe 3 (6 ✦ pro Turm). Die Adern liegen nah an den Routen: vorbeiziehende Gegner beschießen den Bohrer. ARES-7 repariert ihn, wenn er danebensteht. Jeder Bohrturm, der den Einsatz übersteht, bringt am Ende 1 Relikt.'},
+ {id:'rel',c:'Ressourcen',t:'Relikte',w:'KORA',x:'Relikte ⟡ sind Fundstücke der alten Bewohner. Du bekommst sie für jeden Sieg, für drei Sterne und für jeden Bohrturm, der überlebt. In der Bastion tauschst du sie gegen Lackierungen für ARES-7 – rein optisch, sie machen dich nicht stärker.'},
+ {id:'ctx',c:'Grundlagen',t:'Befehlsmenü',w:'Kommandantin Vahn',x:'Gedrückt halten (Rechtsklick am PC) öffnet das Befehlsmenü an dieser Stelle: Turm bauen, ARES-7 hinschicken, Orbitalschlag, Außenposten errichten oder die nächste Welle rufen. Graue Einträge sagen dir, warum es dort gerade nicht geht.'},
+ {id:'stick',c:'Grundlagen',t:'Twin-Stick-Steuerung',w:'ARES-7',x:'Linker Daumen unten links = laufen, rechter Daumen unten rechts = zielen und feuern, der rote Ziellaser zeigt die Schussrichtung. Am PC: WASD laufen, linke Maustaste gedrückt = in Mausrichtung feuern. Gamepad/Quest: linker Stick laufen, rechter Stick zielen, Trigger feuern, A = Salve, B = Orbitalschlag. Lässt du los, kämpft ARES-7 wieder von selbst.'},
  {id:'outpost',c:'Grundlagen',t:'Außenposten',w:'Kommandantin Vahn',x:'Die Lichtsäulen markieren Stellungen für Außenposten. Schick ARES-7 hin und errichte einen: Er lichtet den Nebel weiträumig, erweitert das Versorgungsnetz und bringt pro Welle +25 Schrott. Aber Gegner, die vorbeiziehen, beschießen ihn. Fällt er, gehen alle Türme, die nur er versorgt, offline – bis du ihn wieder aufbaust. ARES-7 repariert Außenposten, wenn er danebensteht.'},
  {id:'dmg',c:'Schadensarten',t:'Schadensarten & Farbringe',w:'KORA',x:'Jeder Gegner trägt einen farbigen Ring – er zeigt seine Schwäche. Die passende Schadensart macht 80 % mehr Schaden, eine Schadensart, der er widersteht, nur 45 %. GELB = Kinetik (Gatling, Railgun, Exo-Soldaten). ROT = Feuer (Raketen, Napalm). MAGENTA = Energie (Laser). EISBLAU = Kryo (Kryo-Turm). Baue gemischt – die Wellen sind es auch.'},
  {id:'badges',c:'Grundlagen',t:'Anmarsch-Anzeigen',w:'KORA',x:'Am Bildschirmrand zeigen Symbole, was aus welcher Richtung kommt: der Gegnertyp, wie viele noch anrücken, und im farbigen Ring die Schwäche. Zwischen den Wellen siehst du dort die NÄCHSTE Welle – Zeit, die passenden Türme zu bauen. Tippe ein Symbol an für Details.'},
@@ -781,7 +824,7 @@ const FAC={sc:'kollektiv',br:'kollektiv',ru:'vael',sh:'vael',fl:'vael',ju:'vael'
 /* ---------- loop ---------- */
 let last=performance.now(),miniT=0,warT=0;
 function frame(now){const t=now/1000;let dt=Math.min(.05,(now-last)/1000);last=now;
- if(G&&!G.pause&&!G.over&&!tipOpen)for(let i=0;i<G.spd;i++)update(dt);
+ if(G&&!G.pause&&!G.over&&!tipOpen){pollPad();keysToCtl();for(let i=0;i<G.spd;i++)update(dt)}
  if(!G){cam.tx=Math.sin(t*.05)*90;cam.tz=Math.cos(t*.037)*35;cam.z=1.15;cam.ox=cam.oz=0}
  else{const h=G.hero,tx=WX(h.alive?h.x:L.base[0]),tz=WZ(h.alive?h.y:L.base[1]),f=Math.min(1,dt*4);cam.tx+=(tx-cam.tx)*f;cam.tz+=(tz-cam.tz)*f;
   if(cam.peekT>0)cam.peekT-=dt;else{const q=Math.exp(-dt*2.5);cam.ox*=q;cam.oz*=q}cam.ox=clamp(cam.ox,-140,140);cam.oz=clamp(cam.oz,-90,90)}
@@ -796,25 +839,82 @@ function frame(now){const t=now/1000;let dt=Math.min(.05,(now-last)/1000);last=n
 function hideAll(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));closePop()}
 function show(id){hideAll();$(id).classList.add('show')}
 function toast(s,ms=2800){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,ms)}
-function updHud(){if(!G)return;$('hS').textContent=G.scrap;$('hL').textContent=Math.max(0,G.lives);$('hW').textContent=G.wave+'/'+L.waves.length;if($('pop').style.display==='block')refreshPop()}
+function updHud(){if(!G)return;$('hS').textContent=G.scrap;$('hX').textContent=G.xen;$('hL').textContent=Math.max(0,G.lives);$('hW').textContent=G.wave+'/'+L.waves.length;if($('pop').style.display==='block')refreshPop()}
 let lastScrap=-1;
 function updHudLive(){if(G.scrap!==lastScrap){lastScrap=G.scrap;updHud()}const n=$('next');n.disabled=G.ev.length>0||G.wave>=L.waves.length;
  n.textContent=G.wave===0?'Welle starten ▸':G.timer>0?`Nächste Welle ${Math.ceil(G.timer)}s (+${Math.ceil(G.timer*2)})`:G.wave>=L.waves.length?'Letzte Welle':'Welle läuft…';
  $('orbT').textContent=G.orbCd>0?Math.ceil(G.orbCd)+'s':'bereit';$('orb').classList.toggle('on',G.orbMode);$('orb').disabled=G.orbCd>0;
  const h=G.hero;$('hLv').textContent=h.alive?'Stufe '+h.lvl:'Neustart '+Math.ceil(h.rt)+'s';$('hHp').style.width=(h.alive?h.hp/h.max*100:0)+'%';$('abT').textContent=G.abCd>0?Math.ceil(G.abCd)+'s':'bereit';$('abil').disabled=G.abCd>0||!h.alive}
-// input
-const ptrs=new Map();let gest=null,down=null;
+// input: tap = walk/select, hold or right-click = command menu, thumbs bottom-left/right = twin stick, WASD + mouse, gamepad
+const ptrs=new Map();let gest=null,down=null,lp=null;const sticks={},keys={};let mBtn=false,mouseW=null,pad=null,padPrev=[];
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('pointerdown',ev=>{cv.setPointerCapture(ev.pointerId);ptrs.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
- if(ptrs.size===1)down={x:ev.clientX,y:ev.clientY,moved:false,btn:ev.button,ox:cam.ox,oz:cam.oz};
- if(ptrs.size===2){const[a,b]=[...ptrs.values()];gest={d:hyp(a.x-b.x,a.y-b.y),z:cam.z};down=null}});
+const stickZone=(x,y,pt)=>pt==='touch'&&G&&!G.over&&y>innerHeight*.42?(x<innerWidth*.38?'L':x>innerWidth*.62?'R':null):null;
+function worldAt(cx,cy){ray.setFromCamera({x:cx/innerWidth*2-1,y:-(cy/innerHeight)*2+1},camera);const hit=ray.intersectObject(L.terr)[0];return hit?[hit.point.x*SC+W/2,hit.point.z*SC+H/2]:null}
+cv.addEventListener('pointerdown',ev=>{try{cv.setPointerCapture(ev.pointerId)}catch(e){}const now=performance.now();closeCtx();
+ if(ev.button===2){if(G&&!G.over)ctxMenu(ev.clientX,ev.clientY);return}
+ const z=stickZone(ev.clientX,ev.clientY,ev.pointerType);ptrs.set(ev.pointerId,{x:ev.clientX,y:ev.clientY,t:now,stick:z&&!sticks[z]?z:null});const pr=ptrs.get(ev.pointerId);
+ if(pr.stick){sticks[pr.stick]={id:ev.pointerId,ox:ev.clientX,oy:ev.clientY,x:ev.clientX,y:ev.clientY,t:now};closePop();closeCtx();return}
+ const free=[...ptrs.values()].filter(p=>!p.stick);
+ if(free.length===1){down={x:ev.clientX,y:ev.clientY,moved:false,btn:ev.button,ox:cam.ox,oz:cam.oz,id:ev.pointerId};clearTimeout(lp);if(ev.pointerType!=='mouse')lp=setTimeout(()=>{if(down&&!down.moved&&G&&!G.over){ctxMenu(down.x,down.y);down=null}},450);
+  if(G&&G.kb&&ev.pointerType==='mouse'&&ev.button===0){mBtn=true;mouseW=[ev.clientX,ev.clientY]}}
+ if(free.length===2){const[a,b]=free;gest={d:hyp(a.x-b.x,a.y-b.y),z:cam.z,t:now,t0:Math.min(a.t,b.t),mv:0};down=null;clearTimeout(lp)}});
 const wpp=()=>2*cam.fit*cam.z*Math.tan(camera.fov*Math.PI/360)/innerHeight;
-cv.addEventListener('pointermove',ev=>{if(!ptrs.has(ev.pointerId))return;ptrs.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
- if(ptrs.size===2&&gest){const[a,b]=[...ptrs.values()],d=hyp(a.x-b.x,a.y-b.y);cam.z=clamp(gest.z*gest.d/Math.max(d,1),.55,1.35);closePop()}
- else if(down){const dx=ev.clientX-down.x,dy=ev.clientY-down.y;if(hyp(dx,dy)>9)down.moved=true;if(down.moved){const k=wpp();cam.ox=down.ox-dx*k;cam.oz=down.oz-dy*k*1.25;cam.peekT=1.5}}});
-function pUp(ev){if(down&&!down.moved&&ptrs.size===1&&down.btn===0)tap(ev.clientX,ev.clientY);ptrs.delete(ev.pointerId);if(ptrs.size<2)gest=null;if(!ptrs.size)down=null}
-cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',ev=>{ptrs.delete(ev.pointerId);gest=null;down=null});
-cv.addEventListener('wheel',ev=>{ev.preventDefault();cam.z=clamp(cam.z*(1+Math.sign(ev.deltaY)*.1),.55,1.35);closePop()},{passive:false});
+cv.addEventListener('pointermove',ev=>{mouseW=[ev.clientX,ev.clientY];if(!ptrs.has(ev.pointerId))return;const pr=ptrs.get(ev.pointerId);pr.x=ev.clientX;pr.y=ev.clientY;
+ if(pr.stick){const s=sticks[pr.stick];if(s){s.x=ev.clientX;s.y=ev.clientY}return}
+ const free=[...ptrs.values()].filter(p=>!p.stick);
+ if(free.length===2&&gest){const[a,b]=free,d=hyp(a.x-b.x,a.y-b.y);gest.mv=Math.max(gest.mv,Math.abs(d-gest.d));if(gest.mv>12){cam.z=clamp(gest.z*gest.d/Math.max(d,1),.55,1.6);closePop()}}
+ else if(down&&down.id===ev.pointerId){const dx=ev.clientX-down.x,dy=ev.clientY-down.y;if(hyp(dx,dy)>9){down.moved=true;clearTimeout(lp)}if(down.moved&&!mBtn){const k=wpp();cam.ox=down.ox-dx*k;cam.oz=down.oz-dy*k*1.25;cam.peekT=1.5}}});
+function pUp(ev){const pr=ptrs.get(ev.pointerId),now=performance.now();clearTimeout(lp);
+ if(pr&&pr.stick){const s=sticks[pr.stick];if(s&&now-s.t<250&&hyp(s.x-s.ox,s.y-s.oy)<12)tap(s.ox,s.oy);delete sticks[pr.stick];ptrs.delete(ev.pointerId);return}
+ if(gest){const free=[...ptrs.values()].filter(p=>!p.stick);if(free.length===2&&now-gest.t<320&&gest.mv<14&&Math.abs(gest.t-gest.t0)<200){cam.z=1;cam.ox=cam.oz=0;toast('Standard-Zoom',1000)}}
+ if(down&&down.id===ev.pointerId&&!down.moved&&down.btn===0&&!mBtn)tap(ev.clientX,ev.clientY);
+ if(ev.pointerType==='mouse')mBtn=false;
+ ptrs.delete(ev.pointerId);const free=[...ptrs.values()].filter(p=>!p.stick);if(free.length<2)gest=null;if(!free.length)down=null}
+cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',ev=>{const pr=ptrs.get(ev.pointerId);if(pr&&pr.stick)delete sticks[pr.stick];ptrs.delete(ev.pointerId);gest=null;down=null;clearTimeout(lp)});
+cv.addEventListener('wheel',ev=>{ev.preventDefault();cam.z=clamp(cam.z*(1+Math.sign(ev.deltaY)*.1),.55,1.6);closePop()},{passive:false});
+addEventListener('keydown',e=>{if(!G||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys[k]=1;if(!G.kb){G.kb=1;tip('stick')}e.preventDefault()}
+ if(k==='q'||k==='e')salvo();if(k==='o')$('orb').click();if(k==='escape'){closePop();closeCtx()}if(k==='z'){cam.z=1;cam.ox=cam.oz=0}});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
+function pollPad(){const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g&&g.connected):null;if(!gp){pad=null;return}
+ const axv=i=>Math.abs(gp.axes[i]||0)>.18?gp.axes[i]:0,bt=i=>gp.buttons[i]&&gp.buttons[i].pressed,edge=i=>bt(i)&&!padPrev[i];
+ pad={mx:axv(0),my:axv(1),ax:axv(2),ay:axv(3),fire:bt(7)||bt(5)};if(!G.padSeen){G.padSeen=1;toast('Gamepad erkannt: linker Stick laufen, rechter Stick zielen, Trigger feuern');tip('stick')}
+ if(edge(0))salvo();if(edge(1)){const h=G.hero;if(G.orbCd<=0){G.orbCd=45*(1-up('orb')*.15);G.strikes.push({x:h.x+Math.cos(h.a)*200,y:h.y+Math.sin(h.a)*200,l:.7})}}if(edge(3)){cam.z=1;cam.ox=cam.oz=0}if(edge(9)&&!G.ev.length)startWave();
+ padPrev=gp.buttons.map(b=>b.pressed)}
+function keysToCtl(){const c=G.ctl;let mx=0,my=0,ax=0,ay=0,aim=false,fire=false;
+ const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(kx||ky){mx=kx;my=ky}
+ if(G.kb&&mBtn&&mouseW){const h=G.hero,wp=worldAt(mouseW[0],mouseW[1]);if(wp){ax=wp[0]-h.x;ay=wp[1]-h.y}else{ax=Math.cos(h.a);ay=Math.sin(h.a)}aim=true;fire=true}
+ const L2=sticks.L,R2=sticks.R;if(L2){const dx=L2.x-L2.ox,dy=L2.y-L2.oy,d=hyp(dx,dy);if(d>8){mx=dx/Math.max(55,d);my=dy/Math.max(55,d)}}
+ if(R2){const dx=R2.x-R2.ox,dy=R2.y-R2.oy,d=hyp(dx,dy);if(d>14){ax=dx;ay=dy;aim=true;fire=true}}
+ if(pad){if(Math.abs(pad.mx)+Math.abs(pad.my)>.25){mx=pad.mx;my=pad.my}if(hyp(pad.ax,pad.ay)>.3||pad.fire){ax=pad.ax||Math.cos(G.hero.a);ay=pad.ay||Math.sin(G.hero.a);aim=true;fire=pad.fire||hyp(pad.ax,pad.ay)>.6}}
+ c.mx=mx;c.my=my;c.ax=ax;c.ay=ay;c.aim=aim;c.fire=fire;if(L2||R2)tip('stick')}
+function drawSticks(){for(const k of['L','R']){const s=sticks[k];if(!s)continue;ox.globalAlpha=.55;ox.strokeStyle=k==='L'?'#5ae0ff':'#ff4a3a';ox.lineWidth=3;ox.beginPath();ox.arc(s.ox,s.oy,55,0,7);ox.stroke();
+ const dx=s.x-s.ox,dy=s.y-s.oy,d=hyp(dx,dy),m=Math.min(55,d);ox.fillStyle=ox.strokeStyle;ox.beginPath();ox.arc(s.ox+(d?dx/d*m:0),s.oy+(d?dy/d*m:0),22,0,7);ox.fill();ox.globalAlpha=1}
+ if(mobile&&G&&!G.over&&!sticks.L&&!sticks.R&&G.wave<2){ox.globalAlpha=.25;ox.strokeStyle='#fff';ox.lineWidth=2;for(const[x,y]of[[innerWidth*.14,innerHeight*.78],[innerWidth*.86,innerHeight*.78]]){ox.beginPath();ox.arc(x,y,46,0,7);ox.stroke()}ox.globalAlpha=1}}
+function drawAim(){const h=G.hero,c=G.ctl;if(!h||!h.alive||!c.aim)return;const r=Math.max(heroStats(h).range,80),a=Math.atan2(c.ay,c.ax);const[x1,y1,z1]=toScr(h.x+Math.cos(a)*20,h.y+Math.sin(a)*20,4),[x2,y2,z2]=toScr(h.x+Math.cos(a)*r,h.y+Math.sin(a)*r,4);if(z1>1||z2>1)return;
+ ox.save();ox.strokeStyle='rgba(255,60,50,.85)';ox.shadowColor='#ff3020';ox.shadowBlur=10;ox.lineWidth=2;ox.beginPath();ox.moveTo(x1,y1);ox.lineTo(x2,y2);ox.stroke();ox.fillStyle='#ff5040';ox.beginPath();ox.arc(x2,y2,4,0,7);ox.fill();ox.restore()}
+// energy radius: shimmering ring along the terrain around base and online outposts
+function drawSupply(t){const zs=[{x:L.base[0],y:L.base[1],r:SRB}].concat(L.ops.filter(o=>o.st==='on').map(o=>({x:o.x,y:o.y,r:SRO})));const strong=!!(G.sel&&G.sel.st==null&&!G.sel.tw)||$('ctx').style.display==='flex';
+ ox.save();ox.lineWidth=strong?3:2;ox.setLineDash([14,10]);ox.lineDashOffset=-t*40;ox.shadowColor='#5ae0ff';ox.shadowBlur=strong?14:8;
+ for(const z of zs){ox.strokeStyle=`rgba(90,224,255,${(strong?.75:.32)+Math.sin(t*3+z.x)*.12})`;ox.beginPath();let first=true;for(let k=0;k<=72;k++){const a=k/72*6.283,x=z.x+Math.cos(a)*z.r,y=z.y+Math.sin(a)*z.r;const[sx,sy,sz]=toScr(x,y,1.2);if(sz>1){first=true;continue}if(first){ox.moveTo(sx,sy);first=false}else ox.lineTo(sx,sy)}ox.stroke()}
+ ox.restore()}
+// command menu (hold / right-click)
+function closeCtx(){const c=$('ctx');if(c)c.style.display='none'}
+function mkSite(x,y){let m=-1e9;for(let k=0;k<9;k++){const a=k*.785,r=k?22:0;m=Math.max(m,hB(x+Math.cos(a)*r,y+Math.sin(a)*r))}const h=hB(x,y);return{x,y,h,gh:m*HS,hg:h>=(L.hgThr||1),tw:null}}
+function siteErrC(x,y){if(x<50||y<50||x>W-50||y>H-50)return'Zu nah am Kartenrand';if(!revealed(x,y))return'Im Kriegsnebel – erst Türme in der Nähe bauen oder Außenposten errichten';
+ if(!supplied(x,y))return'Keine Energie – Türme gehen nur im leuchtenden Radius von Basis und Außenposten';if(L.np(x,y)<40)return'Zu nah am Weg – die Gegner würden darüber stolpern';
+ if(hyp(x-L.base[0],y-L.base[1])<120)return'Zu nah an der Basis';if(L.ops.some(o=>hyp(o.x-x,o.y-y)<80))return'Zu nah am Außenposten';
+ if(L.slots.some(o=>o.tw&&hyp(o.x-x,o.y-y)<56))return'Zu nah an einem anderen Turm';if(L.hz.some(h=>hyp(h.x-x,h.y-y)<h.r+20))return'Gefahrenzone – hier hält kein Turm';if(veinAt(x,y,55))return'Xenit-Ader – hier passt nur ein Bohrturm';return''}
+function ctxMenu(cx,cy){if(!G||G.over)return;closePop();const wp=worldAt(cx,cy);if(!wp)return;const[x,y]=wp,items=[];tip('ctx');
+ let op=null;for(const o of L.ops)if(hyp(o.x-x,o.y-y)<70)op=o;if(op)items.push([op.st==='on'?'⬢ '+op.name+' ansehen':op.st==='site'?'⬢ Außenposten errichten · '+OPC:'⬢ Außenposten wieder aufbauen · '+OPR,()=>interact(op)]);
+ let tw=null;for(const s of L.slots)if(s.tw&&hyp(s.x-x,s.y-y)<40)tw=s;if(tw)items.push(['⚙ Turm öffnen',()=>openPop(tw)]);
+ const vn=veinAt(x,y,70);if(vn&&revealed(vn.x,vn.y)){if(vn.dr)items.push([`⛏ Bohrturm ${Math.ceil(vn.dr.hp)}/${vn.dr.max} – ARES-7 repariert ihn`,()=>moveHero(vn.x+40,vn.y+20)]);else{const e=drillErr(vn);items.push([e?'⛏ Bohrturm: '+e:'⛏ Xenit-Bohrturm bauen · '+DRC,()=>orderDrill(vn),!!e])}}
+ const err=siteErrC(x,y);items.push([err?'▣ Hier kein Bau: '+err:'▣ Turm hier bauen'+(mkSite(x,y).hg?' (▲ Anhöhe)':''),()=>interact(mkSite(x,y)),!!err]);
+ items.push(['➜ ARES-7 hierhin',()=>moveHero(x,y)]);
+ if(G.orbCd<=0)items.push(['✹ Orbitalschlag hier',()=>{G.orbCd=45*(1-up('orb')*.15);G.strikes.push({x,y,l:.7})}]);
+ if(!G.ev.length&&G.wave<L.waves.length)items.push(['▸ Nächste Welle starten',startWave]);
+ const c=$('ctx');c.innerHTML=items.map((it,i)=>`<button data-i="${i}" ${it[2]?'disabled':''}>${it[0]}</button>`).join('');c.querySelectorAll('button').forEach(b=>b.onclick=()=>{closeCtx();items[+b.dataset.i][1]()});
+ c.style.display='flex';const r=c.getBoundingClientRect();c.style.left=clamp(cx+12,8,innerWidth-r.width-8)+'px';c.style.top=clamp(cy-r.height/2,56,innerHeight-r.height-8)+'px';
+ V3(x,y,.4,L.mark.position);L.mark.visible=true;setTimeout(()=>{if(G&&!G.hero.order&&!G.sel)L.mark.visible=false},700)}
 $('mini').addEventListener('pointerdown',ev=>{ev.stopPropagation();ev.preventDefault();if(!G||G.over)return;const r=$('mini').getBoundingClientRect();moveHero((ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*H);closePop()});
 function moveHero(x,y,keepPend){const h=G.hero;if(!h.alive)return;release(h);h.hx=clamp(x,30,W-30);h.hy=clamp(y,30,H-30);h.order=true;if(!keepPend)G.pend=null;V3(h.hx,h.hy,.4,L.mark.position);L.mark.visible=true;sfx('build')}
 function tap(cx,cy){if(!G||G.over)return;
@@ -823,18 +923,18 @@ function tap(cx,cy){if(!G||G.over)return;
  const x=hit.point.x*SC+W/2,y=hit.point.z*SC+H/2;
  if(G.orbMode){G.orbMode=false;G.orbCd=45*(1-up('orb')*.15);G.strikes.push({x,y,l:.7});return}
  let op=null;for(const o of L.ops)if(hyp(o.x-x,o.y-y)<65)op=o;if(op){interact(op);return}
- let best=null,bd=38;for(const s of L.slots){const d=hyp(s.x-x,s.y-y);if(d<bd){bd=d;best=s}}
- if(best){interact(best);return}
+ let best=null,bd=40;for(const s of L.slots){if(!s.tw)continue;const d=hyp(s.x-x,s.y-y);if(d<bd){bd=d;best=s}}
+ if(best){openPop(best);return}
  if($('pop').style.display==='block'){closePop();return}
  moveHero(x,y)}
-function interact(t){const h=G.hero,isOp=t.st!=null;
+function interact(t){const h=G.hero,isOp=t.st!=null;if(!isOp&&!t.tw){const e=siteErrC(t.x,t.y);if(e){toast(e);return}}
  if(!isOp&&!revealed(t.x,t.y)){toast('Im Kriegsnebel – erst Türme in der Nähe bauen, dann wird es sichtbar.');return}
  if(!isOp&&!supplied(t.x,t.y)){toast('Keine Versorgung – errichte einen Außenposten in der Nähe.');return}
  if(t.tw||(isOp&&t.st==='on')||!h.alive||hyp(h.x-t.x,h.y-t.y)<=BR){openPop(t);return}
  closePop();const d=hyp(h.x-t.x,h.y-t.y);G.pend=t;moveHero(t.x+(h.x-t.x)/d*70,t.y+(h.y-t.y)/d*70,true);toast('ARES-7 marschiert los – bauen geht nur in seiner Nähe.')}
-function closePop(){$('pop').style.display='none';if(G){G.sel=null;G.pick=null}if(L&&L.ring)L.ring.visible=false}
+function closePop(){$('pop').style.display='none';if(G){if(G.sel&&G.sel.st==null&&!G.sel.tw&&L.mark)L.mark.visible=false;G.sel=null;G.pick=null}if(L&&L.ring)L.ring.visible=false}
 function showRing(s,r){if(!r){L.ring.visible=false;return}V3(s.x,s.y,.6,L.ring.position);L.ring.scale.setScalar(r/SC);L.ring.visible=true}
-function openPop(s){$('toast').style.opacity=0;G.sel=s;G.pick=null;refreshPop();const p=$('pop');p.style.display='block';const[sx,sy]=toScr(s.x,s.y,2),r=p.getBoundingClientRect();
+function openPop(s){$('toast').style.opacity=0;G.sel=s;if(s.st==null&&!s.tw&&L.mark){V3(s.x,s.y,.4,L.mark.position);L.mark.visible=true}G.pick=null;refreshPop();const p=$('pop');p.style.display='block';const[sx,sy]=toScr(s.x,s.y,2),r=p.getBoundingClientRect();
  let left=sx+34,top=sy-r.height/2;if(left+r.width>innerWidth-8)left=sx-34-r.width;left=clamp(left,8,innerWidth-r.width-8);top=clamp(top,60,innerHeight-r.height-8);p.style.left=left+'px';p.style.top=top+'px'}
 const vs=ty=>{const s=Object.values(ET).filter(e=>e.wk===ty).map(e=>e.n),w=Object.values(ET).filter(e=>e.rs===ty).map(e=>e.n);return`<b style="color:${DT[ty].c}">■ ${DT[ty].n}</b>${s.length?' · stark gegen '+s.join(', '):''}${w.length?' · schwach gegen '+w.join(', '):''}`};
 function refreshPop(){const s=G.sel;if(!s)return;const p=$('pop');
@@ -845,23 +945,24 @@ function refreshPop(){const s=G.sel;if(!s)return;const p=$('pop');
  if(!s.tw){const ks=Object.keys(TT).filter(k=>k!=='rai'||up('rail'));const pk=G.pick;showRing(s,pk?TT[pk].range*(s.hg?1.2:1):0);
   if(s.hg)tip('hg');p.innerHTML=`<h3>Turm bauen</h3>${s.hg?'<div class="hg">▲ Anhöhe: +20 % Reichweite, +15 % Schaden</div>':''}<div class="g">${ks.map(k=>`<button class="tb ${pk===k?'sel':''}" data-k="${k}" ${G.scrap<TT[k].cost?'disabled':''}><i style="--c:${TT[k].col}"></i><span>${TT[k].n}</span><span class="cost">${TT[k].cost}</span></button>`).join('')}</div><p class="d">${pk?TT[pk].d+'<br>'+vs(TT[pk].ty)+'<br><b>Nochmal tippen zum Bauen.</b>':'Turm wählen, dann zum Bauen nochmal tippen.'+(up('rail')?'':' Railgun: in der Bastion erforschen.')}</p>`;
   p.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(G.pick===k)build(s,k);else{G.pick=k;refreshPop()}});return}
- const tw=s.tw,T=TT[tw.type],st=stats(tw),uc=tw.lvl<3?Math.round(T.cost*(tw.lvl===1?.75:1.1)):0,bc=Math.round(T.cost*1.8),sell=Math.round(tw.spent*.7);showRing(s,st.range);
+ const tw=s.tw,T=TT[tw.type],st=stats(tw),uc=tw.lvl<3?Math.round(T.cost*(tw.lvl===1?.75:1.1)):0,bc=Math.round(T.cost*1.8),XB=6,sell=Math.round(tw.spent*.7);showRing(s,st.range);
  const rate=tw.type==='las'?'Dauerstrahl':tw.type==='cry'?(1/st.rate).toFixed(1)+' Pulse/s':(1/st.rate).toFixed(1)+'/s';
  const info=tw.type==='bar'?`<span>Exo-Leben: ${st.hp.toFixed(0)}</span><span>Exo-Schaden: ${st.dmg.toFixed(0)}</span><span>Einsatzradius: ${st.range.toFixed(0)}</span><span>${st.air?'Trifft Luft ✓':'Nahkampf'}</span>`:`<span>Schaden: ${st.dmg.toFixed(0)}${tw.type==='las'?'/s':''}</span><span>Reichweite: ${st.range.toFixed(0)}</span><span>Feuerrate: ${rate}</span><span>${st.air?'Trifft Luft ✓':'Nur Boden'}</span>`;
  p.innerHTML=`<h3>${T.n} ${tw.br!=null?'– '+T.br[tw.br].n:'Stufe '+tw.lvl}</h3>${tw.on===false?'<div class="hg" style="color:#ff6a5a">⚡ Ohne Versorgung – Außenposten wieder aufbauen!</div>':''}${tw.hg?'<div class="hg">▲ Anhöhen-Bonus aktiv</div>':''}<div class="stats">${info}</div><div style="font-size:12px;margin-bottom:6px">${vs(st.ty)}</div>
- ${tw.lvl<3?`<button id="pU" style="width:100%" ${G.scrap<uc?'disabled':''}>Aufrüsten auf Stufe ${tw.lvl+1} – <span class="cost">${uc}</span></button>`:tw.br==null?`<div class="brs">${T.br.map((b,i)=>`<button data-b="${i}" ${G.scrap<bc?'disabled':''}><b>${b.n}</b><br>${b.d}<br><span class="cost">${bc}</span></button>`).join('')}</div>`:'<p class="d">Voll ausgebaut.</p>'}
+ ${tw.lvl<3?`<button id="pU" style="width:100%" ${G.scrap<uc?'disabled':''}>Aufrüsten auf Stufe ${tw.lvl+1} – <span class="cost">${uc}</span></button>`:tw.br==null?`<div class="brs">${T.br.map((b,i)=>`<button data-b="${i}" ${G.scrap<bc||G.xen<XB?'disabled':''}><b>${b.n}</b><br>${b.d}<br><span class="cost">${bc}</span> + <span style="color:#3fffc8">✦${XB}</span></button>`).join('')}</div>${G.xen<XB?'<p class="d" style="color:#3fffc8">Spezialisierungen kosten Xenit ✦ – bau einen Bohrturm auf einer leuchtenden Ader.</p>':''}`:'<p class="d">Voll ausgebaut.</p>'}
  <div class="row" style="margin-top:6px"><button id="pS">Verkaufen +${sell}</button></div>`;
  const u=p.querySelector('#pU');if(u)u.onclick=()=>{G.scrap-=uc;tw.spent+=uc;tw.lvl++;upgraded(tw)};
- p.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{G.scrap-=bc;tw.spent+=bc;tw.br=+b.dataset.b;upgraded(tw)});
- p.querySelector('#pS').onclick=()=>{G.scrap+=sell;G.tw=G.tw.filter(o=>o!==tw);entG.remove(tw.obj);if(tw.sol)for(const b of tw.sol){release(b);entG.remove(b.obj);G.bl=G.bl.filter(o=>o!==b)}s.tw=null;sfx('sell');closePop();updHud()}}
+ p.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{if(G.xen<XB||G.scrap<bc)return;G.xen-=XB;G.scrap-=bc;tw.spent+=bc;tw.br=+b.dataset.b;upgraded(tw)});
+ p.querySelector('#pS').onclick=()=>{G.scrap+=sell;G.tw=G.tw.filter(o=>o!==tw);entG.remove(tw.obj);if(tw.sol)for(const b of tw.sol){release(b);entG.remove(b.obj);G.bl=G.bl.filter(o=>o!==b)}s.tw=null;L.slots=L.slots.filter(o=>o!==s);sfx('sell');closePop();updHud()}}
 function upgraded(tw){sfx('build');makeTower(tw);fxBuild(tw);if(tw.sol)for(const b of tw.sol){b.max=stats(tw).hp;b.hp=b.max}updHud()}
 function fxBuild(tw){V3(tw.x,tw.y,1,_v);for(let k=0;k<30;k++){const a=k/30*6.28;PSA.add(_v.x,_v.y,_v.z,Math.cos(a)*8,R(1,5),Math.sin(a)*8,.5,.5,'#ffc15a',2)}flash(_v,4,'#ffc15a',.3,2)}
-function build(s,k){const T=TT[k];if(G.scrap<T.cost||s.tw)return;G.scrap-=T.cost;const tw={type:k,x:s.x,y:s.y,hg:s.hg,lvl:1,br:null,ang:-1.57,cd:0,mf:0,heat:0,spin:0,re:0,tg:null,spent:T.cost,on:true};if(!L.rev.some(r=>r.x===s.x&&r.y===s.y))L.rev.push({x:s.x,y:s.y,r:340});makeTower(tw);G.tw.push(tw);s.tw=tw;if(k==='bar')makeSoldiers(tw);sfx('build');fxBuild(tw);G.pick=null;updHud();refreshPop();tip('tw_'+k)}
+function build(s,k){const T=TT[k];if(G.scrap<T.cost||s.tw)return;if(!L.slots.includes(s)){const e=siteErrC(s.x,s.y);if(e){toast(e);closePop();return}L.slots.push(s)}G.scrap-=T.cost;const tw={type:k,x:s.x,y:s.y,hg:s.hg,lvl:1,br:null,ang:-1.57,cd:0,mf:0,heat:0,spin:0,re:0,tg:null,spent:T.cost,on:true};if(!L.rev.some(r=>r.x===s.x&&r.y===s.y))L.rev.push({x:s.x,y:s.y,r:340});makeTower(tw);G.tw.push(tw);s.tw=tw;if(k==='bar')makeSoldiers(tw);sfx('build');fxBuild(tw);G.pick=null;updHud();refreshPop();tip('tw_'+k)}
 $('next').onclick=()=>{if(G&&!G.ev.length)startWave()};
 $('orb').onclick=()=>{if(G&&G.orbCd<=0){G.orbMode=!G.orbMode;if(G.orbMode)toast('Ziel für den Orbitalschlag antippen')}};
 $('abil').onclick=()=>G&&salvo();
 $('bSpd').onclick=()=>{G.spd=G.spd===1?2:G.spd===2?3:1;$('bSpd').textContent=G.spd+'×'};
 $('bPau').onclick=()=>{G.pause=!G.pause;$('bPau').textContent=G.pause?'▶':'❚❚'};
+$('bFs').onclick=()=>{const d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f){toast('Vollbild wird hier nicht unterstützt – im Browser-Menü „Zum Startbildschirm hinzufügen“ startet das Spiel randlos.',4500);return}try{const r=f.call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>toast('Vollbild wurde vom Browser abgelehnt. Tipp: Seite direkt im Browser öffnen (nicht in der Vorschau) oder zum Startbildschirm hinzufügen.',5000));if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){toast('Vollbild nicht möglich in dieser Ansicht.')}};
 $('bSnd').onclick=()=>{mute=!mute;$('bSnd').style.opacity=mute?.4:1};
 $('bMen').onclick=()=>{G.pause=true;menu()};
 addEventListener('keydown',e=>{if(!G)return;if(e.key===' '){$('next').click();e.preventDefault()}if(e.key==='o')$('orb').click();if(e.key==='q')salvo();if(e.key==='Escape')closePop()});
@@ -876,16 +977,18 @@ $('brGo').onclick=()=>newGame(cur);$('brBack').onclick=menu;
 function baseScreen(){show('base');$('bC').textContent=save.cores;$('ups').innerHTML=UPS.map(u=>{const l=up(u.k),c=u.c[l];return`<div class="up"><b>${u.n}</b><p>${u.d}</p><span class="dots">${'■'.repeat(l)}${'□'.repeat(u.max-l)}</span><button data-k="${u.k}" ${l>=u.max||save.cores<c?'disabled':''}>${l>=u.max?'Maximal':'Ausbauen – ◆ '+c}</button></div>`}).join('');
  $('ups').querySelectorAll('button').forEach(b=>b.onclick=()=>{const u=UPS.find(x=>x.k===b.dataset.k),l=up(u.k);if(save.cores>=u.c[l]){save.cores-=u.c[l];save.up[u.k]=l+1;persist();baseScreen()}});
  $('hang').innerHTML=Object.entries(HW).map(([k,w])=>`<div class="up ${save.hw===k?'sel':''}"><b>${w.n}</b><p>${w.d}</p><button data-w="${k}" ${save.hw===k?'disabled':''}>${save.hw===k?'Ausgerüstet':'Ausrüsten'}</button></div>`).join('');
- $('hang').querySelectorAll('button').forEach(b=>b.onclick=()=>{save.hw=b.dataset.w;persist();baseScreen()})}
+ $('hang').querySelectorAll('button').forEach(b=>b.onclick=()=>{save.hw=b.dataset.w;persist();baseScreen()});
+ save.skins=save.skins||['std'];$('bR').textContent=save.rel||0;$('skins').innerHTML=Object.entries(SKINS).map(([k,v])=>{const own=save.skins.includes(k);return`<div class="up ${save.skin===k||(!save.skin&&k==='std')?'sel':''}"><b>${v.n}</b><p><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#${v.a.toString(16).padStart(6,'0')}"></i> <i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#${v.b.toString(16).padStart(6,'0')}"></i> <i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#${v.r.toString(16).padStart(6,'0')}"></i></p><button data-s="${k}" ${(save.skin||'std')===k||(!own&&(save.rel||0)<v.c)?'disabled':''}>${(save.skin||'std')===k?'Aktiv':own?'Anlegen':'Freischalten – ⟡ '+v.c}</button></div>`}).join('');
+ $('skins').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.s,v=SKINS[k];if(!save.skins.includes(k)){if((save.rel||0)<v.c)return;save.rel-=v.c;save.skins.push(k)}save.skin=k;persist();baseScreen()})}
 $('bBase').onclick=baseScreen;$('bBack').onclick=menu;
-$('bReset').onclick=()=>{if($('bReset').dataset.c){save={best:[0,0,0,0,0],cores:0,up:{},hw:'rifle',seen:{}};persist();delete $('bReset').dataset.c;$('bReset').textContent='Fortschritt löschen';menu()}else{$('bReset').dataset.c=1;$('bReset').textContent='Wirklich löschen?'}};
+$('bReset').onclick=()=>{if($('bReset').dataset.c){save={best:[0,0,0,0,0],cores:0,up:{},hw:'rifle',seen:{},rel:0,skins:['std'],skin:'std'};persist();delete $('bReset').dataset.c;$('bReset').textContent='Fortschritt löschen';menu()}else{$('bReset').dataset.c=1;$('bReset').textContent='Wirklich löschen?'}};
 function end(win){G.over=true;closePop();const st=win?(G.lives>=G.maxL*.9?3:G.lives>=G.maxL*.5?2:1):0;let gain=0;
- if(win){const prev=save.best[L.i];if(st>prev){gain=(st-prev)*3;save.cores+=gain;save.best[L.i]=st}else{gain=1;save.cores+=1}persist()}
- setTimeout(()=>{show('end');$('enT').textContent=win?'Sektor gehalten':'Bastion gefallen';$('enS').textContent=win?'★'.repeat(st)+'☆'.repeat(3-st):'';
-  $('enD').textContent=win?`+${gain} Energiekerne. Investiere sie in der Bastion.`:`Welle ${G.wave} von ${L.waves.length}. Tipp: Achte auf die Farbringe der Gegner und baue die passende Schadensart. Halte deine Außenposten – ARES-7 repariert sie.`;
+ let rel=0;if(win){const prev=save.best[L.i];if(st>prev){gain=(st-prev)*3;save.cores+=gain;save.best[L.i]=st}else{gain=1;save.cores+=1}rel=1+G.drills.length+(st===3?1:0);save.rel=(save.rel||0)+rel;persist()}
+ if(win)tip('rel');setTimeout(()=>{show('end');$('enT').textContent=win?'Sektor gehalten':'Bastion gefallen';$('enS').textContent=win?'★'.repeat(st)+'☆'.repeat(3-st):'';
+  $('enD').textContent=win?`+${gain} Energiekerne · +${rel} Relikte ⟡ (1 Sieg${G.drills.length?' + '+G.drills.length+' intakte Bohrtürme':''}${st===3?' + 1 für drei Sterne':''}). Kerne investierst du in der Bastion, Relikte in Lackierungen.`:`Welle ${G.wave} von ${L.waves.length}. Tipp: Achte auf die Farbringe der Gegner und baue die passende Schadensart. Halte deine Außenposten – ARES-7 repariert sie.`;
   $('enNx').style.display=win&&L.i<4?'':'none';$('enNx').textContent='Nächster Einsatz ▸'},win?900:600)}
 $('enRe').onclick=()=>newGame(L.i);$('enNx').onclick=()=>brief(L.i+1);$('enMe').onclick=menu;
-window.__game={update:dt=>update(dt),get G(){return G},get L(){return L},newGame,startWave,build,TT,ET,save,LV,salvo,cam,tap,claimOp,revealed,supplied,avail,parseWave,moveHero};
+window.__game={update:dt=>update(dt),get G(){return G},get L(){return L},newGame,startWave,build,TT,ET,save,LV,salvo,cam,tap,claimOp,revealed,supplied,avail,parseWave,moveHero,siteErrC,mkSite,ctxMenu,toScr,drillErr,buildDrill};
 addEventListener('resize',resize);resize();menu();$('load').remove();requestAnimationFrame(frame);
 }
 </script>

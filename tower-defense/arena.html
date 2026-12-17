@@ -45,6 +45,7 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 .up{background:#16120f;border:1px solid #3a3028;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .up.sel{border-color:var(--cy);background:#0f1c22}
 .up p{margin:0;color:#b9a998;font-size:14px}.dots{color:var(--acc);letter-spacing:3px}
+#ctx{position:fixed;z-index:9;display:none;flex-direction:column;gap:4px;background:var(--pan);border:1px solid var(--cy);border-radius:10px;padding:8px;max-width:min(380px,92vw);box-shadow:0 8px 30px #000}#ctx button{text-align:left;min-height:40px;font-size:14px;padding:6px 12px}
 #pop{position:fixed;z-index:8;display:none;background:var(--pan);border:1px solid #5a4a3a;border-radius:10px;padding:10px;width:min(360px,92vw);box-shadow:0 8px 30px #000}
 #pop .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}
 .tb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;font-size:12px}
@@ -106,7 +107,7 @@ a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none;
 <canvas id="ov"></canvas>
 <div id="top" class="hud" style="display:none">
   <div class="chip"><span class="scr">⛭ <b id="hS">0</b></span><span class="liv">⌂ <b id="hL">0</b></span><span class="wav">Trupp <b id="hT">1</b> · <span id="trT"></span></span></div>
-  <div class="row"><button id="bSpd">1×</button><button id="bPau">❚❚</button><button id="bSnd">♪</button><button id="bZoom" aria-label="Standard-Zoom">⊙</button><button id="bHelp" aria-label="Archiv">?</button><button id="bMen">Menü</button></div>
+  <div class="row"><button id="bSpd">1×</button><button id="bPau">❚❚</button><button id="bSnd">♪</button><button id="bFs" aria-label="Vollbild">⛶</button><button id="bZoom" aria-label="Standard-Zoom">⊙</button><button id="bHelp" aria-label="Archiv">?</button><button id="bMen">Menü</button></div>
 </div>
 <div id="pstrip" class="hud" style="display:none"></div>
 <div id="heroP" class="hud" style="display:none"><div class="chip hero"><div><b id="hN">Held</b> <span id="hLv" style="color:var(--cy)">Stufe 1</span><div class="bar"><i id="hHp"></i></div><div class="bar xp"><i id="hXp"></i></div><button id="bSk" class="sk">SKILLS</button></div><button id="abil" class="rnd">SPEZIAL<i id="abT"></i></button><button id="tele" class="rnd" style="display:none">SPRUNG<i id="teT"></i></button></div></div>
@@ -1250,6 +1251,7 @@ $('orb').onclick=()=>{const p=G&&G.pl[G.me];if(p&&p.orbCd<=0){G.orbMode=!G.orbMo
 $('abil').onclick=()=>{if(G&&!act('ab'))toast('Keine Ziele in der Nähe');tip('a_abil')};
 $('bSpd').onclick=()=>{G.spd=G.spd===1?2:G.spd===2?3:1;$('bSpd').textContent=G.spd+'×'};
 $('bPau').onclick=()=>{G.pause=!G.pause;$('bPau').textContent=G.pause?'▶':'❚❚'};
+$('bFs').onclick=()=>{const d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f){toast('Vollbild wird hier nicht unterstützt – im Browser-Menü „Zum Startbildschirm hinzufügen“ startet das Spiel randlos.',4500);return}try{const r=f.call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>toast('Vollbild wurde vom Browser abgelehnt. Tipp: Seite direkt im Browser öffnen (nicht in der Vorschau) oder zum Startbildschirm hinzufügen.',5000));if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){toast('Vollbild nicht möglich in dieser Ansicht.')}};
 $('bSnd').onclick=()=>{mute=!mute;$('bSnd').style.opacity=mute?.4:1};
 $('bZoom').onclick=resetZoom;
 $('bMen').onclick=()=>{if(G&&G.net){netLeave()}else G.pause=true;menu()};
