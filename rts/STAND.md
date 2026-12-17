@@ -50,6 +50,14 @@ _Zuletzt aktualisiert: 2026-12-17_
 - Baumenü: kompakte Leiste + klappt beim Platzieren weg (schmale Leiste oben, Kamera zoomt leicht raus).
 - Danach: neue Ideen sammeln (Nutzerwunsch).
 
+## In Arbeit (2026-12-17, Nutzerwunsch, VOR Koop-Kampagne)
+A. Folgeaktionen (Sammelpunkt, Fähigkeit, Wegpunkt usw.): Menüs klappen weg wie beim Bauen.
+B. Baureichweite statt fetter gelber Kreise dezent darstellen.
+C. Bauen per Touch: 3D-Schatten setzen, verschieben, „✓ Bau starten“. Maus: Klick baut sofort (Nutzerentscheid).
+D. Abreißen eigener Gebäude: Rückerstattung 75 % × Lebensbalken (Nutzerentscheid); unfertige Bauten 100 %.
+E. Gebäude detailreicher, je Fraktion verschieden, Licht, Fenster, Tore; Tor-Animation bei Einheitenausstoß.
+Danach: 9) Koop-Kampagne, dann Balance.
+
 ## Großes Paket (Nutzerauftrag 2026-12-17): ALLE Vorschläge, Reihenfolge von Claude
 0. ✅ „Wachsam“ → „Defensiv“ umbenennen und Standard für Spieler-Einheiten (KI bleibt aggressiv; Angriffsbewegung/Patrouille greifen immer an).
 1. ✅ Schwierigkeitsgrade (leicht/normal/schwer/brutal) + Spielgeschwindigkeit im Einzelspiel.
