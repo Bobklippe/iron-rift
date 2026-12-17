@@ -19,6 +19,9 @@ _Zuletzt aktualisiert: 2026-12-17_
 1. **Grafik überarbeiten** (Wunsch für beide Spiele): Einheiten filigraner (Lathe/Capsule/abgeschrägte Platten, Gelenke, Leuchtstreifen),
    Türme/Gebäude detaillierter und unterschiedlicher. Fraktionsweise: Stahlbund → Kh'tar → Skarr → Arachnae → Lumen → NPC. Nach jeder Fraktion Link geben.
    - Erledigt: global abgerundete Kästen (RoundedBoxGeometry), glattere Zylinder/Kugeln; Stahlbund-Einheiten neu (humDef: PCP Kapseln, PTP Torso, PHM Helm), Stahlbund-Gebäude mit Details (HUMX) und schmalen Teamringen (thinT).
+   - Erledigt: Kh'tar-Einheiten neu (ktDef, Gottesanbeterinnen), Arachnae dünnere Beine + Sanduhr-Leuchtmarken statt Leuchtkugeln, Skarr schlanker (Kapseln, kürzerer Schwanz), Lumen-Glow gedimmt (×0.32).
+   - Grafik-Runde 1 abgeschlossen. Mögliche Runde 2: Kollektiv/Vael-Brut (NPC) neu, Gebäude Kh'tar/Skarr/Arachnae mit mehr Kleinteilen.
+2. → als Nächstes: Kampagne.
 2. **Kampagne** (Missionen).
 3. **Tech 3 / Titanen**.
 
