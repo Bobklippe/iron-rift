@@ -53,6 +53,13 @@ Titanen haben etwa 3,2-mal so viel Lebenskraft und 2,3-mal so viel Schaden wie d
 - Alle 8 Minuten wird es Nacht: Sichtweite der Einheiten −25 %, die Karte wird dunkel.
 - Etwa alle 6 Minuten zieht ein Sandsturm auf (60–95 s): Sichtweite −40 %, orangener Dunst. Gebäude sehen unverändert.
 
+## Sprachansagen
+
+Wichtige Ereignisse werden angesagt: Basis angegriffen, Punkt erobert/verloren, Held gefallen, Gebäude fertig, Tech-Stufe,
+Titan bereit, Sandsturm, Kartenereignisse, Sieg/Niederlage. Im Claude-Artefakt spricht eine Claude-Stimme, auf der
+GitHub-Seite die Sprachausgabe des Browsers (deutsche Stimme, falls vorhanden). Ein- und ausschalten im Menü unter
+Grafik (🔊 Ansagen / 🔇 aus). Häufige Meldungen werden gedrosselt, damit es nicht dauernd redet.
+
 ## Spezialgebäude (ab Tech-Stufe 2, eines pro Spieler)
 
 | Fraktion | Gebäude | Wirkung |

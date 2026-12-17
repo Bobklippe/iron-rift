@@ -762,7 +762,7 @@ const goalTxt=(g)=>!g?'':g.k==='pts'?`Ziel: ${g.n} Punkte ${g.hold} s halten`:g.
 let GOAL=null,GOALT=0,MISSION=-1;
 function campCfg(i){const M=CAMP[i];const players=[{f:'hum',ai:false,load:{...myLoad()},al:0,name:'Serra Vahn'}];for(const a of (M.allies||[]))players.push({f:a.f,ai:true,load:rLoad(),al:0,name:'Verbündet'});for(const e of M.foes)players.push({f:e.f,ai:true,load:rLoad(),al:1,name:'',hc:e.hc});return{seed:(Math.random()*1e9)|0,me:0,spect:false,players,npc:M.npc,goal:M.goal,mission:i,map:M.map||'riss',mseed:0}}
 const DIFF={leicht:.6,normal:1,schwer:1.35,brutal:1.75};
-const CFG={np:2,teams:'ffa',nick:'',f:'hum',ef:'rnd',w:0,a:0,m:0,mode:'ai',q:/Android|iPhone|iPad|OculusBrowser|Quest|Mobile/i.test(navigator.userAgent)?'mid':'high'};
+const CFG={voice:'an',np:2,teams:'ffa',nick:'',f:'hum',ef:'rnd',w:0,a:0,m:0,mode:'ai',q:/Android|iPhone|iPad|OculusBrowser|Quest|Mobile/i.test(navigator.userAgent)?'mid':'high'};
 try{const s=JSON.parse(localStorage.getItem('rostfront3d')||'{}');Object.assign(CFG,s)}catch(_){}
 function saveCfg(){try{localStorage.setItem('rostfront3d',JSON.stringify(CFG))}catch(_){}}
 function menuUI(){
@@ -774,7 +774,7 @@ function menuUI(){
  $('enemy').innerHTML=opt('ef','rnd','Zufall')+PLAY.map(k=>[k,FAC[k]]).map(([k,F])=>opt('ef',k,F.name)).join('');
  $('diffsel').innerHTML=Object.keys(DIFF).map(k=>opt('diff',k,k[0].toUpperCase()+k.slice(1))).join('')+'<span class="hint" style="align-self:center">Einkommen der KI: '+Math.round((DIFF[CFG.diff]||1)*100)+' %</span>';$('mapsel').innerHTML=Object.entries(MAPS).map(([k,n])=>opt('map',k,n)).join('')+(CFG.map==='zufall'?`<button class="chip" data-mseed="1" title="Neue Zufallskarte würfeln">🎲 Seed ${CFG.mseed|0}</button><button class="chip" data-mseedin="1" title="Seed eingeben (z. B. von Freunden)">Seed eingeben</button>`:'');$('npcsel').innerHTML=opt('npc','rnd','Zufall')+opt('npc','cyb','Kollektiv')+opt('npc','ali','Vael-Brut')+opt('npc','none','Keines');$('modes').innerHTML=opt('mode','tut','Tutorial')+opt('mode','camp','Kampagne')+opt('mode','ai','Gegen KI')+opt('mode','spect','KI gegen KI zuschauen')+opt('mode','online','Online mit Freunden');setTimeout(onlineUI,0);setTimeout(campUI,0);setTimeout(rankUI,0);
  {const own=shopOwned(),rel=relGet(),cur=myPaint();$('shop').innerHTML=`<span class="hint" style="align-self:center">◆ ${rel} Relikte · Lackierung für ${FAC[CFG.f].name} (nur Optik):</span>`+PAINTS.map(q=>{const sw=`<i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:${q.b};${q.g?'box-shadow:0 0 6px #fff;':''}vertical-align:-1px"></i>`;return own.has(q.id)?`<button class="chip${cur===q.id?' on':''}" data-pe="${q.id}">${sw}${q.n}</button>`:`<button class="chip" data-pb="${q.id}"${rel<q.c?' disabled':''}>${sw}${q.n} · ${q.c} ◆</button>`}).join('')}
- $('qual').innerHTML=opt('q','high','Hoch')+opt('q','mid','Mittel')+opt('q','low','Niedrig')+'<button class="chip" data-fs="1">⛶ Vollbild</button>'}
+ $('qual').innerHTML=opt('q','high','Hoch')+opt('q','mid','Mittel')+opt('q','low','Niedrig')+'<button class="chip" data-fs="1">⛶ Vollbild</button>'+opt('voice','an','🔊 Ansagen')+opt('voice','aus','🔇 aus')}
 $('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.cm!==undefined){CFG.cm=+b.dataset.cm;saveCfg();campUI();return}if(b.dataset.fs){toggleFs();return}if(b.dataset.mseed){CFG.mseed=(Math.random()*99999)|0;saveCfg();menuUI();return}if(b.dataset.mseedin){const v=prompt('Seed der Zufallskarte (Zahl):',CFG.mseed|0);if(v!==null&&/^\d+$/.test(v.trim())){CFG.mseed=+v.trim();saveCfg();menuUI()}return}if(b.dataset.pb){if(shopBuy(b.dataset.pb)){CFG.paint={...(CFG.paint||{}),[CFG.f]:b.dataset.pb};saveCfg();toast(paintOf(b.dataset.pb).n+' gekauft und angelegt','good')}else toast('Nicht genug Relikte','bad');menuUI();return}if(b.dataset.pe){CFG.paint={...(CFG.paint||{}),[CFG.f]:b.dataset.pe};saveCfg();menuUI();return}if(b.dataset.f){CFG.f=b.dataset.f}else if(b.dataset.g){if(b.dataset.i!==undefined)CFG[b.dataset.g]=+b.dataset.i;else CFG[b.dataset.g]=b.dataset.g==='np'?+b.dataset.v:b.dataset.v;if(CFG.np!==4&&CFG.teams==='2v2')CFG.teams='ffa'}else return;saveCfg();menuUI();if(typeof NET!=='undefined'){if(CFG.mode!=='online'&&NET.room&&!NET.started)netLeave();else if(NET.role==='lobbyclient')NET.room.presence({j:myJoin()});else if(NET.role==='lobbyhost'){Object.assign(NET.slots[0],myJoin());netPushLobby();onlineUI()}}});
 if(!PLAY.includes(CFG.f))CFG.f='hum';if(CFG.ef!=='rnd'&&!PLAY.includes(CFG.ef))CFG.ef='rnd';if(!['rnd','cyb','ali','none'].includes(CFG.npc))CFG.npc='rnd';if(!MAPS[CFG.map])CFG.map='riss';if(!DIFF[CFG.diff])CFG.diff='normal';if(!CFG.mseed)CFG.mseed=(Math.random()*99999)|0;
 menuUI();
@@ -1591,9 +1591,33 @@ function endStats(){const el=$('endX');if(!el)return;histRec();const W0=Math.min
  el.innerHTML='';el.appendChild(c);el.insertAdjacentHTML('beforeend',tb+mm)}
 let hudT=0;function hud(dt){tutUpdate(dt);histRec();hudT-=dt;if(hudT>0)return;hudT=.15;const P=PL[ME],i0=income(ME);$('rs').textContent=Math.floor(P.s);$('re').textContent=Math.floor(P.e);$('rx').textContent=Math.floor(P.xn||0);$('rsi').textContent=`+${i0[0].toFixed(1)}/s`;$('rei').textContent=`+${i0[1].toFixed(1)}/s`;$('ru').textContent=popOf(ME)+'/'+popCapOf(ME);$('rp').textContent=pts.filter(p=>p.owner===ME).length+'/'+pts.length;{const op=$('objp');op.hidden=!GOAL;if(GOAL){const g=GOAL;$('obj').textContent=g.k==='pts'?`${pts.filter(q=>q.owner>=0&&PL[q.owner].al===PL[ME].al).length}/${g.n} Punkte · ${Math.floor(GOALT)}/${g.hold} s`:g.k==='xn'?`Xenit ${Math.floor(PL[ME].xnTot)}/${g.n}`:g.k==='camp'?'Zentrallager zerstören':g.k==='surv'?`Überleben ${Math.floor(time/60)}:${String(Math.floor(time%60)).padStart(2,'0')} / ${Math.round(g.t/60)}:00`:'Alle feindlichen HQs zerstören'}}sel=sel.filter(u=>!u.dead);if(selB&&selB.dead){selB=null;refreshPanel()}if(hpanel&&!selB)refreshPanel();updBtns();updProd();info()}
 document.addEventListener('click',e=>{const b=e.target.closest('#tut button');if(!b)return;if(b.dataset.tn)tutNext();else if(b.dataset.ts){TUT.i=Math.min(TUT.i+1,TSTEPS.length-1);tutShow()}else if(b.dataset.te){TUT.on=false;tutShow()}});
+/* ===== Sprachansagen: Claude-Stimme im Artefakt (tts), sonst Browser-Sprachausgabe (Web Speech, de-DE) ===== */
+const VOX={tts:null,last:0,keyT:{},pr:0};
+(async()=>{try{if(window.claude&&claude.use){const t=await claude.use('tts');if(t)VOX.tts=t}}catch(e){}})();
+function say(txt,key=txt,prio=1,cool=8){if(HEADLESS||CFG.voice==='aus'||!running||(over&&key!=='over'))return;const n=performance.now()/1000;
+ if(VOX.keyT[key]&&n-VOX.keyT[key]<cool)return;if(n-VOX.last<2.5&&prio<=VOX.pr)return;VOX.keyT[key]=n;VOX.last=n;VOX.pr=prio;
+ if(VOX.tts){VOX.tts.speak(txt,{language:'de',rate:1.15}).catch(e=>{if(e&&e.code==='not_granted')VOX.tts=null})}
+ else if(window.speechSynthesis){try{const u=new SpeechSynthesisUtterance(txt);u.lang='de-DE';u.rate=1.15;const v=speechSynthesis.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}}
+function voiceEv(k,t,a,b){if(SPECT)return;const mine=t===ME,F=FAC[PL[t>=0?t:0].f],en=t>=0&&foe(t,ME);
+ switch(k){
+ case 'point':if(mine)say('Punkt erobert','pt',1,6);else if(b===ME)say('Punkt verloren','ptl',2,6);break;
+ case 'jug':if(en)say('Feindlicher Juggernaut im Anmarsch','jug',3);else if(mine)say('Juggernaut schließt sich an','jug',2);break;
+ case 'mapev':if(a.k!=='herd')say(a.k==='met'?'Meteoriteneinschlag':'Nachschubkapsel im Anflug','mapev',2);break;
+ case 'wx':if(a)say('Sandsturm zieht auf','wx',2);break;
+ case 'lvl':if(mine)say(`${F.hero.name} erreicht Stufe ${a}`,'lvl',1,3);break;
+ case 'upg':if(mine)say('Forschung abgeschlossen','upg',1,3);break;
+ case 'tech':if(mine)say(`Tech-Stufe ${PL[t].tech+1} erreicht`,'tech',2,3);break;
+ case 'heroDie':if(mine)say(`${F.hero.name} ist gefallen`,'hd',3,3);else if(en)say('Gegnerischer Held gefallen','hde',2,6);break;
+ case 'heroBack':if(mine)say(`${F.hero.name} ist zurück`,'hb',1,3);break;
+ case 'elim':say(t===ME?'Unser Hauptquartier ist gefallen':`${PL[t].name||FAC[PL[t].f].name} ist ausgeschieden`,'elim'+t,3,1);break;
+ case 'campDown':if(mine)say('Zentrallager zerstört','camp',2);break;
+ case 'built':if(mine)say(`${bName(PL[t].f,a.type)} fertig`,'built',1,4);break;
+ case 'unitReady':if(mine)a.role==='titan'?say('Titan bereit','titan',3,2):a.role==='hero'?0:say('Einheit bereit','ur',0,15);break;
+ case 'warn':say(a?'Basis wird angegriffen':'Einheiten unter Beschuss','warn'+a,a?3:2,12);break;
+ case 'over':say(PL[ME].al===t?'Sieg!':'Niederlage','over',4,1);break}}
 function toast(t,c=''){if(HEADLESS)return;const d=document.createElement('div');d.textContent=t;if(c)d.className=c;const T=$('toast');T.appendChild(d);while(T.children.length>3)T.firstChild.remove();setTimeout(()=>d.remove(),3200)}
 let lastWarn=-99;
-const evLocal=(k,t,a,b)=>{if(HEADLESS)return;{const nm=PL[t]?(PL[t].name||FAC[PL[t].f].name):'';const mt={heroDie:`${nm}: Held gefallen`,tech:`${nm}: Tech-Stufe ${PL[t]?PL[t].tech+1:''}`,elim:`${nm} ausgeschieden`,campDown:`${nm} zerstört das Zentrallager`,jug:`${nm}: Juggernaut`}[k];if(mt)histMom(mt);if(k==='unitReady'&&a&&a.role==='titan')histMom(`${nm}: Titan betritt das Feld`)}const mine=t===ME&&!SPECT;const F=FAC[PL[t>=0?t:0].f];
+const evLocal=(k,t,a,b)=>{if(HEADLESS)return;if(k!=='hit')try{voiceEv(k,t,a,b)}catch(e){console.warn('voice',e)}{const nm=PL[t]?(PL[t].name||FAC[PL[t].f].name):'';const mt={heroDie:`${nm}: Held gefallen`,tech:`${nm}: Tech-Stufe ${PL[t]?PL[t].tech+1:''}`,elim:`${nm} ausgeschieden`,campDown:`${nm} zerstört das Zentrallager`,jug:`${nm}: Juggernaut`}[k];if(mt)histMom(mt);if(k==='unitReady'&&a&&a.role==='titan')histMom(`${nm}: Titan betritt das Feld`)}const mine=t===ME&&!SPECT;const F=FAC[PL[t>=0?t:0].f];
  if(k==='point'){if(mine)toast((a.k==='s'?'Schrottfeld':'Energiequelle')+' erobert','good');else if(b===ME&&!SPECT)toast((a.k==='s'?'Schrottfeld':'Energiequelle')+' verloren','bad');if(a.owner>=0&&visLocal(a.x,a.y)){const q=V3(a.x,a.y,3);flash(q.x,q.y,q.z,12,a.owner?'rd':'cy',.6,1);ring3(a.x,a.y,2,11,.6,a.owner?'rd':'cy')}}
  else if(k==='jug'){const nm=FAC[PL[t].f].units.heavy.name;if(mine||!SPECT&&foe(t,ME))sting('jug');if(mine)toast(`Juggernaut: ${nm} schließt sich deiner Armee an`,'gold');else if(!SPECT&&foe(t,ME))toast(`Feindlicher Juggernaut (${nm}) im Anmarsch!`,'bad')}
  else if(k==='mapev'){const T={met:'☄ Meteoriteneinschlag in 6 s – danach Xenit-Brocken einsammeln!',pod:'📦 Nachschubkapsel landet in 6 s – zuerst hin!',herd:'🦎 Eine Wildtier-Herde zieht über die Karte'}[a.k];toast(T,'gold');marker(a.x,a.y,a.k==='met'?'#ff6a20':'#ffd166',1);MMPING={x:a.x,y:a.y,t:6}}
@@ -1614,7 +1638,7 @@ const evLocal=(k,t,a,b)=>{if(HEADLESS)return;{const nm=PL[t]?(PL[t].name||FAC[PL
  else if(k==='placed'&&mine)sfx('ui',0,0);
  else if(k==='unitReady'&&mine&&a.role==='titan'){sting('titan');toast(`Titan ${F.units.titan.name} betritt das Schlachtfeld!`,'gold')}
  else if(k==='unitReady'&&mine)toast(`${a.role==='hero'?F.hero.name:F.units[a.role].name} bereit`);
- else if(k==='hit'&&time-lastWarn>12&&(a.isB||!onScr(a))){lastWarn=time;toast(a.isB?'Basis wird angegriffen!':'Einheiten unter Beschuss!','bad')}
+ else if(k==='hit'&&time-lastWarn>12&&(a.isB||!onScr(a))){lastWarn=time;toast(a.isB?'Basis wird angegriffen!':'Einheiten unter Beschuss!','bad');voiceEv('warn',ME,a.isB?1:0)}
  else if(k==='over'){if(!SPECT)sting(PL[ME].al===t?'win':'lose');setTimeout(()=>showEnd(t),1200)}};
 ev=(k,t,a,b)=>{if(NET.role==='host'&&!HEADLESS)netRecEv(k,t,a,b);if(k==='hit'&&t!==ME)return;evLocal(k,t,a,b)};
 
