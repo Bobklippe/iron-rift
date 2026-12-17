@@ -16,7 +16,7 @@ _Zuletzt aktualisiert: 2026-12-17_
 - Vollbild: Button oben rechts + im Menü, mit webkit-Präfix und Hinweis, wenn blockiert.
 
 ## Nächste Schritte (vom Nutzer festgelegt, 2026-12-17, Runde 2)
-- A) Grafik Runde 2: Kollektiv + Vael-Brut (NPC) filigraner, Gebäudedetails Kh'tar/Skarr/Arachnae.
+- A) Grafik Runde 2: ERLEDIGT (npcDef: Kapselgelenke, Rippenkäfig Kollektiv, gedimmte Vael-Brut; KTX/SKX/ARX Gebäudedetails via withX).
 - B) Danach Sound & Musik (prozedural per WebAudio: Musik je Lage/Fraktion, bessere Effekte).
 
 ## Erledigte Schritte Runde 1 (2026-12-17)
