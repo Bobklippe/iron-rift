@@ -161,6 +161,20 @@ Einschränkungen: Das ist KI gegen KI. Menschliche Spieler nutzen Stärken ander
 
 ---
 
+## Kampagne „Landung auf Keth-9“
+
+Im Menü unter **Modus → Kampagne**. Du spielst den Stahlbund mit Serra Vahn; Ausrüstung und Lackierung aus dem Menü gelten. Missionen werden nacheinander freigeschaltet (im Browser gespeichert), der erste Abschluss bringt **+40 Relikte**. Das aktuelle Ziel steht oben in der Leiste.
+
+| # | Mission | Ziel | Gegner | Besonderheit |
+|---|---|---|---|---|
+| 1 | Landung auf Keth-9 | 4 Strategiepunkte 45 s halten | Kh'tar (schwächere KI) | Einstieg |
+| 2 | Xenitfieber | 300 Xenit fördern | Skarr | Zentrallager: Kollektiv |
+| 3 | Das Brutnest | Zentrallager der Vael-Brut zerstören | Arachnae | Lumen-Chor als KI-Verbündeter |
+| 4 | Die lange Nacht | 10 Minuten überleben | Kh'tar + Skarr | 1 gegen 2 |
+| 5 | Entscheidung am Riss | alle feindlichen HQs zerstören | Lumen + Arachnae | Zentrallager: Kollektiv |
+
+Gegner-KIs haben je nach Mission ein gedrosseltes Einkommen (55–85 %), damit die Schwierigkeit ansteigt.
+
 ## Steuerung
 
 | Aktion | Touch (Android / Quest) | Maus & Tastatur (Windows) |

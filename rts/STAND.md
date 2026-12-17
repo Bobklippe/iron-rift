@@ -21,7 +21,8 @@ _Zuletzt aktualisiert: 2026-12-17_
    - Erledigt: global abgerundete Kästen (RoundedBoxGeometry), glattere Zylinder/Kugeln; Stahlbund-Einheiten neu (humDef: PCP Kapseln, PTP Torso, PHM Helm), Stahlbund-Gebäude mit Details (HUMX) und schmalen Teamringen (thinT).
    - Erledigt: Kh'tar-Einheiten neu (ktDef, Gottesanbeterinnen), Arachnae dünnere Beine + Sanduhr-Leuchtmarken statt Leuchtkugeln, Skarr schlanker (Kapseln, kürzerer Schwanz), Lumen-Glow gedimmt (×0.32).
    - Grafik-Runde 1 abgeschlossen. Mögliche Runde 2: Kollektiv/Vael-Brut (NPC) neu, Gebäude Kh'tar/Skarr/Arachnae mit mehr Kleinteilen.
-2. → als Nächstes: Kampagne.
+2. Kampagne: erledigt (5 Missionen, CAMP-Array, goalCheck(), Fortschritt rf-camp, Einkommens-Handicap hc je Spieler).
+3. → als Nächstes: Tech 3 / Titanen.
 2. **Kampagne** (Missionen).
 3. **Tech 3 / Titanen**.
 

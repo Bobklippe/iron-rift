@@ -97,6 +97,7 @@ h2{font-size:17px;margin:16px 0 8px;color:var(--ink)}
   <div class="pill"><span class="dot" style="background:#3fffc8"></span><b id="rx">0</b><small>Xenit</small></div>
   <div class="pill"><b id="ru">0</b><small>Versorgung</small></div>
   <div class="pill"><b id="rp">0/7</b><small>Punkte</small></div>
+  <div class="pill" id="objp" hidden><small id="obj" style="color:var(--gold)"></small></div>
 </div>
 <div id="tr">
   <button class="b txt" id="bSpd" title="Spieltempo" hidden>1×</button>
@@ -120,6 +121,7 @@ h2{font-size:17px;margin:16px 0 8px;color:var(--ink)}
   <div class="row" style="margin-bottom:8px"><span class="lbl">Zentrallager</span><span id="npcsel" class="row"></span></div>
   <div class="row" style="margin-bottom:8px"><span class="lbl">Modus</span><span id="modes" class="row"></span></div>
   <div id="online" hidden></div>
+  <div id="camp" hidden></div>
   <div class="row" style="margin-top:8px"><span class="lbl">Grafik</span><span id="qual" class="row"></span></div>
   <div class="row" style="margin-top:8px"><span class="lbl">Relikte-Shop</span><span id="shop" class="row"></span></div>
   <div id="gobar"><div id="load"><i id="loadI"></i></div><button id="go" disabled>Lade Planet …</button> <span class="hint" id="goH"></span></div>
@@ -414,7 +416,7 @@ function canBuild(t,type,x,y,anyPos){const p=PL[t],B=BLD[type];if(!B)return'x';i
 const facOf=c=>{const f=UM.get(c.fid);if(f&&f.isB&&f.type==='fac'&&!f.dead&&f.team===c.p&&f.built>=1)return f;return blds.filter(b=>b.team===c.p&&b.type==='fac'&&!b.dead&&b.built>=1).sort((a,b)=>a.q.length-b.q.length||a.id-b.id)[0]};
 function newGame(cfg){
  units=[];blds=[];projs=[];fields=[];strikes=[];stimers=[];cmdQ=[];UM.clear();tickN=0;time=0;uid=1;over=false;winner=-1;srng=mulberry(cfg.seed||12345);
- PL=cfg.players.map((p,i)=>({t:i,f:p.f,ai:p.ai,load:p.load,al:p.al===undefined?i:p.al,name:p.name||'',s:320,e:100,xn:0,xnTot:0,up:{w:0,a:0},upR:null,jugS:0,hxp:0,hlv:1,sk:0,rsp:-1,tpcd:0,tech:0,research:0,heroT:0,cd:0,kill:0,lost:0,out:false,popCap:FAC[p.f].pop}));
+ GOAL=cfg.goal||null;GOALT=0;MISSION=cfg.mission===undefined?-1:cfg.mission;PL=cfg.players.map((p,i)=>({t:i,hc:p.hc||1,f:p.f,ai:p.ai,load:p.load,al:p.al===undefined?i:p.al,name:p.name||'',s:320,e:100,xn:0,xnTot:0,up:{w:0,a:0},upR:null,jugS:0,hxp:0,hlv:1,sk:0,rsp:-1,tpcd:0,tech:0,research:0,heroT:0,cd:0,kill:0,lost:0,out:false,popCap:FAC[p.f].pop}));
  const NP=PL.length;if(cfg.npc&&FAC[cfg.npc])PL.push({t:NP,f:cfg.npc,npc:true,ai:false,load:{w:2,a:0,m:0},al:8,name:FAC[cfg.npc].name,s:0,e:0,xn:0,xnTot:0,up:{w:0,a:0},upR:null,hxp:0,hlv:1,sk:0,rsp:-1,tpcd:0,tech:1,research:0,heroT:0,cd:0,kill:0,lost:0,out:false,popCap:99});
  ME=cfg.me||0;SPECT=!!cfg.spect;for(let i=0;i<4;i++)ai[i]={t:i*.35,wave:6};
  for(let i=0;i<NP;i++){for(const [t,x,y] of [['hq',350,1500],['fac',505,1375],['ref',240,1370]]){const q=SX(i,{x,y});addB(t,i,q.x,q.y)}}
@@ -445,7 +447,8 @@ function applyCmd(c){const p=PL[c.p];if(!p)return;const own=(c.ids||[]).map(i=>U
   case 'upg':{const hq=bld(c.p,'hq'),k=c.k;if(!hq||p.upR||!(k==='w'||k==='a')||p.up[k]>=2)break;const C=upCost(c.p,k);if(p.s<C[0]||p.xn<C[1])break;p.s-=C[0];p.xn-=C[1];p.upR={k,t:0};break}
   case 'build':{if(c.type==='ext'){const d=depAt(c.x,c.y);if(!d)break;c.x=d.x;c.y=d.y}if(!canBuild(c.p,c.type,c.x,c.y)){const k=costOf(c.p,c.type);p.s-=k[0];p.e-=k[1];const b=addB(c.type,c.p,c.x,c.y,.02);if(c.type==='ext'){const d=depAt(c.x,c.y);if(d){d.ext=b.id;b.dep=d}}if(c.type==='fac')b.rally={x:c.x,y:c.y+b.r+70};rebuildNav();ev('placed',c.p,b)}break}
   case 'ability':useAbility(c.p,c.x,c.y);break}}
-function tick(){AURA=units.filter(u=>u.role==='hero'&&!u.dead&&u.T.aura);
+function goalCheck(){if(!GOAL||over||tickN%10)return;const al=PL[0].al;let done=false;if(GOAL.k==='pts'){const n=pts.filter(q=>q.owner>=0&&PL[q.owner]&&PL[q.owner].al===al).length;GOALT=n>=GOAL.n?GOALT+10*DT:0;done=GOALT>=GOAL.hold}else if(GOAL.k==='xn')done=PL[0].xnTot>=GOAL.n;else if(GOAL.k==='camp')done=PL.some(p=>p.npc&&p.out);else if(GOAL.k==='surv')done=time>=GOAL.t;if(done&&!PL[0].out){over=true;winner=al;ev('over',winner)}}
+function tick(){goalCheck();AURA=units.filter(u=>u.role==='hero'&&!u.dead&&u.T.aura);
  for(const c of cmdQ)if(c.tick<=tickN)applyCmd(c);cmdQ=cmdQ.filter(c=>c.tick>tickN);
  tickN++;time+=DT;const dt=DT;
  for(const u of units){u.ox=u.x;u.oy=u.y}
@@ -486,7 +489,7 @@ function tick(){AURA=units.filter(u=>u.role==='hero'&&!u.dead&&u.T.aura);
  for(const t of stimers){t.t-=dt;if(t.t<=0&&!t.d){t.d=1;t.f()}}stimers=stimers.filter(t=>!t.d);
  if(units.some(u=>u.dead)){units=units.filter(u=>!u.dead)}
  if(tickN%3===0)updFog()}
-function income(t){if(PL[t].npc)return[0,0];let s=0,e=0;for(const b of blds)if(b.team===t&&b.type==='ref'&&!b.dead&&b.built>=1)s+=2;if(bld(t,'hq'))e+=.6;for(const p of pts)if(p.owner===t){if(p.k==='s')s+=2.5;else e+=1.7}return[s,e]}
+function income(t){if(PL[t].npc)return[0,0];let s=0,e=0;for(const b of blds)if(b.team===t&&b.type==='ref'&&!b.dead&&b.built>=1)s+=2;if(bld(t,'hq'))e+=.6;for(const p of pts)if(p.owner===t){if(p.k==='s')s+=2.5;else e+=1.7}const hc=PL[t].hc||1;return[s*hc,e*hc]}
 function canSee(team,e){const al=PL[team].al,i=clamp(e.y/FC|0,0,FH-1)*FW+clamp(e.x/FC|0,0,FW-1);return VIS[al][i]===1||(e.isB&&EXP[al][i]===1)}
 function hdiff(a,b){return Hf(a.x,a.y)-Hf(b.x,b.y)}
 const wm=(w,t)=>WM[w][AC[t.isB?'bld':t.T.arm]];
@@ -635,6 +638,17 @@ const shopOwned=()=>{try{return new Set(['std',...JSON.parse(localStorage.getIte
 function shopBuy(id){const P=paintOf(id),own=shopOwned();if(own.has(id))return true;const r=relGet();if(r<P.c)return false;try{localStorage.setItem('rf-relikte',r-P.c);own.delete('std');localStorage.setItem('rf-shop',JSON.stringify([...own,id]))}catch(_){return false}return true}
 const myPaint=()=>{const id=(CFG.paint||{})[CFG.f]||'std';return shopOwned().has(id)?id:'std'};
 const myLoad=()=>({w:CFG.w,a:CFG.a,m:CFG.m,p:myPaint()});
+/* ===== Kampagne „Landung auf Keth-9“ (Stahlbund, Serra Vahn) ===== */
+const CAMP=[
+ {n:'Landung auf Keth-9',b:'KORA meldet: Der Kh\'tar-Schwarm hält das Landegebiet. Kommandantin Serra Vahn, sichern Sie einen Brückenkopf für die Exodus.',goal:{k:'pts',n:4,hold:45},foes:[{f:'kt',hc:.55}],npc:null},
+ {n:'Xenitfieber',b:'Unter dem Rost liegen Xenit-Adern. Ohne Xenit keine Verbesserungen – und die Skarr-Horde will sie ebenfalls.',goal:{k:'xn',n:300},foes:[{f:'sk',hc:.7}],npc:'cyb'},
+ {n:'Das Brutnest',b:'Ein Lumen-Chor bietet ein Bündnis an. Gemeinsam brechen wir das Lager der Vael-Brut in der Mitte – die Arachnae stellen sich dazwischen.',goal:{k:'camp'},allies:[{f:'lu'}],foes:[{f:'ar',hc:.8}],npc:'ali'},
+ {n:'Die lange Nacht',b:'Kh\'tar und Skarr haben sich verbündet. Halten Sie die Stellung, bis die Verstärkung aus dem Orbit landet.',goal:{k:'surv',t:600},foes:[{f:'kt',hc:.7},{f:'sk',hc:.7}],npc:null},
+ {n:'Entscheidung am Riss',b:'Lumen-Chor und Arachnae beanspruchen den Riss. Wer ihn hält, hält Keth-9. Zerstören Sie alle feindlichen Hauptquartiere.',goal:{k:'hq'},foes:[{f:'lu',hc:.85},{f:'ar',hc:.85}],npc:'cyb'}];
+const campProg=()=>{try{return +localStorage.getItem('rf-camp')||0}catch(_){return 0}};
+const goalTxt=(g)=>!g?'':g.k==='pts'?`Ziel: ${g.n} Punkte ${g.hold} s halten`:g.k==='xn'?`Ziel: ${g.n} Xenit fördern`:g.k==='camp'?'Ziel: Zentrallager zerstören':g.k==='surv'?`Ziel: ${Math.round(g.t/60)} Minuten überleben`:'Ziel: alle feindlichen HQs zerstören';
+let GOAL=null,GOALT=0,MISSION=-1;
+function campCfg(i){const M=CAMP[i];const players=[{f:'hum',ai:false,load:{...myLoad()},al:0,name:'Serra Vahn'}];for(const a of (M.allies||[]))players.push({f:a.f,ai:true,load:rLoad(),al:0,name:'Verbündet'});for(const e of M.foes)players.push({f:e.f,ai:true,load:rLoad(),al:1,name:'',hc:e.hc});return{seed:(Math.random()*1e9)|0,me:0,spect:false,players,npc:M.npc,goal:M.goal,mission:i}}
 const CFG={np:2,teams:'ffa',nick:'',f:'hum',ef:'rnd',w:0,a:0,m:0,mode:'ai',q:/Android|iPhone|iPad|OculusBrowser|Quest|Mobile/i.test(navigator.userAgent)?'mid':'high'};
 try{const s=JSON.parse(localStorage.getItem('rostfront3d')||'{}');Object.assign(CFG,s)}catch(_){}
 function saveCfg(){try{localStorage.setItem('rostfront3d',JSON.stringify(CFG))}catch(_){}}
@@ -645,10 +659,10 @@ function menuUI(){
  const opt=(g,v,t)=>`<button class="chip${CFG[g]===v?' on':''}" data-g="${g}" data-v="${v}">${t}</button>`;
  $('np').innerHTML=opt('np',2,'2')+opt('np',3,'3')+opt('np',4,'4');$('teams').innerHTML=opt('teams','ffa','Jeder gegen jeden')+(CFG.np===4?opt('teams','2v2','2 gegen 2 (mit KI-Verbündetem)'):'');
  $('enemy').innerHTML=opt('ef','rnd','Zufall')+PLAY.map(k=>[k,FAC[k]]).map(([k,F])=>opt('ef',k,F.name)).join('');
- $('npcsel').innerHTML=opt('npc','rnd','Zufall')+opt('npc','cyb','Kollektiv')+opt('npc','ali','Vael-Brut')+opt('npc','none','Keines');$('modes').innerHTML=opt('mode','ai','Gegen KI')+opt('mode','spect','KI gegen KI zuschauen')+opt('mode','online','Online mit Freunden');setTimeout(onlineUI,0);
+ $('npcsel').innerHTML=opt('npc','rnd','Zufall')+opt('npc','cyb','Kollektiv')+opt('npc','ali','Vael-Brut')+opt('npc','none','Keines');$('modes').innerHTML=opt('mode','camp','Kampagne')+opt('mode','ai','Gegen KI')+opt('mode','spect','KI gegen KI zuschauen')+opt('mode','online','Online mit Freunden');setTimeout(onlineUI,0);setTimeout(campUI,0);
  {const own=shopOwned(),rel=relGet(),cur=myPaint();$('shop').innerHTML=`<span class="hint" style="align-self:center">◆ ${rel} Relikte · Lackierung für ${FAC[CFG.f].name} (nur Optik):</span>`+PAINTS.map(q=>{const sw=`<i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:${q.b};${q.g?'box-shadow:0 0 6px #fff;':''}vertical-align:-1px"></i>`;return own.has(q.id)?`<button class="chip${cur===q.id?' on':''}" data-pe="${q.id}">${sw}${q.n}</button>`:`<button class="chip" data-pb="${q.id}"${rel<q.c?' disabled':''}>${sw}${q.n} · ${q.c} ◆</button>`}).join('')}
  $('qual').innerHTML=opt('q','high','Hoch')+opt('q','mid','Mittel')+opt('q','low','Niedrig')+'<button class="chip" data-fs="1">⛶ Vollbild</button>'}
-$('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.fs){toggleFs();return}if(b.dataset.pb){if(shopBuy(b.dataset.pb)){CFG.paint={...(CFG.paint||{}),[CFG.f]:b.dataset.pb};saveCfg();toast(paintOf(b.dataset.pb).n+' gekauft und angelegt','good')}else toast('Nicht genug Relikte','bad');menuUI();return}if(b.dataset.pe){CFG.paint={...(CFG.paint||{}),[CFG.f]:b.dataset.pe};saveCfg();menuUI();return}if(b.dataset.f){CFG.f=b.dataset.f}else if(b.dataset.g){if(b.dataset.i!==undefined)CFG[b.dataset.g]=+b.dataset.i;else CFG[b.dataset.g]=b.dataset.g==='np'?+b.dataset.v:b.dataset.v;if(CFG.np!==4&&CFG.teams==='2v2')CFG.teams='ffa'}else return;saveCfg();menuUI();if(typeof NET!=='undefined'){if(CFG.mode!=='online'&&NET.room&&!NET.started)netLeave();else if(NET.role==='lobbyclient')NET.room.presence({j:myJoin()});else if(NET.role==='lobbyhost'){Object.assign(NET.slots[0],myJoin());netPushLobby();onlineUI()}}});
+$('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.cm!==undefined){CFG.cm=+b.dataset.cm;saveCfg();campUI();return}if(b.dataset.fs){toggleFs();return}if(b.dataset.pb){if(shopBuy(b.dataset.pb)){CFG.paint={...(CFG.paint||{}),[CFG.f]:b.dataset.pb};saveCfg();toast(paintOf(b.dataset.pb).n+' gekauft und angelegt','good')}else toast('Nicht genug Relikte','bad');menuUI();return}if(b.dataset.pe){CFG.paint={...(CFG.paint||{}),[CFG.f]:b.dataset.pe};saveCfg();menuUI();return}if(b.dataset.f){CFG.f=b.dataset.f}else if(b.dataset.g){if(b.dataset.i!==undefined)CFG[b.dataset.g]=+b.dataset.i;else CFG[b.dataset.g]=b.dataset.g==='np'?+b.dataset.v:b.dataset.v;if(CFG.np!==4&&CFG.teams==='2v2')CFG.teams='ffa'}else return;saveCfg();menuUI();if(typeof NET!=='undefined'){if(CFG.mode!=='online'&&NET.room&&!NET.started)netLeave();else if(NET.role==='lobbyclient')NET.room.presence({j:myJoin()});else if(NET.role==='lobbyhost'){Object.assign(NET.slots[0],myJoin());netPushLobby();onlineUI()}}});
 if(!PLAY.includes(CFG.f))CFG.f='hum';if(CFG.ef!=='rnd'&&!PLAY.includes(CFG.ef))CFG.ef='rnd';if(!['rnd','cyb','ali','none'].includes(CFG.npc))CFG.npc='rnd';
 menuUI();
 
@@ -1333,7 +1347,7 @@ function updProd(){const p=$('prod');if(p.hidden)return;const P=PL[ME];
 function info(){const el=$('info');const F=FAC[PL[ME].f];if(SPECT){el.innerHTML=PL.map(p=>`<b style="color:${PUI[p.t]}">${FAC[p.f].name}</b> ${Math.floor(p.s)}/${Math.floor(p.e)}${p.out?' ✕':''}`).join(' · ');return}
  if(sel.length){const c={};for(const u of sel)c[u.role]=(c[u.role]||0)+1;el.innerHTML=Object.entries(c).map(([r,n])=>`<b>${n}×</b> ${r==='hero'?F.hero.name+' (Stufe '+PL[ME].hlv+')':(F.units[r]||FAC.ali.units[r]).name}`).join(' · ')}
  else if(selB)el.innerHTML=`<b>${bName(PL[ME].f,selB.type)}</b> · ${selB.built<1?'im Bau '+Math.floor(selB.built*100)+' %':Math.ceil(selB.hp)+'/'+selB.mhp}`;else if(bpanel)el.textContent='Gebäude wählen, dann Bauplatz antippen';else el.textContent='Tippe eine Einheit an · Halten + Ziehen = Auswahlrahmen'}
-let hudT=0;function hud(dt){hudT-=dt;if(hudT>0)return;hudT=.15;const P=PL[ME],i0=income(ME);$('rs').textContent=Math.floor(P.s);$('re').textContent=Math.floor(P.e);$('rx').textContent=Math.floor(P.xn||0);$('rsi').textContent=`+${i0[0].toFixed(1)}/s`;$('rei').textContent=`+${i0[1].toFixed(1)}/s`;$('ru').textContent=popOf(ME)+'/'+popCapOf(ME);$('rp').textContent=pts.filter(p=>p.owner===ME).length+'/'+pts.length;sel=sel.filter(u=>!u.dead);if(selB&&selB.dead){selB=null;refreshPanel()}if(hpanel&&!selB)refreshPanel();updBtns();updProd();info()}
+let hudT=0;function hud(dt){hudT-=dt;if(hudT>0)return;hudT=.15;const P=PL[ME],i0=income(ME);$('rs').textContent=Math.floor(P.s);$('re').textContent=Math.floor(P.e);$('rx').textContent=Math.floor(P.xn||0);$('rsi').textContent=`+${i0[0].toFixed(1)}/s`;$('rei').textContent=`+${i0[1].toFixed(1)}/s`;$('ru').textContent=popOf(ME)+'/'+popCapOf(ME);$('rp').textContent=pts.filter(p=>p.owner===ME).length+'/'+pts.length;{const op=$('objp');op.hidden=!GOAL;if(GOAL){const g=GOAL;$('obj').textContent=g.k==='pts'?`${pts.filter(q=>q.owner>=0&&PL[q.owner].al===PL[ME].al).length}/${g.n} Punkte · ${Math.floor(GOALT)}/${g.hold} s`:g.k==='xn'?`Xenit ${Math.floor(PL[ME].xnTot)}/${g.n}`:g.k==='camp'?'Zentrallager zerstören':g.k==='surv'?`Überleben ${Math.floor(time/60)}:${String(Math.floor(time%60)).padStart(2,'0')} / ${Math.round(g.t/60)}:00`:'Alle feindlichen HQs zerstören'}}sel=sel.filter(u=>!u.dead);if(selB&&selB.dead){selB=null;refreshPanel()}if(hpanel&&!selB)refreshPanel();updBtns();updProd();info()}
 function toast(t,c=''){if(HEADLESS)return;const d=document.createElement('div');d.textContent=t;if(c)d.className=c;const T=$('toast');T.appendChild(d);while(T.children.length>3)T.firstChild.remove();setTimeout(()=>d.remove(),3200)}
 let lastWarn=-99;
 const evLocal=(k,t,a,b)=>{if(HEADLESS)return;const mine=t===ME&&!SPECT;const F=FAC[PL[t>=0?t:0].f];
@@ -1363,11 +1377,11 @@ function frame(now){requestAnimationFrame(frame);const raw=Math.min(.1,(now-last
 function togglePause(){if(!running||over||NET.started)return;paused=!paused;if(paused)showMenu(true);else hideMenu()}
 function showMenu(inGame){$('menu').hidden=false;$('go').textContent=inGame?'Weiter':'Einsatz starten';$('goH').textContent=inGame?'Änderungen an Fraktion und Ausrüstung gelten ab der nächsten Partie.':'';if(inGame)$('newG').hidden=false}
 function hideMenu(){$('menu').hidden=true}
-function showEnd(w){paused=true;$('end').hidden=false;const win=PL[ME].al===w;const names=PL.filter(p=>p.al===w).map(p=>p.name||FAC[p.f].name).join(' & ');$('endT').textContent=SPECT?`${names||'Niemand'} siegt`:win?'SIEG':'NIEDERLAGE';let rel='';if(!SPECT&&!NET_RELIC_DONE){NET_RELIC_DONE=1;const n=Math.floor((PL[ME].xnTot||0)/20)+(win?25:5);let tot=n;try{tot=(+localStorage.getItem('rf-relikte')||0)+n;localStorage.setItem('rf-relikte',tot)}catch(_){}rel=` · +${n} Relikte (gesamt ${tot}, im Menü unter Relikte-Shop einlösbar)`}$('endS').textContent=`Spielzeit ${Math.floor(time/60)}:${String(Math.floor(time%60)).padStart(2,'0')} · ${FAC[PL[ME].f].name}: ${PL[ME].kill} zerstört, ${PL[ME].lost} verloren`+rel}let NET_RELIC_DONE=0;
+function showEnd(w){paused=true;$('end').hidden=false;const win=PL[ME].al===w;const names=PL.filter(p=>p.al===w).map(p=>p.name||FAC[p.f].name).join(' & ');$('endT').textContent=SPECT?`${names||'Niemand'} siegt`:win?'SIEG':'NIEDERLAGE';let rel='';if(!SPECT&&!NET_RELIC_DONE){NET_RELIC_DONE=1;let bonus=0,mt='';if(MISSION>=0){if(win&&MISSION>=campProg()){bonus=40;try{localStorage.setItem('rf-camp',Math.min(CAMP.length,MISSION+1))}catch(_){}}mt=win?` · Mission ${MISSION+1} geschafft${MISSION+1<CAMP.length?' – nächste freigeschaltet':' – Kampagne abgeschlossen!'}`:` · Mission ${MISSION+1} fehlgeschlagen`;if(win&&MISSION+1<CAMP.length){CFG.cm=MISSION+1;saveCfg()}}const n=Math.floor((PL[ME].xnTot||0)/20)+(win?25:5)+bonus;rel=mt;let tot=n;try{tot=(+localStorage.getItem('rf-relikte')||0)+n;localStorage.setItem('rf-relikte',tot)}catch(_){}rel+=` · +${n} Relikte (gesamt ${tot}, im Menü unter Relikte-Shop einlösbar)`}$('endS').textContent=`Spielzeit ${Math.floor(time/60)}:${String(Math.floor(time%60)).padStart(2,'0')} · ${FAC[PL[ME].f].name}: ${PL[ME].kill} zerstört, ${PL[ME].lost} verloren`+rel}let NET_RELIC_DONE=0;
 $('endB').addEventListener('click',()=>{$('end').hidden=true;running=false;$('hud').hidden=true;if(NET.started)netLeave();showMenu(false)});
 function clearScene(){for(const c of corpses)scene.remove(c.root);corpses.length=0;gibs.length=0;for(const [,v] of VM)scene.remove(v.root);VM.clear();pArr.add=[];pArr.nrm=[];ribs=[];flashes=[];rings3=[];fires=[];strikeVis=[];fieldVis=[];for(const m of markers)scene.remove(m.mesh);markers=[];for(const k in DEC){DEC[k].n=0;DEC[k].im.count=0}}
 const rLoad=()=>({w:Math.floor(Math.random()*3),a:Math.floor(Math.random()*3),m:Math.floor(Math.random()*2)});const rFac=()=>PLAY[Math.floor(Math.random()*PLAY.length)];const rNpc=()=>CFG.npc==='rnd'?(Math.random()<.5?'cyb':'ali'):CFG.npc==='none'?null:CFG.npc;
-function startGame(netCfg){const spect=!netCfg&&CFG.mode==='spect';let cfg=netCfg;if(!netCfg&&NET.room)netLeave();
+function startGame(netCfg){const spect=!netCfg&&CFG.mode==='spect';let cfg=netCfg;if(!netCfg&&NET.room)netLeave();if(!cfg&&CFG.mode==='camp')cfg=campCfg(CFG.cm||0);
  if(!cfg){const n=CFG.np||2,tm=CFG.teams==='2v2'&&n===4;const players=[];for(let i=0;i<n;i++)players.push({f:i===0?CFG.f:(CFG.ef==='rnd'||(tm&&i===2)?rFac():CFG.ef),ai:i>0||spect,load:i===0?myLoad():rLoad(),al:tm?[0,1,0,1][i]:i,name:i===0?'Du':''});
   cfg={seed:(Math.random()*1e9)|0,me:0,spect,players,npc:rNpc()}}
  clearScene();newGame(cfg);NET_RELIC_DONE=0;
@@ -1493,6 +1507,8 @@ function netPlay(e){const k=e[0],G=i=>UM.get(i);
 function netClientSend(c){c.q=++NET.seq;NET.myCmds.push(c);NET.room.presence({c:NET.myCmds.slice(-20)}).catch(()=>{})}
 /* Lobby-Oberfläche */
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function campUI(){const el=$('camp');if(!el)return;const on=CFG.mode==='camp';el.hidden=!on;['np','enemy','npcsel'].forEach(id=>{const r=$(id)&&$(id).closest('.row');if(r&&CFG.mode!=='online')r.hidden=on});if(!on)return;const pr=campProg();if(CFG.cm===undefined||CFG.cm>pr)CFG.cm=Math.min(pr,CAMP.length-1);
+ el.innerHTML='<div class="row" style="flex-direction:column;align-items:stretch;gap:6px;margin:6px 0">'+CAMP.map((M,i)=>`<button class="fc${CFG.cm===i?' on':''}" data-cm="${i}" style="--fc:#ffd166;text-align:left"${i>pr?' disabled':''}><h3>${i+1} · ${M.n} ${i<pr?'✓':i>pr?'🔒':''}</h3><div class="t">${M.b}</div><div class="hint" style="margin-top:4px;color:var(--gold)">${goalTxt(M.goal)} · Gegner: ${M.foes.map(e=>FAC[e.f].name).join(' + ')}${M.allies?' · Verbündet: '+M.allies.map(a=>FAC[a.f].name).join(', '):''}${M.npc?' · Zentrallager: '+FAC[M.npc].name:''}</div></button>`).join('')+'</div><div class="hint">Du spielst den Stahlbund mit Serra Vahn. Ausrüstung und Lackierung oben gelten. Erster Abschluss einer Mission: +40 Relikte.</div>'}
 function onlineUI(){const el=$('online');if(!el)return;el.hidden=CFG.mode!=='online';['np','enemy'].forEach(id=>{const r=$(id).closest('.row');if(r)r.hidden=CFG.mode==='online'});if(CFG.mode!=='online'){$('go').hidden=false;return}
  let h=`<div class="row" style="margin:6px 0"><span class="lbl">Dein Name</span><input id="nick" maxlength="16" value="${esc(CFG.nick||'')}" placeholder="Spieler" style="min-height:40px;font:inherit;font-size:16px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#11151c;color:#fff;width:200px"></div>`;
  if(NET.avail===null)h+='<p class="hint">Verbinde mit dem Echtzeit-Kanal …</p>';
