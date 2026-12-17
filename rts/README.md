@@ -258,6 +258,15 @@ Im Menü unter **Rangliste** (nur im Claude-Artefakt, nicht auf der GitHub-Vollb
 - Angezeigt werden die Top 25 mit Siegen und Niederlagen sowie der meistgespielten Fraktion.
 - Da es keinen eigenen Server gibt, ist die Rangliste ein Freundschaftsvergleich und nicht fälschungssicher.
 
+## Verhalten der Einheiten
+
+Mit dem **Schild-Button (G)** wechselt die Auswahl ihr Verhalten. Der Buchstabe am Button zeigt den Modus (A/W/P):
+- **Aggressiv** (Standard): greift jeden Gegner in Sicht an.
+- **Wachsam:** greift nicht von sich aus an, wehrt sich aber, sobald sie selbst oder eine eigene Einheit in der Nähe angegriffen wird. Sie verfolgt höchstens etwa 230 Einheiten weit und kehrt dann an ihren Platz zurück.
+- **Passiv:** schießt nie von sich aus, nur auf ausdrücklichen Angriffsbefehl. Praktisch zum Durchlaufen oder Ausweichen.
+
+Beim **Bauen** ist das Baumenü eine kompakte Leiste. Nach der Wahl eines Gebäudes klappt sie weg, oben bleibt nur eine schmale Leiste, und die Kamera zoomt etwas heraus, damit die gelben Baubereiche sichtbar sind.
+
 ## Steuerung
 
 | Aktion | Touch (Android / Quest) | Maus & Tastatur (Windows) |
@@ -275,6 +284,7 @@ Im Menü unter **Rangliste** (nur im Claude-Artefakt, nicht auf der GitHub-Vollb
 | Held: Skilltree & Rückkehrort | Stern-mit-Plus-Button | T |
 | Fabrik / ganze Armee / Abbrechen | Buttons | F / Q / Esc |
 | Produktion abbrechen | Einheiten-Button gedrückt halten | Rechtsklick auf Einheiten-Button |
+| Verhalten der Auswahl (aggressiv → wachsam → passiv) | Schild-Button | G |
 | Menü & Pause | ☰-Button | Leertaste |
 
 Im Modus **„KI gegen KI zuschauen“** gibt es einen Tempo-Button (1×/2×/4×).
