@@ -123,6 +123,7 @@ h2{font-size:17px;margin:16px 0 8px;color:var(--ink)}
   <div class="row" style="margin-bottom:8px"><span class="lbl">Spieler</span><span id="np" class="row"></span><span id="teams" class="row"></span></div>
   <div class="row" style="margin-bottom:8px"><span class="lbl">KI-Gegner</span><span id="enemy" class="row"></span></div>
   <div class="row" style="margin-bottom:8px"><span class="lbl">Zentrallager</span><span id="npcsel" class="row"></span></div>
+  <div class="row" style="margin-bottom:8px"><span class="lbl">Karte</span><span id="mapsel" class="row"></span></div>
   <div class="row" style="margin-bottom:8px"><span class="lbl">Modus</span><span id="modes" class="row"></span></div>
   <div id="online" hidden></div>
   <div id="camp" hidden></div>
@@ -331,16 +332,32 @@ let AURA=[];
 const angTo=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
 // Startplätze: 0 unten links, 1 oben rechts, 2 oben links, 3 unten rechts (alle spiegelsymmetrisch)
 const SX=(sl,p)=>({x:(sl===1||sl===3)?W-p.x:p.x,y:(sl===1||sl===2)?H-p.y:p.y});
-const BASE0={x:380,y:1450},CEN={x:1200,y:900};const BASES=[0,1,2,3].map(sl=>SX(sl,BASE0));
-const PLATS=[...BASES.map(b=>({x:b.x,y:b.y,r:230,h:.2,ramps:[angTo(b,CEN)]})),{x:CEN.x,y:CEN.y,r:150,h:.24,ramps:[Math.PI/4,3*Math.PI/4,-Math.PI/4,-3*Math.PI/4]}];
-const RIDGES=[{a:{x:340,y:900},b:{x:2060,y:900},gaps:[{t:260/1720,w:.065,c:1},{t:.5,w:.1,c:0},{t:1460/1720,w:.065,c:1}]},
- {a:{x:1200,y:340},b:{x:1200,y:1460},gaps:[{t:.196,w:.1,c:1},{t:.5,w:.15,c:0},{t:.804,w:.1,c:1}]}];
-const POOLS=[{x:600,y:900,r:70,k:2},{x:1800,y:900,r:70,k:2},{x:1200,y:560,r:70,k:1},{x:1200,y:1240,r:70,k:1}];
-const PTS=[{x:1200,y:900,k:'e'},...[0,1,2,3].flatMap(sl=>[{...SX(sl,{x:680,y:1230}),k:'s'},{...SX(sl,{x:930,y:1600}),k:'e'}])];
-// Rohstoffvorkommen: Xenit-Adern (für Aufrüstungen) und Schrottberge; abgebaut mit einem Extraktor
-const DEPO=[...[0,1,2,3].map(sl=>({...SX(sl,{x:900,y:1290}),k:'x'})),...[0,1,2,3].map(sl=>({...SX(sl,{x:230,y:1060}),k:'s'}))];
-const COLOSSI=[0,1,2,3].map(sl=>({...SX(sl,{x:470,y:1080}),a:.5+sl*Math.PI/2}));
-const CRATERS=[];{const r=mulberry(77);let n=0;while(CRATERS.length<16&&n++<800){const c={x:r()*W,y:r()*H,r:22+r()*40};if(c.x<160||c.y<160||c.x>W-160||c.y>H-160)continue;if(BASES.some(b=>dist(c,b)<330)||dist(c,CEN)<230||ridgeDist(c.x,c.y)<130)continue;if(PTS.some(p=>dist(p,c)<120)||POOLS.some(p=>dist(p,c)<p.r+90)||COLOSSI.some(p=>dist(p,c)<140))continue;CRATERS.push(c)}}
+let BASE0={x:380,y:1450};const CEN={x:1200,y:900};let BASES,PLATS,RIDGES,POOLS,PTS,DEPO,COLOSSI,CRATERS=[];
+/* ===== Kartensystem: handgebaute Karten + Zufallsgenerator (Seed). Alles wird für 4 Startplätze gespiegelt (SX) ===== */
+const MAPS={riss:'Der Riss',lava:'Lavaschlucht',delta:'Giftdelta',inseln:'Inselplateaus',canyon:'Canyons',zufall:'Zufallskarte'};
+let MAPKEY='';
+function mirror4(list){const out=[];for(let sl=0;sl<4;sl++)for(const o of list)out.push({...o,...SX(sl,o)});return out}
+function mirrorRidges(list){const out=[];for(let sl=0;sl<4;sl++)for(const R of list){const a=SX(sl,R.a),b=SX(sl,R.b);if(!out.some(q=>Math.hypot(q.a.x-a.x,q.a.y-a.y)+Math.hypot(q.b.x-b.x,q.b.y-b.y)<5||Math.hypot(q.a.x-b.x,q.a.y-b.y)+Math.hypot(q.b.x-a.x,q.b.y-a.y)<5))out.push({a,b,gaps:R.gaps})}return out}
+function mapDef(id,seed){const crossR=[{a:{x:340,y:900},b:{x:2060,y:900},gaps:[{t:260/1720,w:.065,c:1},{t:.5,w:.1,c:0},{t:1460/1720,w:.065,c:1}]},{a:{x:1200,y:340},b:{x:1200,y:1460},gaps:[{t:.196,w:.1,c:1},{t:.5,w:.15,c:0},{t:.804,w:.1,c:1}]}];
+ const D={base0:{x:380,y:1450},ridges:crossR,pools:[{x:600,y:900,r:70,k:2},{x:1800,y:900,r:70,k:2},{x:1200,y:560,r:70,k:1},{x:1200,y:1240,r:70,k:1}],pts0:[{x:680,y:1230,k:'s'},{x:930,y:1600,k:'e'}],depo0:[{x:900,y:1290,k:'x'},{x:230,y:1060,k:'s'}],col0:[{x:470,y:1080}],plats0:[],cratSeed:77};
+ if(id==='lava'){D.ridges=[{a:{x:1200,y:340},b:{x:1200,y:700},gaps:[{t:.5,w:.2,c:1}]},{a:{x:1200,y:1100},b:{x:1200,y:1460},gaps:[{t:.5,w:.2,c:1}]}];D.pools=mirror4([{x:520,y:900,r:62,k:1},{x:800,y:880,r:66,k:1}]);D.pts0.push({x:660,y:1010,k:'e'});D.col0=[{x:520,y:1180}];D.cratSeed=91}
+ if(id==='delta'){D.ridges=[{a:{x:700,y:900},b:{x:1700,y:900},gaps:[{t:.5,w:.3,c:0}]}];D.pools=mirror4([{x:640,y:1110,r:56,k:2},{x:1010,y:1360,r:60,k:2},{x:430,y:880,r:62,k:2}]);D.pts0=[{x:760,y:1270,k:'s'},{x:940,y:1620,k:'e'},{x:860,y:1050,k:'e'}];D.cratSeed=13}
+ if(id==='inseln'){D.ridges=[];D.plats0=[{x:820,y:1180,r:120,h:.2,ramps:[angTo({x:820,y:1180},{x:380,y:1450}),angTo({x:820,y:1180},CEN)]},{x:520,y:960,r:95,h:.17,ramps:[Math.PI/2,0]},{x:1060,y:1520,r:95,h:.17,ramps:[Math.PI,-Math.PI/2]}];D.pools=mirror4([{x:1000,y:1170,r:58,k:1}]);D.pts0=[{x:820,y:1180,k:'s'},{x:520,y:960,k:'e'},{x:1060,y:1520,k:'e'}];D.depo0=[{x:700,y:1380,k:'x'},{x:230,y:1080,k:'s'}];D.col0=[{x:620,y:1600}];D.cratSeed=55}
+ if(id==='canyon'){D.ridges=[...crossR.map(R=>({...R,gaps:R.gaps.map(g=>({...g,w:g.w*1.3}))})),{a:{x:560,y:1180},b:{x:1000,y:1180},gaps:[{t:.55,w:.22,c:1}]},{a:{x:700,y:1380},b:{x:700,y:1760},gaps:[{t:.35,w:.25,c:1}]}];D.pools=mirror4([{x:860,y:1050,r:50,k:2}]);D.pts0=[{x:820,y:1290,k:'s'},{x:960,y:1600,k:'e'}];D.cratSeed=33}
+ if(id==='zufall'){const r=mulberry((seed|0)||1);const rnd=(a,b)=>a+r()*(b-a);const ok=p=>Math.hypot(p.x-380,p.y-1450)>330&&Math.hypot(p.x-CEN.x,p.y-CEN.y)>240&&p.x>150&&p.y>950&&p.x<1120&&p.y<1700;
+  const pick=(md=0,tries=80)=>{for(let i=0;i<tries;i++){const p={x:rnd(180,1100),y:rnd(960,1680)};if(ok(p)&&(!md||[...D.pts0,...D.depo0,...D.pools0].every(q=>Math.hypot(q.x-p.x,q.y-p.y)>md)))return p}return{x:rnd(600,1000),y:rnd(1100,1500)}};
+  D.pts0=[];D.depo0=[];D.pools0=[];D.pts0.push({...pick(0),k:'s'});D.pts0.push({...pick(200),k:'e'});if(r()<.6)D.pts0.push({...pick(200),k:r()<.5?'e':'s'});D.depo0.push({...pick(170),k:'x'});D.depo0.push({...pick(150),k:'s'});
+  const np=1+(r()*2|0);for(let i=0;i<np;i++)D.pools0.push({...pick(170),r:rnd(45,68),k:r()<.5?1:2});D.pools=mirror4(D.pools0);
+  D.ridges=r()<.65?crossR.map(R=>({...R,gaps:R.gaps.map(g=>({...g,w:g.w*rnd(1,1.5)}))})):[];if(r()<.8){const a=pick(0),ang=rnd(0,Math.PI),L=rnd(200,360);D.ridges.push({a,b:{x:a.x+Math.cos(ang)*L,y:a.y+Math.sin(ang)*L},gaps:[{t:rnd(.3,.7),w:.25,c:r()<.5?1:0}]})}
+  D.col0=[pick(120)];if(r()<.5){const q=pick(150);D.plats0.push({x:q.x,y:q.y,r:rnd(80,115),h:.17,ramps:[angTo(q,{x:380,y:1450}),angTo(q,CEN)]})}D.cratSeed=(seed|0)%997+3}
+ return D}
+function setMap(id,seed){const D=mapDef(id,seed);BASE0=D.base0;BASES=[0,1,2,3].map(sl=>SX(sl,BASE0));
+ PLATS=[...BASES.map(b=>({x:b.x,y:b.y,r:230,h:.2,ramps:[angTo(b,CEN)]})),{x:CEN.x,y:CEN.y,r:150,h:.24,ramps:[Math.PI/4,3*Math.PI/4,-Math.PI/4,-3*Math.PI/4]},...mirror4(D.plats0).map((p,i)=>({...p,ramps:p.ramps.map(a=>{const sl=Math.floor(i/D.plats0.length);const fx=(sl===1||sl===3),fy=(sl===1||sl===2);let c=Math.cos(a),s0=Math.sin(a);if(fx)c=-c;if(fy)s0=-s0;return Math.atan2(s0,c)})}))];
+ RIDGES=mirrorRidges(D.ridges);POOLS=D.pools.map(p=>({...p}));PTS=[{x:CEN.x,y:CEN.y,k:'e'},...[0,1,2,3].flatMap(sl=>D.pts0.map(p=>({...SX(sl,p),k:p.k})))];
+ DEPO=[0,1,2,3].flatMap(sl=>D.depo0.map(d=>({...SX(sl,d),k:d.k})));COLOSSI=[0,1,2,3].flatMap(sl=>D.col0.map(c=>({...SX(sl,c),a:.5+sl*Math.PI/2})));
+ CRATERS=[];{const r=mulberry(D.cratSeed);let n=0;while(CRATERS.length<16&&n++<800){const c={x:r()*W,y:r()*H,r:22+r()*40};if(c.x<160||c.y<160||c.x>W-160||c.y>H-160)continue;if(BASES.some(b=>dist(c,b)<330)||dist(c,CEN)<230||ridgeDist(c.x,c.y)<130)continue;if(PTS.some(p=>dist(p,c)<120)||POOLS.some(p=>dist(p,c)<p.r+90)||COLOSSI.some(p=>dist(p,c)<140))continue;CRATERS.push(c)}}
+ MAPKEY=id+':'+(id==='zufall'?(seed|0):0)}
+setMap('riss',0);
 function segInfo(R,x,y){const abx=R.b.x-R.a.x,aby=R.b.y-R.a.y,L2=abx*abx+aby*aby;const t=((x-R.a.x)*abx+(y-R.a.y)*aby)/L2,tc=t<0?0:t>1?1:t;return{t,d:Math.hypot(R.a.x+abx*tc-x,R.a.y+aby*tc-y),tc}}
 function ridgeDist(x,y){let m=1e9;for(const R of RIDGES)m=Math.min(m,segInfo(R,x,y).d);return m}
 function Hbase(x,y){let h=.30+.10*fbm(x/420,y/420,4)+.025*fbm(x/90+7,y/90+3,3);
@@ -383,8 +400,8 @@ function setPath(u,x,y){let s=cellAt(u.x,u.y),t=cellAt(x,y);if(blk[s])s=nearFree
 function markCircle(a,x,y,r){for(let yy=Math.floor((y-r)/C);yy<=Math.floor((y+r)/C);yy++)for(let xx=Math.floor((x-r)/C);xx<=Math.floor((x+r)/C);xx++){if(xx<0||yy<0||xx>=GW||yy>=GHh)continue;if(Math.hypot(xx*C+C/2-x,yy*C+C/2-y)<r+C*.35)a[yy*GW+xx]=1}}
 
 /* ======================= Weltgenerierung (Daten) ======================= */
-const ruins=[],rocks=[],crystals=[],scraps=[];
-async function genData(prog){
+const ruins=[],rocks=[],crystals=[],scraps=[];let MAPOK=true,MAPG=null;function mapAdd(o){(MAPG||scene).add(o)}
+async function genData(prog){ruins.length=0;rocks.length=0;crystals.length=0;scraps.length=0;
  for(const p of POOLS)p.lv=Hbase(p.x,p.y)-.045;
  for(let j=0;j<HGH;j++){for(let i=0;i<HGW;i++){const x=i*HS,y=j*HS;hg[j*HGW+i]=Hraw(x,y);hzg[j*HGW+i]=hazRaw(x,y)}if(j%40===0){prog(.35*j/HGH);await tick0()}}
  const r=mulberry(31);let n=0;
@@ -394,7 +411,9 @@ async function genData(prog){
  const reach=new Uint8Array(N),st=[cellAt(BASE0.x,BASE0.y)];reach[st[0]]=1;
  while(st.length){const c=st.pop(),cx=c%GW,cy=(c/GW)|0;for(let k=0;k<4;k++){const x=cx+DX[k],y=cy+DY[k];if(x<0||y<0||x>=GW||y>=GHh)continue;const m=y*GW+x;if(!reach[m]&&!blk0[m]){reach[m]=1;st.push(m)}}}
  for(let c=0;c<N;c++)if(!reach[c])blk0[c]=1;
- for(const d of DEPO){let best=null,bd=1e9;for(let oy=-90;oy<=90;oy+=10)for(let ox=-90;ox<=90;ox+=10){const x=d.x+ox,y=d.y+oy;let ok=true;for(let a=0;a<8&&ok;a++)for(const rr of [0,20,32]){const xx=x+Math.cos(a*TAU/8)*rr,yy=y+Math.sin(a*TAU/8)*rr,c=cellAt(xx,yy);if(blk0[c]||hzc[c]||slopeAt(xx,yy)>.0022){ok=false;break}}if(ok&&Math.hypot(ox,oy)<bd){bd=Math.hypot(ox,oy);best={x,y}}}if(best){d.x=best.x;d.y=best.y}else d.bad=1}
+ for(const p of PTS){let c=cellAt(p.x,p.y);if(!blk0[c])continue;const cx=c%GW,cy=(c/GW)|0;let done=0;for(let rr=1;rr<30&&!done;rr++)for(let dy=-rr;dy<=rr&&!done;dy++)for(let dx=-rr;dx<=rr&&!done;dx++){const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=GW||y>=GHh)continue;const m=y*GW+x;if(!blk0[m]&&!hzc[m]){const q=cellC(m);p.x=q.x;p.y=q.y;done=1}}}
+ MAPOK=BASES.every(b=>reach[cellAt(b.x,b.y)])&&PTS.every(p=>reach[cellAt(p.x,p.y)]);
+ for(const d of DEPO){let best=null,bd=1e9;for(let oy=-90;oy<=90;oy+=10)for(let ox=-90;ox<=90;ox+=10){const x=d.x+ox,y=d.y+oy;let ok=true;for(let a=0;a<8&&ok;a++)for(const rr of [0,20,32]){const xx=x+Math.cos(a*TAU/8)*rr,yy=y+Math.sin(a*TAU/8)*rr,c=cellAt(xx,yy);if(blk0[c]||hzc[c]||slopeAt(xx,yy)>.0022){ok=false;break}}if(ok&&Math.hypot(ox,oy)<bd){bd=Math.hypot(ox,oy);best={x,y}}}if(!best)for(let oy=-200;oy<=200&&!best;oy+=10)for(let ox=-200;ox<=200;ox+=10){const x=d.x+ox,y=d.y+oy;let ok=true;for(let a=0;a<8&&ok;a++)for(const rr of [0,20,30]){const xx=x+Math.cos(a*TAU/8)*rr,yy=y+Math.sin(a*TAU/8)*rr,c=cellAt(xx,yy);if(blk0[c]||hzc[c]||slopeAt(xx,yy)>.0032){ok=false;break}}if(ok){best={x,y};break}}if(best){d.x=best.x;d.y=best.y}else d.bad=1}
  const r2=mulberry(5);
  for(let i=0;i<700;i++){const x=r2()*W,y=r2()*H;if(hzAt(x,y))continue;rocks.push({x,y,s:1+r2()*r2()*7,a:r2()*TAU,v:r2()})}
  for(const p of PTS){if(p.k==='s')for(let k=0;k<22;k++){const a=r2()*TAU,d=44+r2()*50;scraps.push({x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,s:3+r2()*7,a:r2()*TAU,v:r2()})}else for(let k=0;k<7;k++){const a=k/7*TAU+r2()*.5,d=48+r2()*26;crystals.push({x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d,s:8+r2()*12,a:r2()*TAU,t:r2()*.5,c:r2()<.6})}}
@@ -688,14 +707,14 @@ const myLoad=()=>({w:CFG.w,a:CFG.a,m:CFG.m,p:myPaint()});
 /* ===== Kampagne „Landung auf Keth-9“ (Stahlbund, Serra Vahn) ===== */
 const CAMP=[
  {n:'Landung auf Keth-9',b:'KORA meldet: Der Kh\'tar-Schwarm hält das Landegebiet. Kommandantin Serra Vahn, sichern Sie einen Brückenkopf für die Exodus.',goal:{k:'pts',n:4,hold:45},foes:[{f:'kt',hc:.55}],npc:null},
- {n:'Xenitfieber',b:'Unter dem Rost liegen Xenit-Adern. Ohne Xenit keine Verbesserungen – und die Skarr-Horde will sie ebenfalls.',goal:{k:'xn',n:300},foes:[{f:'sk',hc:.7}],npc:'cyb'},
- {n:'Das Brutnest',b:'Ein Lumen-Chor bietet ein Bündnis an. Gemeinsam brechen wir das Lager der Vael-Brut in der Mitte – die Arachnae stellen sich dazwischen.',goal:{k:'camp'},allies:[{f:'lu'}],foes:[{f:'ar',hc:.8}],npc:'ali'},
- {n:'Die lange Nacht',b:'Kh\'tar und Skarr haben sich verbündet. Halten Sie die Stellung, bis die Verstärkung aus dem Orbit landet.',goal:{k:'surv',t:600},foes:[{f:'kt',hc:.7},{f:'sk',hc:.7}],npc:null},
- {n:'Entscheidung am Riss',b:'Lumen-Chor und Arachnae beanspruchen den Riss. Wer ihn hält, hält Keth-9. Zerstören Sie alle feindlichen Hauptquartiere.',goal:{k:'hq'},foes:[{f:'lu',hc:.85},{f:'ar',hc:.85}],npc:'cyb'}];
+ {n:'Xenitfieber',map:'delta',b:'Unter dem Rost liegen Xenit-Adern. Ohne Xenit keine Verbesserungen – und die Skarr-Horde will sie ebenfalls.',goal:{k:'xn',n:300},foes:[{f:'sk',hc:.7}],npc:'cyb'},
+ {n:'Das Brutnest',map:'inseln',b:'Ein Lumen-Chor bietet ein Bündnis an. Gemeinsam brechen wir das Lager der Vael-Brut in der Mitte – die Arachnae stellen sich dazwischen.',goal:{k:'camp'},allies:[{f:'lu'}],foes:[{f:'ar',hc:.8}],npc:'ali'},
+ {n:'Die lange Nacht',map:'canyon',b:'Kh\'tar und Skarr haben sich verbündet. Halten Sie die Stellung, bis die Verstärkung aus dem Orbit landet.',goal:{k:'surv',t:600},foes:[{f:'kt',hc:.7},{f:'sk',hc:.7}],npc:null},
+ {n:'Entscheidung am Riss',map:'lava',b:'Lumen-Chor und Arachnae beanspruchen den Riss. Wer ihn hält, hält Keth-9. Zerstören Sie alle feindlichen Hauptquartiere.',goal:{k:'hq'},foes:[{f:'lu',hc:.85},{f:'ar',hc:.85}],npc:'cyb'}];
 const campProg=()=>{try{return +localStorage.getItem('rf-camp')||0}catch(_){return 0}};
 const goalTxt=(g)=>!g?'':g.k==='pts'?`Ziel: ${g.n} Punkte ${g.hold} s halten`:g.k==='xn'?`Ziel: ${g.n} Xenit fördern`:g.k==='camp'?'Ziel: Zentrallager zerstören':g.k==='surv'?`Ziel: ${Math.round(g.t/60)} Minuten überleben`:'Ziel: alle feindlichen HQs zerstören';
 let GOAL=null,GOALT=0,MISSION=-1;
-function campCfg(i){const M=CAMP[i];const players=[{f:'hum',ai:false,load:{...myLoad()},al:0,name:'Serra Vahn'}];for(const a of (M.allies||[]))players.push({f:a.f,ai:true,load:rLoad(),al:0,name:'Verbündet'});for(const e of M.foes)players.push({f:e.f,ai:true,load:rLoad(),al:1,name:'',hc:e.hc});return{seed:(Math.random()*1e9)|0,me:0,spect:false,players,npc:M.npc,goal:M.goal,mission:i}}
+function campCfg(i){const M=CAMP[i];const players=[{f:'hum',ai:false,load:{...myLoad()},al:0,name:'Serra Vahn'}];for(const a of (M.allies||[]))players.push({f:a.f,ai:true,load:rLoad(),al:0,name:'Verbündet'});for(const e of M.foes)players.push({f:e.f,ai:true,load:rLoad(),al:1,name:'',hc:e.hc});return{seed:(Math.random()*1e9)|0,me:0,spect:false,players,npc:M.npc,goal:M.goal,mission:i,map:M.map||'riss',mseed:0}}
 const CFG={np:2,teams:'ffa',nick:'',f:'hum',ef:'rnd',w:0,a:0,m:0,mode:'ai',q:/Android|iPhone|iPad|OculusBrowser|Quest|Mobile/i.test(navigator.userAgent)?'mid':'high'};
 try{const s=JSON.parse(localStorage.getItem('rostfront3d')||'{}');Object.assign(CFG,s)}catch(_){}
 function saveCfg(){try{localStorage.setItem('rostfront3d',JSON.stringify(CFG))}catch(_){}}
@@ -706,11 +725,11 @@ function menuUI(){
  const opt=(g,v,t)=>`<button class="chip${CFG[g]===v?' on':''}" data-g="${g}" data-v="${v}">${t}</button>`;
  $('np').innerHTML=opt('np',2,'2')+opt('np',3,'3')+opt('np',4,'4');$('teams').innerHTML=opt('teams','ffa','Jeder gegen jeden')+(CFG.np===4?opt('teams','2v2','2 gegen 2 (mit KI-Verbündetem)'):'');
  $('enemy').innerHTML=opt('ef','rnd','Zufall')+PLAY.map(k=>[k,FAC[k]]).map(([k,F])=>opt('ef',k,F.name)).join('');
- $('npcsel').innerHTML=opt('npc','rnd','Zufall')+opt('npc','cyb','Kollektiv')+opt('npc','ali','Vael-Brut')+opt('npc','none','Keines');$('modes').innerHTML=opt('mode','tut','Tutorial')+opt('mode','camp','Kampagne')+opt('mode','ai','Gegen KI')+opt('mode','spect','KI gegen KI zuschauen')+opt('mode','online','Online mit Freunden');setTimeout(onlineUI,0);setTimeout(campUI,0);
+ $('mapsel').innerHTML=Object.entries(MAPS).map(([k,n])=>opt('map',k,n)).join('')+(CFG.map==='zufall'?`<button class="chip" data-mseed="1" title="Neue Zufallskarte würfeln">🎲 Seed ${CFG.mseed|0}</button><button class="chip" data-mseedin="1" title="Seed eingeben (z. B. von Freunden)">Seed eingeben</button>`:'');$('npcsel').innerHTML=opt('npc','rnd','Zufall')+opt('npc','cyb','Kollektiv')+opt('npc','ali','Vael-Brut')+opt('npc','none','Keines');$('modes').innerHTML=opt('mode','tut','Tutorial')+opt('mode','camp','Kampagne')+opt('mode','ai','Gegen KI')+opt('mode','spect','KI gegen KI zuschauen')+opt('mode','online','Online mit Freunden');setTimeout(onlineUI,0);setTimeout(campUI,0);
  {const own=shopOwned(),rel=relGet(),cur=myPaint();$('shop').innerHTML=`<span class="hint" style="align-self:center">◆ ${rel} Relikte · Lackierung für ${FAC[CFG.f].name} (nur Optik):</span>`+PAINTS.map(q=>{const sw=`<i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:${q.b};${q.g?'box-shadow:0 0 6px #fff;':''}vertical-align:-1px"></i>`;return own.has(q.id)?`<button class="chip${cur===q.id?' on':''}" data-pe="${q.id}">${sw}${q.n}</button>`:`<button class="chip" data-pb="${q.id}"${rel<q.c?' disabled':''}>${sw}${q.n} · ${q.c} ◆</button>`}).join('')}
  $('qual').innerHTML=opt('q','high','Hoch')+opt('q','mid','Mittel')+opt('q','low','Niedrig')+'<button class="chip" data-fs="1">⛶ Vollbild</button>'}
-$('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.cm!==undefined){CFG.cm=+b.dataset.cm;saveCfg();campUI();return}if(b.dataset.fs){toggleFs();return}if(b.dataset.pb){if(shopBuy(b.dataset.pb)){CFG.paint={...(CFG.paint||{}),[CFG.f]:b.dataset.pb};saveCfg();toast(paintOf(b.dataset.pb).n+' gekauft und angelegt','good')}else toast('Nicht genug Relikte','bad');menuUI();return}if(b.dataset.pe){CFG.paint={...(CFG.paint||{}),[CFG.f]:b.dataset.pe};saveCfg();menuUI();return}if(b.dataset.f){CFG.f=b.dataset.f}else if(b.dataset.g){if(b.dataset.i!==undefined)CFG[b.dataset.g]=+b.dataset.i;else CFG[b.dataset.g]=b.dataset.g==='np'?+b.dataset.v:b.dataset.v;if(CFG.np!==4&&CFG.teams==='2v2')CFG.teams='ffa'}else return;saveCfg();menuUI();if(typeof NET!=='undefined'){if(CFG.mode!=='online'&&NET.room&&!NET.started)netLeave();else if(NET.role==='lobbyclient')NET.room.presence({j:myJoin()});else if(NET.role==='lobbyhost'){Object.assign(NET.slots[0],myJoin());netPushLobby();onlineUI()}}});
-if(!PLAY.includes(CFG.f))CFG.f='hum';if(CFG.ef!=='rnd'&&!PLAY.includes(CFG.ef))CFG.ef='rnd';if(!['rnd','cyb','ali','none'].includes(CFG.npc))CFG.npc='rnd';
+$('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.cm!==undefined){CFG.cm=+b.dataset.cm;saveCfg();campUI();return}if(b.dataset.fs){toggleFs();return}if(b.dataset.mseed){CFG.mseed=(Math.random()*99999)|0;saveCfg();menuUI();return}if(b.dataset.mseedin){const v=prompt('Seed der Zufallskarte (Zahl):',CFG.mseed|0);if(v!==null&&/^\d+$/.test(v.trim())){CFG.mseed=+v.trim();saveCfg();menuUI()}return}if(b.dataset.pb){if(shopBuy(b.dataset.pb)){CFG.paint={...(CFG.paint||{}),[CFG.f]:b.dataset.pb};saveCfg();toast(paintOf(b.dataset.pb).n+' gekauft und angelegt','good')}else toast('Nicht genug Relikte','bad');menuUI();return}if(b.dataset.pe){CFG.paint={...(CFG.paint||{}),[CFG.f]:b.dataset.pe};saveCfg();menuUI();return}if(b.dataset.f){CFG.f=b.dataset.f}else if(b.dataset.g){if(b.dataset.i!==undefined)CFG[b.dataset.g]=+b.dataset.i;else CFG[b.dataset.g]=b.dataset.g==='np'?+b.dataset.v:b.dataset.v;if(CFG.np!==4&&CFG.teams==='2v2')CFG.teams='ffa'}else return;saveCfg();menuUI();if(typeof NET!=='undefined'){if(CFG.mode!=='online'&&NET.room&&!NET.started)netLeave();else if(NET.role==='lobbyclient')NET.room.presence({j:myJoin()});else if(NET.role==='lobbyhost'){Object.assign(NET.slots[0],myJoin());netPushLobby();onlineUI()}}});
+if(!PLAY.includes(CFG.f))CFG.f='hum';if(CFG.ef!=='rnd'&&!PLAY.includes(CFG.ef))CFG.ef='rnd';if(!['rnd','cyb','ali','none'].includes(CFG.npc))CFG.npc='rnd';if(!MAPS[CFG.map])CFG.map='riss';if(!CFG.mseed)CFG.mseed=(Math.random()*99999)|0;
 menuUI();
 
 /* ======================= Three.js Grundgerüst ======================= */
@@ -738,7 +757,7 @@ function fogify(m){m.onBeforeCompile=s=>{s.uniforms.uFog={value:fogTex};s.vertex
 
 /* ======================= Gelände ======================= */
 let terrainMesh;const lavaMats=[];
-async function buildTerrain(prog){
+async function buildTerrain(prog){lavaMats.length=0;
  const TW=1024,TH=768,sm=document.createElement('canvas');sm.width=TW;sm.height=TH;const sg=sm.getContext('2d');const img=sg.createImageData(TW,TH),D=img.data;
  const RAMP=[[.12,40,24,36],[.28,82,44,42],[.40,138,74,50],[.52,170,108,70],[.66,190,150,110],[.85,212,196,170]];
  const rc=(h,o)=>{let i=0;while(i<RAMP.length-2&&h>RAMP[i+1][0])i++;const a=RAMP[i],b=RAMP[i+1];const t=clamp((h-a[0])/(b[0]-a[0]),0,1);o[0]=lerp(a[1],b[1],t);o[1]=lerp(a[2],b[2],t);o[2]=lerp(a[3],b[3],t)};const col=[0,0,0];
@@ -763,8 +782,8 @@ async function buildTerrain(prog){
  const tex=new THREE.CanvasTexture(big);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
  const SX=360,SZ=270;const geo=new THREE.PlaneGeometry(W*S,H*S,SX,SZ);geo.rotateX(-Math.PI/2);geo.translate(W*S/2,0,H*S/2);
  const pa=geo.attributes.position;for(let i=0;i<pa.count;i++){const X=pa.getX(i),Z=pa.getZ(i);pa.setY(i,GY3(X/S,Z/S))}geo.computeVertexNormals();
- terrainMesh=new THREE.Mesh(geo,fogify(new THREE.MeshStandardMaterial({map:tex,roughness:.93,metalness:0})));terrainMesh.receiveShadow=true;scene.add(terrainMesh);
- const outer=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#2a1814',roughness:1}));outer.position.set(W*S/2,9,H*S/2);scene.add(outer);
+ terrainMesh=new THREE.Mesh(geo,fogify(new THREE.MeshStandardMaterial({map:tex,roughness:.93,metalness:0})));terrainMesh.receiveShadow=true;mapAdd(terrainMesh);
+ const outer=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#2a1814',roughness:1}));outer.position.set(W*S/2,9,H*S/2);mapAdd(outer);
  // Gefahrenzonen-Shader
  const hzData=new Uint8Array(HGW*HGH*4);for(let i=0;i<HGW*HGH;i++){hzData[i*4]=hzg[i]===1?255:0;hzData[i*4+1]=hzg[i]===2?255:0;hzData[i*4+3]=255}
  const hzTex=new THREE.DataTexture(hzData,HGW,HGH,THREE.RGBAFormat);hzTex.magFilter=hzTex.minFilter=THREE.LinearFilter;hzTex.needsUpdate=true;
@@ -774,8 +793,8 @@ async function buildTerrain(prog){
   fragmentShader:`uniform float uT;uniform sampler2D uHz,uFog;varying vec3 vW;${NZ}void main(){vec2 uv=vec2(vW.x/${(W*S).toFixed(1)},vW.z/${(H*S).toFixed(1)});vec4 hz=texture2D(uHz,vec2(uv.x,uv.y));float m=${lava?'hz.r':'hz.g'};if(m<.45)discard;float fv=texture2D(uFog,uv).r;vec2 q=vW.xz*.35;
   ${lava?'float n=fb(q+vec2(uT*.05,uT*.03))+.5*fb(q*2.3-vec2(uT*.08,0.));float cr=smoothstep(.62,.95,n);vec3 hot=mix(vec3(3.2,.9,.12),vec3(4.,2.4,.6),smoothstep(.2,.55,fb(q*1.7+uT*.1)));vec3 c=mix(hot,vec3(.09,.03,.02),cr);':'float n=fb(q*1.3+vec2(uT*.03,-uT*.02));float foam=smoothstep(.58,.7,fb(q*3.+uT*.05));vec3 c=mix(vec3(.06,.13,.04),vec3(.25,.55,.08),n)+foam*vec3(.45,1.1,.2)*(.6+.4*sin(uT*2.+n*9.));'}
   float edge=smoothstep(.45,.62,m);gl_FragColor=vec4(c*mix(.1,1.,fv),edge);}`});
-  lavaMats.push(m);const mesh=new THREE.Mesh(new THREE.CircleGeometry(p.r*1.35*S,48).rotateX(-Math.PI/2),m);mesh.position.set(p.x*S,p.lv*HY+.12,p.y*S);mesh.renderOrder=1;scene.add(mesh)}
- for(const p of POOLS)if(p.k===1){const l=new THREE.PointLight('#ff6a20',lava0I,26,1.4);l.position.set(p.x*S,p.lv*HY+3,p.y*S);scene.add(l)}
+  lavaMats.push(m);const mesh=new THREE.Mesh(new THREE.CircleGeometry(p.r*1.35*S,48).rotateX(-Math.PI/2),m);mesh.position.set(p.x*S,p.lv*HY+.12,p.y*S);mesh.renderOrder=1;mapAdd(mesh)}
+ for(const p of POOLS)if(p.k===1){const l=new THREE.PointLight('#ff6a20',lava0I,26,1.4);l.position.set(p.x*S,p.lv*HY+3,p.y*S);mapAdd(l)}
  buildDecor();
  // Minikarte
  const mg2=mmBase.getContext('2d');mg2.drawImage(big,0,0,240,180);const id=mg2.getImageData(0,0,240,180);for(let j=0;j<180;j++)for(let i=0;i<240;i++){const x=(i+.5)*10,y=(j+.5)*10;const gx=Hf(x+6,y)-Hf(x-6,y),gy=Hf(x,y+6)-Hf(x,y-6);const sh=clamp(1+(-gx*.55-gy*.65)*40,.45,1.5);const o=(j*240+i)*4;id.data[o]*=sh;id.data[o+1]*=sh;id.data[o+2]*=sh;const hz=hzAt(x,y);if(hz===1){id.data[o]=255;id.data[o+1]=110;id.data[o+2]=20}else if(hz===2){id.data[o]=90;id.data[o+1]=180;id.data[o+2]=40}}mg2.putImageData(id,0,0)}
@@ -1068,7 +1087,7 @@ function makeBldModel(bd){const f=PL[bd.team].f,M=mats(f,bd.team),D=bldDef(f,bd.
  if(D.tur){tur=nodeOf('T'+f+bd.type,D.tur,M);tur.position.y=D.tur.y;root.add(tur)}if(D.dish){dish=nodeOf('D'+f+bd.type,D.dish,M,false);dish.position.set(D.dish.x,D.dish.y,D.dish.z);root.add(dish)}
  root.position.copy(V3(bd.x,bd.y));root.position.y=Math.max(GY3(bd.x,bd.y),GY3(bd.x-bd.r*.6,bd.y),GY3(bd.x+bd.r*.6,bd.y),GY3(bd.x,bd.y-bd.r*.6),GY3(bd.x,bd.y+bd.r*.6))-.3;scene.add(root);return{root,tur,dish,mz:D.tur?D.tur.mz:0,muz:D.tur&&bd.type!=='hq'?[D.tur.mz,D.tur.y,0]:null}}
 /* --- Deko --- */
-function inst(geo,mat,list,fn,shadow){if(!list.length)return;const m=new THREE.InstancedMesh(geo,mat,list.length);const o=new THREE.Object3D(),c=new THREE.Color();list.forEach((q,i)=>{fn(q,o,c);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c)});m.castShadow=!!shadow;m.receiveShadow=true;scene.add(m);return m}
+function inst(geo,mat,list,fn,shadow){if(!list.length)return;const m=new THREE.InstancedMesh(geo,mat,list.length);const o=new THREE.Object3D(),c=new THREE.Color();list.forEach((q,i)=>{fn(q,o,c);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c)});m.castShadow=!!shadow;m.receiveShadow=true;mapAdd(m);return m}
 function buildDecor(){const std=(r=.9,mt=0)=>fogify(new THREE.MeshStandardMaterial({roughness:r,metalness:mt,flatShading:true}));
  inst(new THREE.IcosahedronGeometry(1,0),std(),rocks,(q,o,c)=>{o.position.copy(V3(q.x,q.y,0));o.scale.set(q.s*.12,q.s*.08,q.s*.1);o.rotation.set(q.a,q.a*2,0);c.setRGB(.22+q.v*.12,.15+q.v*.08,.13+q.v*.06)},true);
  inst(new THREE.BoxGeometry(1,1,1),std(.6,.5),scraps,(q,o,c)=>{o.position.copy(V3(q.x,q.y,.1));o.scale.set(q.s*.14,q.s*.06,q.s*.08);o.rotation.set(q.a*.3,q.a,q.a*.2);if(q.v<.4)c.set('#7b4a2c');else if(q.v<.7)c.set('#5f6166');else c.set('#8f8a82')},false);
@@ -1080,10 +1099,10 @@ function buildDecor(){const std=(r=.9,mt=0)=>fogify(new THREE.MeshStandardMateri
  for(const q of COLOSSI){const g=new THREE.Group();const add=(geo,p,s,rt)=>{const m=new THREE.Mesh(geo,bm);m.position.set(...p);m.scale.set(...s);if(rt)m.rotation.set(...rt);m.castShadow=true;g.add(m)};
   for(let i=0;i<9;i++)add(PB,[-8+i*2,1.2,0],[1.4,1,1]);for(let i=0;i<6;i++)add(new THREE.TorusGeometry(4.2-i*.3,.28,6,18,Math.PI*1.1),[-5+i*2.2,0,0],[1,1,1],[0,Math.PI/2,0]);
   add(PS,[10.4,2,0],[6.4,5,5.2]);add(PB,[13,1,0],[2,1.4,2.8]);add(PB,[4,1,-6.2],[6,.9,.9],[0,.6,0]);add(PB,[3,1,6.4],[6,.9,.9],[0,-.7,0]);
-  g.position.copy(V3(q.x,q.y,-.4));g.rotation.y=-q.a;scene.add(g);const eye=new THREE.Mesh(PS,fogify(new THREE.MeshBasicMaterial({color:new THREE.Color(3,.4,.2),toneMapped:false})));eye.scale.setScalar(.9);eye.position.set(12.9,2.6,1.2);g.add(eye)}
+  g.position.copy(V3(q.x,q.y,-.4));g.rotation.y=-q.a;mapAdd(g);const eye=new THREE.Mesh(PS,fogify(new THREE.MeshBasicMaterial({color:new THREE.Color(3,.4,.2),toneMapped:false})));eye.scale.setScalar(.9);eye.position.set(12.9,2.6,1.2);g.add(eye)}
  // Strategiepunkt-Plattformen + Pylone
- for(const p of PTS){const pad=new THREE.Mesh(new THREE.CylinderGeometry(3.8,4.2,.8,8),std(.8,.3));pad.material.color.set('#5b5752');pad.position.copy(V3(p.x,p.y,0));pad.receiveShadow=true;scene.add(pad);
-  const py=new THREE.Mesh(new THREE.CylinderGeometry(.5,.9,3.2,6),std(.5,.6));py.material.color.set('#3d4148');py.position.copy(V3(p.x,p.y,2));py.castShadow=true;scene.add(py)}}
+ for(const p of PTS){const pad=new THREE.Mesh(new THREE.CylinderGeometry(3.8,4.2,.8,8),std(.8,.3));pad.material.color.set('#5b5752');pad.position.copy(V3(p.x,p.y,0));pad.receiveShadow=true;mapAdd(pad);
+  const py=new THREE.Mesh(new THREE.CylinderGeometry(.5,.9,3.2,6),std(.5,.6));py.material.color.set('#3d4148');py.position.copy(V3(p.x,p.y,2));py.castShadow=true;mapAdd(py)}}
 
 /* ======================= Effekte ======================= */
 const MAXP=2400;const pArr={add:[],nrm:[]};
@@ -1149,7 +1168,7 @@ function sr0(seed){let x=Math.abs(Math.floor(seed))%2147483647||1;return()=>(x=x
 function updDepVis(){for(const g of depVis){const d=deps[g.userData.i];if(!d){g.visible=false;continue}g.position.copy(V3(d.x,d.y,0));const f=d.amt/(d.amt0||1);g.visible=d.amt>0;g.scale.set(1,.3+.7*f,1)}}
 let WR=null;const WRM=new THREE.Matrix4(),WRC=new THREE.Color();function updWR(){if(!WR){WR=new THREE.InstancedMesh(new THREE.RingGeometry(.84,1,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({transparent:true,opacity:.6,depthWrite:false,toneMapped:false}),500);WR.setColorAt(0,WRC.set('#fff'));WR.frustumCulled=false;WR.renderOrder=3;scene.add(WR)}
  let n=0;for(const u of units){if(u.dead||!u.T.weak||n>=500)continue;const v=VM.get(u.id);if(!v||!v.root.visible)continue;const sc=u.r*S*1.3;WRM.makeScale(sc,1,sc);WRM.setPosition(v.root.position.x,GY3(u.x,u.y)+.12,v.root.position.z);WR.setMatrixAt(n,WRM);WR.setColorAt(n,WRC.set(DTC[u.T.weak]));n++;if((u.jug||u.role==='titan')&&n<500){const s2=sc*1.35;WRM.makeScale(s2,1,s2);WRM.setPosition(v.root.position.x,GY3(u.x,u.y)+.14,v.root.position.z);WR.setMatrixAt(n,WRM);WR.setColorAt(n,WRC.set('#ffd166'));n++}}WR.count=n;WR.instanceMatrix.needsUpdate=true;if(WR.instanceColor)WR.instanceColor.needsUpdate=true}
-function mkPointVis(){for(const p of pts){const m=new THREE.ShaderMaterial({uniforms:{uP:{value:0},uC:{value:new THREE.Color()}},transparent:true,depthWrite:false,vertexShader:'varying vec3 vL;void main(){vL=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uP;uniform vec3 uC;varying vec3 vL;void main(){float a=atan(vL.x,-vL.z)/6.2832+.5;float on=step(a,abs(uP));gl_FragColor=vec4(mix(vec3(.05),uC*2.2,on),.9);}'});
+function mkPointVis(){ptVis.length=0;for(const p of pts){const m=new THREE.ShaderMaterial({uniforms:{uP:{value:0},uC:{value:new THREE.Color()}},transparent:true,depthWrite:false,vertexShader:'varying vec3 vL;void main(){vL=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float uP;uniform vec3 uC;varying vec3 vL;void main(){float a=atan(vL.x,-vL.z)/6.2832+.5;float on=step(a,abs(uP));gl_FragColor=vec4(mix(vec3(.05),uC*2.2,on),.9);}'});
  const ring=new THREE.Mesh(capGeo,m);ring.position.copy(V3(p.x,p.y,.5));ring.renderOrder=3;scene.add(ring);
  const bm=new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(1,1,1)},uA:{value:.5}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,vertexShader:'varying float vY;void main(){vY=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 uC;uniform float uA;varying float vY;void main(){gl_FragColor=vec4(uC*uA*pow(1.-vY,1.6),1.);}'});
  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.6,.9,22,16,1,true),bm);beam.position.copy(V3(p.x,p.y,14));beam.renderOrder=5;scene.add(beam);
@@ -1534,9 +1553,15 @@ function showEnd(w){paused=true;$('end').hidden=false;const win=PL[ME].al===w;co
 $('endB').addEventListener('click',()=>{$('end').hidden=true;running=false;$('hud').hidden=true;if(NET.started)netLeave();showMenu(false)});
 function clearScene(){for(const c of corpses)scene.remove(c.root);corpses.length=0;gibs.length=0;for(const [,v] of VM)scene.remove(v.root);VM.clear();pArr.add=[];pArr.nrm=[];ribs=[];flashes=[];rings3=[];fires=[];strikeVis=[];fieldVis=[];for(const m of markers)scene.remove(m.mesh);markers=[];for(const k in DEC){DEC[k].n=0;DEC[k].im.count=0}}
 const rLoad=()=>({w:Math.floor(Math.random()*3),a:Math.floor(Math.random()*3),m:Math.floor(Math.random()*2)});const rFac=()=>PLAY[Math.floor(Math.random()*PLAY.length)];const rNpc=()=>CFG.npc==='rnd'?(Math.random()<.5?'cyb':'ali'):CFG.npc==='none'?null:CFG.npc;
-function startGame(netCfg){const spect=!netCfg&&CFG.mode==='spect';let cfg=netCfg;if(!netCfg&&NET.room)netLeave();if(!cfg&&CFG.mode==='camp')cfg=campCfg(CFG.cm||0);if(!cfg&&CFG.mode==='tut')cfg={seed:(Math.random()*1e9)|0,me:0,spect:false,npc:'cyb',tut:1,players:[{f:'hum',ai:false,load:myLoad(),al:0,name:'Serra Vahn'},{f:'kt',ai:false,load:rLoad(),al:1,name:'Übungsgegner',hc:.4}]};TUT.on=false;
+async function regenMap(id,seed){let sd=seed|0;for(let k=0;k<6;k++){setMap(id,sd);await genData(()=>{});if(MAPOK||id!=='zufall')break;sd++}
+ if(MAPG){scene.remove(MAPG);MAPG.traverse(o=>{if(o.geometry)o.geometry.dispose()})}MAPG=new THREE.Group();scene.add(MAPG);await buildTerrain(()=>{});return sd}
+let MAPBUSY=false;
+function startGame(netCfg){const mid=(netCfg&&netCfg.map)||(netCfg?'riss':(CFG.mode==='camp'&&CAMP[CFG.cm||0].map)||CFG.map||'riss'),msd=netCfg?(netCfg.mseed|0):(CFG.mseed|0);
+ if(MAPKEY!==mid+':'+(mid==='zufall'?msd:0)){if(MAPBUSY)return;MAPBUSY=true;toast(`Karte „${MAPS[mid]||mid}“ wird erzeugt …`,'gold');setTimeout(async()=>{try{const sd=await regenMap(mid,msd);if(!netCfg&&mid==='zufall'&&sd!==msd){CFG.mseed=sd;saveCfg()}clearScene();mkPointVis();mkDepVis()}finally{MAPBUSY=false}startGame(netCfg)},30);return}
+ return startGame0(netCfg)}
+function startGame0(netCfg){const spect=!netCfg&&CFG.mode==='spect';let cfg=netCfg;if(!netCfg&&NET.room)netLeave();if(!cfg&&CFG.mode==='camp')cfg=campCfg(CFG.cm||0);if(!cfg&&CFG.mode==='tut')cfg={seed:(Math.random()*1e9)|0,me:0,spect:false,npc:'cyb',tut:1,map:'riss',mseed:0,players:[{f:'hum',ai:false,load:myLoad(),al:0,name:'Serra Vahn'},{f:'kt',ai:false,load:rLoad(),al:1,name:'Übungsgegner',hc:.4}]};TUT.on=false;
  if(!cfg){const n=CFG.np||2,tm=CFG.teams==='2v2'&&n===4;const players=[];for(let i=0;i<n;i++)players.push({f:i===0?CFG.f:(CFG.ef==='rnd'||(tm&&i===2)?rFac():CFG.ef),ai:i>0||spect,load:i===0?myLoad():rLoad(),al:tm?[0,1,0,1][i]:i,name:i===0?'Du':''});
-  cfg={seed:(Math.random()*1e9)|0,me:0,spect,players,npc:rNpc()}}
+  cfg={seed:(Math.random()*1e9)|0,me:0,spect,players,npc:rNpc(),map:CFG.map||'riss',mseed:CFG.mseed|0}}
  clearScene();newGame(cfg);NET_RELIC_DONE=0;
  sel=[];selB=null;bpanel=false;hpanel=false;groups=[[],[],[],[]];setMode(null);for(let i=0;i<fogA.length;i++)fogA[i]=VIS[PL[ME].al][i]?255:0;
  const cb=SX(ME,{x:520,y:1360});cam.dist=Math.min(innerWidth,innerHeight)<560?48:62;centerOn(cb.x,cb.y);cam.ty=GY3(cb.x,cb.y);speed=1;$('bSpd').hidden=!spect;$('bSpd').textContent='1×';
@@ -1597,7 +1622,7 @@ function netClientPeers(){if(!NET.room)return;const ps=NET.room.peers();const ho
 function netStart(){if(NET.role!=='lobbyhost')return;const used=NET.slots.filter(q=>q.k!=='x'&&q.k!=='o');if(used.length<2){toast('Mindestens 2 Plätze belegen (Mitspieler oder KI)','bad');return}
  if(new Set(used.map(q=>q.al)).size<2){toast('Mindestens zwei verschiedene Teams nötig','bad');return}
  const players=used.map(q=>q.k==='h'?{f:q.peer==='me'?CFG.f:q.f,ai:false,load:q.peer==='me'?myLoad():(q.load||{w:0,a:0,m:0}),al:q.al,name:q.peer==='me'?myNick():q.n,peer:q.peer==='me'?(NET.myPeer||'host'):q.peer}:{f:q.f&&FAC[q.f]?q.f:rFac(),ai:true,load:rLoad(),al:q.al,name:'KI',peer:''});
- NET.peerSlot={};players.forEach((p,i)=>{if(p.peer)NET.peerSlot[p.peer]=i});NET.startCfg={seed:(Math.random()*1e9)|0,players,npc:rNpc()};NET.started=true;NET.role='host';netPushLobby();startGame({...NET.startCfg,me:0,net:1});NET.pages=1}
+ NET.peerSlot={};players.forEach((p,i)=>{if(p.peer)NET.peerSlot[p.peer]=i});NET.startCfg={seed:(Math.random()*1e9)|0,players,npc:rNpc(),map:CFG.map||'riss',mseed:CFG.mseed|0};NET.started=true;NET.role='host';netPushLobby();startGame({...NET.startCfg,me:0,net:1});NET.pages=1}
 /* Spielstand kodieren (Gastgeber) */
 function b64(u8,n){let s='';for(let i=0;i<n;i++)s+=String.fromCharCode(u8[i]);return btoa(s)}
 function unb64(str){const s=atob(str),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
@@ -1661,7 +1686,7 @@ function netPlay(e){const k=e[0],G=i=>UM.get(i);
 function netClientSend(c){c.q=++NET.seq;NET.myCmds.push(c);NET.room.presence({c:NET.myCmds.slice(-20)}).catch(()=>{})}
 /* Lobby-Oberfläche */
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function campUI(){const el=$('camp');if(!el)return;const on=CFG.mode==='camp';el.hidden=!on;['np','enemy','npcsel'].forEach(id=>{const r=$(id)&&$(id).closest('.row');if(r&&CFG.mode!=='online')r.hidden=on});if(!on)return;const pr=campProg();if(CFG.cm===undefined||CFG.cm>pr)CFG.cm=Math.min(pr,CAMP.length-1);
+function campUI(){const el=$('camp');if(!el)return;const on=CFG.mode==='camp';el.hidden=!on;['np','enemy','npcsel','mapsel'].forEach(id=>{const r=$(id)&&$(id).closest('.row');if(r&&CFG.mode!=='online')r.hidden=on});if(!on)return;const pr=campProg();if(CFG.cm===undefined||CFG.cm>pr)CFG.cm=Math.min(pr,CAMP.length-1);
  el.innerHTML='<div class="row" style="flex-direction:column;align-items:stretch;gap:6px;margin:6px 0">'+CAMP.map((M,i)=>`<button class="fc${CFG.cm===i?' on':''}" data-cm="${i}" style="--fc:#ffd166;text-align:left"${i>pr?' disabled':''}><h3>${i+1} · ${M.n} ${i<pr?'✓':i>pr?'🔒':''}</h3><div class="t">${M.b}</div><div class="hint" style="margin-top:4px;color:var(--gold)">${goalTxt(M.goal)} · Gegner: ${M.foes.map(e=>FAC[e.f].name).join(' + ')}${M.allies?' · Verbündet: '+M.allies.map(a=>FAC[a.f].name).join(', '):''}${M.npc?' · Zentrallager: '+FAC[M.npc].name:''}</div></button>`).join('')+'</div><div class="hint">Du spielst den Stahlbund mit Serra Vahn. Ausrüstung und Lackierung oben gelten. Erster Abschluss einer Mission: +40 Relikte.</div>'}
 function onlineUI(){const el=$('online');if(!el)return;el.hidden=CFG.mode!=='online';['np','enemy'].forEach(id=>{const r=$(id).closest('.row');if(r)r.hidden=CFG.mode==='online'});if(CFG.mode!=='online'){$('go').hidden=false;return}
  let h=`<div class="row" style="margin:6px 0"><span class="lbl">Dein Name</span><input id="nick" maxlength="16" value="${esc(CFG.nick||'')}" placeholder="Spieler" style="min-height:40px;font:inherit;font-size:16px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:#11151c;color:#fff;width:200px"></div>`;

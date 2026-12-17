@@ -231,6 +231,21 @@ Die Musik wird live im Browser erzeugt (WebAudio, ohne Audiodateien) und passt s
 - **Hall** auf Explosionen, Railgun, Scharfschuss, EMP und Raketen; ein Kompressor hält die Lautstärke im Rahmen.
 - **Ton-Button** oben rechts: Musik & Effekte → nur Effekte → aus (wird gespeichert).
 
+## Karten
+
+Die Karte wählst du im Menü unter **Karte**. Alle Karten sind für die vier Startplätze spiegelsymmetrisch, also fair. Beim Partiestart wird die gewählte Karte erzeugt, das dauert ein bis zwei Sekunden.
+
+| Karte | Charakter |
+|---|---|
+| Der Riss | Kreuzförmige Bergkämme mit Schluchten, Zentral-Mesa (Original) |
+| Lavaschlucht | Lavaseen trennen die Flanken, kurze Kämme um die Mitte, zusätzlicher Energiepunkt je Basis |
+| Giftdelta | Viele Giftsümpfe, offene Flächen, drei Punkte je Basis |
+| Inselplateaus | Erhöhte Plateaus mit Rampen (Höhenvorteil!), Lavaseen dazwischen |
+| Canyons | Enge Korridore durch zusätzliche Kämme, verbreiterte Schluchten |
+| Zufallskarte | Aus einer Zahl (Seed) erzeugt: Kämme, Seen, Punkte, Vorkommen, Plateaus. 🎲 würfelt neu, „Seed eingeben“ übernimmt den Seed von Freunden. Der Generator prüft, dass alle Basen und Punkte erreichbar sind. |
+
+Die Kampagne nutzt die Karten ebenfalls: Xenitfieber spielt im Giftdelta, Das Brutnest auf den Inselplateaus, Die lange Nacht in den Canyons und Entscheidung am Riss in der Lavaschlucht. Online gilt die Karte des Gastgebers.
+
 ## Steuerung
 
 | Aktion | Touch (Android / Quest) | Maus & Tastatur (Windows) |
