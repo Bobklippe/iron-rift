@@ -27,7 +27,7 @@ Die Fraktionen folgen der gemeinsamen Lore in [`../lore/UNIVERSUM.md`](../lore/U
 | Tech 2 | Belagerungs-Mech | Brutkoloss | Kriegsechse | Brutmutter | Sternenkern |
 | Türme | Wachturm · Kryo-Bunker | Stachelturm · Giftkessel | Speerwerfer · Feuerschlund | Netzposten · Giftbrüter | Funkensäule · Prismenturm |
 | Heldenmodule | Orbitalschlag · Reparaturfeld | Schwarmruf · Giftwolke | Kriegsschrei · Feuersturm | Netzfalle · Giftwolke | Lichtimpuls · Schildchor |
-| Design | weißer Panzerstahl, Kobalt, Bernstein-Visiere | Chitin in Ocker und Giftgelb, Sichelarme | Schuppen in Oliv und Knochen, Glut | violett-schwarzes Chitin, acht Beine, Seide | schwebende Lichtkörper mit kreisenden Ringen; Gebäude aus weißen Kristallspitzen mit schwebenden Lichtkernen |
+| Design | weißer Panzerstahl, Kobalt, Bernstein-Visiere | Chitin in Ocker und Giftgelb, Sichelarme; Gebäude als Bienenstock und Waben | Schuppen in Oliv und Knochen, Glut; Gebäude aus Fellzelten, Knochenbögen und Feuerstellen | violett-schwarzes Chitin, acht Beine, Seide; Gebäude mit Spinnenbeinen, Netzen und Kokons | schwebende Lichtkörper mit kreisenden Ringen; Gebäude aus weißen Kristallspitzen mit schwebenden Lichtkernen |
 
 **NPC-Lager in der Kartenmitte:** Auf der Zentral-Mesa sitzt das Hauptlager eines einheimischen Volkes, wahlweise **Das Kollektiv** (Cyborgs, Der Synod) oder **Die Vael-Brut** (Brutmutter Ysh'Kara). Im Menü unter „Zentrallager“: Zufall, Kollektiv, Vael-Brut oder keines.
 - Das Lager hat 2 Türme, einen Helden und eine Garnison, die nachrückt.
