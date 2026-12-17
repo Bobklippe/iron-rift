@@ -55,7 +55,8 @@ _Zuletzt aktualisiert: 2026-12-17_
 ✅ B. Baureichweite statt fetter gelber Kreise dezent darstellen.
 ✅ C. Bauen per Touch: 3D-Schatten setzen, verschieben, „✓ Bau starten“. Maus: Klick baut sofort (Nutzerentscheid).
 ✅ D. Abreißen eigener Gebäude: Rückerstattung 75 % × Lebensbalken (Nutzerentscheid); unfertige Bauten 100 %.
-E. Gebäude detailreicher, je Fraktion verschieden, Licht, Fenster, Tore; Tor-Animation bei Einheitenausstoß.
+✅ (Runde 1) E. Gebäude detailreicher, je Fraktion verschieden, Licht, Fenster, Tore; Tor-Animation bei Einheitenausstoß.
+Gebäude-Details: Ebene `DSTY`/`addDetail`/`animDet` (Raycast-Platzierung der Fenster/Tore, Cache `DETC`); Tor-fx 'gate' (Netz 'G').
 Danach: 9) Koop-Kampagne, dann Balance.
 
 ## Großes Paket (Nutzerauftrag 2026-12-17): ALLE Vorschläge, Reihenfolge von Claude

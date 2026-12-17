@@ -62,6 +62,13 @@ Titanen haben etwa 3,2-mal so viel Lebenskraft und 2,3-mal so viel Schaden wie d
   bringen die vollen Kosten zurück. Zur Sicherheit zweimal tippen.
 - Bei allen Zielaktionen (Bauplatz, Sammelpunkt, Fähigkeit, Wegpunkte, Angriffsbewegung) klappt das Menü weg.
 
+## Gebäude-Details
+
+Alle Gebäude haben beleuchtete Fenster (nachts heller), ein blinkendes Leuchtfeuer in Teamfarbe und – bei Produktionsgebäuden –
+ein Tor mit Lichtkegel davor, das sich öffnet, wenn eine Einheit herauskommt: Stahlbund Schiebetor mit Warnstreifen, Kh'tar
+Waben-Iris, Skarr Fallgitter mit Feuerkörben und Fahnen, Arachnae Seidennetz, Lumen Lichtportal. Dazu je Fraktion
+Rauch aus Schloten, pulsierende Brutsäcke/Eier oder kreisende Lichtsplitter.
+
 ## Replays
 
 Jede Partie (Gefecht, Kampagne, Online als Gastgeber) wird aufgezeichnet: nur Startwerte und eure Befehle, die Simulation
