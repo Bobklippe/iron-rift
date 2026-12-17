@@ -27,7 +27,7 @@ Die Fraktionen folgen der gemeinsamen Lore in [`../lore/UNIVERSUM.md`](../lore/U
 | Tech 2 | Belagerungs-Mech | Brutkoloss | Kriegsechse | Brutmutter | Sternenkern |
 | Türme | Wachturm · Kryo-Bunker | Stachelturm · Giftkessel | Speerwerfer · Feuerschlund | Netzposten · Giftbrüter | Funkensäule · Prismenturm |
 | Heldenmodule | Orbitalschlag · Reparaturfeld | Schwarmruf · Giftwolke | Kriegsschrei · Feuersturm | Netzfalle · Giftwolke | Lichtimpuls · Schildchor |
-| Design | weißer Panzerstahl, Kobalt, Bernstein-Visiere | Chitin in Ocker und Giftgelb, Sichelarme | Schuppen in Oliv und Knochen, Glut | violett-schwarzes Chitin, acht Beine, Seide | schwebende Lichtkörper mit kreisenden Ringen |
+| Design | weißer Panzerstahl, Kobalt, Bernstein-Visiere | Chitin in Ocker und Giftgelb, Sichelarme | Schuppen in Oliv und Knochen, Glut | violett-schwarzes Chitin, acht Beine, Seide | schwebende Lichtkörper mit kreisenden Ringen; Gebäude aus weißen Kristallspitzen mit schwebenden Lichtkernen |
 
 **NPC-Lager in der Kartenmitte:** Auf der Zentral-Mesa sitzt das Hauptlager eines einheimischen Volkes, wahlweise **Das Kollektiv** (Cyborgs, Der Synod) oder **Die Vael-Brut** (Brutmutter Ysh'Kara). Im Menü unter „Zentrallager“: Zufall, Kollektiv, Vael-Brut oder keines.
 - Das Lager hat 2 Türme, einen Helden und eine Garnison, die nachrückt.
@@ -96,19 +96,39 @@ Vor jeder Partie wählt man **Waffe**, **Panzerung** und **Modul** des Helden:
 | Panzerung | Schwer / Leicht / Regeneration | +40 % LP bei −15 % Tempo, +25 % Tempo und Sicht, oder starke Selbstheilung |
 | Modul (je Fraktion 2) | siehe Fraktionstabelle (z. B. Orbitalschlag, Schwarmruf, Feuersturm, Netzfalle, Lichtimpuls) | Aktive Fähigkeit (Taste E), Abklingzeit 40–50 s |
 
-Der Held regeneriert sich außerhalb des Kampfes, erobert doppelt so schnell und kehrt nach dem Tod nach 30 s am Hauptquartier zurück.
+Der Held regeneriert sich außerhalb des Kampfes und erobert doppelt so schnell.
+
+### Helden-Skilltree & Rückkehrort
+
+Der **Stern-Button mit Plus** (Taste **T**) öffnet den Skilltree. Eine goldene Zahl am Button zeigt freie Skillpunkte.
+
+- **Erfahrung:** für Abschüsse durch die eigene Armee (×1,5, wenn der Held selbst trifft), zerstörte Gebäude und Türme, eroberte Punkte, fertige Bauwerke und das zerstörte Zentrallager.
+- **Stufen:** 1 bis 7. Jede neue Stufe gibt 1 Punkt. Damit reichen die Punkte für 6 der 9 Fähigkeiten, man muss sich also entscheiden.
+- In jedem Ast muss erst Stufe 1 gelernt sein, bevor Stufe 2 geht, und so weiter.
+
+| Ast | Stufe 1 | Stufe 2 | Stufe 3 |
+|---|---|---|---|
+| **Angriff** | Waffenmeister: +15 % Schaden | Scharfes Auge: +15 % Reichweite und Sicht | Vernichter: doppelter Schaden gegen Ziele unter 30 % |
+| **Überleben** | Zähigkeit: +25 % Lebenskraft | Lebensraub: heilt 12 % des Schadens | Unbeugsam: Rückkehr nach 15 s, Schild mit 25 % der Lebenskraft |
+| **Taktik** | Kommandeur-Aura: eigene Einheiten im Umkreis +10 % Schaden | Schnelle Module: Fähigkeit lädt 30 % schneller | Teleport: Held springt zum gewählten Ort, alle 60 s |
+
+**Rückkehrort:** Im selben Fenster wählt man, wo der Held nach dem Tod zurückkehrt (nach 30 s): am HQ oder an einem eigenen Strategiepunkt, auch im Zentrum, sobald man es hält. Geht der Punkt verloren, kehrt der Held am HQ zurück. Die KI lernt ihre Skills selbst, jede mit einer anderen Reihenfolge.
+
+**Vollbild:** Button oben rechts oder im Menü. Wo der Browser Vollbild nicht erlaubt (z. B. iPhone-Safari), erscheint ein Hinweis.
 
 ### Balance – wie geprüft
 
 Mit `tools/balance-sim.js` spielt die KI alle 20 geordneten Paarungen der fünf Fraktionen gegeneinander (beide Startpositionen), mit zufälliger Helden-Ausrüstung und einem NPC-Zentrallager. Die KI nutzt nur normale Befehle wie ein Spieler, baut also auch Türme und Extraktoren und forscht Verbesserungen. Partien ohne zerstörtes HQ werden nach 40 Minuten nach Punkten gewertet.
 
-Stand nach 5 Abstimmungsrunden (160 Partien, je Fraktion 32):
+Stand mit Helden-Skilltree (160 Partien, je Fraktion 32):
 
 | Stahlbund | Kh'tar | Skarr | Arachnae | Lumen |
 |---|---|---|---|---|
-| 53 % | 50 % | 53 % | 44 % | 50 % |
+| 44 % | 63 % | 47 % | 47 % | 50 % |
 
-Bei 32 Partien liegt die zufällige Schwankung bei etwa ±9 Prozentpunkten, alle Werte liegen innerhalb davon. Vor der Abstimmung lagen die Arachnae bei 25 % und Stahlbund und Lumen bei rund 65 %.
+Die Kh'tar liegen am oberen Rand; ihr Held profitiert stark vom Lebensraub-Ast. Nach Spieltests wird nachjustiert.
+
+Bei 32 Partien liegt die zufällige Schwankung bei etwa ±9 Prozentpunkten. Vor der Abstimmung lagen die Arachnae bei 25 % und Stahlbund und Lumen bei rund 65 %.
 
 Einschränkung: Das ist KI gegen KI. Menschen spielen Stärken anders aus (Mikro, Höhenvorteil, Netzfallen). Echtes Balancing braucht später Spieltests.
 
@@ -138,6 +158,7 @@ Einschränkungen: Das ist KI gegen KI. Menschliche Spieler nutzen Stärken ander
 | Angriffsbewegung · Patrouille · Stopp · Zur Basis | Buttons | X · R · H · B |
 | Heldenfähigkeit | Stern-Button, dann Ziel | E |
 | Bauen (Türme & Gebäude) | Kran-Button, Gebäude wählen, Platz antippen | C |
+| Held: Skilltree & Rückkehrort | Stern-mit-Plus-Button | T |
 | Fabrik / ganze Armee / Abbrechen | Buttons | F / Q / Esc |
 | Produktion abbrechen | Einheiten-Button gedrückt halten | Rechtsklick auf Einheiten-Button |
 | Menü & Pause | ☰-Button | Leertaste |
