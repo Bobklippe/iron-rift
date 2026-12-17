@@ -246,6 +246,18 @@ Die Karte wählst du im Menü unter **Karte**. Alle Karten sind für die vier St
 
 Die Kampagne nutzt die Karten ebenfalls: Xenitfieber spielt im Giftdelta, Das Brutnest auf den Inselplateaus, Die lange Nacht in den Canyons und Entscheidung am Riss in der Lavaschlucht. Online gilt die Karte des Gastgebers.
 
+## Online-Rangliste
+
+Im Menü unter **Rangliste** (nur im Claude-Artefakt, nicht auf der GitHub-Vollbildseite). Gespeichert wird in der Datenbank des Artefakts.
+- **Wer einträgt:** Nur wer die Datenbank beschreiben darf, das ist der Besitzer des Artefakts. Er trägt seine eigenen Partien ein. **Hostet er ein Online-Spiel, trägt er am Ende die Ergebnisse aller Mitspieler ein** (Schlüssel ist der Spielername). Eingeladene Freunde sind Viewer und lesen nur, ihre Solo-Partien zählen deshalb nicht.
+- **Punkte:**
+  - Sieg gegen Menschen +30, Niederlage −10
+  - Sieg gegen KI +10, Niederlage −3
+  - Kampagnen-Mission geschafft +15
+  - Minimum 0
+- Angezeigt werden die Top 25 mit Siegen und Niederlagen sowie der meistgespielten Fraktion.
+- Da es keinen eigenen Server gibt, ist die Rangliste ein Freundschaftsvergleich und nicht fälschungssicher.
+
 ## Steuerung
 
 | Aktion | Touch (Android / Quest) | Maus & Tastatur (Windows) |

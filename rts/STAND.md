@@ -37,7 +37,7 @@ _Zuletzt aktualisiert: 2026-12-17_
 - Bug: Start-Einheiten steckten fest (standen auf gesperrten Feldern) → neue Startformation vor dem HQ + spawn() setzt auf nächstes freies Feld.
 - Spiel-Link für den Nutzer jetzt GitHub Pages: https://bobklippe.github.io/iron-rift/rts/
 
-## Karten: ERLEDIGT (setMap/mapDef/MAPS, regenMap beim Start, MAPG-Gruppe, Zufall mit Seed + Erreichbarkeitsprüfung MAPOK). Als Nächstes: Online-Rangliste.
+## Karten: ERLEDIGT (setMap/mapDef/MAPS, regenMap beim Start, MAPG-Gruppe, Zufall mit Seed + Erreichbarkeitsprüfung MAPOK). Online-Rangliste: ERLEDIGT (Artefakt-db, Regel ranks read view/write admin, Gastgeber/Besitzer trägt alle Mitspieler ein, Schlüssel = Spielername; rankInit/rankUI/rankRecord).
 ## (alt) Karten-Plan
 - Entscheidung Nutzer: BEIDES – 3–4 handgebaute Karten (Lavaschlucht, Giftdelta, Inselplateaus, Canyons) + Zufallsgenerator per Seed (teilbar).
 - Karte muss beim Partiestart neu erzeugt werden (Gelände ~2 s); Kartenwahl im Menü; Karte+Seed in cfg (online mitsenden).
