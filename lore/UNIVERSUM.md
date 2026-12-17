@@ -27,6 +27,8 @@ Skilltree mit drei Ästen: Angriff · Überleben · Taktik (u. a. Teleport, Komm
 an einem frei wählbaren Ort: Basis, eigene Außenposten, Zentrum oder die Ruine einer ausgelöschten Basis.
 Gilt sinngemäß für beide Spiele.
 
+**Titanen** (Tech 3, einer pro Spieler, im RTS umgesetzt): Stahlbund *Titan AEGIS* · Kh'tar *Brutkaiserin* · Skarr *Urechse Gor'Moth* · Arachnae *Weltenweberin* · Lumen *Seraph des Chors*.
+
 ## Einheimische (NPC) Rassen
 - **Das Kollektiv** – Cyborgs, gelenkt vom **Synod**. Drohnen (schwach: Feuer), Brecher (schwach: Energie, hart gegen Kinetik).
 - **Die Vael-Brut** – Insektoide Jäger der **Brutmutter Ysh'Kara**. Jäger (schwach: Kryo), Psi-Wächter (schwach: Kinetik, Schild blockt Energie), Schwarmflieger (Luft).
