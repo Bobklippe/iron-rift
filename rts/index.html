@@ -130,7 +130,7 @@ h2{font-size:17px;margin:16px 0 8px;color:var(--ink)}
   <div class="row" style="margin-top:8px"><span class="lbl">Relikte-Shop</span><span id="shop" class="row"></span></div>
   <div id="gobar"><div id="load"><i id="loadI"></i></div><button id="go" disabled>Lade Planet …</button> <span class="hint" id="goH"></span></div>
   <div class="cols">
-    <div><h3>Touch</h3><ul><li>Tippen: auswählen (2×: alle dieses Typs) · Halten + Ziehen: Rahmen</li><li>Auf Boden tippen: bewegen · auf Gegner: angreifen</li><li>1 Finger ziehen / 2 Finger: Karte schieben, Pinch-Zoom</li><li>Gruppen 1–4: lang drücken = speichern</li></ul></div>
+    <div><h3>Touch</h3><ul><li>Tippen: auswählen (2×: gleiche Einheiten im Haufen, 3×: alle dieses Typs auf dem Bildschirm) · Halten + Ziehen: Rahmen</li><li>Auf Boden tippen: bewegen · auf Gegner: angreifen</li><li>1 Finger ziehen / 2 Finger: Karte schieben, Pinch-Zoom</li><li>Gruppen 1–4: lang drücken = speichern</li></ul></div>
     <div><h3>Maus &amp; Tastatur</h3><ul><li>Linksklick / Rahmen: auswählen, Shift: hinzufügen · Klick/Rechtsklick: Befehl</li><li>WASD, Pfeile, Bildrand, Mausrad: Kamera</li><li>Strg/Shift + 1–4 speichern, 1–4 abrufen</li><li>X Angriffsbewegung · R Patrouille · H Stopp · B Basis · E Heldenfähigkeit · F Fabrik · Q Armee · Leertaste Pause</li></ul></div>
     <div><h3>Regeln</h3><ul><li>Strategiepunkte erobern: Schrott &amp; Energie</li><li>Höhenvorteil: +25 % Reichweite, bessere Treffer; von unten oft Fehlschüsse</li><li>Lava &amp; Giftsumpf schaden – jede Fraktion reagiert anders</li><li>Sieg: gegnerisches Hauptquartier zerstören</li></ul></div>
   </div>
@@ -1373,7 +1373,10 @@ function boxSel(g,add){if(SPECT)return;const x0=Math.min(g.sx,g.bx),x1=Math.max(
 function tap(sx,sy,add,right){if(SPECT)return;const w=pickGround(sx,sy);
  if(mode){if(right){setMode(null);return}if(w)modeTap(w);return}
  const u=pickUnit(sx,sy,right?10:22),b=u?null:pickB(w);
- if(!right&&u&&u.team===ME){const now=performance.now();if(lastTap.id===u.id&&now-lastTap.t<350)sel=units.filter(q=>!q.dead&&q.team===ME&&q.role===u.role&&VM.get(q.id)&&!proj(q.x*S,GY3(q.x,q.y),q.y*S).b&&onScr(q));else if(add)sel=sel.includes(u)?sel.filter(q=>q!==u):[...sel,u];else sel=[u];lastTap={t:now,id:u.id};selB=null;bpanel=false;refreshPanel();return}
+ if(!right&&u&&u.team===ME){const now=performance.now();const nT=lastTap.id===u.id&&now-lastTap.t<380?(lastTap.n||1)+1:1;const same=q=>!q.dead&&q.team===ME&&q.role===u.role;
+ if(nT>=3)sel=units.filter(q=>same(q)&&VM.get(q.id)&&!proj(q.x*S,GY3(q.x,q.y),q.y*S).b&&onScr(q));
+ else if(nT===2){/* Doppeltipp: alle gleichartigen Einheiten im selben Haufen (Kette: je max. 110 Abstand) */const cl=[u];for(let i=0;i<cl.length;i++)for(const q of units)if(same(q)&&!cl.includes(q)&&Math.hypot(q.x-cl[i].x,q.y-cl[i].y)<110)cl.push(q);sel=add?[...new Set([...sel,...cl])]:cl}
+ else if(add)sel=sel.includes(u)?sel.filter(q=>q!==u):[...sel,u];else sel=[u];lastTap={t:now,id:u.id,n:nT};selB=null;bpanel=false;refreshPanel();return}
  if(!right&&b&&b.team===ME){selB=b;sel=[];bpanel=false;refreshPanel();return}
  if(sel.length){const tg=(u&&foe(u.team,ME))?u:(b&&foe(b.team,ME))?b:null;if(tg){send({p:ME,t:'attack',ids:myIds(sel),tid:tg.id});marker(tg.x,tg.y,'#ff4a2a')}else if(w){send({p:ME,t:'move',ids:myIds(sel),x:w.x,y:w.y});marker(w.x,w.y,'#7dffb0')}return}
  if(selB&&selB.type==='fac'&&selB.team===ME&&w){send({p:ME,t:'rally',x:w.x,y:w.y,fid:selB.id});marker(w.x,w.y,'#7dffb0');return}
@@ -1688,7 +1691,7 @@ netInit();
  $('go').disabled=false;$('go').textContent='Einsatz starten';$('load').hidden=true;window.__genMs=performance.now()-t0;requestAnimationFrame(frame)})();
 
 /* ======================= Test- & Balance-Schnittstelle ======================= */
-window.__rts={get s(){return{units,blds,pts,PL,time,over,winner,sel,cam,VM,deps}},selectB:b=>{selB=b;sel=[];refreshPanel()},spawn,gainXP,get mus(){return{step:MUS.step,heat:MUS.heat,mode:sndMode,state:AX&&AX.state}},send,tick,newGame,FAC,get running(){return running},start:startGame,CFG,
+window.__rts={get s(){return{units,blds,pts,PL,time,over,winner,sel,cam,VM,deps}},selectB:b=>{selB=b;sel=[];refreshPanel()},scr:u=>{const v=VM.get(u.id);const q=v.root.position;return proj(q.x,q.y+v.h*.45,q.z)},spawn,gainXP,get mus(){return{step:MUS.step,heat:MUS.heat,mode:sndMode,state:AX&&AX.state}},send,tick,newGame,FAC,get running(){return running},start:startGame,CFG,
  select:l=>{sel=l;refreshPanel()},spawn,canBuild,setPath,get NET(){return NET},get ME(){return ME},center:centerOn,
  simMatch(fa,fb,seed,maxT=1500,la,lb,npc){HEADLESS=true;const sv={units,blds,pts,PL,time};newGame({seed,npc:npc===undefined?(seed%2?'cyb':'ali'):npc,players:[{f:fa,ai:true,al:0,load:la||{w:seed%3,a:(seed>>2)%3,m:(seed>>4)%2}},{f:fb,ai:true,al:1,load:lb||{w:(seed>>1)%3,a:(seed>>3)%3,m:(seed>>5)%2}}]});
   clearScene();while(!over&&time<maxT)tick();const r={winner:over?winner:(score(0)>score(1)?0:1),byHQ:over,time:Math.round(time),s0:Math.round(score(0)),s1:Math.round(score(1)),k0:PL[0].kill,k1:PL[1].kill,x0:Math.round(PL[0].xnTot),x1:Math.round(PL[1].xnTot),up0:PL[0].up.w+PL[0].up.a,up1:PL[1].up.w+PL[1].up.a,camp:PL[2]?PL[2].out:null,lv:[PL[0].hlv,PL[1].hlv],sk:[PL[0].sk,PL[1].sk]};HEADLESS=false;running=false;clearScene();return r}};

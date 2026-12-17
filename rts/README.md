@@ -235,7 +235,7 @@ Die Musik wird live im Browser erzeugt (WebAudio, ohne Audiodateien) und passt s
 
 | Aktion | Touch (Android / Quest) | Maus & Tastatur (Windows) |
 |---|---|---|
-| Einheit auswählen | Antippen (2× tippen: alle dieses Typs) | Linksklick, Shift = hinzufügen |
+| Einheit auswählen | Antippen · 2× tippen: gleiche Einheiten im selben Haufen · 3× tippen: alle dieses Typs auf dem Bildschirm | Linksklick (Doppel-/Dreifachklick ebenso), Shift = hinzufügen |
 | Auswahlrahmen | Gedrückt halten (Ring füllt sich) + ziehen | Linke Maustaste ziehen |
 | Bewegen (Formation) | Auf Boden tippen | Links- oder Rechtsklick auf Boden |
 | Angreifen | Auf Gegner tippen | Klick auf Gegner |
