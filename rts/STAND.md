@@ -57,9 +57,9 @@ _Zuletzt aktualisiert: 2026-12-17_
 3. ✅ Endstatistik mit Verlaufsgrafik (Armee, Ressourcen) + Schlüsselmomente.
 4. ✅ Spezialgebäude je Fraktion (Radar, Tunnelnetz, Kriegstrommel, Netzfeld, Teleporter).
 5. ✅ Kartenereignisse (Meteoritenregen mit Xenit, Wildtier-Herden, Nachschubkapsel).
-6. Wetter & Tageszeiten (Sandsturm = weniger Sicht, Nacht mit Lichtkegeln).
-7. Sprachansagen (tts-Capability im Artefakt).
-8. Replays teilen per Code (deterministische Simulation).
+6. ✅ Wetter & Tageszeiten (Sandsturm = weniger Sicht, Nacht mit Lichtkegeln).
+7. ✅ Sprachansagen (Claude-Stimme im Artefakt, sonst Web Speech; Schalter im Menü) (tts-Capability im Artefakt).
+8. ✅ Replays teilen per Code (RF1.+deflate; menschliche Befehle mit Tick+Index in der Befehlsliste; RPL in index.html).
 9. Koop-Kampagne online.
 Status je Punkt hier abhaken.
 - Nach allem: Balance-Durchgang (Kurztest nach Spezialgebäuden: Lumen zu stark, Arachnae/Stahlbund schwach – nur 8 Partien je Fraktion).
