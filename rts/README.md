@@ -48,6 +48,18 @@ Nach Tech-Stufe 2 lässt sich im HQ **Tech-Stufe 3** erforschen (400 Schrott, 25
 
 Titanen haben etwa 3,2-mal so viel Lebenskraft und 2,3-mal so viel Schaden wie die schwere Einheit, dazu mehr Reichweite und Flächenschaden. Sie bevorzugen Gebäude, tragen einen goldenen Ring und vergehen in einer Kette von Explosionen. Die KI erforscht Tech 3 ab etwa Minute 9 und baut ihren Titan, wenn sie es sich leisten kann.
 
+### Spezialgebäude (ab Tech-Stufe 2, eines pro Spieler)
+
+| Fraktion | Gebäude | Wirkung |
+|---|---|---|
+| Stahlbund | Radarstation | Riesige Sicht (950): deckt einen großen Kartenbereich auf |
+| Kh'tar | Tunnelnetz | Neue Einheiten schlüpfen am Tunnel statt an der Brutwabe (Nachschub an der Front) |
+| Skarr | Kriegstrommel | Eigene Einheiten im Umkreis: +20 % Tempo, +10 % Schaden |
+| Arachnae | Netzfeld | Feinde im Umkreis werden um 40 % verlangsamt |
+| Lumen | Teleporter | Neue Einheiten erscheinen am Teleporter; Schilde im Umkreis laden doppelt so schnell |
+
+Kosten 300 Schrott und 150 Energie, Bauzeit 35 s. Die KI baut ihr Spezialgebäude ab etwa Minute 7.
+
 ### Juggernauts
 
 Juggernauts sind die schwere Belagerungseinheit jeder Fraktion: Belagerungs-Mech, Brutkoloss, Kriegsechse, Brutmutter und Sternenkern. Die Regel folgt der gemeinsamen Lore.
