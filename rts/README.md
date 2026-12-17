@@ -189,6 +189,21 @@ Im Menü unter **Modus → Kampagne**. Du spielst den Stahlbund mit Serra Vahn; 
 
 Gegner-KIs haben je nach Mission ein gedrosseltes Einkommen (55–85 %), damit die Schwierigkeit ansteigt.
 
+## Sound & Musik
+
+Die Musik wird live im Browser erzeugt (WebAudio, ohne Audiodateien) und passt sich an:
+- **Jede Fraktion hat ihren eigenen Stil:**
+  - Stahlbund: heroisches d-Moll mit Sägezahn-Flächen
+  - Kh'tar: schnelles, surrendes Phrygisch
+  - Skarr: Stammestrommeln in a-Moll
+  - Arachnae: unheimliche Ganztonleiter
+  - Lumen: helles Lydisch mit Glockentönen
+  - Im Menü läuft eine ruhige Fläche.
+- **Dynamisch:** Je mehr sichtbar gekämpft wird, desto mehr Schichten kommen dazu: Bass, Trommeln, Snare, Hi-Hats und schließlich ein Arpeggio. In ruhigen Phasen klingt die Musik wieder ab.
+- **Jingles** für Sieg, Niederlage, Heldenstufe, Tech-Stufe, Juggernaut-Ankunft (Horn) und Titan (tiefes Dröhnen).
+- **Hall** auf Explosionen, Railgun, Scharfschuss, EMP und Raketen; ein Kompressor hält die Lautstärke im Rahmen.
+- **Ton-Button** oben rechts: Musik & Effekte → nur Effekte → aus (wird gespeichert).
+
 ## Steuerung
 
 | Aktion | Touch (Android / Quest) | Maus & Tastatur (Windows) |

@@ -17,7 +17,7 @@ _Zuletzt aktualisiert: 2026-12-17_
 
 ## Nächste Schritte (vom Nutzer festgelegt, 2026-12-17, Runde 2)
 - A) Grafik Runde 2: ERLEDIGT (npcDef: Kapselgelenke, Rippenkäfig Kollektiv, gedimmte Vael-Brut; KTX/SKX/ARX Gebäudedetails via withX).
-- B) Danach Sound & Musik (prozedural per WebAudio: Musik je Lage/Fraktion, bessere Effekte).
+- B) Sound & Musik: ERLEDIGT (MSTY je Fraktion, musTick-Scheduler mit Kampf-Intensität MUS.heat, sting() Jingles, Busse SFXB/MUSB + Hall REVS, Ton-Button 3 Stufen, rf-snd).
 
 ## Erledigte Schritte Runde 1 (2026-12-17)
 1. **Grafik überarbeiten** (Wunsch für beide Spiele): Einheiten filigraner (Lathe/Capsule/abgeschrägte Platten, Gelenke, Leuchtstreifen),
