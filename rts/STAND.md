@@ -65,7 +65,7 @@ Danach: 9) Koop-Kampagne, dann Balance.
 - Nacheinander: Stahlbund → Kh'tar → Skarr → Arachnae → Lumen (Feedback fließt in nächste Runde).
 - Lumen: engelartig bleibt Pflicht, aber dunkle/bedrohliche Engel (gefallene Engel, Seraphim mit Augen/Feuerflügeln, Racheengel …).
 - Technik: Konzepte über `window.__defHook(f,role,lo)` aus Scratchpad-Skripten einspeisen (kein Ballast in index.html), je Konzept frische Seite (Geometrie-Cache).
-- Konzept-Dateien: `tools/concepts/<fraktion>.js` (+ `shot.js` für Gruppenbilder). Stahlbund: 5 Konzepte gezeigt (1 Eiserne Legion, 2 Schlachthaus-Cyborgs, 3 Gasmasken-Sturmtrupp, 4 Henkersorden, 5 Todesmaschinen) → Nutzer wählte 1 „Eiserne Legion“: als `legionDef`/`legionMake` in index.html eingebaut (alle Rollen außer Fahrzeuge; Titan = schwere Einheit skaliert). Als Nächstes: Kh'tar-Konzepte.
+- Konzept-Dateien: `tools/concepts/<fraktion>.js` (+ `shot.js` für Gruppenbilder). Stahlbund: 5 Konzepte gezeigt (1 Eiserne Legion, 2 Schlachthaus-Cyborgs, 3 Gasmasken-Sturmtrupp, 4 Henkersorden, 5 Todesmaschinen) → Nutzer wählte 1 „Eiserne Legion“: als `legionDef`/`legionMake` in index.html eingebaut (alle Rollen außer Fahrzeuge; Titan = schwere Einheit skaliert). Kh'tar: 5 Konzepte gezeigt (1 Klingenbrut, 2 Parasitenschwarm, 3 Panzerkäfer-Horde, 4 Knochenwespen, 5 Tiefenbrut) – Auswahl ausstehend.
 - Danach weiter mit I (Gebäude Runde 2), Koop-Kampagne, Balance.
 
 ## In Arbeit (2026-12-17, Nutzerwunsch): Reihenfolge
