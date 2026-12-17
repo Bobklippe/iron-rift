@@ -33,7 +33,14 @@ function makeHeroModel(fk){if(fk==='st')return makeMech();const g=new THREE.Grou
 // towers: faction primary material + damage-type glow
 const FMATS={st:MT.olive,kt:MT.mant,sk:MT.scale,ar:MT.spid2,lu:MT.white};
 const TYM={K:MT.eYel,F:MT.eOr,E:MT.ePk,C:MT.eCy,T:MT.eLime};
-function makeTower(tw){if(tw.obj)entG.remove(tw.obj);const g=new THREE.Group(),y0=tw.gh;g.scale.setScalar(1.2);g.position.set(WX(tw.x),y0,WZ(tw.y));
+const MXV={x:emi(0x3fffc8,3.2),xd:emi(0x3fffc8,1.3)};
+function mkVein(rich){const g=new THREE.Group();for(let k=0;k<(rich?11:7);k++){const a=k*.9,r=k?1.4+k%3*.6:0,c=P(Co(.45+R(0,.35),2.2+R(0,rich?3.4:2.4),5),MXV.x,Math.cos(a)*r,0,Math.sin(a)*r,g);c.rotation.set(R(-.5,.5),R(0,6),R(-.5,.5));c.castShadow=false}
+ const d=new THREE.Mesh(new THREE.CircleGeometry(rich?4.6:3.6,20),new THREE.MeshBasicMaterial({color:0x3fffc8,transparent:true,opacity:.18,depthWrite:false,blending:THREE.AdditiveBlending}));d.rotation.x=-Math.PI/2;d.position.y=.25;g.add(d);g.userData.glow=d;return g}
+function makeDrill(tw){const g=new THREE.Group();g.scale.setScalar(1.2);g.position.set(WX(tw.x),tw.gh,WZ(tw.y));P(Cy(2.6,3,1.2,8),MT.gun,0,.6,0,g);P(new THREE.TorusGeometry(2.7,.14,6,24),FMAT(tw.own),0,1.25,0,g).rotation.x=Math.PI/2;
+ for(let k=0;k<3;k++){const a=k*2.094,l=P(Bx(.5,5,.5),MT.yel,Math.cos(a)*1.9,3,Math.sin(a)*1.9,g);l.rotation.set(Math.sin(a)*.25,0,-Math.cos(a)*.25)}P(Bx(2.2,1,2.2),MT.dk,0,5.3,0,g);
+ const bit=new THREE.Group();bit.name='tur';bit.position.y=2.6;g.add(bit);P(Co(.8,3.4,6),MT.steel,0,-1,0,bit).rotation.x=Math.PI;P(Cy(.35,.35,3,6),MT.steel,0,1.2,0,bit);P(Cy(.9,.9,2.2,10),MXV.xd,2.6,1.6,0,g);P(Cy(1,1,.3,10),MT.gun,2.6,2.8,0,g);
+ tw.tur=bit;tw.top=tw.gh+5;tw.obj=g;entG.add(g)}
+function makeTower(tw){if(tw.obj)entG.remove(tw.obj);if(tw.type==='dri'){makeDrill(tw);return}const g=new THREE.Group(),y0=tw.gh;g.scale.setScalar(1.2);g.position.set(WX(tw.x),y0,WZ(tw.y));
  const F=FMATS[tw.fac],gl=TYM[tw.ty];
  P(Cy(2.1,3.2,4,7),L.padM,0,-1.8,0,g);P(Cy(1.95,2.05,.35,8),MT.conc,0,.15,0,g);P(new THREE.TorusGeometry(2.05,.12,6,24),FMAT(tw.own),0,.5,0,g).rotation.x=Math.PI/2;
  for(let k=0;k<tw.lvl;k++)P(Bx(.3,.15,.3),tw.br!=null?MT.eOr:MT.eCy,1.6,.55,-.6+k*.6,g);

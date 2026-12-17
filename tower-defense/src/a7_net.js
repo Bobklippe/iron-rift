@@ -4,7 +4,7 @@
 let NETFX=false;
 const NET={lobby:null,avail:null,room:null,role:null,code:'',slots:null,peerSlot:{},lastSeen:{},myCmds:[],seq:0,ack:0,started:false,hostPeer:null,myPeer:null,games:[],
  rel:[],cos:[],evSeq:0,lastEv:0,sendT:0,page:0,pages:1,lastTick:0,tick:0,um:new Map(),tm:new Map(),inT:0,inLast:'',hostMap:0,hostMode:'ffa'};
-const EK=Object.keys(ET),TK=['gat','roc','las','cry','bar'];
+const EK=Object.keys(ET),TK=['gat','roc','las','cry','bar','dri'];
 const myNick=()=>String(save.nick||'').slice(0,16)||'Spieler';
 function escH(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function netEv(e,rel){if(!NETFX)return;if(rel){NET.rel.push([++NET.evSeq,performance.now(),e]);if(NET.rel.length>120)NET.rel.splice(0,NET.rel.length-120)}else{NET.cos.push(e);if(NET.cos.length>200)NET.cos.splice(0,NET.cos.length-200)}}
@@ -68,7 +68,8 @@ function act(n,a=[]){if(!G||G.over)return false;if(G.client){netClientSend({n,a}
 function doAct(pi,n,a){const p=G.pl[pi];if(!p||(!p.alive&&n!=='rs'))return false;const num=v=>typeof v==='number'&&isFinite(v),h=p.hero;
  switch(n){
   case'mv':if(!num(a[0])||!num(a[1])||!h.alive)return false;h.hx=clamp(a[0],30,W-30);h.hy=clamp(a[1],30,H-30);h.order=1;h.tg=null;return true;
-  case'bd':return!!(TK.includes(a[2])&&num(a[0])&&num(a[1])&&build(pi,a[0],a[1],a[2]));
+  case'dr':return!!(num(a[0])&&L.veins[a[0]]&&buildDrill(pi,a[0]));
+  case'bd':return!!(AK.includes(a[2])&&num(a[0])&&num(a[1])&&build(pi,a[0],a[1],a[2]));
   case'up':{const tw=G.tw.find(t=>t.id===a[0]&&t.own===pi);return!!tw&&upTower(tw,a[1]==null?undefined:(a[1]?1:0))}
   case'sl':{const tw=G.tw.find(t=>t.id===a[0]&&t.own===pi);if(!tw)return false;sellTower(tw);return true}
   case'cl':{const o=L.ops[a[0]];if(!o||!(o.st==='site'||o.st==='ruin')||!h.alive)return false;const c=o.c?CPR:o.st==='site'?OPC:OPR;if(p.scrap<c)return false;
@@ -91,7 +92,7 @@ const encBuf=new ArrayBuffer(24576),encDV=new DataView(encBuf),encU8=new Uint8Ar
 const TAU=Math.PI*2,angB=a=>(((a%TAU)+TAU)%TAU)/TAU*256;
 function encSnap(page,pages){const d=encDV;let o=0;const w8=v=>{d.setUint8(o,clamp(Math.round(v)||0,0,255));o+=1},w16=v=>{d.setUint16(o,clamp(Math.round(v)||0,0,65535));o+=2},w32=v=>{d.setUint32(o,v>>>0);o+=4};
  w32(++NET.tick);w16(G.t*20);w8((G.over?1:0)|(G.endP?2:0));w8(G.winP==null?255:G.winP);w8(page|(pages<<4));w8(G.pl.length);w8(L.ops.length);
- for(const p of G.pl){const h=p.hero,st=p.st;w16(p.scrap);w16(p.hp);w8((p.alive?1:0)|(h.alive?2:0)|(p.ai?4:0)|(h.ready?8:0));w8(p.tl);w8(h.lvl);w8(p.pts);w8(sk(p,'a')|(sk(p,'s')<<3));w8(sk(p,'m'));w16(h.xp);w8(h.alive?0:Math.min(255,Math.max(0,h.rt)));w8(Math.max(0,h.rw||0));
+ for(const p of G.pl){const h=p.hero,st=p.st;w16(p.scrap);w8(p.xen||0);w16(p.hp);w8((p.alive?1:0)|(h.alive?2:0)|(p.ai?4:0)|(h.ready?8:0));w8(p.tl);w8(h.lvl);w8(p.pts);w8(sk(p,'a')|(sk(p,'s')<<3));w8(sk(p,'m'));w16(h.xp);w8(h.alive?0:Math.min(255,Math.max(0,h.rt)));w8(Math.max(0,h.rw||0));
   w8(p.abCd*4);w8(p.orbCd);w8((p.tpCd||0)*4);w8(p.sqT*10);w16(st.kills);w8(st.tb);w8(st.td);w8(st.op);w8(st.bd);w8(st.deaths);w16(Math.min(65535,st.xp));w8(p.place||0)}
  for(const q of L.ops){w8((q.st==='site'?0:q.st==='on'?1:q.st==='ruin'?2:3)|((q.own+1)<<2)|(q.bs?32:0));w8(q.max?q.hp/q.max*255:0);w8(angB(q.ang||0));w16(q.max);if(q.bs)w8(G.pl.findIndex(p=>p.base[0]===q.x&&p.base[1]===q.y))}
  for(const p of G.pl)w8(angB(p.ang||0));
@@ -117,13 +118,13 @@ function cUnit(id,kind,own){let u;
  else{const p=G.pl[own]||G.pl[0];t=kind===2?jugStats(p.fac,p.tl):uStats(p.fac,p.tl)}
  u=mkUnit(own,t,0,0,kind===3?{mode:'guard'}:{});if(kind>=10)u.code=EK[kind-10];u.id=id;NET.um.set(id,u);u.fresh=1;return u}
 function cTower(id,x,y,pk){const own=pk&3,type=TK[(pk>>2)&7]||'gat',p=G.pl[own];const tw={id,own,fac:p.fac,type,x,y,gh:gy(x,y),lvl:((pk>>5)&3)+1,br:((pk>>7)&3)?((pk>>7)&3)-1:null,ang:-1.57,cd:0,mf:0,heat:0,spin:0,re:0,tg:null,on:!!(pk&512),hit:0};
- tw.ty=FA[p.fac].ty[type];tw.max=tStats(tw).max;tw.hp=tw.max;const c=AT[type].cost;tw.spent=c+(tw.lvl>=2?Math.round(c*.75):0)+(tw.lvl>=3?Math.round(c*1.1):0)+(tw.br!=null?Math.round(c*1.8):0);makeTower(tw);G.tw.push(tw);NET.tm.set(id,tw);return tw}
+ tw.ty=FA[p.fac].ty[type];tw.max=tStats(tw).max;tw.hp=tw.max;const c=AT[type].cost;tw.spent=c+(tw.lvl>=2?Math.round(c*.75):0)+(tw.lvl>=3?Math.round(c*1.1):0)+(tw.br!=null?Math.round(c*1.8):0);if(type==='dri'){const v=L.veins.find(v=>hyp(v.x-x,v.y-y)<8);if(v){tw.vein=v.id;v.dr=tw;tw.max=v.rich?520:420}}makeTower(tw);G.tw.push(tw);NET.tm.set(id,tw);return tw}
 function cElim(p){p.alive=0;const b=L.bobj[p.i];b.getObjectByName('core').visible=false;b.getObjectByName('ruin').visible=true;for(let k=0;k<6;k++)setTimeout(()=>G&&boom(p.base[0]+R(-60,60),p.base[1]+R(-60,60),60,'#ffb040',3),k*150);G.shake=1.2;sfx('big');
  p.hero.alive=0;p.hero.obj.visible=false;if(p.i===G.me&&!G.spec){G.spec=1;setTimeout(()=>{if(G&&!G.over)endScreen(false,true)},1800)}}
 function netApply(pr){let u8;try{u8=unb64(pr.s)}catch(_){return}const d=new DataView(u8.buffer);let o=0;const r8=()=>d.getUint8(o++),r16=()=>{const v=d.getUint16(o);o+=2;return v},r32=()=>{const v=d.getUint32(o);o+=4;return v};
  try{const tk=r32();if(tk<=NET.lastTick)return;NET.lastTick=tk;const now=performance.now();
  const t=r16()/20,fl=r8(),winP=r8(),pg=r8(),pages=pg>>4||1,np=r8(),nops=r8();G.t=t;if(fl&2&&!G.endP)G.endP=1;
- for(let i=0;i<np;i++){const p=G.pl[i],h=p.hero;p.scrap=r16();p.hp=r16();const f=r8();const lvl0=h.lvl,sk0=JSON.stringify(p.sk);p.tl=r8();h.lvl=r8();p.pts=r8();const s1=r8(),s2=r8();p.sk={a:s1&7,s:(s1>>3)&7,m:s2&7};h.xp=r16();h.rt=r8();h.rw=r8();
+ for(let i=0;i<np;i++){const p=G.pl[i],h=p.hero;p.scrap=r16();p.xen=r8();p.hp=r16();const f=r8();const lvl0=h.lvl,sk0=JSON.stringify(p.sk);p.tl=r8();h.lvl=r8();p.pts=r8();const s1=r8(),s2=r8();p.sk={a:s1&7,s:(s1>>3)&7,m:s2&7};h.xp=r16();h.rt=r8();h.rw=r8();
   p.abCd=r8()/4;p.orbCd=r8();p.tpCd=r8()/4;p.sqT=r8()/10;const st=p.st;st.kills=r16();st.tb=r8();st.td=r8();st.op=r8();st.bd=r8();st.deaths=r8();st.xp=r16();p.place=r8();p.ai=!!(f&4);
   if(lvl0!==h.lvl||sk0!==JSON.stringify(p.sk)){h.t=heroStats(p);h.max=h.t.hp}
   if(p.alive&&!(f&1))cElim(p);
@@ -169,7 +170,7 @@ function netPlay(e){const k=e[0],n=v=>+v||0,col=c=>'#'+String(c).replace(/[^0-9a
  else if(k==='z'){const x=n(e[1]),y=n(e[2]);if(visible(x,y))sparks(x,y,3,30,OWNC[e[3]]||'#fff',10,.5,.7)}
  else if(k==='c'||k==='f'){const x=n(e[1]),y=n(e[2]);if(!visible(x,y))return;V3(x,y,1.5,_v);for(let q=0;q<30;q++){const a=q/30*6.28;PSA.add(_v.x,_v.y,_v.z,Math.cos(a)*(k==='c'?12:8),R(1,5),Math.sin(a)*(k==='c'?12:8),.6,.6,OWNC[e[3]]||'#fff',2)}flash(_v,6,OWNC[e[3]]||'#fff',.3,2)}}
 // guest frame: interpolate, predict own hero, run cosmetic effects
-function clientStep(dt){G.t+=dt*0;const c=G.ctl,me=G.pl[G.me].hero;
+function clientStep(dt){G.t+=dt*0;veinVis(dt);const c=G.ctl,me=G.pl[G.me].hero;
  for(const u of G.un){if(!u.alive||u.nx==null)continue;const ox=u.x,oy=u.y;
   if(u===me){const sp=u.t.sp,mv=Math.abs(c.mx)+Math.abs(c.my)>.15;if(mv){const l=Math.min(1,hyp(c.mx,c.my)),d=Math.max(1,hyp(c.mx,c.my));u.x=clamp(u.x+c.mx/d*l*sp*dt,40,W-40);u.y=clamp(u.y+c.my/d*l*sp*dt,40,H-40);u.order=0}
    const err=hyp(u.nx-u.x,u.ny-u.y);if(err>160){u.x=u.nx;u.y=u.ny}else{const k=Math.min(1,dt*(mv?2.5:8));u.x+=(u.nx-u.x)*k;u.y+=(u.ny-u.y)*k}

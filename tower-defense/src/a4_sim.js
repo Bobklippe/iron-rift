@@ -8,7 +8,7 @@ const HWF={st:{n:'Strahlgewehr',ty:'E',dmg:44,rate:.7,range:175},kt:{n:'Sensenkl
  ar:{n:'Giftstachel',ty:'T',dmg:30,rate:.55,range:155,slow:.4},lu:{n:'Kettenblitz',ty:'E',dmg:32,rate:.6,range:165,chain:2}};
 const ABL={st:{n:'Raketensalve',d:'8 Raketen auf Ziele in der Nähe.'},kt:{n:'Schwarmruf',d:'Ruft 6 Schwarmkrieger an die Seite der Königin.'},sk:{n:'Kriegsschrei',d:'Eigene Einheiten in der Nähe heilen sich und machen 8 s lang +50 % Schaden.'},
  ar:{n:'Großes Netz',d:'Alle Feinde im Umkreis werden 4 s lang um 70 % verlangsamt und vergiftet.'},lu:{n:'Blitzsturm',d:'Blitze springen auf bis zu 10 Feinde.'}};
-const tStats=tw=>{const A=AT[tw.type],F=FA[tw.fac],s={ty:F.ty[tw.type],dmg:A.dmg,range:A.range,rate:A.rate,splash:A.splash||0,slow:A.slow||0,air:A.air||0,ramp:A.ramp||0,chain:0};
+const tStats=tw=>{const A=AT[tw.type],F=FA[tw.fac],s={ty:F.ty[tw.type]||'K',dmg:A.dmg,range:A.range,rate:A.rate,splash:A.splash||0,slow:A.slow||0,air:A.air||0,ramp:A.ramp||0,chain:0};
  s.dmg*=Math.pow(1.45,tw.lvl-1)*F.td;s.range*=(1+.08*(tw.lvl-1))*F.tr;if(tw.br===0)s.dmg*=1.7;if(tw.br===1){s.range*=1.2;s.rate*=.72;s.ramp*=1.4;if(tw.type==='las')s.chain=2}s.max=420*Math.pow(1.4,tw.lvl-1)*(tw.br!=null?1.3:1);s.fs=F.slow||0;return s};
 const uStats=(fk,tl)=>{const U=FA[fk].u,F=FA[fk];return{n:U.n,m:U.m,hp:U.hp*Math.pow(1.22,tl)*F.uhp,dmg:U.dmg*Math.pow(1.2,tl),rate:U.rate,rng:U.rng,sp:U.sp,ty:U.ty,wk:U.wk,air:U.air||0,r:11,b:6+2*tl,slow:(U.slow||0)+(F.slow||0),bio:fk==='lu'?null:fk==='st'?'r':'g',g:fk==='kt'?'t':fk==='sk'?'s':fk==='ar'?'h':fk==='lu'?'w':'o',fly:fk==='lu'}};
 const JN={st:'Belagerungs-Mech',kt:'Brutkoloss',sk:'Kriegsechse',ar:'Brutmutter',lu:'Sternenkern'};
@@ -30,10 +30,11 @@ function newArena(cfg){buildArena(cfg.map);while(entG.children.length)entG.remov
  const team=cfg.mode==='team'?[0,0,1,1]:cfg.mode==='coop'?[0,0,0,0]:[0,1,2,3];
  G={cfg,mode:cfg.mode,me:cfg.me||0,net:cfg.net||0,team,pl:[],un:[],tw:[],pr:[],fx:[],tx:[],fire:[],strikes:[],t:0,spd:1,pause:false,over:false,shake:0,badges:[],vs:[],eid:0,sel:null,pick:null,orbMode:false,hiveW:0,hiveT:30,aiT:0,offT:0,ctl:{mx:0,my:0,ax:0,ay:0,fire:false,aim:false},ended:false};
  L.cen.max=cfg.mode==='coop'?45000:4200;L.cen.hp=L.cen.max;L.cen.st='hive';L.cen.own=-1;
- cfg.slots.forEach((s,i)=>{const hum=s.hum!=null?!!s.hum:i===0;const p={i,fac:s.fac,ai:!hum,rc:hum&&i!==G.me,name:String(s.n||FA[s.fac].n).slice(0,16),ctl:{mx:0,my:0,ax:0,ay:0,fire:false,aim:false},scrap:320,hp:3000,max:3000,alive:1,base:BASES[i],tl:0,sqT:6+i*.7,split:{},acc:{},focus:null,orbCd:20,abCd:8,kills:0,place:0,pers:i%2,aiT:i*.25,buf:0,sk:{},pts:0,st:{kills:0,xp:0,tb:0,td:0,op:0,bd:0,deaths:0}};
+ cfg.slots.forEach((s,i)=>{const hum=s.hum!=null?!!s.hum:i===0;const p={i,fac:s.fac,ai:!hum,rc:hum&&i!==G.me,name:String(s.n||FA[s.fac].n).slice(0,16),ctl:{mx:0,my:0,ax:0,ay:0,fire:false,aim:false},scrap:320,xen:0,hp:3000,max:3000,alive:1,base:BASES[i],tl:0,sqT:6+i*.7,split:{},acc:{},focus:null,orbCd:20,abCd:8,kills:0,place:0,pers:i%2,aiT:i*.25,buf:0,sk:{},pts:0,st:{kills:0,xp:0,tb:0,td:0,op:0,bd:0,deaths:0}};
   G.pl.push(p);p.hero=mkHero(p)});G.ownSites=[];
  for(let i=0;i<4;i++){const o=L.bobj[i];o.getObjectByName('core').visible=true;o.getObjectByName('ruin').visible=false}
  for(const o of L.ops){if(!o.c){o.st='site';o.own=-1;o.hp=0}setOpVis(o)}
+ for(const v of L.veins){v.dr=null;v.seen=0;v.obj=mkVein(v.rich);V3(v.x,v.y,0,v.obj.position);entG.add(v.obj)}
  hideAll();for(const id of['top','bot','heroP','mini','pstrip'])$(id).style.display='';$('bSpd').style.display=G.net?'none':'';$('bPau').style.display=G.net?'none':'';cam.z=1;cam.ox=cam.oz=0;const h=G.pl[G.me].hero;cam.tx=WX(h.x);cam.tz=WZ(h.y);updHud();
  toast(L.n+' – halte deine Basis, nimm die Mitte, sei der Letzte!',4500);setTimeout(()=>G&&tip('a_intro','a_fac_'+G.pl[G.me].fac,'a_lanes','a_ctx','a_stick','a_troops','a_hive'),600)}
 function mkUnit(own,t,x,y,extra){const fk=own>=0?G.pl[own].fac:null,o=extra&&extra.hero?makeHeroModel(fk):cloneT(t.m);
@@ -105,7 +106,7 @@ function checkEnd(){if(G.over)return;const me=G.pl[G.me];
  if(!me.alive&&!G.spec){G.spec=1;setTimeout(()=>{if(G&&!G.over)endScreen(false,true)},1800)}
  if(teams.size<=1){const w=G.pl.find(p=>p.alive);G.winP=w?w.i:6;victory(w&&ally(w.i,G.me))}}
 function victory(win){if(G.over)return;G.over=true;closePop();setTimeout(()=>endScreen(win,false),1200)}
-function tName(tw){return FA[tw.fac].tn[tw.type]}
+function tName(tw){return tw.type==='dri'?'Xenit-Bohrturm':FA[tw.fac].tn[tw.type]}
 // economy + squads + hive waves
 function econ(dt){for(const p of G.pl){if(!p.alive)continue;let inc=3;for(const o of L.ops)if(o.st==='on'&&o.own===p.i)inc+=o.c?3:1.2;p.buf+=inc*dt;if(p.buf>=1){const n=Math.floor(p.buf);p.scrap+=n;p.buf-=n}
   p.orbCd=Math.max(0,p.orbCd-dt);p.tpCd=Math.max(0,(p.tpCd||0)-dt);p.abCd=Math.max(0,p.abCd-dt);
@@ -188,14 +189,23 @@ function orbital(p,x,y){if(p.orbCd>0)return false;p.orbCd=55;G.strikes.push({x,y
 function build(pi,x,y,k){const p=G.pl[pi],A=AT[k];if(p.scrap<A.cost||siteErr(x,y,pi))return null;p.st.tb++;gainXP(pi,10);p.scrap-=A.cost;
  const tw={id:++G.eid,own:pi,fac:p.fac,type:k,x,y,gh:gy(x,y),lvl:1,br:null,ang:-1.57,cd:0,mf:0,heat:0,spin:0,re:0,tg:null,spent:A.cost,on:true,hit:0};tw.ty=FA[p.fac].ty[k];tw.hp=tw.max=tStats(tw).max;makeTower(tw);G.tw.push(tw);
  if(k==='bar')makeGuards(tw);sfx(pi===G.me?'build':'');if(visible(x,y))fxBuild(tw);if(NETFX)netEv(['f',Math.round(x),Math.round(y),pi]);hint(pi,'a_tw_'+k);return tw}
+const DRC=80;
+function veinVis(dt){if((G.vT=(G.vT||0)-dt)>0)return;G.vT=.4;for(const v of L.veins){if(!v.seen&&visible(v.x,v.y)){v.seen=1;tip('a_xenv')}v.obj.visible=!!v.seen;v.obj.userData.glow.material.opacity=.14+.08*Math.sin(performance.now()/333+v.x)}}
+function drillErr(v,pi){const p=G.pl[pi],h=p.hero;if(v.dr&&G.tw.includes(v.dr))return'Hier steht schon ein Bohrturm';if(!h.alive)return'Dein Held ist gefallen';if(hyp(h.x-v.x,h.y-v.y)>BR)return'Zu weit vom Helden entfernt';if(!supplied(v.x,v.y,pi))return'Außerhalb deines Versorgungsnetzes – erst den Außenposten daneben errichten';if(p.scrap<DRC)return'Zu wenig Schrott ('+DRC+')';return''}
+function buildDrill(pi,vi){const v=L.veins[vi],p=G.pl[pi];if(!v||drillErr(v,pi))return null;p.scrap-=DRC;p.st.tb++;gainXP(pi,15);
+ const tw={id:++G.eid,own:pi,fac:p.fac,type:'dri',x:v.x,y:v.y,gh:gy(v.x,v.y),lvl:1,br:null,ang:0,cd:0,mf:0,heat:0,spin:0,re:0,tg:null,spent:DRC,on:true,hit:0,ty:'K',acc:0,vein:vi};tw.hp=tw.max=v.rich?520:420;makeTower(tw);G.tw.push(tw);v.dr=tw;
+ if(visible(v.x,v.y)){boom(v.x,v.y,30,'#3fffc8',.6)}if(NETFX)netEv(['f',Math.round(v.x),Math.round(v.y),pi]);sfx(pi===G.me?'build':'');hint(pi,'a_xen');return tw}
+function updDrill(tw,dt){const v=L.veins[tw.vein];tw.hit-=dt;tw.spin+=dt*(tw.on?9:1);if(tw.tur)tw.tur.rotation.y=tw.spin;if(!tw.on)return;
+ tw.acc+=dt;const per=v&&v.rich?4.5:7;if(tw.acc>=per){tw.acc-=per;const p=G.pl[tw.own];p.xen=Math.min(250,(p.xen||0)+1);ftx(tw.own,{x:tw.x,y:tw.y,h:9,s:'+1 ✦',c:'#3fffc8',l:1.1})}
+ const h=G.pl[tw.own].hero;if(h.alive&&hyp(h.x-tw.x,h.y-tw.y)<90&&tw.hp<tw.max)tw.hp=Math.min(tw.max,tw.hp+25*dt)}
 function makeGuards(tw){const p=G.pl[tw.own];let best=null,bd=1e9;for(const e of L.edges)for(const q of e.p.pts){const d=hyp(q[0]-tw.x,q[1]-tw.y);if(d<bd){bd=d;best=q}}const st=uStats(p.fac,p.tl);st.hp*=1.3;tw.gd=[];
  for(let k=0;k<FA[p.fac].u.n0-(p.fac==='kt'?1:0);k++){const a=k*2.1,u=mkUnit(tw.own,{...st},tw.x,tw.y,{mode:'guard',tw,gx:best[0]+Math.cos(a)*16,gy:best[1]+Math.sin(a)*16,rt:0});tw.gd.push(u)}}
-function upTower(tw,br){const p=G.pl[tw.own],T=AT[tw.type];const c=br!=null?Math.round(T.cost*1.8):Math.round(T.cost*(tw.lvl===1?.75:1.1));if(p.scrap<c)return false;if(br==null&&tw.lvl>=3)return false;if(br!=null&&(tw.lvl<3||tw.br!=null))return false;
- p.scrap-=c;tw.spent+=c;if(br!=null)tw.br=br;else tw.lvl++;const m=tStats(tw).max;tw.hp+=m-tw.max;tw.max=m;makeTower(tw);if(tw.gd)for(const g of tw.gd){g.t={...uStats(p.fac,p.tl)};g.t.hp*=1.3*(1+.15*(tw.lvl-1));g.max=g.t.hp;g.hp=g.max}if(tw.own===G.me){sfx('build');fxBuild(tw)}return true}
+function upTower(tw,br){if(tw.type==='dri')return false;const p=G.pl[tw.own],T=AT[tw.type];const c=br!=null?Math.round(T.cost*1.8):Math.round(T.cost*(tw.lvl===1?.75:1.1));if(p.scrap<c)return false;if(br!=null&&(p.xen||0)<XB)return false;if(br==null&&tw.lvl>=3)return false;if(br!=null&&(tw.lvl<3||tw.br!=null))return false;
+ p.scrap-=c;tw.spent+=c;if(br!=null){tw.br=br;p.xen-=XB}else tw.lvl++;const m=tStats(tw).max;tw.hp+=m-tw.max;tw.max=m;makeTower(tw);if(tw.gd)for(const g of tw.gd){g.t={...uStats(p.fac,p.tl)};g.t.hp*=1.3*(1+.15*(tw.lvl-1));g.max=g.t.hp;g.hp=g.max}if(tw.own===G.me){sfx('build');fxBuild(tw)}return true}
 function sellTower(tw){const p=G.pl[tw.own];p.scrap+=Math.round(tw.spent*.6);G.tw=G.tw.filter(t=>t!==tw);entG.remove(tw.obj);for(const g of tw.gd||[]){g.alive=0;entG.remove(g.obj);if(NETFX)netEv(['k',g.id,0],1)}G.un=G.un.filter(u=>u.tw!==tw);if(NETFX)netEv(['K',tw.id,0],1);if(tw.own===G.me)sfx('sell')}
 function fxBuild(tw){V3(tw.x,tw.y,1,_v);for(let k=0;k<30;k++){const a=k/30*6.28;PSA.add(_v.x,_v.y,_v.z,Math.cos(a)*8,R(1,5),Math.sin(a)*8,.5,.5,OWNC[tw.own],2)}flash(_v,4,OWNC[tw.own],.3,2)}
 function tIn(tw,s,v){return v.alive&&hostile(tw.own,v.own)&&(s.air||!(v.t.air&&!v.t.fly))&&hyp(v.x-tw.x,v.y-tw.y)<=s.range+v.t.r*.5}
-function updTower(tw,dt){const s=tStats(tw);tw.cd-=dt;tw.mf=Math.max(0,tw.mf-dt);tw.spin+=dt*(2+tw.lvl);tw.hit-=dt;if(tw.hit<=0&&tw.hp<tw.max)tw.hp=Math.min(tw.max,tw.hp+4*dt);
+function updTower(tw,dt){if(tw.type==='dri'){updDrill(tw,dt);return}const s=tStats(tw);tw.cd-=dt;tw.mf=Math.max(0,tw.mf-dt);tw.spin+=dt*(2+tw.lvl);tw.hit-=dt;if(tw.hit<=0&&tw.hp<tw.max)tw.hp=Math.min(tw.max,tw.hp+4*dt);
  if(tw.type==='bar'||!tw.on){tw.beam=null;tw.bt=null;tw.heat=0;return}
  const vis=tw.vis;
  if(tw.type==='cry'){if(tw.cd<=0&&G.un.some(v=>tIn(tw,s,v))){tw.cd=s.rate;if(NETFX)netEv(['r',Math.round(tw.x),Math.round(tw.y),Math.round(s.range),DT[s.ty].c.slice(1)]);if(vis){G.fx.push({k:'ring',x:tw.x,y:tw.y,r:s.range,l:.5,m:.5,c:DT[s.ty].c});sfx('cry')}
@@ -234,6 +244,8 @@ function aiStep(p){if(!p.alive)return;const h=p.hero,F=FA[p.fac];
    else{const ho=myOps.filter(o=>!o.c).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];const zs=[{x:p.base[0],y:p.base[1]},...myOps];const g=ho&&ho.hp<ho.max*.7?ho:zs[Math.floor(G.t/25+p.i)%zs.length];if(hyp(h.hx-g.x,h.hy-g.y)>80){h.hx=g.x+R(-40,40);h.hy=g.y+R(-40,40)}}}
   if(p.abCd<=0&&G.un.filter(v=>v.alive&&hostile(p.i,v.own)&&hyp(v.x-h.x,v.y-h.y)<230).length>=4)ability(p)}
  if(p.orbCd<=0&&near.length>=6){let cx=0,cy=0;for(const u of near){cx+=u.x;cy+=u.y}orbital(p,cx/near.length,cy/near.length)}
+ // Xenit: drill free veins inside my supply once a few towers stand
+ if(h.alive&&p.scrap>=DRC+40&&myTw.length>=3){const v=L.veins.find(v=>!(v.dr&&G.tw.includes(v.dr))&&supplied(v.x,v.y,p.i));if(v){if(hyp(h.x-v.x,h.y-v.y)<=BR-20){if(buildDrill(p.i,v.id))return}else if(!p.claim&&Math.random()<.35){h.hx=v.x+R(-40,40);h.hy=v.y+R(-40,40);h.order=1}}}
  // choose tower type by weaknesses seen
  const wk={};let air=0;for(const u of G.un)if(u.alive&&hostile(p.i,u.own)&&hyp(u.x-p.base[0],u.y-p.base[1])<1300){wk[u.t.wk]=(wk[u.t.wk]||0)+1;if(u.t.air&&!u.t.fly)air++}
  if(L.cen.st==='hive'){const c=L.waves[Math.min(G.hiveW,L.waves.length-1)];for(let q=0;q<c.length;q+=2){const T=ET[c[q]];wk[T.wk]=(wk[T.wk]||0)+c[q+1]*.6;if(T.air)air+=c[q+1]}}
@@ -247,8 +259,8 @@ function aiStep(p){if(!p.alive)return;const h=p.hero,F=FA[p.fac];
    const crowd=myTw.filter(t=>hyp(t.x-x,t.y-y)<250).length;const sc=cov-crowd*1.5+(hyp(x-HIVE.x,y-HIVE.y)<hyp(p.base[0]-HIVE.x,p.base[1]-HIVE.y)?1:0)+R(0,1);if(sc>bsc){bsc=sc;best=[x,y]}}
   if(best){build(p.i,best[0],best[1],bestK);return}}
  // upgrades
- if(p.scrap>(G.t>300?150:260)&&p.tl<6&&Math.random()<(G.t>300?.6:.3)){const c=Math.round(120*(p.tl+1)*(F.uc||1));if(p.scrap>=c+60){p.scrap-=c;p.tl++;return}}
- if(p.scrap>160){const t=myTw.filter(t=>t.lvl<3||t.br==null).sort((a,b)=>a.lvl-b.lvl)[0];if(t){if(t.lvl<3)upTower(t);else upTower(t,Math.random()<.5?0:1)}}
+ if(p.scrap>(G.t>300?150:260)&&p.tl<6&&Math.random()<(G.t>300?.6:.3)){const c=Math.round(120*(p.tl+1)*(F.uc||1));if(p.scrap>=c+60&&troopUp(p))return}
+ if(p.scrap>160){const t=myTw.filter(t=>t.type!=='dri'&&(t.lvl<3||(t.br==null&&(p.xen||0)>=XB))).sort((a,b)=>a.lvl-b.lvl)[0];if(t){if(t.lvl<3)upTower(t);else upTower(t,Math.random()<.5?0:1)}}
  // troop routing: centre → weakest hostile; some through the canyon toward a hostile neighbour
  if(G.t-(p.rtT||-99)>20){p.rtT=G.t;const foes=G.pl.filter(q=>q.alive&&hostile(p.i,q.i));if(!foes.length)return;
   const w={};for(const e of outE(4)){const j=other(e,4)-5;w[e]=0}const tgt=foes.slice().sort((a,b)=>a.hp/a.max-b.hp/b.max||hyp(a.base[0]-p.base[0],a.base[1]-p.base[1])-hyp(b.base[0]-p.base[0],b.base[1]-p.base[1]))[0];for(const e of outE(4))if(other(e,4)-5===tgt.i)w[e]=100;if(G.t<600)for(const e of outE(4)){const j=other(e,4)-5;if(foes.some(q=>q.i===j)&&!w[e])w[e]=35}p.split[4]=w;
@@ -258,7 +270,7 @@ const NB_=n=>[0,1,2,3].filter(i=>FW[i]===n||FS[i]===n);
 // main update
 function update(dt){if(G.over&&G.ended&&!G.net)return;G.t+=dt;
  for(const p of G.pl)if(p.pend){const h=p.hero,o=p.pend;if(!h.alive||o.st==='on')p.pend=null;else if(hyp(h.x-o.x,h.y-o.y)<130){p.pend=null;if(!claimOp(o,p.i))say(p.i,'Nicht genug Schrott.')}}
- econ(dt);hiveWaves(dt);
+ econ(dt);hiveWaves(dt);veinVis(dt);
  const S=structs();G.S=S;
  G.offT-=dt;if(G.offT<=0){G.offT=.5;for(const tw of G.tw)tw.on=supplied(tw.x,tw.y,tw.own)}
  for(const u of G.un){updUnit(u,dt,S);if(u.sum!=null&&u.alive){u.sum-=dt;if(u.sum<=0)killU(u,-1)}}
@@ -287,4 +299,5 @@ function hint(pi,id){if(pi==null||pi<0||!G.pl[pi])return;if(pi===G.me)tip(id);el
 function hintAll(id){for(const p of G.pl)hint(p.i,id)}
 function ftx(pi,o){if(pi==null||pi<0||!G.pl[pi])return;if(pi===G.me)G.tx.push(o);else if(G.pl[pi].rc&&!G.pl[pi].ai&&NETFX)netEv(['x',pi,Math.round(o.x),Math.round(o.y),o.s,o.c.slice(1)],1)}
 const ctlOf=i=>i===G.me?G.ctl:(G.pl[i].rc&&!G.pl[i].ai?G.pl[i].ctl:null);
-function troopUp(p){const c=Math.round(120*(p.tl+1)*(FA[p.fac].uc||1));if(p.scrap<c||p.tl>=6)return false;p.scrap-=c;p.tl++;return true}
+const troopX=p=>p.tl>=2?XT:0;
+function troopUp(p){const c=Math.round(120*(p.tl+1)*(FA[p.fac].uc||1));if(p.scrap<c||p.tl>=6||(p.xen||0)<troopX(p))return false;p.xen-=troopX(p);p.scrap-=c;p.tl++;return true}

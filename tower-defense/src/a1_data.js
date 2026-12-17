@@ -5,7 +5,8 @@ ET.gh={n:'Kollektiv-Ghul',d:'Halb Leiche, halb Maschine. Zäh, langsam. Gift zer
 const OWNC=['#5ae0ff','#ff9a3a','#ff4ad0','#9aff5a'],NPCC='#c060ff';
 // tower archetypes (shared mechanics), faction decides damage type + name
 const AT={gat:{dmg:6,range:175,rate:.13,air:1,cost:60},roc:{dmg:36,range:225,rate:1.5,splash:62,cost:100},las:{dmg:20,range:190,rate:0,ramp:2,air:1,cost:120},cry:{dmg:9,range:140,rate:1.1,slow:.35,air:1,cost:80},bar:{dmg:9,range:170,rate:.8,cost:90}};
-const AK=['gat','roc','las','cry','bar'];
+AT.dri={dmg:0,range:0,rate:9,cost:80};
+const AK=['gat','roc','las','cry','bar'];const XB=6,XT=4;
 const FA={
  st:{n:'Stahlbund',r:'Menschen',lead:'Kommandantin Serra Vahn',hero:'ARES-7',c:'#5ae0ff',ty:{gat:'K',roc:'F',las:'E',cry:'C',bar:'K'},
   tn:{gat:'Gatling',roc:'Raketen',las:'Laser',cry:'Kryo',bar:'Exo-Kaserne'},

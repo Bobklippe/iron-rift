@@ -45,6 +45,7 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 .up{background:#16120f;border:1px solid #3a3028;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .up.sel{border-color:var(--cy);background:#0f1c22}
 .up p{margin:0;color:#b9a998;font-size:14px}.dots{color:var(--acc);letter-spacing:3px}
+@media (max-height:520px){.hud button{min-height:34px;padding:4px 10px;font-size:13px}.hud .rnd{padding:0;font-size:10px}#top .row{gap:4px}.chip{padding:4px 9px;gap:9px;font-size:13px}.rnd{width:56px;height:56px;font-size:10px}#heroP .chip{padding:4px 8px}#heroP .bar{width:90px}#next{font-size:14px;padding:4px 12px}#pop{max-width:min(340px,48vw)!important;font-size:12px;padding:8px!important;max-height:62vh;overflow:auto}#pop h3{font-size:15px;margin:0 0 4px}#pop .tb{padding:4px!important;min-height:0}#pop .stats{font-size:11px}#ctx button{min-height:32px;font-size:13px;padding:4px 10px}#mini{width:150px!important;height:84px!important}#tip .tb2{max-width:min(520px,80vw);font-size:13px;padding:12px}}
 #ctx{position:fixed;z-index:9;display:none;flex-direction:column;gap:4px;background:var(--pan);border:1px solid var(--cy);border-radius:10px;padding:8px;max-width:min(380px,92vw);box-shadow:0 8px 30px #000}#ctx button{text-align:left;min-height:40px;font-size:14px;padding:6px 12px}
 #pop{position:fixed;z-index:8;display:none;background:var(--pan);border:1px solid #5a4a3a;border-radius:10px;padding:10px;width:min(360px,92vw);box-shadow:0 8px 30px #000}
 #pop .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}
@@ -93,7 +94,7 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 <div id="menu" class="screen"><div class="box">
   <h1>IRON RIFT</h1>
   <p class="sub">Jahr 2311. Durch die Risse strömen die Cyborgs des Kollektivs und die Vael-Brut. Der Stahlbund – die letzten Menschen – hält die Schluchten – mit Exo-Rüstungen, Geschütztürmen und dem Kampfrahmen ARES-7.</p>
-  <div class="row"><span class="cores">◆ <span id="mC">0</span> Energiekerne</span><a href="arena.html" style="text-decoration:none"><button style="border-color:#ff9a3a;color:#ffd0a0">⚔ Arena (4 Fraktionen)</button></a><button id="bBase">Bastion &amp; Hangar</button><button id="bCodex">Archiv</button><button id="bReset" style="margin-left:auto;font-size:13px">Fortschritt löschen</button></div>
+  <div class="row"><span class="cores">◆ <span id="mC">0</span> Energiekerne</span><a href="arena.html" style="text-decoration:none"><button style="border-color:#ff9a3a;color:#ffd0a0">⚔ Arena (4 Fraktionen)</button></a><button id="bBase">Bastion &amp; Hangar</button><button id="bCodex">Archiv</button><button id="bSpots" style="margin-left:auto;font-size:13px">◇ Bau-Hinweise: an</button><button id="bReset" style="font-size:13px">Fortschritt löschen</button></div>
   <div id="lvls"></div>
   <p class="sub" style="font-size:13px;margin:0">Boden oder Minikarte antippen = ARES-7 hinschicken, die Kamera folgt ihm. Bauen geht nur in seiner Nähe, nur ohne Nebel und nur im Versorgungsnetz von Basis und Außenposten. Farbige Ringe zeigen die Schwäche der Gegner: <b style="color:#ffcf4a">Kinetik</b> · <b style="color:#ff5a2a">Feuer</b> · <b style="color:#ff3bd0">Energie</b> · <b style="color:#5ae0ff">Kryo</b>. Ziehen = kurz umschauen, zwei Finger / Mausrad = zoomen.</p>
 </div></div>
@@ -454,8 +455,9 @@ function buildLevel(i){
  const take=(c,cap)=>{const z=zone(c);if(z<0||zc[z]>=cap||L.slots.some(o=>hyp(o.x-c.x,o.y-c.y)<(z?140:112)))return false;zc[z]++;L.slots.push({x:c.x,y:c.y,h:c.h,tw:null});return true};
  const bc=cand.filter(c=>zone(c)===0);for(const c of bc)take(c,8);for(const c of cand)take(c,5);for(const c of cand)take(c,7);
  L.slots.forEach(s=>{let m=-1e9;for(let k=0;k<9;k++){const a=k*.785,r=k?22:0;m=Math.max(m,hB(s.x+Math.cos(a)*r,s.y+Math.sin(a)*r))}s.gh=m*HS});
+ {const zt=L.sup.map(()=>0);L.tips=[];for(const c of cand){const z=zone(c);if(z<0||zt[z]>=(z?3:4)||L.tips.some(t=>hyp(t.x-c.x,t.y-c.y)<150))continue;zt[z]++;L.tips.push({x:c.x,y:c.y,hg:0,h:c.h})}}
  L.veins=[];for(let z=0;z<L.sup.length&&L.veins.length<4;z++){const c=cand.filter(c=>zone(c)===z&&(z>0||hyp(c.x-L.base[0],c.y-L.base[1])>SRB-140)&&!L.ops.some(o=>hyp(o.x-c.x,o.y-c.y)<100)&&!L.veins.some(v=>hyp(v.x-c.x,v.y-c.y)<300)).sort((a,b)=>a.c-b.c)[0];if(c)L.veins.push({x:c.x,y:c.y,h:c.h})}
- const hs=L.slots.map(s=>s.h).sort((a,b)=>a-b),thr=hs[Math.floor(hs.length*.68)]||1;L.slots.forEach(s=>s.hg=s.h>=thr);L.hgThr=thr;L.slots=[];
+ const hs=L.slots.map(s=>s.h).sort((a,b)=>a-b),thr=hs[Math.floor(hs.length*.68)]||1;L.slots.forEach(s=>s.hg=s.h>=thr);L.hgThr=thr;L.tips.forEach(t=>t.hg=t.h>=thr);L.slots=[];
  L.spawns=[];L.pr=L.paths.map(p=>{const q=p.pts.find(q=>q[0]>25&&q[0]<W-25&&q[1]>25&&q[1]<H-25)||p.pts[0];let k=L.spawns.findIndex(s=>hyp(s[0]-q[0],s[1]-q[1])<60);if(k<0){L.spawns.push([q[0],q[1],p.air]);k=L.spawns.length-1}return k});
  L.rev=[{x:L.base[0],y:L.base[1],r:620}];
  L.np=nearPath;build3D(D,pal,S,nearPath)}
@@ -554,7 +556,7 @@ function updDrills(dt){const h=G.hero,run=G.ev.length>0||G.en.some(e=>e.alive);
   if(d.hp<=0){boom(v.x,v.y,60,'#3fffc8',2);entG.remove(d.obj);v.dr=null;G.drills=G.drills.filter(o=>o!==v);toast('Ein Xenit-Bohrturm wurde zerstört!');sfx('leak')}}}
 function startWave(){if(G.wave>=L.waves.length)return;let msg='';if(G.timer>0&&G.wave>0){const bonus=Math.ceil(G.timer*2);G.scrap+=bonus;msg='+'+bonus+' Schrott für Frühstart'}
  const inc=L.ops.filter(o=>o.st==='on').length*25;if(inc&&G.wave>0){G.scrap+=inc;msg+=(msg?' · ':'')+'+'+inc+' Schrott von Außenposten'}if(msg)toast(msg);
- G.ev=parseWave(L.waves[G.wave]);G.evT=0;G.wave++;tip('dmg','badges');if(G.wave===3)tip('abil');G.timer=-1;G.prev=null;updHud();sfx('leak')}
+ G.ev=parseWave(L.waves[G.wave]);G.evT=0;G.wave++;tip('dmg','badges','spots');if(G.wave===3)tip('abil');G.timer=-1;G.prev=null;updHud();sfx('leak')}
 const ringGeo=new THREE.RingGeometry(.78,1,28),RM={};for(const k in DT)RM[k]=new THREE.MeshBasicMaterial({color:new THREE.Color(DT[k].c).multiplyScalar(1.8),transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
 function spawn(code,p){const T=ET[code],m=L.hp*(1+.09*(G.wave-1)),o=cloneT(code);const rg=new THREE.Mesh(ringGeo,RM[T.wk]);rg.rotation.x=-Math.PI/2;rg.position.y=T.air?-.4:.2;rg.scale.setScalar(T.r/9);rg.renderOrder=3;o.add(rg);
  entG.add(o);if(T.boss)toast('Ein Behemoth erhebt sich! Schwach gegen Energie.');
@@ -734,22 +736,38 @@ function glyph(g,x,y,r){ox.beginPath();
  else if(g==='w'){ox.moveTo(x-r*.7,y-r*.25);ox.lineTo(x,y+r*.4);ox.lineTo(x+r*.7,y-r*.25);ox.lineTo(x,y+r*.05);ox.closePath()}
  else{for(let k=0;k<10;k++){const a=k/10*6.28-1.57,rr=k%2?r*.28:r*.64;ox[k?'lineTo':'moveTo'](x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ox.closePath()}
  ox.fill('evenodd')}
-function drawBadges(){G.badges=[];const W2=innerWidth,H2=innerHeight;let next=false;const cnt=L.spawns.map(()=>({}));
- if(G.ev.length||G.en.length){for(const v of G.ev){const c=cnt[L.pr[v.p]];c[v.code]=(c[v.code]||0)+1}for(const e of G.en)if(!e.vis){const c=cnt[L.pr[e.pi]];c[e.k]=(c[e.k]||0)+1}}
- else if(G.wave<L.waves.length){next=true;if(!G.prev||G.prevW!==G.wave){G.prev=parseWave(L.waves[G.wave]);G.prevW=G.wave}for(const v of G.prev){const c=cnt[L.pr[v.p]];c[v.code]=(c[v.code]||0)+1}}
- const mini=$('mini').getBoundingClientRect();
- L.spawns.forEach((sp,i)=>{const ks=Object.entries(cnt[i]).sort((a,b)=>b[1]-a[1]).slice(0,3);if(!ks.length)return;
-  let[x,y,z]=toScr(sp[0],sp[1],sp[2]?14:6);const cx=W2/2,cy=H2/2,l=44,r=W2-44,tp=92,bt=H2-120;let edge=false;
-  if(z>1){x=cx-(x-cx)*10;y=cy-(y-cy)*10}
-  if(x<l||x>r||y<tp||y>bt){edge=true;const dx=x-cx,dy=y-cy;let s=1e9;if(dx<0)s=Math.min(s,(l-cx)/dx);if(dx>0)s=Math.min(s,(r-cx)/dx);if(dy<0)s=Math.min(s,(tp-cy)/dy);if(dy>0)s=Math.min(s,(bt-cy)/dy);x=cx+dx*s;y=cy+dy*s}else y-=48;
-  const n=ks.length,gap=44;let x0=clamp(x-(n-1)*gap/2,30,W2-30-(n-1)*gap);if(mini.width&&x0+(n-1)*gap>mini.left-26&&y<mini.bottom+30)y=mini.bottom+34;
-  if(edge){const a=Math.atan2(y-cy,x-cx),ex2=x+Math.cos(a)*30,ey2=y+Math.sin(a)*30;ox.fillStyle=next?'rgba(255,255,255,.6)':'#c060ff';ox.beginPath();ox.moveTo(ex2+Math.cos(a)*11,ey2+Math.sin(a)*11);ox.lineTo(ex2+Math.cos(a+2.4)*10,ey2+Math.sin(a+2.4)*10);ox.lineTo(ex2+Math.cos(a-2.4)*10,ey2+Math.sin(a-2.4)*10);ox.fill()}
-  ox.globalAlpha=next?.8:1;
-  if(next){const tx=clamp(x0+(n-1)*gap/2,56,W2-56);ox.font='700 11px Chakra Petch,sans-serif';ox.textAlign='center';ox.fillStyle='rgba(0,0,0,.6)';ox.fillRect(tx-50,y-37,100,15);ox.fillStyle='#e8e0d0';ox.fillText('NÄCHSTE WELLE',tx,y-26)}
-  ks.forEach(([c,m],j)=>{const bx=x0+j*gap,T=ET[c],cl=DT[T.wk].c;ox.fillStyle='rgba(12,10,14,.9)';ox.beginPath();ox.arc(bx,y,18,0,7);ox.fill();ox.lineWidth=3.5;ox.strokeStyle=cl;ox.stroke();ox.fillStyle='#fff';glyph(T.g,bx,y,16);
-   ox.font='700 13px Chakra Petch,sans-serif';ox.textAlign='center';const s=String(m),w=ox.measureText(s).width+10;ox.fillStyle=cl;ox.fillRect(bx-w/2,y+14,w,16);ox.fillStyle='#000';ox.fillText(s,bx,y+27);
-   G.badges.push({x:bx,y,r:22,info:`${T.n}${T.air?' (Flieger)':''} – schwach gegen ${DT[T.wk].n}${T.rs?', widersteht '+DT[T.rs].n:''}. ${T.d}`})});ox.globalAlpha=1})}
-function drawOv(){const d=devicePixelRatio;ox.setTransform(d,0,0,d,0,0);ox.clearRect(0,0,innerWidth,innerHeight);if(!G)return;drawSupply(performance.now()/1000);drawSticks();drawAim();
+// subtle tactical hints: good tower spots (coverage of several path bends, high ground)
+function drawTips(t){if(save.noSpots||!G.hero)return;const strong=$('ctx').style.display==='flex'||!!(G.sel&&G.sel.st==null&&!G.sel.tw);
+ for(const p of L.tips){if(!revealed(p.x,p.y)||!supplied(p.x,p.y)||L.slots.some(o=>o.tw&&hyp(o.x-p.x,o.y-p.y)<70)||veinAt(p.x,p.y,55))continue;const[x,y,z]=toScr(p.x,p.y,1.5);if(z>1||x<0||y<0||x>innerWidth||y>innerHeight)continue;
+  const a=(strong?.7:.32)+Math.sin(t*2.2+p.x*.01)*.12,r=10+Math.sin(t*2.2+p.x*.01)*1.5;ox.save();ox.globalAlpha=a;ox.strokeStyle=p.hg?'#ffd070':'#9ff0ff';ox.lineWidth=2;ox.shadowColor=ox.strokeStyle;ox.shadowBlur=8;
+  ox.beginPath();ox.moveTo(x,y-r);ox.lineTo(x+r,y);ox.lineTo(x,y+r);ox.lineTo(x-r,y);ox.closePath();ox.stroke();if(p.hg){ox.fillStyle='#ffd070';ox.font='700 10px sans-serif';ox.textAlign='center';ox.fillText('▲',x,y+4)}ox.restore()}}
+// incoming enemies per route: letter, count, time to reach the base, distance bar, types
+const LN=i=>L.paths[i].air?'✈'+'ABCDEFGH'[i]:'ABCDEFGH'[i];
+function laneAnchor(i){const p=L.paths[i];for(let d=0;d<p.total;d+=40){const q=posOn(p,d);if(revealed(q[0],q[1]))return[q[0],q[1]]}return posOn(p,p.total*.8)}
+function drawBadges(){G.badges=[];const W2=innerWidth,H2=innerHeight;let next=!G.ev.length&&!G.en.some(e=>e.alive)&&G.wave<L.waves.length;
+ const ln=L.paths.map(()=>({c:{},n:0,eta:1e9,front:0}));
+ const evs=next?((!G.prev||G.prevW!==G.wave)?(G.prev=parseWave(L.waves[G.wave]),G.prevW=G.wave,G.prev):G.prev):G.ev,t0=next?0:G.evT;
+ for(const v of evs){const l=ln[v.p],T=ET[v.code];l.c[v.code]=(l.c[v.code]||0)+1;l.n++;l.eta=Math.min(l.eta,Math.max(0,v.t-t0)+L.paths[v.p].total/T.sp)}
+ if(!next)for(const e of G.en){if(!e.alive)continue;const l=ln[e.pi];l.c[e.k]=(l.c[e.k]||0)+1;l.n++;l.eta=Math.min(l.eta,(e.path.total-e.d)/Math.max(8,e.t.sp*(1-(e.slow||0))));l.front=Math.max(l.front,e.d/e.path.total)}
+ const mini=$('mini').getBoundingClientRect(),placed=[],cx=W2/2,cy=H2/2,lm=40,rm=W2-40,tp=70,bt=H2-110,sm=W2<900;
+ ln.forEach((l,i)=>{if(!l.n)return;const ks=Object.entries(l.c).sort((a,b)=>b[1]-a[1]).slice(0,sm?2:3);const an=laneAnchor(i),sp=L.spawns[L.pr[i]];
+  {const[tx,ty,tz]=toScr(an[0],an[1],L.paths[i].air?14:6);if(tz<1&&tx>20&&ty>60&&tx<W2-20&&ty<H2-20){ox.font='700 11px Chakra Petch,sans-serif';ox.textAlign='center';ox.fillStyle='rgba(10,9,13,.75)';ox.beginPath();ox.arc(tx,ty,9,0,7);ox.fill();ox.strokeStyle='#c060ff';ox.lineWidth=1.5;ox.stroke();ox.fillStyle='#e0b0ff';ox.fillText(LN(i).replace('✈',''),tx,ty+4)}}
+  let[x,y,z]=toScr((sp[0]*2+an[0])/3,(sp[1]*2+an[1])/3,6);if(z>1){x=cx-(x-cx)*10;y=cy-(y-cy)*10}
+  {const dx=x-cx||.01,dy=y-cy;let s2=1e9;if(dx<0)s2=Math.min(s2,(lm-cx)/dx);if(dx>0)s2=Math.min(s2,(rm-cx)/dx);if(dy<0)s2=Math.min(s2,(tp-cy)/dy);if(dy>0)s2=Math.min(s2,(bt-cy)/dy);if(s2<1){x=cx+dx*s2;y=cy+dy*s2}}
+  const eta=Math.round(l.eta),urg=!next&&eta<20,ts=next?`~${eta}s`:eta<1?'da!':eta+'s';ox.font='700 12px Chakra Petch,sans-serif';const tw0=ox.measureText(ts).width;
+  const cw=22+ks.length*30+tw0+12,ch=28;let bx=clamp(x-cw/2,6,W2-cw-6),by=clamp(y-ch/2,58,H2-ch-96);
+  if(mini.width&&bx+cw>mini.left-4&&by<mini.bottom+4)by=mini.bottom+6;
+  for(let g=0;g<8;g++){const r=placed.find(r=>bx<r[0]+r[2]+4&&bx+cw+4>r[0]&&by<r[1]+r[3]+4&&by+ch+4>r[1]);if(!r)break;if(Math.abs(y-cy)>Math.abs(x-cx)*.6)bx=x>=r[0]+r[2]/2&&r[0]+r[2]+cw+10<W2?r[0]+r[2]+4:r[0]-cw-4;else by=r[1]+r[3]+4;bx=clamp(bx,6,W2-cw-6)}placed.push([bx,by,cw,ch]);
+  ox.globalAlpha=next?.8:.95;ox.fillStyle='rgba(10,9,13,.78)';ox.strokeStyle=next?'rgba(255,255,255,.3)':'#c060ff';ox.lineWidth=1;ox.beginPath();ox.roundRect?ox.roundRect(bx,by,cw,ch,14):ox.rect(bx,by,cw,ch);ox.fill();ox.stroke();
+  ox.textAlign='center';ox.font='700 12px Chakra Petch,sans-serif';ox.fillStyle=next?'#e8e0d0':'#e0b0ff';ox.fillText(LN(i),bx+12,by+18);
+  ks.forEach(([c,m],j)=>{const gx=bx+33+j*30,gy2=by+14,T=ET[c],cl=DT[T.wk].c;ox.fillStyle='rgba(12,10,14,.95)';ox.beginPath();ox.arc(gx,gy2,9.5,0,7);ox.fill();ox.lineWidth=2.2;ox.strokeStyle=cl;ox.stroke();ox.fillStyle='#fff';glyph(T.g,gx,gy2,8.5);
+   ox.font='700 9px Chakra Petch,sans-serif';const s3=String(m),w=Math.max(12,ox.measureText(s3).width+5);ox.fillStyle=cl;ox.beginPath();ox.roundRect?ox.roundRect(gx+3,gy2+2,w,11,5):ox.rect(gx+3,gy2+2,w,11);ox.fill();ox.fillStyle='#000';ox.fillText(s3,gx+3+w/2,gy2+11);
+   G.badges.push({x:gx,y:gy2,r:15,info:`Route ${LN(i)}: ${m}× ${T.n}${T.air?' (Flieger)':''} – schwach gegen ${DT[T.wk].n}${T.rs?', widersteht '+DT[T.rs].n:''}. ${T.d}`})});
+  ox.textAlign='right';ox.font='700 12px Chakra Petch,sans-serif';ox.fillStyle=urg?'#ff6a5a':'#ffd070';ox.fillText(ts,bx+cw-8,by+18);
+  if(!next&&l.front>0){ox.fillStyle=urg?'#ff6a5a':'#c060ff';ox.fillRect(bx+10,by+ch-3,(cw-20)*clamp(l.front,0,1),2)}
+  ox.globalAlpha=1});
+ if(next&&placed.length){ox.font='600 10px Chakra Petch,sans-serif';ox.textAlign='left';ox.fillStyle='rgba(232,224,208,.75)';const r=placed[0];ox.fillText('NÄCHSTE WELLE',r[0]+4,r[1]-4)}}
+function drawOv(){const d=devicePixelRatio;ox.setTransform(d,0,0,d,0,0);ox.clearRect(0,0,innerWidth,innerHeight);if(!G)return;drawSupply(performance.now()/1000);drawTips(performance.now()/1000);drawSticks();drawAim();
  const bar=(x,y,w,f,c)=>{ox.fillStyle='rgba(0,0,0,.65)';ox.fillRect(x-w/2-1,y-1,w+2,5);ox.fillStyle=c;ox.fillRect(x-w/2,y,w*clamp(f,0,1),3)};
  const k=clamp(innerHeight/700,.6,1.3)/cam.z,on=(x,y,z)=>z<1&&x>-60&&x<innerWidth+60&&y>-60&&y<innerHeight+60;
  for(const e of G.en){if(!e.vis||(e.hp>=e.max&&!e.t.boss))continue;const[x,y,z]=toScr(e.x,e.y,(e.t.air?9:e.t.r*.18+2.4)+(e.t.boss?5:0));if(!on(x,y,z))continue;const f=e.hp/e.max;bar(x,y,(e.t.boss?90:24)*k,f,f>.5?'#7aff6a':f>.25?'#ffd040':'#ff4a3a')}
@@ -792,7 +810,8 @@ const CX=[
  {id:'stick',c:'Grundlagen',t:'Twin-Stick-Steuerung',w:'ARES-7',x:'Linker Daumen unten links = laufen, rechter Daumen unten rechts = zielen und feuern, der rote Ziellaser zeigt die Schussrichtung. Am PC: WASD laufen, linke Maustaste gedrückt = in Mausrichtung feuern. Gamepad/Quest: linker Stick laufen, rechter Stick zielen, Trigger feuern, A = Salve, B = Orbitalschlag. Lässt du los, kämpft ARES-7 wieder von selbst.'},
  {id:'outpost',c:'Grundlagen',t:'Außenposten',w:'Kommandantin Vahn',x:'Die Lichtsäulen markieren Stellungen für Außenposten. Schick ARES-7 hin und errichte einen: Er lichtet den Nebel weiträumig, erweitert das Versorgungsnetz und bringt pro Welle +25 Schrott. Aber Gegner, die vorbeiziehen, beschießen ihn. Fällt er, gehen alle Türme, die nur er versorgt, offline – bis du ihn wieder aufbaust. ARES-7 repariert Außenposten, wenn er danebensteht.'},
  {id:'dmg',c:'Schadensarten',t:'Schadensarten & Farbringe',w:'KORA',x:'Jeder Gegner trägt einen farbigen Ring – er zeigt seine Schwäche. Die passende Schadensart macht 80 % mehr Schaden, eine Schadensart, der er widersteht, nur 45 %. GELB = Kinetik (Gatling, Railgun, Exo-Soldaten). ROT = Feuer (Raketen, Napalm). MAGENTA = Energie (Laser). EISBLAU = Kryo (Kryo-Turm). Baue gemischt – die Wellen sind es auch.'},
- {id:'badges',c:'Grundlagen',t:'Anmarsch-Anzeigen',w:'KORA',x:'Am Bildschirmrand zeigen Symbole, was aus welcher Richtung kommt: der Gegnertyp, wie viele noch anrücken, und im farbigen Ring die Schwäche. Zwischen den Wellen siehst du dort die NÄCHSTE Welle – Zeit, die passenden Türme zu bauen. Tippe ein Symbol an für Details.'},
+ {id:'badges',c:'Grundlagen',t:'Anmarsch-Anzeigen',w:'KORA',x:'Für jede Route (A, B, C … – ✈ sind Flugrouten) zeigt dir eine kleine Leiste am Rand: Buchstabe der Route, Gegnertypen mit Anzahl und rechts die Sekunden, bis der erste deine Basis erreicht. Die dünne Linie unten zeigt, wie weit der vorderste schon ist. Die Buchstaben stehen auch direkt auf dem Weg im Gelände. Die Symbole zeigen die Gegnertypen, der Farbring ihre Schwäche. Zwischen den Wellen steht dort die NÄCHSTE Welle mit ungefährer Ankunftszeit. Tippe ein Symbol an für Details.'},
+ {id:'spots',c:'Grundlagen',t:'Taktische Hinweise ◇',w:'Kommandantin Vahn',x:'Die dezenten Rauten im Gelände markieren Plätze, von denen ein Turm besonders viel Weg abdeckt – gelb mit ▲ heißt zusätzlich Anhöhe. Du musst dich nicht daran halten, sie sind nur ein Vorschlag. Abschalten kannst du sie im Menü.'},
  {id:'hg',c:'Grundlagen',t:'Anhöhen',w:'Kommandantin Vahn',x:'Wer oben steht, gewinnt. Bauplätze mit goldenem Ring und ▲ liegen auf einer Anhöhe: +20 % Reichweite und +15 % Schaden für jeden Turm dort.'},
  {id:'offline',c:'Grundlagen',t:'Außenposten verloren',w:'Kommandantin Vahn',x:'Ein Außenposten ist gefallen. Türme mit roter ⚡-Markierung haben keine Energie mehr und schießen nicht. Schick ARES-7 hin und baue ihn wieder auf – das kostet weniger als ein neuer.'},
  {id:'hazard',c:'Grundlagen',t:'Lava & Säure',w:'KORA',x:'Lava verbrennt Bodentruppen, die hindurchlaufen. Säure macht sie verwundbar: Getroffene Gegner nehmen kurz 30 % mehr Schaden. Türme an solchen Stellen lohnen sich doppelt.'},
@@ -889,7 +908,7 @@ function keysToCtl(){const c=G.ctl;let mx=0,my=0,ax=0,ay=0,aim=false,fire=false;
  c.mx=mx;c.my=my;c.ax=ax;c.ay=ay;c.aim=aim;c.fire=fire;if(L2||R2)tip('stick')}
 function drawSticks(){for(const k of['L','R']){const s=sticks[k];if(!s)continue;ox.globalAlpha=.55;ox.strokeStyle=k==='L'?'#5ae0ff':'#ff4a3a';ox.lineWidth=3;ox.beginPath();ox.arc(s.ox,s.oy,55,0,7);ox.stroke();
  const dx=s.x-s.ox,dy=s.y-s.oy,d=hyp(dx,dy),m=Math.min(55,d);ox.fillStyle=ox.strokeStyle;ox.beginPath();ox.arc(s.ox+(d?dx/d*m:0),s.oy+(d?dy/d*m:0),22,0,7);ox.fill();ox.globalAlpha=1}
- if(mobile&&G&&!G.over&&!sticks.L&&!sticks.R&&G.wave<2){ox.globalAlpha=.25;ox.strokeStyle='#fff';ox.lineWidth=2;for(const[x,y]of[[innerWidth*.14,innerHeight*.78],[innerWidth*.86,innerHeight*.78]]){ox.beginPath();ox.arc(x,y,46,0,7);ox.stroke()}ox.globalAlpha=1}}
+ if(mobile&&G&&!G.over&&!sticks.L&&!sticks.R&&G.wave<2){ox.globalAlpha=.14;ox.strokeStyle='#fff';ox.lineWidth=1.5;for(const[x,y]of[[innerWidth*.2,innerHeight*.62],[innerWidth*.8,innerHeight*.62]]){ox.beginPath();ox.arc(x,y,34,0,7);ox.stroke()}ox.globalAlpha=1}}
 function drawAim(){const h=G.hero,c=G.ctl;if(!h||!h.alive||!c.aim)return;const r=Math.max(heroStats(h).range,80),a=Math.atan2(c.ay,c.ax);const[x1,y1,z1]=toScr(h.x+Math.cos(a)*20,h.y+Math.sin(a)*20,4),[x2,y2,z2]=toScr(h.x+Math.cos(a)*r,h.y+Math.sin(a)*r,4);if(z1>1||z2>1)return;
  ox.save();ox.strokeStyle='rgba(255,60,50,.85)';ox.shadowColor='#ff3020';ox.shadowBlur=10;ox.lineWidth=2;ox.beginPath();ox.moveTo(x1,y1);ox.lineTo(x2,y2);ox.stroke();ox.fillStyle='#ff5040';ox.beginPath();ox.arc(x2,y2,4,0,7);ox.fill();ox.restore()}
 // energy radius: shimmering ring along the terrain around base and online outposts
@@ -908,7 +927,7 @@ function ctxMenu(cx,cy){if(!G||G.over)return;closePop();const wp=worldAt(cx,cy);
  let op=null;for(const o of L.ops)if(hyp(o.x-x,o.y-y)<70)op=o;if(op)items.push([op.st==='on'?'⬢ '+op.name+' ansehen':op.st==='site'?'⬢ Außenposten errichten · '+OPC:'⬢ Außenposten wieder aufbauen · '+OPR,()=>interact(op)]);
  let tw=null;for(const s of L.slots)if(s.tw&&hyp(s.x-x,s.y-y)<40)tw=s;if(tw)items.push(['⚙ Turm öffnen',()=>openPop(tw)]);
  const vn=veinAt(x,y,70);if(vn&&revealed(vn.x,vn.y)){if(vn.dr)items.push([`⛏ Bohrturm ${Math.ceil(vn.dr.hp)}/${vn.dr.max} – ARES-7 repariert ihn`,()=>moveHero(vn.x+40,vn.y+20)]);else{const e=drillErr(vn);items.push([e?'⛏ Bohrturm: '+e:'⛏ Xenit-Bohrturm bauen · '+DRC,()=>orderDrill(vn),!!e])}}
- const err=siteErrC(x,y);items.push([err?'▣ Hier kein Bau: '+err:'▣ Turm hier bauen'+(mkSite(x,y).hg?' (▲ Anhöhe)':''),()=>interact(mkSite(x,y)),!!err]);
+ const err=siteErrC(x,y);const gs=L.tips.some(t=>hyp(t.x-x,t.y-y)<45);items.push([err?'▣ Hier kein Bau: '+err:'▣ Turm hier bauen'+(mkSite(x,y).hg?' (▲ Anhöhe)':'')+(gs?' ◇ guter Platz':''),()=>interact(mkSite(x,y)),!!err]);
  items.push(['➜ ARES-7 hierhin',()=>moveHero(x,y)]);
  if(G.orbCd<=0)items.push(['✹ Orbitalschlag hier',()=>{G.orbCd=45*(1-up('orb')*.15);G.strikes.push({x,y,l:.7})}]);
  if(!G.ev.length&&G.wave<L.waves.length)items.push(['▸ Nächste Welle starten',startWave]);
@@ -981,6 +1000,7 @@ function baseScreen(){show('base');$('bC').textContent=save.cores;$('ups').inner
  save.skins=save.skins||['std'];$('bR').textContent=save.rel||0;$('skins').innerHTML=Object.entries(SKINS).map(([k,v])=>{const own=save.skins.includes(k);return`<div class="up ${save.skin===k||(!save.skin&&k==='std')?'sel':''}"><b>${v.n}</b><p><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#${v.a.toString(16).padStart(6,'0')}"></i> <i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#${v.b.toString(16).padStart(6,'0')}"></i> <i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#${v.r.toString(16).padStart(6,'0')}"></i></p><button data-s="${k}" ${(save.skin||'std')===k||(!own&&(save.rel||0)<v.c)?'disabled':''}>${(save.skin||'std')===k?'Aktiv':own?'Anlegen':'Freischalten – ⟡ '+v.c}</button></div>`}).join('');
  $('skins').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.s,v=SKINS[k];if(!save.skins.includes(k)){if((save.rel||0)<v.c)return;save.rel-=v.c;save.skins.push(k)}save.skin=k;persist();baseScreen()})}
 $('bBase').onclick=baseScreen;$('bBack').onclick=menu;
+const spotsLbl=()=>$('bSpots').textContent='◇ Bau-Hinweise: '+(save.noSpots?'aus':'an');spotsLbl();$('bSpots').onclick=()=>{save.noSpots=!save.noSpots;persist();spotsLbl()};
 $('bReset').onclick=()=>{if($('bReset').dataset.c){save={best:[0,0,0,0,0],cores:0,up:{},hw:'rifle',seen:{},rel:0,skins:['std'],skin:'std'};persist();delete $('bReset').dataset.c;$('bReset').textContent='Fortschritt löschen';menu()}else{$('bReset').dataset.c=1;$('bReset').textContent='Wirklich löschen?'}};
 function end(win){G.over=true;closePop();const st=win?(G.lives>=G.maxL*.9?3:G.lives>=G.maxL*.5?2:1):0;let gain=0;
  let rel=0;if(win){const prev=save.best[L.i];if(st>prev){gain=(st-prev)*3;save.cores+=gain;save.best[L.i]=st}else{gain=1;save.cores+=1}rel=1+G.drills.length+(st===3?1:0);save.rel=(save.rel||0)+rel;persist()}
