@@ -16,7 +16,7 @@ _Zuletzt aktualisiert: 2026-12-17_
 
 ## Offene Punkte / Ideen
 - Balance mit Skilltree (KI-Sim, 160 Partien): Stahlbund 44 %, Kh'tar 63 % (etwas zu stark, Held-Lebensraub stapelt), Skarr 47 %, Arachnae 47 %, Lumen 50 %. Nach Spieltests nachjustieren.
-- Relikte: Shop/Freischaltungen (Kosmetik) fehlen noch, bisher nur Zähler.
+- Relikte-Shop ist da (7 Lackierungen, localStorage `rf-relikte`/`rf-shop`, CFG.paint je Fraktion, Paint reist in `load.p` mit). Ideen: Banner, Helden-Skins, Siegesanimationen.
 - Juggernaut-Regel aus der Lore (ab Minute 3 jedem 3. Trupp) im RTS noch nicht umgesetzt.
 - Tech 3 / Titanen (Idee).
 

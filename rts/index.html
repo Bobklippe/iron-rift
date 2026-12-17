@@ -121,6 +121,7 @@ h2{font-size:17px;margin:16px 0 8px;color:var(--ink)}
   <div class="row" style="margin-bottom:8px"><span class="lbl">Modus</span><span id="modes" class="row"></span></div>
   <div id="online" hidden></div>
   <div class="row" style="margin-top:8px"><span class="lbl">Grafik</span><span id="qual" class="row"></span></div>
+  <div class="row" style="margin-top:8px"><span class="lbl">Relikte-Shop</span><span id="shop" class="row"></span></div>
   <div id="gobar"><div id="load"><i id="loadI"></i></div><button id="go" disabled>Lade Planet …</button> <span class="hint" id="goH"></span></div>
   <div class="cols">
     <div><h3>Touch</h3><ul><li>Tippen: auswählen (2×: alle dieses Typs) · Halten + Ziehen: Rahmen</li><li>Auf Boden tippen: bewegen · auf Gegner: angreifen</li><li>1 Finger ziehen / 2 Finger: Karte schieben, Pinch-Zoom</li><li>Gruppen 1–4: lang drücken = speichern</li></ul></div>
@@ -619,6 +620,14 @@ function score(t){if(PL[t].npc)return 0;let s=pts.filter(p=>p.owner===t).length*
 let fx=()=>{},ev=()=>{};
 
 /* ======================= Startmenü ======================= */
+/* Relikte-Shop: rein kosmetische Lackierungen (kein Spielvorteil) */
+const PAINTS=[{id:'std',n:'Standard',c:0,b:'#ffffff'},{id:'ash',n:'Aschegrau',c:60,b:'#a4a4a4',m:[.45,.6]},{id:'night',n:'Nachtschatten',c:100,b:'#6a6a96',e:['#120a28',.6]},{id:'blood',n:'Blutrot',c:100,b:'#ff9a88',e:['#3a0400',.7]},{id:'frost',n:'Frostweiß',c:120,b:'#eaf8ff',e:['#2a4a5a',.55]},{id:'gold',n:'Goldglanz',c:180,b:'#ffd27a',m:[.9,.22],e:['#3a2600',.5]},{id:'neon',n:'Neon-Glut',c:240,b:'#bdbdbd',g:1.8}];
+const paintOf=id=>PAINTS.find(q=>q.id===id)||PAINTS[0];
+const relGet=()=>{try{return +localStorage.getItem('rf-relikte')||0}catch(_){return 0}};
+const shopOwned=()=>{try{return new Set(['std',...JSON.parse(localStorage.getItem('rf-shop')||'[]')])}catch(_){return new Set(['std'])}};
+function shopBuy(id){const P=paintOf(id),own=shopOwned();if(own.has(id))return true;const r=relGet();if(r<P.c)return false;try{localStorage.setItem('rf-relikte',r-P.c);own.delete('std');localStorage.setItem('rf-shop',JSON.stringify([...own,id]))}catch(_){return false}return true}
+const myPaint=()=>{const id=(CFG.paint||{})[CFG.f]||'std';return shopOwned().has(id)?id:'std'};
+const myLoad=()=>({w:CFG.w,a:CFG.a,m:CFG.m,p:myPaint()});
 const CFG={np:2,teams:'ffa',nick:'',f:'hum',ef:'rnd',w:0,a:0,m:0,mode:'ai',q:/Android|iPhone|iPad|OculusBrowser|Quest|Mobile/i.test(navigator.userAgent)?'mid':'high'};
 try{const s=JSON.parse(localStorage.getItem('rostfront3d')||'{}');Object.assign(CFG,s)}catch(_){}
 function saveCfg(){try{localStorage.setItem('rostfront3d',JSON.stringify(CFG))}catch(_){}}
@@ -630,8 +639,9 @@ function menuUI(){
  $('np').innerHTML=opt('np',2,'2')+opt('np',3,'3')+opt('np',4,'4');$('teams').innerHTML=opt('teams','ffa','Jeder gegen jeden')+(CFG.np===4?opt('teams','2v2','2 gegen 2 (mit KI-Verbündetem)'):'');
  $('enemy').innerHTML=opt('ef','rnd','Zufall')+PLAY.map(k=>[k,FAC[k]]).map(([k,F])=>opt('ef',k,F.name)).join('');
  $('npcsel').innerHTML=opt('npc','rnd','Zufall')+opt('npc','cyb','Kollektiv')+opt('npc','ali','Vael-Brut')+opt('npc','none','Keines');$('modes').innerHTML=opt('mode','ai','Gegen KI')+opt('mode','spect','KI gegen KI zuschauen')+opt('mode','online','Online mit Freunden');setTimeout(onlineUI,0);
+ {const own=shopOwned(),rel=relGet(),cur=myPaint();$('shop').innerHTML=`<span class="hint" style="align-self:center">◆ ${rel} Relikte · Lackierung für ${FAC[CFG.f].name} (nur Optik):</span>`+PAINTS.map(q=>{const sw=`<i style="display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:${q.b};${q.g?'box-shadow:0 0 6px #fff;':''}vertical-align:-1px"></i>`;return own.has(q.id)?`<button class="chip${cur===q.id?' on':''}" data-pe="${q.id}">${sw}${q.n}</button>`:`<button class="chip" data-pb="${q.id}"${rel<q.c?' disabled':''}>${sw}${q.n} · ${q.c} ◆</button>`}).join('')}
  $('qual').innerHTML=opt('q','high','Hoch')+opt('q','mid','Mittel')+opt('q','low','Niedrig')+'<button class="chip" data-fs="1">⛶ Vollbild</button>'}
-$('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.fs){toggleFs();return}if(b.dataset.f){CFG.f=b.dataset.f}else if(b.dataset.g){if(b.dataset.i!==undefined)CFG[b.dataset.g]=+b.dataset.i;else CFG[b.dataset.g]=b.dataset.g==='np'?+b.dataset.v:b.dataset.v;if(CFG.np!==4&&CFG.teams==='2v2')CFG.teams='ffa'}else return;saveCfg();menuUI();if(typeof NET!=='undefined'){if(CFG.mode!=='online'&&NET.room&&!NET.started)netLeave();else if(NET.role==='lobbyclient')NET.room.presence({j:myJoin()});else if(NET.role==='lobbyhost'){Object.assign(NET.slots[0],myJoin());netPushLobby();onlineUI()}}});
+$('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.fs){toggleFs();return}if(b.dataset.pb){if(shopBuy(b.dataset.pb)){CFG.paint={...(CFG.paint||{}),[CFG.f]:b.dataset.pb};saveCfg();toast(paintOf(b.dataset.pb).n+' gekauft und angelegt','good')}else toast('Nicht genug Relikte','bad');menuUI();return}if(b.dataset.pe){CFG.paint={...(CFG.paint||{}),[CFG.f]:b.dataset.pe};saveCfg();menuUI();return}if(b.dataset.f){CFG.f=b.dataset.f}else if(b.dataset.g){if(b.dataset.i!==undefined)CFG[b.dataset.g]=+b.dataset.i;else CFG[b.dataset.g]=b.dataset.g==='np'?+b.dataset.v:b.dataset.v;if(CFG.np!==4&&CFG.teams==='2v2')CFG.teams='ffa'}else return;saveCfg();menuUI();if(typeof NET!=='undefined'){if(CFG.mode!=='online'&&NET.room&&!NET.started)netLeave();else if(NET.role==='lobbyclient')NET.room.presence({j:myJoin()});else if(NET.role==='lobbyhost'){Object.assign(NET.slots[0],myJoin());netPushLobby();onlineUI()}}});
 if(!PLAY.includes(CFG.f))CFG.f='hum';if(CFG.ef!=='rnd'&&!PLAY.includes(CFG.ef))CFG.ef='rnd';if(!['rnd','cyb','ali','none'].includes(CFG.npc))CFG.npc='rnd';
 menuUI();
 
@@ -710,8 +720,8 @@ function bake(items){if(!items||!items.length)return null;const gs=items.map(([g
  const n=q.attributes.position.count,arr=new Float32Array(n*3);if(Array.isArray(c))tmpC.setRGB(c[0],c[1],c[2]);else tmpC.set(c);for(let i=0;i<n;i++){arr[i*3]=tmpC.r;arr[i*3+1]=tmpC.g;arr[i*3+2]=tmpC.b}q.setAttribute('color',new THREE.BufferAttribute(arr,3));q.deleteAttribute('uv');return q});
  const m=mergeGeometries(gs);m.computeBoundingSphere();return m}
 const MATC={};
-function mats(f,team){const k=f+team;if(MATC[k])return MATC[k];const F={hum:[.35,.42],cyb:[.65,.55],ali:[.12,.32],kt:[.15,.3],sk:[.05,.6],ar:[.15,.3],lu:[.2,.2]}[f]||[.3,.4];const tc=PCOL[ci(team)]||'#2fc8ff';
- return MATC[k]={b:fogify(new THREE.MeshStandardMaterial({vertexColors:true,metalness:F[0],roughness:F[1]})),t:fogify(new THREE.MeshStandardMaterial({color:tc,emissive:tc,emissiveIntensity:.55,metalness:.3,roughness:.4})),g:fogify(new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false}))}}
+function mats(f,team){const PT0=paintOf(PL[team]&&PL[team].load&&PL[team].load.p);const k=f+team+PT0.id;if(MATC[k])return MATC[k];const F={hum:[.35,.42],cyb:[.65,.55],ali:[.12,.32],kt:[.15,.3],sk:[.05,.6],ar:[.15,.3],lu:[.2,.2]}[f]||[.3,.4];const tc=PCOL[ci(team)]||'#2fc8ff';
+ const gm=PT0.g||1;return MATC[k]={b:fogify(new THREE.MeshStandardMaterial({vertexColors:true,color:PT0.b,metalness:PT0.m?PT0.m[0]:F[0],roughness:PT0.m?PT0.m[1]:F[1],emissive:PT0.e?PT0.e[0]:'#000000',emissiveIntensity:PT0.e?PT0.e[1]:0})),t:fogify(new THREE.MeshStandardMaterial({color:tc,emissive:tc,emissiveIntensity:.55*(PT0.g?1.8:1),metalness:.3,roughness:.4})),g:fogify(new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false,color:new THREE.Color(gm,gm,gm)}))}}
 const GEOC={};
 function nodeOf(key,def,M,shadow=true){const g=new THREE.Group();for(const k of ['b','t','g']){if(!def[k]||!def[k].length)continue;const ck=key+k;if(!GEOC[ck])GEOC[ck]=bake(def[k]);const m=new THREE.Mesh(GEOC[ck],M[k]);m.castShadow=shadow&&k!=='g';m.receiveShadow=k==='b';g.add(m)}return g}
 // Farben
@@ -1288,12 +1298,12 @@ function frame(now){requestAnimationFrame(frame);const raw=Math.min(.1,(now-last
 function togglePause(){if(!running||over||NET.started)return;paused=!paused;if(paused)showMenu(true);else hideMenu()}
 function showMenu(inGame){$('menu').hidden=false;$('go').textContent=inGame?'Weiter':'Einsatz starten';$('goH').textContent=inGame?'Änderungen an Fraktion und Ausrüstung gelten ab der nächsten Partie.':'';if(inGame)$('newG').hidden=false}
 function hideMenu(){$('menu').hidden=true}
-function showEnd(w){paused=true;$('end').hidden=false;const win=PL[ME].al===w;const names=PL.filter(p=>p.al===w).map(p=>p.name||FAC[p.f].name).join(' & ');$('endT').textContent=SPECT?`${names||'Niemand'} siegt`:win?'SIEG':'NIEDERLAGE';let rel='';if(!SPECT&&!NET_RELIC_DONE){NET_RELIC_DONE=1;const n=Math.floor((PL[ME].xnTot||0)/20)+(win?25:5);let tot=n;try{tot=(+localStorage.getItem('rf-relikte')||0)+n;localStorage.setItem('rf-relikte',tot)}catch(_){}rel=` · +${n} Relikte (gesamt ${tot})`}$('endS').textContent=`Spielzeit ${Math.floor(time/60)}:${String(Math.floor(time%60)).padStart(2,'0')} · ${FAC[PL[ME].f].name}: ${PL[ME].kill} zerstört, ${PL[ME].lost} verloren`+rel}let NET_RELIC_DONE=0;
+function showEnd(w){paused=true;$('end').hidden=false;const win=PL[ME].al===w;const names=PL.filter(p=>p.al===w).map(p=>p.name||FAC[p.f].name).join(' & ');$('endT').textContent=SPECT?`${names||'Niemand'} siegt`:win?'SIEG':'NIEDERLAGE';let rel='';if(!SPECT&&!NET_RELIC_DONE){NET_RELIC_DONE=1;const n=Math.floor((PL[ME].xnTot||0)/20)+(win?25:5);let tot=n;try{tot=(+localStorage.getItem('rf-relikte')||0)+n;localStorage.setItem('rf-relikte',tot)}catch(_){}rel=` · +${n} Relikte (gesamt ${tot}, im Menü unter Relikte-Shop einlösbar)`}$('endS').textContent=`Spielzeit ${Math.floor(time/60)}:${String(Math.floor(time%60)).padStart(2,'0')} · ${FAC[PL[ME].f].name}: ${PL[ME].kill} zerstört, ${PL[ME].lost} verloren`+rel}let NET_RELIC_DONE=0;
 $('endB').addEventListener('click',()=>{$('end').hidden=true;running=false;$('hud').hidden=true;if(NET.started)netLeave();showMenu(false)});
 function clearScene(){for(const c of corpses)scene.remove(c.root);corpses.length=0;gibs.length=0;for(const [,v] of VM)scene.remove(v.root);VM.clear();pArr.add=[];pArr.nrm=[];ribs=[];flashes=[];rings3=[];fires=[];strikeVis=[];fieldVis=[];for(const m of markers)scene.remove(m.mesh);markers=[];for(const k in DEC){DEC[k].n=0;DEC[k].im.count=0}}
 const rLoad=()=>({w:Math.floor(Math.random()*3),a:Math.floor(Math.random()*3),m:Math.floor(Math.random()*2)});const rFac=()=>PLAY[Math.floor(Math.random()*PLAY.length)];const rNpc=()=>CFG.npc==='rnd'?(Math.random()<.5?'cyb':'ali'):CFG.npc==='none'?null:CFG.npc;
 function startGame(netCfg){const spect=!netCfg&&CFG.mode==='spect';let cfg=netCfg;if(!netCfg&&NET.room)netLeave();
- if(!cfg){const n=CFG.np||2,tm=CFG.teams==='2v2'&&n===4;const players=[];for(let i=0;i<n;i++)players.push({f:i===0?CFG.f:(CFG.ef==='rnd'||(tm&&i===2)?rFac():CFG.ef),ai:i>0||spect,load:i===0?{w:CFG.w,a:CFG.a,m:CFG.m}:rLoad(),al:tm?[0,1,0,1][i]:i,name:i===0?'Du':''});
+ if(!cfg){const n=CFG.np||2,tm=CFG.teams==='2v2'&&n===4;const players=[];for(let i=0;i<n;i++)players.push({f:i===0?CFG.f:(CFG.ef==='rnd'||(tm&&i===2)?rFac():CFG.ef),ai:i>0||spect,load:i===0?myLoad():rLoad(),al:tm?[0,1,0,1][i]:i,name:i===0?'Du':''});
   cfg={seed:(Math.random()*1e9)|0,me:0,spect,players,npc:rNpc()}}
  clearScene();newGame(cfg);NET_RELIC_DONE=0;
  sel=[];selB=null;bpanel=false;hpanel=false;groups=[[],[],[],[]];setMode(null);for(let i=0;i<fogA.length;i++)fogA[i]=VIS[PL[ME].al][i]?255:0;
@@ -1331,7 +1341,7 @@ async function netInit(){try{if(window.claude&&typeof window.claude.use==='funct
  NET.avail=!!NET.lobby;if(NET.lobby){NET.lobby.onPeers(()=>{NET.games=NET.lobby.peers().filter(q=>q.presence&&q.presence.g&&!q.isMe&&!q.presence.g.st).map(q=>({...q.presence.g,peer:q.peer}));if(CFG.mode==='online')onlineUI()})}
  if(CFG.mode==='online')onlineUI()}
 const myNick=()=>(CFG.nick||'').slice(0,16)||'Spieler';
-function myJoin(){return{n:myNick(),f:CFG.f,load:{w:CFG.w,a:CFG.a,m:CFG.m}}}
+function myJoin(){return{n:myNick(),f:CFG.f,load:myLoad()}}
 async function netHost(){const code=Math.random().toString(36).slice(2,6);NET.code=code;NET.role='lobbyhost';NET.room=await NET.lobby.join('rf-'+code);
  NET.slots=[{k:'h',peer:'me',...myJoin(),al:0},{k:'o',al:1},{k:'x',al:2},{k:'x',al:3}];NET.room.onPeers(netHostPeers);netPushLobby();onlineUI()}
 async function netJoin(code){NET.code=code;NET.role='lobbyclient';NET.room=await NET.lobby.join('rf-'+code);NET.room.presence({j:myJoin()});NET.room.onPeers(netClientPeers);onlineUI()}
@@ -1353,7 +1363,7 @@ function netClientPeers(){if(!NET.room)return;const ps=NET.room.peers();const ho
  if(!NET.started)onlineUI()}
 function netStart(){if(NET.role!=='lobbyhost')return;const used=NET.slots.filter(q=>q.k!=='x'&&q.k!=='o');if(used.length<2){toast('Mindestens 2 Plätze belegen (Mitspieler oder KI)','bad');return}
  if(new Set(used.map(q=>q.al)).size<2){toast('Mindestens zwei verschiedene Teams nötig','bad');return}
- const players=used.map(q=>q.k==='h'?{f:q.peer==='me'?CFG.f:q.f,ai:false,load:q.peer==='me'?{w:CFG.w,a:CFG.a,m:CFG.m}:(q.load||{w:0,a:0,m:0}),al:q.al,name:q.peer==='me'?myNick():q.n,peer:q.peer==='me'?(NET.myPeer||'host'):q.peer}:{f:q.f&&FAC[q.f]?q.f:rFac(),ai:true,load:rLoad(),al:q.al,name:'KI',peer:''});
+ const players=used.map(q=>q.k==='h'?{f:q.peer==='me'?CFG.f:q.f,ai:false,load:q.peer==='me'?myLoad():(q.load||{w:0,a:0,m:0}),al:q.al,name:q.peer==='me'?myNick():q.n,peer:q.peer==='me'?(NET.myPeer||'host'):q.peer}:{f:q.f&&FAC[q.f]?q.f:rFac(),ai:true,load:rLoad(),al:q.al,name:'KI',peer:''});
  NET.peerSlot={};players.forEach((p,i)=>{if(p.peer)NET.peerSlot[p.peer]=i});NET.startCfg={seed:(Math.random()*1e9)|0,players,npc:rNpc()};NET.started=true;NET.role='host';netPushLobby();startGame({...NET.startCfg,me:0,net:1});NET.pages=1}
 /* Spielstand kodieren (Gastgeber) */
 function b64(u8,n){let s='';for(let i=0;i<n;i++)s+=String.fromCharCode(u8[i]);return btoa(s)}

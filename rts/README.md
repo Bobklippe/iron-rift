@@ -53,7 +53,18 @@ Jede Einheit hat eine **Schwäche** (×1,8 Schaden), manche auch eine **Resisten
   - Er fördert 1,2 Xenit/s bzw. 3 Schrott/s, bis das Vorkommen leer ist (1500 bzw. 4000). Das Vorkommen schrumpft sichtbar.
   - Freie Ecken der Karte haben ebenfalls Vorkommen, um die es sich zu kämpfen lohnt.
 - **Verbesserungen im HQ (mit Xenit):** Waffen und Panzerung je 2 Stufen, +12 % pro Stufe, 25 s Forschung. Kh'tar zahlen 25 % weniger.
-- **Relikte (Meta):** Nach jeder Partie gibt es Relikte, 1 pro 20 gefördertes Xenit plus 25 für einen Sieg (5 bei Niederlage). Sie werden im Browser gespeichert. Gedacht sind sie für Kosmetik und Seitwärts-Freischaltungen, nicht für Stärke im PvP.
+- **Relikte (Meta):** Nach jeder Partie gibt es Relikte, 1 pro 20 gefördertes Xenit plus 25 für einen Sieg (5 bei Niederlage). Sie werden im Browser gespeichert.
+- **Relikte-Shop** (Menü → Partie): Dort gibt es **Lackierungen**, die rein optisch sind und keinen Spielvorteil bringen. Gekauft wird einmal, danach kann man sie pro Fraktion anlegen. Mitspieler sehen die Lackierung online ebenfalls.
+
+  | Lackierung | Preis |
+  |---|---|
+  | Standard | frei |
+  | Aschegrau | 60 |
+  | Nachtschatten | 100 |
+  | Blutrot | 100 |
+  | Frostweiß | 120 |
+  | Goldglanz | 180 |
+  | Neon-Glut | 240 |
 
 ### Brutalität & Effekte
 
