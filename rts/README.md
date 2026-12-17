@@ -69,6 +69,13 @@ ein Tor mit Lichtkegel davor, das sich öffnet, wenn eine Einheit herauskommt: S
 Waben-Iris, Skarr Fallgitter mit Feuerkörben und Fahnen, Arachnae Seidennetz, Lumen Lichtportal. Dazu je Fraktion
 Rauch aus Schloten, pulsierende Brutsäcke/Eier oder kreisende Lichtsplitter.
 
+## Spielstände & Beenden
+
+- Im Spiel über den Optionen-Knopf (≡) → **Spielstände → 💾 Jetzt speichern** (bis zu 12, im Browser gespeichert).
+  Laden dort oder im Hauptmenü. Beim Laden wird die Partie im Schnelldurchlauf exakt nachgerechnet (etwa 2 s für 5 min Spiel).
+  Online-Partien, Tutorial und Zuschauer-Partien lassen sich nicht speichern.
+- **⏻ Spiel beenden** in den Optionen fragt zweimal nach, bevor die Partie verlassen wird.
+
 ## Replays
 
 Jede Partie (Gefecht, Kampagne, Online als Gastgeber) wird aufgezeichnet: nur Startwerte und eure Befehle, die Simulation

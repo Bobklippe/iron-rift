@@ -60,8 +60,8 @@ Gebäude-Details: Ebene `DSTY`/`addDetail`/`animDet` (Raycast-Platzierung der Fe
 Danach: 9) Koop-Kampagne, dann Balance.
 
 ## In Arbeit (2026-12-17, Nutzerwunsch): Reihenfolge
-F. Im Spiel: Knopf „Menü“ → „Beenden“, zweimal nachfragen.
-G. Speicherstände: in den Optionen anlegen, dort und im Hauptmenü laden (lokal; Technik: Startwerte+Befehle, Laden = schnelles Nachrechnen).
+✅ F. Im Spiel: Knopf „Menü“ → „Beenden“, zweimal nachfragen.
+✅ G. Speicherstände: in den Optionen anlegen, dort und im Hauptmenü laden (lokal; Technik: Startwerte+Befehle, Laden = schnelles Nachrechnen).
 H. Lumen komplett neu: engelartige Licht-/Energiewesen (Flügel, Heiligenschein, Gewänder), keine Kristallklötze.
 I. Gebäude Runde 2: imposanter (höher, Türme, Anbauten) für alle Fraktionen; Lumen als Lichttempel.
 Danach Koop-Kampagne, dann Balance.
