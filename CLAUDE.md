@@ -29,6 +29,10 @@ Aktueller Stand und offene Punkte stehen je Spiel in einer eigenen Statusdatei (
 - Balance-Ziel: alle Fraktionen gleich stark bei cleverem Spiel; per KI-gegen-KI-Simulation prüfen.
 
 ## Arbeitsweise
+- **Vorschläge des Nutzers erst prüfen (gilt für beide Spiele):** Ist ein Vorschlag erkennbar ungünstig, widerspricht er etwas
+  Bestehendem oder kommt er etwas in die Quere → **vor dem Einbau innehalten**, erklären, was daran problematisch ist, und den
+  Nutzer entscheiden lassen. Zusätzlich immer überlegen, ob es eine bessere Lösung gibt, und diese mit zur Wahl stellen.
+  Ist der Vorschlag gut und konfliktfrei → direkt einbauen.
 - **Nach jedem eingearbeiteten Stand dem Nutzer den Spiel-Link geben** (er testet am Smartphone, auch mit Freunden).
   Links stehen in der CLAUDE.md des jeweiligen Spiels.
 - **Letzte Zeile jeder Antwort = GitHub-Pages-Link zur aktuellen Spielversion** (Wunsch des Nutzers, nicht mehr der Claude-Artefakt-Link), damit er direkt über der nächsten Nachricht steht. RTS: https://bobklippe.github.io/iron-rift/rts/ · Startseite: https://bobklippe.github.io/iron-rift/ (Pages baut bei jedem Push auf main neu; vor dem Link also pushen).
