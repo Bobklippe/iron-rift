@@ -131,6 +131,21 @@ Vor jeder Partie wählt man **Waffe**, **Panzerung** und **Modul** des Helden:
 
 Der Held regeneriert sich außerhalb des Kampfes und erobert doppelt so schnell.
 
+### Heldenfahrzeuge
+
+Der Fahrzeug-Button (Taste **V**) lässt den Helden ein Fahrzeug materialisieren. Ein zweiter Druck lässt ihn aussteigen.
+- Im Fahrzeug ist der Held schneller, und das Fahrzeug fängt Schaden mit einem eigenen Puffer ab. Ist der Puffer aufgebraucht, wird das Fahrzeug zerstört, und ein neues gibt es erst nach 30 s.
+- **Stufe 1** ist ab Spielbeginn verfügbar. Die **Stufen 2–5** werden im HQ ausgebaut und kosten Schrott, Energie und Xenit.
+- **Ab Stufe 3** ersetzt die Fahrzeugwaffe die Handwaffe.
+
+| Stufe | Stahlbund | Kh'tar | Skarr | Arachnae | Lumen |
+|---|---|---|---|---|---|
+| 1 | Hoverbike „Sperling“ | Flügelkäfer | Raptor-Reittier | Springspinne | Lichtgleiter |
+| 2 | Hover-Quad „Keiler“ | Panzerkäfer | Kampf-Ankylo | Weberläufer | Prismaschlitten |
+| 3 | Hover-Jeep „Mastiff“ (Gatling) | Säurespeier-Käfer | Kriegsechse mit Schützenturm | Giftläufer | Bogenläufer (Blitzbogen) |
+| 4 | Schützenpanzer „Bastion“ (Zwillingskanone) | Brutpanzer | Dornenrücken | Netzfestung (Kryo) | Resonanzkoloss (Kettenblitz) |
+| 5 | Hoverpanzer „Goliath“ (Granatwerfer) | Schwarmmutter-Koloss (Säure-Mörser) | Gor'Moth-Jungtier (Feueratem) | Brutwagen der Weberin | Sonnenschiff (Orbitalstrahl) |
+
 ### Helden-Skilltree & Rückkehrort
 
 Der **Stern-Button mit Plus** (Taste **T**) öffnet den Skilltree. Eine goldene Zahl am Button zeigt freie Skillpunkte.

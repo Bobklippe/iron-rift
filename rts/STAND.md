@@ -32,6 +32,11 @@ _Zuletzt aktualisiert: 2026-12-17_
 
 ## Tutorial (2026-12-17): ERLEDIGT – TSTEPS (24 Schritte, d()-Bedingungen, info-Schritte, Highlight .tuthl, Zeitraffer in tutUpdate, +30 Relikte einmalig rf-tut).
 
+## 2026-12-17 abends: ERLEDIGT
+- Heldenfahrzeuge (VN/VW/VPOOL/VCOST, Befehle veh/vup, vehDef-Modelle, Puffer vhp, Tutorial-Schritt).
+- Bug: Start-Einheiten steckten fest (standen auf gesperrten Feldern) → neue Startformation vor dem HQ + spawn() setzt auf nächstes freies Feld.
+- Spiel-Link für den Nutzer jetzt GitHub Pages: https://bobklippe.github.io/iron-rift/rts/
+
 ## Offene Punkte / Ideen
 - Balance mit Skilltree + Juggernauts (KI-Sim, 160 Partien): Stahlbund 41 %, Kh'tar 50 %, Skarr 59 %, Arachnae 44 %, Lumen 56 % – alles im Rauschen (±9). Nach Spieltests nachjustieren.
 - Relikte-Shop ist da (7 Lackierungen, localStorage `rf-relikte`/`rf-shop`, CFG.paint je Fraktion, Paint reist in `load.p` mit). Ideen: Banner, Helden-Skins, Siegesanimationen.
