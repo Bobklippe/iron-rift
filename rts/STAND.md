@@ -50,6 +50,19 @@ _Zuletzt aktualisiert: 2026-12-17_
 - Baumenü: kompakte Leiste + klappt beim Platzieren weg (schmale Leiste oben, Kamera zoomt leicht raus).
 - Danach: neue Ideen sammeln (Nutzerwunsch).
 
+## Großes Paket (Nutzerauftrag 2026-12-17): ALLE Vorschläge, Reihenfolge von Claude
+0. „Wachsam“ → „Defensiv“ umbenennen und Standard für Spieler-Einheiten (KI bleibt aggressiv; Angriffsbewegung/Patrouille greifen immer an).
+1. Schwierigkeitsgrade (leicht/normal/schwer/brutal) + Spielgeschwindigkeit im Einzelspiel.
+2. Wegpunkt-Ketten (Shift/Doppel-Befehl) + Sammelpunkt per Minikarte.
+3. Endstatistik mit Verlaufsgrafik (Armee, Ressourcen) + Schlüsselmomente.
+4. Spezialgebäude je Fraktion (Radar, Tunnelnetz, Kriegstrommel, Netzfeld, Teleporter).
+5. Kartenereignisse (Meteoritenregen mit Xenit, Wildtier-Herden, Nachschubkapsel).
+6. Wetter & Tageszeiten (Sandsturm = weniger Sicht, Nacht mit Lichtkegeln).
+7. Sprachansagen (tts-Capability im Artefakt).
+8. Replays teilen per Code (deterministische Simulation).
+9. Koop-Kampagne online.
+Status je Punkt hier abhaken.
+
 ## Offene Punkte / Ideen
 - Balance mit Skilltree + Juggernauts (KI-Sim, 160 Partien): Stahlbund 41 %, Kh'tar 50 %, Skarr 59 %, Arachnae 44 %, Lumen 56 % – alles im Rauschen (±9). Nach Spieltests nachjustieren.
 - Relikte-Shop ist da (7 Lackierungen, localStorage `rf-relikte`/`rf-shop`, CFG.paint je Fraktion, Paint reist in `load.p` mit). Ideen: Banner, Helden-Skins, Siegesanimationen.
