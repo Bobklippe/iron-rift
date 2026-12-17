@@ -1329,30 +1329,51 @@ function lizDef(role,lo){const k={inf:1.1,scout:1,sup:1,elite:1.05,art:1.2,hero:
  else if(role==='art'){top.b.push([PS,'#6a4a2a',[-.35*k,2.45*k,0],[.8*k,.42*k,.8*k]],[PC,'#5a3a2a',[.2*k,2.3*k,0],[.06*k,1.2*k,.06*k],[0,0,-.6]]);top.g.push([PS,[1,3,.4],[-.35*k,2.6*k,0],[.6*k,.15*k,.6*k]]);muz=[.2*k,2.7*k,0]}
  else if(role==='hero'){top.b.push([PB,'#8a8a8a',[.95*k,1.95*k,.56*k],[.7*k,1.1*k,.08*k]],[PC,'#5a3a2a',[.62*k,1.75*k,.56*k],[.07*k,1.9*k,.07*k]],...[0,1,2,3].map(i=>[PK,BO,[.5*k,2.7*k,(i-1.5)*.15*k],[.08*k,.45*k,.08*k]]),[PB,BO,[.1*k,1.75*k,0],[.6*k,.7*k,.9*k]]);top.g.push([PB,PA,[.82*k,2.38*k,0],[.02*k,.04*k,.4*k]]);muz=[1.25*k,1.95*k,.56*k]}
  return{body,top,L,muz,h:2.7*k}}
-/* Lumen-Chor: engelartige Lichtwesen – schwebende Gewänder, Lichtkopf, Heiligenschein, flatternde Federflügel */
-function luDef(role,lo){const k={inf:1,scout:.78,sup:1.05,elite:1.1,art:1.25,heavy:1.9,hero:1.5}[role]||1;const WH='#f6f2ff',LV='#d8cff0',GD='#f0d890',CO=role==='elite'?[2.6,2,.9]:role==='sup'?[1.2,2.8,2.4]:[2.8,2.6,3.4],HA=[3.2,2.6,1.2];const L=[];
- const top={b:[],t:[],g:[]};const B=(...a)=>top.b.push(a),G=(...a)=>top.g.push(a);
- if(role!=='art'){/* Gewand (schwebend), Oberkörper, Arme, Lichtkopf, Heiligenschein */
-  B(PK,WH,[0,1.05*k,0],[.95*k,1.5*k,.95*k]);B(PK,LV,[0,.82*k,0],[1.1*k,.9*k,1.1*k]);B(PCP,WH,[0,1.78*k,0],[.34*k,.36*k,.3*k]);
-  B(PCP,LV,[.05*k,1.72*k,.36*k],[.11*k,.3*k,.11*k],[.5,0,-.5]);B(PCP,LV,[.05*k,1.72*k,-.36*k],[.11*k,.3*k,.11*k],[-.5,0,-.5]);
-  B(PS,GD,[0,2.02*k,.24*k],[.2*k,.12*k,.2*k]);B(PS,GD,[0,2.02*k,-.24*k],[.2*k,.12*k,.2*k]);
-  G(PS,[3.4,3.2,3.6],[0,2.32*k,0],[.34*k,.38*k,.34*k]);G(PTF,HA,[-.05*k,2.72*k,0],[.62*k,.62*k,.62*k],[Math.PI/2+.25,0,.15]);G(PTF,CO.map(v=>v*.5),[0,.32*k,0],[1.05*k,1.05*k,1.05*k],[Math.PI/2,0,0]);
-  top.t.push([PTF,0,[0,1.52*k,0],[.72*k,.72*k,.9*k],[Math.PI/2,0,0]]);
-  if(role==='inf'){B(PC,GD,[.45*k,1.6*k,.32*k],[.05*k,2.4*k,.05*k],[0,0,-.25]);G(PK,CO,[.75*k,2.75*k,.32*k],[.12*k,.45*k,.12*k],[0,0,-.25])}
-  if(role==='scout'){G(PK,CO,[.5*k,1.65*k,.3*k],[.08*k,.6*k,.08*k],[0,0,-1.4]);G(PK,CO,[.5*k,1.65*k,-.3*k],[.08*k,.6*k,.08*k],[0,0,-1.4])}
-  if(role==='sup'){G(PS,CO,[.5*k,1.62*k,0],[.32*k,.32*k,.32*k]);G(PTF,CO.map(v=>v*.6),[.5*k,1.62*k,0],[.55*k,.55*k,.55*k],[.4,0,.8])}
-  if(role==='elite'){B(PB,GD,[.1*k,1.8*k,0],[.5*k,.4*k,.56*k]);B(PB,GD,[.55*k,1.55*k,.34*k],[.06*k,1.6*k,.14*k],[0,0,-.9]);G(PB,CO,[1.05*k,1.3*k,.34*k],[.04*k,1*k,.1*k],[0,0,-.9])}
-  if(role==='heavy'||role==='hero'){B(PB,GD,[.06*k,1.82*k,0],[.46*k,.42*k,.6*k]);for(let i=0;i<7;i++){const a=(i-3)*.32;G(PB,HA,[-.08*k,2.72*k+Math.cos(a)*.35*k,Math.sin(a)*.35*k],[.03*k,.38*k,.03*k],[a,0,0])}
-   G(PS,CO,[.55*k,1.6*k,.3*k],[.26*k,.26*k,.26*k]);if(role==='hero')G(PTF,HA,[-.1*k,2.35*k,0],[1.25*k,1.25*k,1.25*k],[Math.PI/2+.2,0,.1])}
-  /* Flügel: Federfächer je Seite, flattern ständig */
-  const pairs=role==='heavy'||role==='hero'?3:role==='scout'?1:2;
-  for(let pi=0;pi<pairs;pi++)for(const s of [-1,1]){const def={b:[],g:[]};const n=role==='scout'?3:5,len=(role==='scout'?.8:1.25)*k*(pi===0?1:pi===1?.82:.62);
-   for(let j=0;j<n;j++){const a=.35+j*(1.15/n)+pi*.25,l=len*(1-j*.09),c=[0,Math.cos(a)*l/2,s*Math.sin(a)*l/2];def.b.push([PB,j%2?WH:LV,c,[.05*k,l,.2*k],[s*a,0,0]]);def.g.push([PB,CO.map(v=>v*.28),[-.03*k,c[1]*1.04,c[2]*1.04],[.02*k,l*.9,.05*k],[s*a,0,0]])}
-   L.push({def,x:-.22*k,y:(2-pi*.32)*k,z:s*.12*k,ph:pi*.7+(s>0?0:.0),amp:.28,ax:'flap'})}}
- else{/* Ophanim: kreisende Lichträder mit Augen aus Licht, schwebender Kern */
-  G(PS,[3.4,3.1,3.6],[0,1.7*k,0],[.5*k,.5*k,.5*k]);B(PS,WH,[0,1.7*k,0],[.62*k,.62*k,.62*k]);top.t.push([PTF,0,[0,1.7*k,0],[.9*k,.9*k,.9*k],[Math.PI/2,0,0]]);
-  for(let r=0;r<3;r++){const def={b:[[PTF,GD,[0,0,0],[(1.5+r*.35)*k,(1.5+r*.35)*k,(1.5+r*.35)*k*1.4],[Math.PI/2+r*.9,r*.6,0]]],g:[]};for(let e=0;e<6;e++){const a=e/6*TAU,R=(1.5+r*.35)*k*.5;const v=new THREE.Vector3(Math.cos(a)*R,Math.sin(a)*R,0).applyEuler(new THREE.Euler(Math.PI/2+r*.9,r*.6,0));def.g.push([PS,CO,[v.x,v.y,v.z],[.12*k,.12*k,.12*k]])}L.push({def,x:0,y:1.7*k,z:0,ph:r*2,amp:0,ax:'spin'})}}
- return{body:{},top,L,muz:role==='art'?[.6*k,1.7*k,0]:[.75*k,1.8*k,.3*k],h:2.8*k,hover:1}}
+/* ===== Lumen „Knochenengel“: skelettierte Engel, Knochenflügel, eisblauer Heiligenschein, Sensen ===== */
+function luBoneMake(C,role){
+ const k={inf:1,hero:1.5,art:1.25,heavy:1.9,scout:.8,sup:1.05,elite:1.1}[role]||1;const L=[];const top={b:[],t:[],g:[]};const B=(...a)=>top.b.push(a),Gl=(...a)=>top.g.push(a);const G=C.glow;
+ if(role!=='art'){
+  // Körper: Gewand oder Rüstung oder Gerippe
+  if(C.body==='bone'){B(PC,C.c2,[0,1.25*k,0],[.08*k,1*k,.08*k]);for(let i=0;i<4;i++)B(PTF,C.c1,[0,(1.45+i*.12)*k,0],[.42*k*(1-i*.08),.42*k*(1-i*.08),.5*k],[Math.PI/2,0,0]);B(PK,C.c3,[0,.7*k,0],[.7*k,1*k,.7*k]);}
+  else{B(PK,C.c1,[0,1.05*k,0],[.95*k,1.5*k,.95*k]);B(PK,C.c3,[0,.82*k,0],[1.1*k,.9*k,1.1*k]);B(PCP,C.c2,[0,1.78*k,0],[.34*k,.36*k,.3*k])}
+  if(C.armor){B(PB,C.armor,[.06*k,1.82*k,0],[.46*k,.42*k,.62*k]);for(const z of [-1,1]){B(PS,C.armor,[0,2.04*k,z*.28*k],[.26*k,.16*k,.26*k]);B(PK,C.armor,[0,2.18*k,z*.32*k],[.06*k,.3*k,.06*k],[z*.4,0,0])}}
+  for(const z of [-1,1])B(PCP,C.c2,[.05*k,1.72*k,z*.36*k],[.11*k,.3*k,.11*k],[z*.5,0,-.5]);
+  // Kopf
+  const hy=2.32*k;
+  if(C.head==='helm'){B(PHM,C.armor||C.c2,[0,hy+.04*k,0],[.4*k,.5*k,.38*k]);B(PB,C.armor||C.c2,[.12*k,hy-.05*k,0],[.14*k,.32*k,.3*k]);Gl(PB,G,[.2*k,hy+.02*k,0],[.02*k,.04*k,.26*k])}
+  else if(C.head==='eyes'){Gl(PS,G.map(v=>v*.5),[0,hy,0],[.3*k,.34*k,.3*k]);for(let i=0;i<8;i++){const a=i/8*Math.PI*2;B(PS,'#f4ead0',[Math.cos(a)*.3*k,hy+Math.sin(a)*.3*k,0],[.09*k,.09*k,.09*k]);Gl(PS,[3.4,.4,.1],[Math.cos(a)*.3*k+.05*k,hy+Math.sin(a)*.3*k,0],[.04*k,.04*k,.04*k])}}
+  else if(C.head==='skull'){B(PS,'#e8e0cc',[0,hy,0],[.3*k,.32*k,.3*k]);Gl(PS,G,[.12*k,hy+.03*k,.07*k],[.06*k,.06*k,.06*k]);Gl(PS,G,[.12*k,hy+.03*k,-.07*k],[.06*k,.06*k,.06*k])}
+  else if(C.head==='void'){B(PS,'#050308',[0,hy,0],[.32*k,.36*k,.32*k]);Gl(PS,G,[.13*k,hy+.03*k,.07*k],[.04*k,.06*k,.04*k]);Gl(PS,G,[.13*k,hy+.03*k,-.07*k],[.04*k,.06*k,.04*k])}
+  else{B(PS,C.c2,[0,hy,0],[.3*k,.34*k,.3*k]);B(PK,C.c1,[-.02*k,hy+.08*k,0],[.4*k,.5*k,.4*k]);Gl(PS,G,[.13*k,hy+.02*k,.07*k],[.05*k,.03*k,.05*k]);Gl(PS,G,[.13*k,hy+.02*k,-.07*k],[.05*k,.03*k,.05*k])}
+  // Heiligenschein
+  if(C.halo==='broken'){for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.3;Gl(PB,G.map(v=>v*.6),[-.05*k,2.72*k+Math.sin(a)*.3*k,Math.cos(a)*.3*k],[.04*k,.16*k,.06*k],[a,0,0])}}
+  else if(C.halo==='fire'){Gl(PTF,G,[-.05*k,2.72*k,0],[.65*k,.65*k,.65*k],[Math.PI/2+.25,0,.15]);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;Gl(PK,G.map(v=>v*.7),[-.05*k,2.72*k+Math.sin(a)*.33*k,Math.cos(a)*.33*k],[.05*k,.2*k,.05*k],[a,0,0])}}
+  else if(C.halo==='spikes'){for(let i=0;i<7;i++){const a=(i-3)*.32;B(PK,C.armor||C.c3,[-.08*k,2.6*k+Math.cos(a)*.3*k,Math.sin(a)*.3*k],[.04*k,.45*k,.04*k],[a,0,0])}}
+  else if(C.halo!=='none')Gl(PTF,G,[-.05*k,2.72*k,0],[.62*k,.62*k,.62*k],[Math.PI/2+.25,0,.15]);
+  // Waffe
+  const wy=1.6*k,wz=.34*k;let muz=[.9*k,wy,wz];
+  if(C.weap==='sword'){B(PB,'#2a2420',[.45*k,wy,wz],[.25*k,.06*k,.06*k]);B(PB,'#1a1414',[.95*k,wy+.18*k,wz],[.9*k,.1*k,.03*k],[0,0,.35]);Gl(PB,G,[.95*k,wy+.18*k,wz],[.85*k,.04*k,.035*k],[0,0,.35]);muz=[1.35*k,wy+.33*k,wz]}
+  if(C.weap==='spear'){B(PC,C.armor||C.c3,[.45*k,wy,wz],[.04*k,2.3*k,.04*k],[0,0,-1.3]);Gl(PK,G,[1.58*k,wy+.3*k,wz],[.1*k,.4*k,.1*k],[0,0,-1.3]);muz=[1.7*k,wy+.33*k,wz]}
+  if(C.weap==='scythe'){B(PC,'#2a2420',[.35*k,wy+.4*k,wz],[.04*k,2.2*k,.04*k],[0,0,-.2]);B(PK,'#c8c8d0',[.7*k,wy+1.4*k,wz],[.06*k,.9*k,.02*k],[0,0,-2]);Gl(PK,G,[.7*k,wy+1.38*k,wz],[.03*k,.85*k,.015*k],[0,0,-2]);muz=[.9*k,wy+1.3*k,wz]}
+  if(C.weap==='orb'){Gl(PS,G,[.5*k,wy,0],[.3*k,.3*k,.3*k]);Gl(PTF,G.map(v=>v*.5),[.5*k,wy,0],[.5*k,.5*k,.5*k],[.4,0,.8]);muz=[.6*k,wy,0]}
+  if(C.tendrils)for(let i=0;i<5;i++){const a=i/5*Math.PI*2;Gl(PC,G.map(v=>v*.5),[Math.cos(a)*.35*k,.35*k,Math.sin(a)*.35*k],[.03*k,.7*k,.03*k],[Math.sin(a)*.6,0,-Math.cos(a)*.6])}
+  if(role==='hero')Gl(PTF,G.map(v=>v*.7),[-.1*k,2.35*k,0],[1.25*k,1.25*k,1.25*k],[Math.PI/2+.2,0,.1]);
+  // Flügel
+  const pairs=role==='heavy'||role==='hero'||C.six?3:2;
+  for(let pi=0;pi<pairs;pi++)for(const sd of [-1,1]){const def={b:[],g:[]};const n=5,len=1.3*k*(pi===0?1:pi===1?.82:.62);
+   for(let j=0;j<n;j++){const a=.35+j*(1.15/n)+pi*.25,l=len*(1-j*.09),c=[0,Math.cos(a)*l/2,sd*Math.sin(a)*l/2];
+    if(C.wing==='blade'){def.b.push([PK,C.wc,c,[.06*k,l,.14*k],[sd*a,0,0]]);def.g.push([PB,G.map(v=>v*.35),[-.02*k,c[1]*1.04,c[2]*1.04],[.015*k,l*.85,.03*k],[sd*a,0,0]])}
+    else if(C.wing==='bone'){def.b.push([PC,C.wc,c,[.04*k,l,.04*k],[sd*a,0,0]]);if(j%2)def.g.push([PB,G.map(v=>v*.25),c,[.01*k,l*.9,.18*k],[sd*a,0,0]])}
+    else if(C.wing==='tatter'){def.b.push([PB,C.wc,c,[.04*k,l*(j%2?.7:1),.22*k],[sd*a,0,0]]);}
+    else{def.b.push([PB,C.wc,c,[.05*k,l,.22*k],[sd*a,0,0]]);def.g.push([PB,G.map(v=>v*.3),[-.03*k,c[1]*1.04,c[2]*1.04],[.02*k,l*.9,.05*k],[sd*a,0,0]])}}
+   L.push({def,x:-.22*k,y:(2-pi*.32)*k,z:sd*.12*k,ph:pi*.7,amp:.28,ax:'flap'})}
+  return{body:{},top,L,muz,h:2.8*k,hover:1}}
+ // Artillerie: dunkles Rad mit Augen / Dornen
+ Gl(PS,G,[0,1.7*k,0],[.45*k,.45*k,.45*k]);B(PS,C.c1,[0,1.7*k,0],[.6*k,.6*k,.6*k]);
+ for(let r=0;r<3;r++){const def={b:[[PTF,C.armor||C.c3,[0,0,0],[(1.5+r*.35)*k,(1.5+r*.35)*k,(1.5+r*.35)*k*1.4],[Math.PI/2+r*.9,r*.6,0]]],g:[]};for(let e=0;e<6;e++){const a=e/6*Math.PI*2,R=(1.5+r*.35)*k*.5;const v=new THREE.Vector3(Math.cos(a)*R,Math.sin(a)*R,0).applyEuler(new THREE.Euler(Math.PI/2+r*.9,r*.6,0));if(C.head==='eyes'||e%2)def.g.push([PS,G,[v.x,v.y,v.z],[.12*k,.12*k,.12*k]]);else def.b.push([PK,C.armor||C.c3,[v.x,v.y,v.z],[.08*k,.35*k,.08*k]])}L.push({def,x:0,y:1.7*k,z:0,ph:r*2,amp:0,ax:'spin'})}
+ return{body:{},top,L,muz:[.6*k,1.7*k,0],h:2.8*k,hover:1}}
+const LUBONE={c1:'#e0d6c0',c2:'#b8ad94',c3:'#2a2a30',glow:[.6,1.8,3.4],head:'skull',halo:'ring',weap:'scythe',wing:'bone',wc:'#e0d6c0',body:'bone'};
+function luDef(role,lo){return luBoneMake(role==='sup'?{...LUBONE,weap:'orb'}:role==='elite'?{...LUBONE,weap:'spear'}:LUBONE,role)}
 const XB={
  hum:{ext:{b:{b:[[PB,HG,[0,.4,0],[4.2,.8,4.2]],...[0,1,2,3].map(i=>{const a=i*Math.PI/2+Math.PI/4;return[PB,HD,[Math.cos(a)*1.2,2.4,Math.sin(a)*1.2],[.25,4.2,.25],[Math.sin(a)*.25,0,-Math.cos(a)*.25]]}),[PC,HD,[0,2,0],[.5,3.4,.5]],[PC,HW,[1.4,1.2,.9],[1,1.6,1]]],t:[[PB,0,[0,.85,0],[4.22,.12,4.22]]],g:[[PS,[2,.6,3.2],[0,.9,0],[1.2,.5,1.2]],[PS,HA,[0,4.5,0],[.3,.3,.3]]]}},
   tl:{b:{b:[[PC8,HG,[0,.6,0],[3.2,1.2,3.2]],[PC,HW,[0,2.4,0],[1.3,3.2,1.3]],[PB,HD,[0,1.2,0],[2.2,.3,2.2]]],t:[[PC,0,[0,3.4,0],[1.35,.25,1.35]]],g:[[PB,HA,[.66,2.4,0],[.05,.5,.3]]]},tur:{b:[[PB,HW,[0,0,0],[1.4,.8,1.3]],[PB,HD,[1.1,.1,.28],[1.4,.16,.16]],[PB,HD,[1.1,.1,-.28],[1.4,.16,.16]]],g:[[PB,HA,[.71,.15,0],[.04,.15,.5]]],y:4.4,mz:1.8}},

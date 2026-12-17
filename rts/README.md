@@ -62,6 +62,15 @@ Titanen haben etwa 3,2-mal so viel Lebenskraft und 2,3-mal so viel Schaden wie d
   bringen die vollen Kosten zurück. Zur Sicherheit zweimal tippen.
 - Bei allen Zielaktionen (Bauplatz, Sammelpunkt, Fähigkeit, Wegpunkte, Angriffsbewegung) klappt das Menü weg.
 
+## Einheiten-Designs (vom Spieler gewählt)
+
+- Stahlbund: **Eiserne Legion** – schwarze Panzerrüstung, Totenschädelhelme, rote Augenschlitze, Stacheln, Ketten.
+- Kh'tar: **Knochenwespen** in Parasiten-Farben – Schädelköpfe, giftgrün leuchtende Eitersäcke, Flügel, Stachel.
+- Skarr: **Sumpfschlächter** – Krokodilköpfe, Fleischerhaken, Schwanzkeule, violette Voodoo-Runen.
+- Arachnae: **Stahlspinnen** – gepanzerte Cyborg-Spinnen mit eisblauen Sensoren.
+- Lumen: **Knochenengel** – skelettierte Engel mit Knochenflügeln, eisblauem Heiligenschein und Sensen.
+Konzept-Skripte: `tools/concepts/`.
+
 ## Gebäude-Details
 
 Alle Gebäude haben beleuchtete Fenster (nachts heller), ein blinkendes Leuchtfeuer in Teamfarbe und – bei Produktionsgebäuden –
