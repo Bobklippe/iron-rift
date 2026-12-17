@@ -56,12 +56,13 @@ _Zuletzt aktualisiert: 2026-12-17_
 2. ✅ Wegpunkt-Ketten (Shift/Doppel-Befehl) + Sammelpunkt per Minikarte.
 3. ✅ Endstatistik mit Verlaufsgrafik (Armee, Ressourcen) + Schlüsselmomente.
 4. ✅ Spezialgebäude je Fraktion (Radar, Tunnelnetz, Kriegstrommel, Netzfeld, Teleporter).
-5. Kartenereignisse (Meteoritenregen mit Xenit, Wildtier-Herden, Nachschubkapsel).
+5. ✅ Kartenereignisse (Meteoritenregen mit Xenit, Wildtier-Herden, Nachschubkapsel).
 6. Wetter & Tageszeiten (Sandsturm = weniger Sicht, Nacht mit Lichtkegeln).
 7. Sprachansagen (tts-Capability im Artefakt).
 8. Replays teilen per Code (deterministische Simulation).
 9. Koop-Kampagne online.
 Status je Punkt hier abhaken.
+- Nach allem: Balance-Durchgang (Kurztest nach Spezialgebäuden: Lumen zu stark, Arachnae/Stahlbund schwach – nur 8 Partien je Fraktion).
 
 ## Offene Punkte / Ideen
 - Balance mit Skilltree + Juggernauts (KI-Sim, 160 Partien): Stahlbund 41 %, Kh'tar 50 %, Skarr 59 %, Arachnae 44 %, Lumen 56 % – alles im Rauschen (±9). Nach Spieltests nachjustieren.

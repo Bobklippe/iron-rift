@@ -270,6 +270,13 @@ Im Menü unter **Rangliste** (nur im Claude-Artefakt, nicht auf der GitHub-Vollb
 - Angezeigt werden die Top 25 mit Siegen und Niederlagen sowie der meistgespielten Fraktion.
 - Da es keinen eigenen Server gibt, ist die Rangliste ein Freundschaftsvergleich und nicht fälschungssicher.
 
+## Kartenereignisse
+
+Ab etwa Minute 4 passiert alle 3–5 Minuten zufällig ein Ereignis. Es wird mit einem Hinweis und einem pulsierenden Kreis auf der Minikarte angekündigt:
+- **☄ Meteoriteneinschlag:** 6 s Vorwarnung, dann ein Einschlag mit 120 Schaden im Umkreis. Zurück bleiben **Xenit-Brocken**, je +50 Xenit für den, der sie zuerst einsammelt (eine Einheit darüber laufen lassen).
+- **📦 Nachschubkapsel:** landet nach 6 s. Wer zuerst eine Einheit hinschickt, bekommt +220 Schrott und +90 Energie.
+- **🦎 Wildtier-Herde** (nur mit Zentrallager): Vier Wesen des einheimischen Volks ziehen quer über die Karte und greifen an, was ihnen in den Weg kommt.
+
 ## Endstatistik
 
 Am Ende jeder Partie gibt es eine **Verlaufsgrafik des Armeewerts** aller Spieler. Gelbe Linien markieren Schlüsselmomente. Darunter stehen eine Tabelle mit zerstörten und verlorenen Einheiten, gefördertem Xenit und Heldenstufe sowie eine Liste der Schlüsselmomente mit Uhrzeit: Held gefallen, Tech-Stufen, Juggernaut, Titan, Zentrallager zerstört, ausgeschieden.
