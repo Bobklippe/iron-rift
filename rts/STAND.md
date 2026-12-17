@@ -18,6 +18,7 @@ _Zuletzt aktualisiert: 2026-12-17_
 ## Nächste Schritte (vom Nutzer festgelegt, 2026-12-17)
 1. **Grafik überarbeiten** (Wunsch für beide Spiele): Einheiten filigraner (Lathe/Capsule/abgeschrägte Platten, Gelenke, Leuchtstreifen),
    Türme/Gebäude detaillierter und unterschiedlicher. Fraktionsweise: Stahlbund → Kh'tar → Skarr → Arachnae → Lumen → NPC. Nach jeder Fraktion Link geben.
+   - Erledigt: global abgerundete Kästen (RoundedBoxGeometry), glattere Zylinder/Kugeln; Stahlbund-Einheiten neu (humDef: PCP Kapseln, PTP Torso, PHM Helm), Stahlbund-Gebäude mit Details (HUMX) und schmalen Teamringen (thinT).
 2. **Kampagne** (Missionen).
 3. **Tech 3 / Titanen**.
 
