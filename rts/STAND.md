@@ -44,7 +44,7 @@ _Zuletzt aktualisiert: 2026-12-17_
 - Danach: Online-Rangliste.
 - Erledigt heute: Doppeltipp = gleiche Einheiten im Haufen, Dreifachtipp = alle dieses Typs auf dem Bildschirm.
 
-## Erledigt (2026-12-17 spät): Modi aggressiv/wachsam/passiv (u.st, Befehl stance, Taste G) + kompaktes, wegklappendes Baumenü. Als Nächstes: neue Ideen sammeln.
+## Erledigt (2026-12-17 spät): Modi aggressiv/wachsam/passiv (u.st, Befehl stance, Taste G) + kompaktes, wegklappendes Baumenü. Untere Leiste immer einzeilig (fitBar: Knopfgröße 28–46 px aus freier Breite, schmale Minikarte <720px). Als Nächstes: neue Ideen sammeln.
 ## (alt) Plan
 - Einheiten-Modi aggressiv/wachsam/passiv (wachsam = wehrt sich auch, wenn Nachbarn angegriffen werden, verfolgt nicht weit, kehrt zurück).
 - Baumenü: kompakte Leiste + klappt beim Platzieren weg (schmale Leiste oben, Kamera zoomt leicht raus).
