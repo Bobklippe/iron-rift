@@ -46,6 +46,18 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 .up.sel{border-color:var(--cy);background:#0f1c22}
 .up p{margin:0;color:#b9a998;font-size:14px}.dots{color:var(--acc);letter-spacing:3px}
 @media (max-height:520px){.hud button{min-height:34px;padding:4px 10px;font-size:13px}.hud .rnd{padding:0;font-size:10px}#top .row{gap:4px}.chip{padding:4px 9px;gap:9px;font-size:13px}.rnd{width:56px;height:56px;font-size:10px}#heroP .chip{padding:4px 8px}#heroP .bar{width:90px}#next{font-size:14px;padding:4px 12px}#pop{max-width:min(340px,48vw)!important;font-size:12px;padding:8px!important;max-height:62vh;overflow:auto}#pop h3{font-size:15px;margin:0 0 4px}#pop .tb{padding:4px!important;min-height:0}#pop .stats{font-size:11px}#ctx button{min-height:32px;font-size:13px;padding:4px 10px}#mini{width:150px!important;height:84px!important}#tip .tb2{max-width:min(520px,80vw);font-size:13px;padding:12px}}
+
+/* unified HUD: one row height for all edge boxes, gear menu */
+:root{--rh:40px}
+#top{align-items:flex-start;flex-wrap:nowrap}#top .lft{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hud .chip,#top button,#bot>button:not(.rnd){height:var(--rh);min-height:0;box-sizing:border-box}
+.hud .chip{padding:0 10px;gap:10px;font-size:14px}
+#top .gear{display:flex;gap:4px;align-items:center}#tBtns{display:none;gap:4px}#tBtns.open{display:flex}
+#top button{padding:0 10px;font-size:14px}#bGear{width:var(--rh);padding:0!important;font-size:20px}#bGear.on{border-color:var(--cy);color:var(--cy)}
+#heroP.chip{gap:8px}#heroP .bar{width:90px;margin:0}
+#bot{display:flex;gap:8px;align-items:center}
+.hud .rnd,#abil,#orb,#tele{width:52px!important;height:52px!important;font-size:10px;padding:0!important}
+@media (max-height:520px){:root{--rh:32px}.hud .chip{font-size:12px;padding:0 8px;gap:7px}#top button{font-size:12px;padding:0 8px}#bGear{font-size:17px}#heroP .bar{width:64px}.hud .rnd,#abil,#orb,#tele{width:44px!important;height:44px!important;font-size:9px}#next{font-size:13px}}
 #ctx{position:fixed;z-index:9;display:none;flex-direction:column;gap:4px;background:var(--pan);border:1px solid var(--cy);border-radius:10px;padding:8px;max-width:min(380px,92vw);box-shadow:0 8px 30px #000}#ctx button{text-align:left;min-height:40px;font-size:14px;padding:6px 12px}
 #pop{position:fixed;z-index:8;display:none;background:var(--pan);border:1px solid #5a4a3a;border-radius:10px;padding:10px;width:min(360px,92vw);box-shadow:0 8px 30px #000}
 #pop .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}
@@ -80,12 +92,12 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 <canvas id="cv"></canvas>
 <canvas id="ov"></canvas>
 <div id="top" class="hud" style="display:none">
-  <div class="chip"><span class="scr">⛭ <b id="hS">0</b></span><span class="xen" style="color:#3fffc8">✦ <b id="hX">0</b></span><span class="liv">♥ <b id="hL">0</b></span><span class="wav">Welle <b id="hW">0</b></span></div>
-  <div class="row"><button id="bSpd">1×</button><button id="bPau">❚❚</button><button id="bSnd">♪</button><button id="bFs" aria-label="Vollbild">⛶</button><button id="bHelp" aria-label="Archiv">?</button><button id="bMen">Menü</button></div>
+  <div class="lft"><div class="chip"><span class="scr">⛭ <b id="hS">0</b></span><span class="xen" style="color:#3fffc8">✦ <b id="hX">0</b></span><span class="liv">♥ <b id="hL">0</b></span><span class="wav">Welle <b id="hW">0</b></span></div>
+  <div id="heroP" class="chip hero"><b>ARES-7</b><span id="hLv" style="color:var(--cy)">Stufe 1</span><div class="bar"><i id="hHp"></i></div></div></div>
+  <div class="gear"><div class="row" id="tBtns"><button id="bSpd">1×</button><button id="bPau">❚❚</button><button id="bSnd">♪</button><button id="bFs" aria-label="Vollbild">⛶</button><button id="bHelp" aria-label="Archiv">?</button><button id="bMen">Menü</button></div><button id="bGear" aria-label="Einstellungen">⚙</button></div>
 </div>
-<div id="heroP" class="hud" style="display:none"><div class="chip hero"><div><b>ARES-7</b> <span id="hLv" style="color:var(--cy)">Stufe 1</span><div class="bar"><i id="hHp"></i></div></div><button id="abil" class="rnd">SALVE<i id="abT"></i></button></div></div>
 <div id="ctx"></div>
-<div id="bot" class="hud" style="display:none"><button id="next">Welle starten ▸</button><button id="orb" class="rnd">ORBITAL<i id="orbT"></i></button></div>
+<div id="bot" class="hud" style="display:none"><button id="next">Welle starten ▸</button><button id="abil" class="rnd">SALVE<i id="abT"></i></button><button id="orb" class="rnd">ORBITAL<i id="orbT"></i></button></div>
 <div id="pop"></div>
 <canvas id="mini" style="display:none"></canvas>
 <div id="toast"></div>
@@ -982,6 +994,7 @@ $('abil').onclick=()=>G&&salvo();
 $('bSpd').onclick=()=>{G.spd=G.spd===1?2:G.spd===2?3:1;$('bSpd').textContent=G.spd+'×'};
 $('bPau').onclick=()=>{G.pause=!G.pause;$('bPau').textContent=G.pause?'▶':'❚❚'};
 $('bFs').onclick=()=>{const d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f){toast('Vollbild wird hier nicht unterstützt – im Browser-Menü „Zum Startbildschirm hinzufügen“ startet das Spiel randlos.',4500);return}try{const r=f.call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>toast('Vollbild wurde vom Browser abgelehnt. Tipp: Seite direkt im Browser öffnen (nicht in der Vorschau) oder zum Startbildschirm hinzufügen.',5000));if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){toast('Vollbild nicht möglich in dieser Ansicht.')}};
+$('bGear').onclick=()=>{const o=$('tBtns').classList.toggle('open');$('bGear').classList.toggle('on',o)};
 $('bSnd').onclick=()=>{mute=!mute;$('bSnd').style.opacity=mute?.4:1};
 $('bMen').onclick=()=>{G.pause=true;menu()};
 addEventListener('keydown',e=>{if(!G)return;if(e.key===' '){$('next').click();e.preventDefault()}if(e.key==='o')$('orb').click();if(e.key==='q')salvo();if(e.key==='Escape')closePop()});
