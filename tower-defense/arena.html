@@ -72,7 +72,7 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 .brs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .brs button{font-size:12px;text-align:left}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:9;background:var(--pan);border:1px solid var(--acc);padding:8px 16px;border-radius:8px;font-weight:700;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center}
-#mini{inset:62px 8px auto auto;width:208px;height:117px;z-index:6;border:1px solid #4a3a2c;border-radius:8px;background:#000;touch-action:none;cursor:pointer}
+#mini{inset:calc(var(--rh,40px) + 14px) auto auto 8px;width:208px;height:117px;z-index:6;border:1px solid #4a3a2c;border-radius:8px;background:#000;touch-action:none;cursor:pointer}
 #tip{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5);padding:12px}
 #tip .tb2{max-width:540px;width:100%;background:var(--pan);border:1px solid var(--cy);border-radius:12px;padding:18px 20px;box-shadow:0 0 40px rgba(90,224,255,.2)}
 #tip h3{margin:2px 0 8px;font-size:22px;color:#fff}#tip p{margin:0 0 12px;line-height:1.5}#tipW{color:var(--cy);letter-spacing:.04em}
@@ -84,8 +84,8 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 #cxQ{width:100%;font:inherit;padding:10px;background:#16120f;color:var(--ink);border:1px solid #4a3a2c;border-radius:6px;user-select:text;-webkit-user-select:text}
 @media (max-width:700px){.cxg{grid-template-columns:1fr}#cxL{max-height:30vh}}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:20;background:#070606;font-size:20px;color:#b9a998}
-@media (max-height:520px){#mini{width:150px;height:84px;top:54px}#pop{width:min(500px,72vw);padding:8px}.tb{min-height:0;padding:4px}.tb i{width:18px;height:18px;margin:2px}#pop .d{font-size:12px;min-height:0;margin-top:4px}#pop h3{font-size:15px}.box{padding:14px}h1{font-size:34px}.sub{margin-bottom:8px;font-size:14px}.lv{min-height:0;padding:8px}#lvls{grid-template-columns:repeat(5,minmax(0,1fr));margin:8px 0}button{min-height:40px;padding:6px 10px}.rnd{width:60px;height:60px}#abil{width:52px;height:52px}.bar{width:80px}.hero{font-size:13px}}
-#pstrip{top:58px;left:8px;flex-direction:column;align-items:flex-start;gap:4px}
+@media (max-height:520px){#mini{width:150px;height:84px;top:calc(var(--rh,32px) + 12px)}#pop{width:min(500px,72vw);padding:8px}.tb{min-height:0;padding:4px}.tb i{width:18px;height:18px;margin:2px}#pop .d{font-size:12px;min-height:0;margin-top:4px}#pop h3{font-size:15px}.box{padding:14px}h1{font-size:34px}.sub{margin-bottom:8px;font-size:14px}.lv{min-height:0;padding:8px}#lvls{grid-template-columns:repeat(5,minmax(0,1fr));margin:8px 0}button{min-height:40px;padding:6px 10px}.rnd{width:60px;height:60px}#abil{width:52px;height:52px}.bar{width:80px}.hero{font-size:13px}}
+#pstrip{top:calc(var(--rh,40px) + 14px);right:8px;flex-direction:column;align-items:flex-end;gap:4px}
 .ps{background:var(--pan);border:1px solid #3a3028;border-left:4px solid var(--c);border-radius:6px;padding:3px 8px;font-size:12px;display:grid;grid-template-columns:auto auto;gap:0 8px;align-items:center;position:relative;min-width:150px}
 .ps b{color:var(--c)}.ps small{color:#b9a998}.ps .bar{grid-column:1/3;width:100%;height:5px;margin-top:2px}.ps em{position:absolute;right:6px;top:2px;color:#f55;font-style:normal}
 .bar.xp{height:4px}.bar.xp i{background:linear-gradient(90deg,#5ae0ff,#b0f0ff)}
@@ -113,7 +113,7 @@ a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none;
 .nk{display:flex;align-items:center;gap:8px;font-size:14px}.nk input{min-height:40px;font:inherit;font-size:16px;padding:6px 10px;border-radius:8px;border:1px solid #4a3a2c;background:#14100c;color:#fff;width:170px}
 .sw{min-height:30px;padding:2px 10px;font-size:12px;margin-left:auto;margin-right:8px}
 
-#heroP .bars{display:flex;flex-direction:column;gap:3px}#heroP .bar.xp{height:4px}#heroP .sk{height:calc(var(--rh) - 10px)!important;margin:0;padding:0 8px}#pstrip{top:calc(var(--rh) + 16px)}
+#heroP .bars{display:flex;flex-direction:column;gap:3px}#heroP .bar.xp{height:4px}#heroP .sk{height:calc(var(--rh) - 10px)!important;margin:0;padding:0 8px}
 </style>
 </head>
 <body>
@@ -174,6 +174,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 {
 const $=id=>document.getElementById(id);
 const W=3200,H=1800,SC=10,HS=16;
@@ -327,59 +328,90 @@ const MT={gun:std(0x3a3d42,.8,.4),steel:std(0x7c838c,.85,.35),olive:std(0x56603f
  purp:std(0x3a1d4a,.2,.35,{flatShading:true}),purp2:std(0x6a2a7a,.2,.4,{flatShading:true}),xg:std(0x24402a,.2,.45,{flatShading:true}),chit:std(0x1c1424,.4,.3,{flatShading:true}),
  eRed:emi(0xff2a1a,4),eCy:emi(0x40d8ff,3.5),eGr:emi(0x6aff3a,3),eOr:emi(0xff7a1a,3.5),ePk:emi(0xff3bd0,4),eBl:emi(0x3a8aff,3.5),ePu:emi(0xb040ff,3.5),eYel:emi(0xffc030,3.5),eGold:emi(0xffc040,1.1),eDim:emi(0x40a0c0,1)};
 const GC={};const geo=(k,f)=>GC[k]||(GC[k]=f());
-const Bx=(w,h,d)=>geo('b'+w+'_'+h+'_'+d,()=>new THREE.BoxGeometry(w,h,d)),Cy=(a,b,h,s=10)=>geo('c'+a+'_'+b+'_'+h+'_'+s,()=>new THREE.CylinderGeometry(a,b,h,s)),Sp=(r,w=12,h=8)=>geo('s'+r+'_'+w,()=>new THREE.SphereGeometry(r,w,h)),Co=(r,h,s=8)=>geo('o'+r+'_'+h+'_'+s,()=>new THREE.ConeGeometry(r,h,s));
+const Bx=(w,h,d)=>geo('b'+w+'_'+h+'_'+d,()=>Math.min(w,h,d)<.09?new THREE.BoxGeometry(w,h,d):new RoundedBoxGeometry(w,h,d,2,Math.min(w,h,d)*.24)),BxS=(w,h,d)=>geo('q'+w+'_'+h+'_'+d,()=>new THREE.BoxGeometry(w,h,d)),Hs=(r,w,h,t)=>geo('h'+r+'_'+w+'_'+h+'_'+t,()=>new THREE.SphereGeometry(r,w,h,0,6.283,0,t)),Cap=(r,l,s=8)=>geo('k'+r+'_'+l+'_'+s,()=>new THREE.CapsuleGeometry(r,Math.max(.02,l),3,s)),Tor=(r,t,a=6.283,s=20)=>geo('t'+r+'_'+t+'_'+a+'_'+s,()=>new THREE.TorusGeometry(r,t,6,s,a)),Lat=(pts,s=12)=>geo('l'+pts.join(),()=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),s)),Cy=(a,b,h,s=10)=>geo('c'+a+'_'+b+'_'+h+'_'+s,()=>new THREE.CylinderGeometry(a,b,h,s)),Sp=(r,w=12,h=8)=>geo('s'+r+'_'+w+'_'+h,()=>new THREE.SphereGeometry(r,w,h)),Co=(r,h,s=8)=>geo('o'+r+'_'+h+'_'+s,()=>new THREE.ConeGeometry(r,h,s));
 function P(g,m,x=0,y=0,z=0,par){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;par&&par.add(o);return o}
 function piv(par,x,y,z,name){const g=new THREE.Group();g.position.set(x,y,z);if(name)g.name=name;par.add(g);return g}
 
 /* ---------- unit templates (forward = +X) ---------- */
 const TPL={};
-function leg(par,x,y,z,len,w,m,name,foot){const g=piv(par,x,y,z,name);P(Bx(w,len,w),m,0,-len/2,0,g);if(foot)P(Bx(w*1.8,w*.5,w*1.2),m,w*.3,-len,0,g);return g}
-{ // cyborg drone
- const g=new THREE.Group();leg(g,0,1.1,.3,1.1,.32,MT.cyb,'leg0',1);leg(g,0,1.1,-.3,1.1,.32,MT.cyb,'leg1',1);
- P(Bx(.7,1,.95),MT.cyb,0,1.6,0,g);P(Bx(.5,.6,.7),MT.flesh,.15,1.75,0,g);P(Sp(.32),MT.dk,.15,2.35,0,g);P(Sp(.1,6,4),MT.eRed,.43,2.38,.08,g);
- P(Bx(1,.18,.18),MT.gun,.5,1.55,.55,g);TPL.sc=g}
-{ // xeno hunter
- const g=new THREE.Group();const b=P(Sp(1),MT.purp,0,.95,0,g);b.scale.set(1.5,.55,.65);P(Co(.35,1,6),MT.chit,1.55,.95,0,g).rotation.z=-Math.PI/2;
- for(let i=0;i<4;i++)leg(g,i<2?.6:-.6,.95,i%2?.45:-.45,1,.13,MT.chit,'leg'+i);
- for(let i=0;i<3;i++)P(Co(.12,.55,4),MT.eCy,-.6+i*.55,1.45,0,g);TPL.ru=g}
-{ // ghoul cyborg
- const g=new THREE.Group();leg(g,0,1.05,.3,1.05,.3,MT.flesh,'leg0',1);leg(g,0,1.05,-.3,1.05,.3,MT.cyb,'leg1',1);
- const t=P(Bx(.7,1.1,.9),MT.flesh,.1,1.6,0,g);t.rotation.z=-.35;P(Bx(.4,.6,.5),MT.cyb,-.15,1.8,.25,g);P(Sp(.3),MT.flesh,.45,2.15,0,g);P(Sp(.09,6,4),MT.eRed,.72,2.2,.1,g);
- P(Bx(1.3,.08,.25),MT.eOr,.8,1.3,.55,g);TPL.cy=g}
-{ // breaker
- const g=new THREE.Group();leg(g,0,1.5,.6,1.5,.55,MT.gun,'leg0',1);leg(g,0,1.5,-.6,1.5,.55,MT.gun,'leg1',1);
- P(Bx(1.5,1.6,2),MT.cyb,0,2.3,0,g);P(Bx(1.55,.35,2.05),MT.yel,0,2.7,0,g);P(Sp(.6),MT.gun,-.1,3.1,1.1,g);P(Sp(.6),MT.gun,-.1,3.1,-1.1,g);
- P(Bx(.55,.45,.55),MT.dk,.55,3.25,0,g);P(Bx(.08,.12,.4),MT.ePk,.84,3.3,0,g);
- for(const z of[1.25,-1.25]){const c=P(Cy(.22,.22,1.8),MT.gun,.9,2.3,z,g);c.rotation.z=Math.PI/2;P(Sp(.2,6,4),MT.ePk,1.8,2.3,z,g)}TPL.br=g}
-{ // psi warden
- const g=new THREE.Group();leg(g,0,1.4,.25,1.4,.18,MT.chit,'leg0');leg(g,0,1.4,-.25,1.4,.18,MT.chit,'leg1');
- const b=P(Sp(.6),MT.purp2,0,2,0,g);b.scale.set(.8,1.4,.8);const hd=P(Sp(.4),MT.purp,.15,2.95,0,g);hd.scale.set(1.4,.8,.8);
- for(const z of[-.15,0,.15])P(Sp(.07,6,4),MT.eYel,.6,2.98,z,g);
- const sh=P(Sp(2.1,20,14),new THREE.MeshStandardMaterial({color:0x101830,emissive:0xffa020,emissiveIntensity:1.1,transparent:true,opacity:.2,depthWrite:false}),0,1.8,0,g);sh.name='shield';sh.castShadow=false;TPL.sh=g}
-{ // swarm flyer
- const g=new THREE.Group();const b=P(Sp(.6),MT.xg,0,0,0,g);b.scale.set(1.8,.6,.7);P(Sp(.35),MT.eYel,-1,0,0,g).scale.set(1.3,.8,.8);P(Co(.25,.8,5),MT.chit,1.3,0,0,g).rotation.z=-Math.PI/2;
- for(const s of[1,-1]){const w=piv(g,.1,.1,s*.3,s>0?'wingL':'wingR');const m=P(Bx(1.4,.05,2.4),new THREE.MeshStandardMaterial({color:0x6a4a8a,transparent:true,opacity:.7,side:THREE.DoubleSide}),0,0,s*1.2,w);m.castShadow=true}
+function leg(par,x,y,z,len,w,m,name,foot){const g=piv(par,x,y,z,name),t=w*.4,h=len*.5;
+ P(Sp(t*1.15,10,8),MT.gun,0,0,0,g);P(Cap(t*1.05,h-t*1.6,8),m,0,-h*.5,0,g);P(Sp(t*1.05,10,8),MT.gun,0,-h,0,g);const sh=P(Cap(t*.85,h-t*1.4,8),m,w*.1,-h*1.5,0,g);sh.rotation.z=.12;
+ P(Bx(w*.5,h*.45,w*.75),m===MT.gun?MT.steel:MT.gun,w*.28,-h*1.35,0,g);if(foot){P(Bx(w*1.55,w*.32,w*.95),MT.gun,w*.32,-len+w*.12,0,g);P(Bx(w*.5,w*.26,w*.85),MT.dk,-w*.35,-len+w*.1,0,g)}return g}
+function arm(par,x,y,z,len,r,m,ang=.3){const g=piv(par,x,y,z);P(Sp(r*1.25,10,8),m,0,0,0,g);const u=P(Cap(r,len*.45,8),m,0,-len*.3,0,g);P(Sp(r*.95,8,6),MT.gun,0,-len*.6,0,g);const f=P(Cap(r*.85,len*.4,8),m,len*.18,-len*.78,0,g);f.rotation.z=1.1;g.rotation.z=ang;return g}
+{ // cyborg drone – slender assault frame with a flesh core
+ const g=new THREE.Group();leg(g,0,1.15,.26,1.15,.3,MT.cyb,'leg0',1);leg(g,0,1.15,-.26,1.15,.3,MT.cyb,'leg1',1);
+ P(Bx(.45,.32,.75),MT.gun,0,1.2,0,g);const tor=P(Lat([[0,0],[.3,0],[.42,.45],[.38,.85],[.2,1.05],[0,1.05]],10),MT.cyb,0,1.3,0,g);tor.scale.set(.9,1,1.15);
+ P(Cap(.17,.35,8),MT.flesh,.24,1.8,0,g);P(BxS(.04,.5,.06),MT.eRed,.4,1.8,0,g);for(const z of[.18,-.18])P(Tor(.12,.025,3.2,10),MT.dk,-.3,1.85,z,g).rotation.y=1.57;
+ const hd=P(Sp(.24,14,10),MT.dk,.05,2.55,0,g);hd.scale.set(1.1,1,.9);P(Bx(.12,.08,.34),MT.eRed,.27,2.56,0,g);P(Cy(.015,.015,.4,4),MT.steel,-.12,2.85,.1,g);
+ arm(g,0,2.15,.5,.9,.1,MT.cyb,-.9);arm(g,0,2.15,-.5,.9,.1,MT.cyb,-1.2);
+ const gun=piv(g,.45,1.6,.42);P(Bx(.9,.16,.16),MT.gun,.2,0,0,gun);P(Cy(.05,.05,.5,6),MT.steel,.85,0,0,gun).rotation.z=1.57;P(Sp(.06,6,4),MT.eRed,1.1,0,0,gun);TPL.sc=g}
+{ // xeno hunter – sleek quadruped with segmented tail
+ const g=new THREE.Group();const b=P(Cap(.48,1.4,10),MT.purp,0,1,0,g);b.rotation.z=1.57;b.scale.set(1,1,.8);
+ for(let i=0;i<4;i++){const pl=P(Hs(.42-i*.02,10,6,1.4),MT.chit,.6-i*.42,1.22,0,g);pl.scale.set(1,.55,.95)}
+ const hd=P(Sp(.38,12,8),MT.chit,1.25,1.05,0,g);hd.scale.set(1.5,.7,.8);for(const z of[.16,-.16]){const m=P(Co(.07,.6,5),MT.white,1.75,.85,z,g);m.rotation.z=-1.9;m.rotation.x=z*2}
+ P(Sp(.07,6,4),MT.eCy,1.6,1.15,.14,g);P(Sp(.07,6,4),MT.eCy,1.6,1.15,-.14,g);
+ for(let i=0;i<5;i++)P(Sp(.24-i*.04,8,6),i%2?MT.chit:MT.purp,-1-i*.32,1.1+i*.12,0,g);P(Co(.07,.45,5),MT.eCy,-2.65,1.75,0,g).rotation.z=.9;
+ for(let i=0;i<4;i++)leg(g,i<2?.55:-.5,.95,i%2?.42:-.42,1,.14,MT.chit,'leg'+i);
+ for(let i=0;i<3;i++)P(Co(.07,.42,4),MT.eCy,-.5+i*.45,1.5,0,g);TPL.ru=g}
+{ // ghoul cyborg – hunched, half flesh half scrap, blade arm
+ const g=new THREE.Group();leg(g,0,1.05,.28,1.05,.28,MT.flesh,'leg0',1);leg(g,0,1.05,-.28,1.05,.28,MT.cyb,'leg1',1);
+ const t=P(Cap(.36,.55,10),MT.flesh,.18,1.65,0,g);t.rotation.z=-.55;t.scale.set(1,1,1.15);P(Bx(.36,.5,.42),MT.cyb,-.08,1.85,.25,g);for(let i=0;i<3;i++)P(Tor(.33,.04,3.2,10),MT.dk,-.05+i*.16,1.75+i*.14,0,g).rotation.set(1.57,0,-.5);
+ const hd=P(Sp(.26,12,8),MT.flesh,.6,2.15,0,g);P(Bx(.22,.12,.32),MT.cyb,.75,2.03,0,g);P(Sp(.07,6,4),MT.eRed,.82,2.2,.1,g);P(Sp(.05,6,4),MT.eRed,.82,2.22,-.1,g);
+ arm(g,.3,2,-.45,.8,.09,MT.flesh,-.4);const ba=piv(g,.35,1.95,.5);ba.rotation.z=-.5;P(Cap(.1,.4,8),MT.cyb,0,-.25,0,ba);P(BxS(1.3,.05,.22),MT.eOr,.55,-.5,0,ba);TPL.cy=g}
+{ // breaker – heavy siege cyborg with twin arm cannons
+ const g=new THREE.Group();leg(g,0,1.5,.62,1.5,.55,MT.gun,'leg0',1);leg(g,0,1.5,-.62,1.5,.55,MT.gun,'leg1',1);
+ P(Bx(1.2,.6,1.6),MT.dk,0,1.55,0,g);const ch=P(Lat([[0,0],[.85,0],[1.05,.6],[.95,1.3],[.55,1.6],[0,1.6]],12),MT.cyb,0,1.8,0,g);ch.scale.set(.85,1,1.15);
+ P(Bx(1.3,.3,2.1),MT.yel,.05,2.65,0,g);for(let k=0;k<3;k++)P(BxS(.05,.12,1.5),MT.ePk,.95,2.1+k*.2,0,g);
+ for(const z of[1.15,-1.15]){const pa=P(Hs(.62,12,8,1.6),MT.gun,-.05,3.15,z,g);pa.scale.set(1.1,.8,.9);const c=piv(g,.4,2.4,z*1.05);P(Cy(.3,.34,.9,10),MT.gun,0,0,0,c).rotation.z=1.57;
+  const br=P(Cy(.2,.2,1.4,10),MT.steel,.95,0,0,c);br.rotation.z=1.57;for(let k=0;k<3;k++)P(Tor(.23,.04),MT.ePk,.55+k*.35,0,0,c).rotation.y=1.57;P(Sp(.16,8,6),MT.ePk,1.68,0,0,c)}
+ const hd=P(Sp(.36,12,8),MT.gun,.45,3.35,0,g);hd.scale.set(1,.8,1);P(Bx(.16,.1,.42),MT.ePk,.75,3.38,0,g);
+ for(const z of[.4,-.4]){P(Cy(.14,.18,1,8),MT.dk,-.85,3.2,z,g);P(Sp(.12,6,4),MT.eOr,-.85,3.72,z,g)}TPL.br=g}
+{ // psi warden – tall slender robed alien with halo and shield
+ const g=new THREE.Group();leg(g,0,1.4,.2,1.4,.15,MT.chit,'leg0');leg(g,0,1.4,-.2,1.4,.15,MT.chit,'leg1');
+ P(Lat([[0,0],[.55,0],[.42,.5],[.3,1],[0,1.1]],14),MT.purp2,0,.75,0,g);const b=P(Cap(.3,.7,10),MT.purp,0,2.1,0,g);b.scale.set(.85,1,.75);
+ const hd=P(Sp(.34,14,10),MT.purp,.18,3.05,0,g);hd.scale.set(1.5,.85,.8);for(const z of[-.13,0,.13])P(Sp(.055,6,4),MT.eYel,.62,3.08,z,g);
+ P(Tor(.42,.03),MT.eYel,-.1,3.3,0,g).rotation.set(1.57,.4,0);arm(g,0,2.55,.38,.9,.07,MT.purp2,-.2);arm(g,0,2.55,-.38,.9,.07,MT.purp2,-.5);
+ P(new THREE.OctahedronGeometry(.18),MT.eYel,.8,2.4,.6,g);
+ const sh=P(Sp(2.1,24,16),new THREE.MeshStandardMaterial({color:0x101830,emissive:0xffa020,emissiveIntensity:1.1,transparent:true,opacity:.2,depthWrite:false}),0,1.8,0,g);sh.name='shield';sh.castShadow=false;TPL.sh=g}
+{ // swarm flyer – insectoid with veined membrane wings
+ const g=new THREE.Group();const b=P(Cap(.38,1.1,10),MT.xg,0,0,0,g);b.rotation.z=1.57;for(let i=0;i<3;i++)P(Tor(.37,.04),MT.chit,.4-i*.35,0,0,g).rotation.y=1.57;
+ const ab=P(Sp(.42,12,8),MT.eYel,-1.05,-.05,0,g);ab.scale.set(1.5,.85,.85);P(Co(.1,.6,5),MT.chit,-1.85,-.15,0,g).rotation.z=1.4;
+ const hd=P(Sp(.28,10,8),MT.chit,1,.05,0,g);hd.scale.set(1.3,.9,1);for(const z of[.12,-.12])P(Sp(.08,6,4),MT.eRed,1.25,.15,z,g);
+ const wm=new THREE.MeshStandardMaterial({color:0x7a5a9a,emissive:0x301040,transparent:true,opacity:.62,side:THREE.DoubleSide,roughness:.3});
+ for(const sd of[1,-1]){const w=piv(g,.15,.15,sd*.25,sd>0?'wingL':'wingR');const m=P(new THREE.CircleGeometry(1.25,14),wm,0,0,sd*1.15,w);m.rotation.x=-1.57;m.scale.set(.55,1,1);m.castShadow=true;
+  for(let k=0;k<3;k++){const v=P(BxS(.03,.03,2),MT.chit,-.3+k*.3,.02,sd*1.05,w);v.rotation.y=(k-1)*.25*sd}}
  TPL.fl=g}
-{ // behemoth
- const g=new THREE.Group();for(let i=0;i<6;i++){const s=i<3?1:-1,k=i%3,lg=piv(g,-2.2+k*2.2,3.2,s*1.8,'leg'+i);P(Bx(.6,3,.6),MT.chit,0,0,s*1.2,lg).rotation.x=s*.9;P(Bx(.5,3.4,.5),MT.chit,0,-2,s*2.3,lg).rotation.x=-s*.25}
- const c=P(Sp(1,10,8),MT.purp,0,3.8,0,g);c.scale.set(4.4,2.2,3);const c2=P(Sp(1,10,8),MT.chit,-1,4.8,0,g);c2.scale.set(3,1.4,2.2);
- P(Sp(1.1,12,8),MT.ePk,3.4,3.6,0,g);for(const z of[1,-1])P(Co(.35,2.6,6),MT.white,4.6,3,z*1.1,g).rotation.z=-Math.PI/2.4;
- for(let i=0;i<5;i++)P(Co(.3,1.6,5),MT.ePk,-3+i*1.4,6,0,g);TPL.ju=g}
-{ // exo soldier
- const g=new THREE.Group();leg(g,0,1.1,.28,1.1,.32,MT.olive,'leg0',1);leg(g,0,1.1,-.28,1.1,.32,MT.olive,'leg1',1);
- P(Bx(.75,1,1),MT.white,0,1.65,0,g);P(Bx(.6,.7,.4),MT.olive,-.5,1.7,0,g);P(Sp(.34),MT.white,.05,2.4,0,g);P(Bx(.12,.14,.45),MT.eCy,.33,2.42,0,g);
- P(Bx(1.3,.18,.18),MT.gun,.6,1.55,.55,g);P(Sp(.32),MT.olive,0,2.05,.6,g);P(Sp(.32),MT.olive,0,2.05,-.6,g);TPL.sol=g}
-function makeMech(){ // ARES-7 hero frame
+{ // behemoth – armoured hexapod with plated carapace
+ const g=new THREE.Group();for(let i=0;i<6;i++){const sd=i<3?1:-1,k=i%3,lg=piv(g,-2.2+k*2.2,3.2,sd*1.8,'leg'+i);const a=P(Cap(.32,2.6,8),MT.chit,0,0,sd*1.2,lg);a.rotation.x=sd*.9;P(Sp(.4,8,6),MT.purp,0,-.9,sd*2.2,lg);const c=P(Cap(.26,3,8),MT.chit,0,-2.1,sd*2.4,lg);c.rotation.x=-sd*.25;P(Co(.28,.7,6),MT.white,0,-3.7,sd*2.7,lg).rotation.x=Math.PI}
+ const c=P(Sp(1,16,12),MT.purp,0,3.8,0,g);c.scale.set(4.4,2.2,3);for(let i=0;i<5;i++){const pl=P(Hs(1,14,8,1.3),MT.chit,-2.6+i*1.3,4.6-Math.abs(i-2)*.15,0,g);pl.scale.set(1.1,1.1,2.4)}
+ const hd=P(Sp(1.1,14,10),MT.chit,3.6,3.7,0,g);hd.scale.set(1.3,.9,1.1);P(Sp(.5,10,8),MT.ePk,4.5,3.9,0,g);for(const z of[1,-1]){P(Co(.35,2.6,8),MT.white,4.8,3,z*1.1,g).rotation.z=-Math.PI/2.4;P(Sp(.18,6,4),MT.ePk,4.4,4.3,z*.6,g)}
+ for(let i=0;i<6;i++)P(Co(.22,1.3+Math.sin(i)*.3,6),MT.ePk,-3+i*1.2,6.1-Math.abs(i-2.5)*.2,0,g);TPL.ju=g}
+{ // exo soldier – Stahlbund exo-suit trooper
+ const g=new THREE.Group();leg(g,0,1.1,.27,1.1,.3,MT.olive,'leg0',1);leg(g,0,1.1,-.27,1.1,.3,MT.olive,'leg1',1);
+ P(Bx(.5,.3,.8),MT.gun,0,1.2,0,g);const t=P(Lat([[0,0],[.36,0],[.46,.4],[.42,.75],[.22,.9],[0,.9]],10),MT.white,0,1.3,0,g);t.scale.set(.9,1,1.15);
+ P(Bx(.5,.65,.55),MT.olive,-.48,1.75,0,g);P(Cy(.08,.08,.5,6),MT.eCy,-.75,1.75,0,g);
+ const hd=P(Sp(.27,14,10),MT.white,.05,2.45,0,g);P(Bx(.14,.12,.36),MT.eCy,.27,2.45,0,g);P(Cy(.012,.012,.45,4),MT.steel,-.12,2.8,-.12,g);
+ for(const z of[.55,-.55]){const pa=P(Hs(.26,10,6,1.6),MT.olive,0,2.15,z,g);pa.scale.set(1.1,.8,1)}
+ arm(g,0,2.1,.55,.85,.1,MT.white,-1);arm(g,0,2.1,-.55,.85,.1,MT.white,-1.3);
+ const gun=piv(g,.45,1.6,.45);P(Bx(1,.18,.18),MT.gun,.25,0,0,gun);P(Bx(.3,.22,.12),MT.dk,0,-.15,0,gun);P(Sp(.05,6,4),MT.eCy,.8,.05,0,gun);TPL.sol=g}
+function makeMech(){ // ARES-7 hero frame – armoured walker with jump thrusters
  const g=new THREE.Group(),s=new THREE.Group();s.scale.setScalar(.95);g.add(s);
- for(const z of[.75,-.75]){const l=piv(s,0,3.2,z,z>0?'leg0':'leg1');P(Bx(.8,1.7,.8),MT.white,0,-.85,0,l);P(Bx(.5,.5,.6),MT.gun,0,-1.75,0,l);const sh=P(Bx(.95,1.6,.95),MT.white,.05,-2.55,0,l);P(Bx(.3,.6,.7),MT.red,.5,-2.3,0,l);P(Bx(1.5,.4,1),MT.gun,.2,-3.25,0,l)}
- P(Bx(1,.7,1.8),MT.gun,0,3.3,0,s);P(Bx(1.4,1.5,2.3),MT.white,0,4.4,0,s);P(Bx(.4,.9,1.4),MT.blue,.6,4.55,0,s);P(Bx(.15,.3,.9),MT.eCy,.8,4.3,0,s);P(Bx(.5,.35,2.35),MT.red,0,3.75,0,s);
- P(Bx(.7,.65,.7),MT.white,.1,5.5,0,s);P(Bx(.12,.18,.62),MT.eCy,.47,5.52,0,s);const fin=P(Bx(.1,.9,.1),MT.red,0,6.1,0,s);fin.rotation.z=.4;
- for(const z of[1.6,-1.6]){P(Bx(1.1,1,1),MT.blue,0,4.9,z,s);P(Bx(.55,1.5,.55),MT.white,0,3.9,z*1.05,s);P(Bx(.65,.5,.65),MT.gun,.15,3.05,z*1.05,s)}
- P(Bx(.8,1.3,1.4),MT.gun,-1,4.6,0,s);for(const z of[.4,-.4]){const t=P(Cy(.22,.32,.6),MT.dk,-1.5,3.9,z,s);P(Sp(.24,8,6),MT.eBl,-1.6,3.5,z,s).name='thr'}
+ for(const z of[.72,-.72]){const l=piv(s,0,3.2,z,z>0?'leg0':'leg1');P(Sp(.42,10,8),MT.gun,0,0,0,l);const th=P(Bx(.75,1.5,.8),MT.white,.05,-.8,0,l);P(Bx(.5,.9,.84),MT.blue,.2,-.75,0,l);
+  P(Sp(.36,10,8),MT.gun,.05,-1.65,0,l);P(Bx(.5,.35,.5),MT.red,.42,-1.65,0,l);const sh=P(Bx(.85,1.5,.85),MT.white,0,-2.45,0,l);P(Cy(.18,.22,1.1,8),MT.dk,-.42,-2.4,0,l);P(BxS(.05,.8,.3),MT.eCy,.44,-2.4,0,l);
+  P(Bx(1.6,.38,1.05),MT.gun,.25,-3.25,0,l);P(Bx(.5,.3,.9),MT.dk,-.5,-3.2,0,l)}
+ P(Bx(1,.6,1.7),MT.gun,0,3.3,0,s);P(Cy(.5,.6,.5,12),MT.dk,0,3.65,0,s);
+ const ch=P(Lat([[0,0],[.95,0],[1.15,.55],[1.1,1.05],[.7,1.4],[0,1.45]],14),MT.white,0,3.75,0,s);ch.scale.set(.8,1,1.05);
+ P(Bx(.35,.8,1.3),MT.blue,.75,4.5,0,s);for(let k=0;k<3;k++)P(BxS(.04,.06,.9),MT.eCy,.94,4.25+k*.17,0,s);P(Bx(.4,.32,2.1),MT.red,.1,3.85,0,s);
+ const hd=P(Sp(.42,14,10),MT.white,.15,5.45,0,s);hd.scale.set(1.15,.85,.95);P(Bx(.14,.16,.6),MT.eCy,.6,5.45,0,s);P(Bx(.5,.18,.75),MT.gun,0,5.15,0,s);
+ const fin=P(Bx(.08,.9,.12),MT.red,-.15,6.05,0,s);fin.rotation.z=.45;P(Cy(.02,.02,.9,4),MT.steel,-.25,6,.3,s);P(Sp(.05,6,4),MT.eRed,-.25,6.45,.3,s);
+ for(const z of[1.55,-1.55]){const pa=P(Hs(.68,14,8,1.7),MT.blue,0,4.85,z,s);pa.scale.set(1.15,.85,1);P(BxS(.7,.06,.06),MT.eCy,.2,4.75,z*1.12,s);
+  P(Sp(.32,10,8),MT.gun,0,4.5,z*1.02,s);P(Bx(.5,1.3,.5),MT.white,0,3.8,z*1.04,s);P(Sp(.26,8,6),MT.gun,0,3.1,z*1.04,s);P(Bx(.6,.5,.6),MT.gun,.15,2.8,z*1.04,s)}
+ P(Bx(.85,1.35,1.35),MT.gun,-1,4.55,0,s);for(const z of[.42,-.42]){P(Cy(.24,.34,.65,10),MT.dk,-1.5,3.85,z,s);P(Tor(.25,.04),MT.steel,-1.5,3.6,z,s).rotation.x=1.57;P(Sp(.24,8,6),MT.eBl,-1.6,3.5,z,s).name='thr'}
+ for(let k=0;k<3;k++)P(Cy(.05,.05,.6,5),MT.steel,-1.45,4.95+k*.18,0,s).rotation.x=1.57;
  const w=piv(s,.5,3.05,-1.75,'wpn');
- if(save.hw==='blade'){P(Bx(.5,.3,.3),MT.gun,.2,0,0,w);P(Bx(3.2,.12,.42),MT.eOr,1.9,0,0,w)}
- else if(save.hw==='gat'){P(Bx(1,.6,.6),MT.gun,.4,0,0,w);for(let i=0;i<4;i++){const c=P(Cy(.09,.09,2),MT.steel,1.8,Math.cos(i*1.57)*.18,Math.sin(i*1.57)*.18,w);c.rotation.z=Math.PI/2}}
- else{P(Bx(2.8,.3,.35),MT.gun,1.3,0,0,w);P(Bx(.8,.22,.22),MT.dk,1,.3,0,w);P(Bx(.6,.14,.14),MT.eCy,2.8,0,0,w)}
+ if(save.hw==='blade'){P(Bx(.55,.35,.35),MT.gun,.2,0,0,w);P(Tor(.2,.05),MT.eOr,.45,0,0,w).rotation.y=1.57;const bl=P(Lat([[0,0],[.22,.1],[.18,2.6],[0,3.2]],4),MT.eOr,.5,0,0,w);bl.rotation.z=-1.57;bl.scale.set(1,1,.25)}
+ else if(save.hw==='gat'){P(Bx(1.1,.65,.65),MT.gun,.4,0,0,w);P(Cy(.32,.32,.25,12),MT.dk,1,0,0,w).rotation.z=1.57;for(let i=0;i<6;i++){const c=P(Cy(.07,.07,2,6),MT.steel,1.9,Math.cos(i*1.047)*.2,Math.sin(i*1.047)*.2,w);c.rotation.z=Math.PI/2}P(Tor(.26,.04),MT.yel,2.8,0,0,w).rotation.y=1.57;P(Tor(.3,.06,3.2,10),MT.yel,0,-.4,0,w)}
+ else{P(Bx(2.6,.3,.34),MT.gun,1.2,0,0,w);P(Bx(.9,.24,.24),MT.dk,.9,.3,0,w);P(Cy(.08,.08,1.2,8),MT.steel,2.9,0,0,w).rotation.z=1.57;for(let k=0;k<3;k++)P(Tor(.13,.03),MT.eCy,2.5+k*.3,0,0,w).rotation.y=1.57;P(Sp(.07,6,4),MT.eCy,3.5,0,0,w)}
  return g}
 function cloneT(k){const o=TPL[k].clone();o.userData.legs=[];o.traverse(c=>{if(c.name.startsWith('leg'))o.userData.legs.push(c);if(c.name==='shield'){c.material=c.material.clone();o.userData.shield=c}if(c.name==='wingL'||c.name==='wingR')(o.userData.wings||(o.userData.wings=[])).push(c)});return o}
 
@@ -1046,7 +1078,7 @@ function drawBadges(){G.badges=[];if(G.spec||cam.z>2.2)return;const W2=innerWidt
  const mini=$('mini').getBoundingClientRect(),cx=W2/2,cy=H2/2;
  for(const g of Object.values(grp)){let[x,y,z]=toScr(g.x/g.n,g.y/g.n,4);const l=44,r=W2-44,tp=110,bt=H2-130;if(z>1){x=cx-(x-cx)*10;y=cy-(y-cy)*10}
   let edge=false;if(x<l||x>r||y<tp||y>bt){edge=true;const dx=x-cx,dy=y-cy;let s=1e9;if(dx<0)s=Math.min(s,(l-cx)/dx);if(dx>0)s=Math.min(s,(r-cx)/dx);if(dy<0)s=Math.min(s,(tp-cy)/dy);if(dy>0)s=Math.min(s,(bt-cy)/dy);x=cx+dx*s;y=cy+dy*s}
-  const ks=Object.entries(g.c).sort((a,b)=>b[1]-a[1]).slice(0,2),n=ks.length,gap=44;let x0=clamp(x-(n-1)*gap/2,30,W2-30-(n-1)*gap);if(mini.width&&x0+(n-1)*gap>mini.left-26&&y<mini.bottom+30)y=mini.bottom+34;
+  const ks=Object.entries(g.c).sort((a,b)=>b[1]-a[1]).slice(0,2),n=ks.length,gap=44;let x0=clamp(x-(n-1)*gap/2,30,W2-30-(n-1)*gap);if(mini.width&&x0<mini.right+26&&x0+(n-1)*gap>mini.left-26&&y<mini.bottom+30)x0=mini.right+30;
   if(edge){const a=Math.atan2(y-cy,x-cx),ex2=x+Math.cos(a)*30,ey2=y+Math.sin(a)*30;ox.fillStyle=g.own<0?NPCC:OWNC[g.own];ox.beginPath();ox.moveTo(ex2+Math.cos(a)*11,ey2+Math.sin(a)*11);ox.lineTo(ex2+Math.cos(a+2.4)*10,ey2+Math.sin(a+2.4)*10);ox.lineTo(ex2+Math.cos(a-2.4)*10,ey2+Math.sin(a-2.4)*10);ox.fill()}
   ks.forEach(([ck,m],j)=>{const T=g.t[ck],bx=x0+j*gap,cl=T.wk?DT[T.wk].c:'#888';ox.fillStyle='rgba(12,10,14,.9)';ox.beginPath();ox.arc(bx,y,18,0,7);ox.fill();ox.lineWidth=3.5;ox.strokeStyle=cl;ox.stroke();ox.lineWidth=2;ox.strokeStyle=g.own<0?NPCC:OWNC[g.own];ox.beginPath();ox.arc(bx,y,22,0,7);ox.stroke();ox.fillStyle='#fff';glyph(T.g||'o',bx,y,16);
    ox.font='700 13px Chakra Petch,sans-serif';ox.textAlign='center';const s=String(m),w=ox.measureText(s).width+10;ox.fillStyle=cl;ox.fillRect(bx-w/2,y+14,w,16);ox.fillStyle='#000';ox.fillText(s,bx,y+27);
