@@ -52,6 +52,20 @@ Drei Ebenen, damit Abbau sich lohnt, ohne PvP käuflich zu machen:
 **Vorschlag Tower Defense:** Xenit-Adern als Bauplätze auf der Karte – ein Bohrer-Turm darauf fördert Xenit statt zu schießen
 (Risiko/Ertrag: muss verteidigt werden). Xenit schaltet Turm-Verbesserungen im Skilltree frei; Relikte wie oben als Meta-Währung.
 
+## Heldenfahrzeuge (5 Stufen je Fraktion)
+Jeder Held kann ein Fahrzeug materialisieren (Knopf „FZG“, nochmal drücken = aussteigen). Im Fahrzeug: schneller, das Fahrzeug fängt Schaden ab (eigener Lebensbalken), aber **kein Bauen**. Reparieren im Umkreis geht weiter. Stufe 1–2: Held schießt mit der Handwaffe weiter (plus Schild). Ab Stufe 3: Fahrzeugwaffe ersetzt die Handwaffe. Ausbau im HQ/der Hauptbasis.
+
+| Stufe | Stahlbund (Menschen) | Kh'tar (Insekten) | Skarr (Echsen) | Arachnae (Spinnen) | Lumen-Chor (Energie) |
+|---|---|---|---|---|---|
+| 1 | Hoverbike „Sperling“ – leichter Schild | Flügelkäfer-Reittier – Chitinschild | Raptor-Reittier – Sprint | Springspinne – Netzsprung | Lichtgleiter – Phasenschild |
+| 2 | Hover-Quad „Keiler“ – stärkerer Schild | Panzerkäfer – dickerer Panzer | Kampf-Ankylo – Schwanzkeule (Nahkampf-AoE) | Weberläufer – verlangsamende Netze | Prismaschlitten – reflektiert Projektile |
+| 3 | Hover-Jeep „Mastiff“ – Bordschütze mit Gatling | Säurespeier-Käfer – Säurestrahl (Gift) | Kriegsechse mit Bogenschützen-Turm (Kinetik) | Giftläufer – Giftbolzen | Bogenläufer – Blitzbogen (Energie) |
+| 4 | Schützenpanzer „Bastion“ – Zwillingskanone, Durchschlag | Brutpanzer – spuckt Larven-Schwärme | Dornenrücken – Stachelsalven, Durchschlag | Netzfestung – Netzkanone (Kryo-Verlangsamung) | Resonanzkoloss – Kettenblitz |
+| 5 | Hoverpanzer „Goliath“ – Zwillingskanone + Granatwerfer (AoE) | Schwarmmutter-Koloss – Säure-Mörser (AoE) | Gor'Moth-Jungtier – Feueratem (AoE) | Brutwagen der Weberin – Giftwolken-Mörser | Sonnenschiff – Orbitalstrahl (AoE) |
+
+## Trupps aus Basis & Kasernen (beide Spiele)
+Basis/HQ und Kasernen schicken regelmäßig Trupps die Lanes entlang. Bei Feindkontakt bleiben sie stehen und kämpfen bis zum Tod. Befehl „Durchbrechen“ (gedrückt halten auf den Trupp): 100 m weiterrennen ohne zu feuern, dann wieder kämpfen. An Abzweigungen (⑂) stellt man ein, wie viel Prozent welche Lane nehmen. Stahlbund-Linie: Fußtrupp → Sturm-Exos + Gleiter-Drohnen → Läufer-Panzer.
+
 ## Schadensarten (Farbcode überall gleich)
 Kinetik **#ffcf4a** (gelb) · Feuer **#ff5a2a** (rot) · Energie **#ff3bd0** (magenta) · Kryo **#5ae0ff** (eisblau) · Toxin **#7aff3a** (grün).
 Schwäche ×1,8 · Resistenz ×0,45. Toxin macht das Ziel kurz verwundbar (+30 % Schaden).

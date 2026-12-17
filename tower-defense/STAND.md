@@ -32,3 +32,12 @@
 - **Waffenständer** an der Basis (gedrückt halten/Rechtsklick nahe Basis): Waffe mitten im Einsatz wechseln (Strahlgewehr/Rotationskanone/Plasmaklinge).
 - **Munitionsmodule** im Hangar (◆ 3 je Schadensart), im Einsatz per MUN.-Knopf / Taste R / Gamepad X umschalten. Kryo verlangsamt.
 - Minimap links oben unter der Ressourcenleiste; Grafik: abgerundete Rüstung, Kapsel-Gliedmaßen, eigene Turm-Silhouetten.
+
+## Update: HQ, Trupps, Abzweigungen, Fahrzeuge (Kampagne)
+- **Hauptquartier**: gedrückt halten auf die Basis → „Hauptquartier“ (Taste H). Stufe 1 (100) Fußtrupps, Stufe 2 (220 + ✦4) Sturm-Exos & Gleiter-Drohnen, Stufe 3 (360 + ✦8) Läufer-Panzer, +4 Trupp-Limit. Ausbildung Stufe 2–4 (+25 % Leben/Schaden, ab 3: +1 Einheit). Truppentyp jederzeit umschaltbar.
+- **Trupps** marschieren die Lanes entlang (Limit 16/20), bleiben bei Feindkontakt stehen und kämpfen bis zum Tod. „Durchbrechen“ (gedrückt halten auf Trupp): 100 m (200 Einheiten) weiter ohne zu feuern. Halten bei 85 % der Lane.
+- **Abzweigungen ⑂**: automatisch aus den Pfaden berechnet (`buildJn`), Verteilung per gedrückt halten → „Truppen-Verteilung“ (gewichtete Round-Robin-Zuteilung).
+- **Exo-Kaserne** neu: schickt Trupps auf die Lanes (Typ im Turmmenü: St.1 Fußtrupp, St.2 + Exos/Drohnen, St.3 + Läufer-Panzer). Spezialisierungen: Elite-Ausbildung / Schnellrekrutierung.
+- **Fahrzeuge** (HQ, 5 Stufen, Schrott + ✦): Hoverbike, Hover-Quad (Schild, Handwaffe aktiv), Hover-Jeep (Gatling-Schütze), Schützenpanzer (Zwillingskanone, Durchschlag 3), Hoverpanzer (zusätzlich Granatwerfer AoE). FZG-Knopf / Taste F / Gamepad LB. Kein Bauen im Fahrzeug; zerstört → 25 s Reparatur.
+- Balance-Sim (`sim5.js`, freie Platzierung): Trupps helfen spürbar, aber nicht entscheidend → Gegnerwerte vorerst unverändert.
+- Offen: Fahrzeuge für die anderen 4 Fraktionen in der Arena (Liste in lore/UNIVERSUM.md).
