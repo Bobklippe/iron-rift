@@ -258,6 +258,10 @@ Im Menü unter **Rangliste** (nur im Claude-Artefakt, nicht auf der GitHub-Vollb
 - Angezeigt werden die Top 25 mit Siegen und Niederlagen sowie der meistgespielten Fraktion.
 - Da es keinen eigenen Server gibt, ist die Rangliste ein Freundschaftsvergleich und nicht fälschungssicher.
 
+## Endstatistik
+
+Am Ende jeder Partie gibt es eine **Verlaufsgrafik des Armeewerts** aller Spieler. Gelbe Linien markieren Schlüsselmomente. Darunter stehen eine Tabelle mit zerstörten und verlorenen Einheiten, gefördertem Xenit und Heldenstufe sowie eine Liste der Schlüsselmomente mit Uhrzeit: Held gefallen, Tech-Stufen, Juggernaut, Titan, Zentrallager zerstört, ausgeschieden.
+
 ## Schwierigkeit & Spieltempo
 
 - **Schwierigkeit** (Menü): Leicht 60 %, Normal 100 %, Schwer 135 %, Brutal 175 % Einkommen der KI-Gegner. Ein KI-Verbündeter im 2-gegen-2 bleibt normal.
