@@ -36,3 +36,8 @@ Aktueller Stand und offene Punkte stehen je Spiel in einer eigenen Statusdatei (
 - Kontext sichern: Statusdatei bei Meilensteinen, vor großen Umbauten und spätestens bei knappem Kontext aktualisieren
   und committen. Beim Komprimieren Entscheidungen, offene Bugs und offene Punkte behalten.
 - Keine persönlichen Daten des Nutzers in externe Anfragen.
+
+## GitHub Pages (beide Spiele, echtes Vollbild)
+- Workflow `.github/workflows/pages.yml` baut bei jedem Push auf `main` mit `web/build.sh` die Seite `_site/` (Startseite `web/index.html`, `td/index.html`, `td/arena.html`, `rts/index.html`, PWA-Manifest für „Zum Startbildschirm hinzufügen“) und stellt sie auf https://bobklippe.github.io/iron-rift/.
+- `web/` und `.github/` sind gemeinsame Dateien. Das RTS wird von `rts/index.html` übernommen – neue lokale Dateien, die das RTS braucht, in `web/build.sh` mitkopieren.
+- Mehrspieler-Räume (claude.ai-Room) funktionieren nur im claude.ai-Artefakt, nicht auf Pages.

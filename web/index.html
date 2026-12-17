@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Iron Rift</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#14100e">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#3a1e10,#14100e 60%);color:#f0e6da;font:15px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:24px 16px}
+h1{margin:8px 0 2px;font-size:40px;letter-spacing:.12em;color:#ffc15a;text-shadow:0 0 18px #ff7a1a}p.sub{margin:0 0 20px;opacity:.75;text-align:center}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;width:min(900px,100%)}
+a.c{display:block;text-decoration:none;color:inherit;background:#1e1814cc;border:1px solid #5a4a3a;border-radius:14px;padding:16px;transition:.15s}
+a.c:hover,a.c:focus{border-color:#5ae0ff;box-shadow:0 0 16px #5ae0ff55}a.c b{display:block;font-size:19px;color:#5ae0ff;margin-bottom:6px}a.c small{opacity:.8;line-height:1.4}
+.row{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}button{background:#2a2420;color:#f0e6da;border:1px solid #5a4a3a;border-radius:10px;padding:10px 16px;font-size:15px;cursor:pointer}
+.n{margin-top:18px;max-width:640px;font-size:13px;opacity:.7;text-align:center;line-height:1.5}
+</style></head><body>
+<h1>IRON RIFT</h1><p class="sub">Die letzten Menschen erobern die Galaxie zurück.</p>
+<div class="g">
+<a class="c" href="td/index.html"><b>Tower Defense · Kampagne</b><small>Kommandantin Vahn und ARES-7: Türme, Trupps, Fahrzeuge, Twin-Stick-Held.</small></a>
+<a class="c" href="td/arena.html"><b>Tower Defense · Arena</b><small>4 Fraktionen gegen das Hauptlager in der Mitte – hier gegen die KI.</small></a>
+<a class="c" href="rts/index.html"><b>Echtzeitstrategie · Rostfront</b><small>Basen bauen, Armeen führen, Titanen ins Feld schicken.</small></a>
+</div>
+<div class="row"><button id="fs">⛶ Vollbild</button></div>
+<p class="n">Tipp fürs Handy: Im Browser-Menü „Zum Startbildschirm hinzufügen“ – dann startet Iron Rift wie eine App, randlos im Querformat.<br>Mehrspieler-Räume laufen vorerst über den claude.ai-Link des Spiels.</p>
+<script>document.getElementById('fs').onclick=()=>{const e=document.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen||function(){}).call(e,{navigationUI:'hide'})};</script>
+</body></html>
