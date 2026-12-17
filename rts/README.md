@@ -175,6 +175,18 @@ Einschränkungen: Das ist KI gegen KI. Menschliche Spieler nutzen Stärken ander
 
 ---
 
+## Tutorial
+
+Im Menü unter **Modus → Tutorial**. Es führt interaktiv durch alle Systeme, mit 24 Schritten:
+- **Grundlagen:** Kamera, Zoom, Auswahl, Rahmen, Bewegen, Strategiepunkte, Ressourcen.
+- **Aufbau:** Einheiten bauen, Türme, Depot und Raffinerie, Extraktor auf Xenit.
+- **Kampf:** Gefecht gegen aufgetauchte Kh'tar und die Schadensarten mit ihren Schwächen-Ringen.
+- **Steuerung und Held:** Kontrollgruppen, Heldenfähigkeit, Skilltree und Rückkehrort.
+- **Fortschritt:** Waffen- und Panzerungs-Verbesserungen, Tech 2, Juggernauts und Zentrallager, Tech 3 mit Titan.
+- **Oberfläche:** Minikarte und Einstellungen.
+
+Jeder Schritt erklärt die Aufgabe, und der passende Button pulsiert golden. Ist die Aufgabe erfüllt, geht es automatisch weiter. Benötigte Ressourcen stellt das Tutorial bereit, Forschung und Produktion laufen im Zeitraffer. Jeder Schritt lässt sich überspringen. Der Abschluss bringt einmalig +30 Relikte.
+
 ## Kampagne „Landung auf Keth-9“
 
 Im Menü unter **Modus → Kampagne**. Du spielst den Stahlbund mit Serra Vahn; Ausrüstung und Lackierung aus dem Menü gelten. Missionen werden nacheinander freigeschaltet (im Browser gespeichert), der erste Abschluss bringt **+40 Relikte**. Das aktuelle Ziel steht oben in der Leiste.

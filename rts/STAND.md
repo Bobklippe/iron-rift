@@ -30,6 +30,8 @@ _Zuletzt aktualisiert: 2026-12-17_
 2. **Kampagne** (Missionen).
 3. **Tech 3 / Titanen**.
 
+## Tutorial (2026-12-17): ERLEDIGT – TSTEPS (24 Schritte, d()-Bedingungen, info-Schritte, Highlight .tuthl, Zeitraffer in tutUpdate, +30 Relikte einmalig rf-tut).
+
 ## Offene Punkte / Ideen
 - Balance mit Skilltree + Juggernauts (KI-Sim, 160 Partien): Stahlbund 41 %, Kh'tar 50 %, Skarr 59 %, Arachnae 44 %, Lumen 56 % – alles im Rauschen (±9). Nach Spieltests nachjustieren.
 - Relikte-Shop ist da (7 Lackierungen, localStorage `rf-relikte`/`rf-shop`, CFG.paint je Fraktion, Paint reist in `load.p` mit). Ideen: Banner, Helden-Skins, Siegesanimationen.
