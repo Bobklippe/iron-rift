@@ -15,7 +15,11 @@ _Zuletzt aktualisiert: 2026-12-17_
 - Juggernaut-Regel: ab Minute 3 je 1000 Schrott Einheitenwert ein Gratis-Juggernaut (max. 1 lebend), schwere Einheiten bevorzugen Gebäude, +25 % Gebäudeschaden.
 - Vollbild: Button oben rechts + im Menü, mit webkit-Präfix und Hinweis, wenn blockiert.
 
-## Nächste Schritte (vom Nutzer festgelegt, 2026-12-17)
+## Nächste Schritte (vom Nutzer festgelegt, 2026-12-17, Runde 2)
+- A) Grafik Runde 2: Kollektiv + Vael-Brut (NPC) filigraner, Gebäudedetails Kh'tar/Skarr/Arachnae.
+- B) Danach Sound & Musik (prozedural per WebAudio: Musik je Lage/Fraktion, bessere Effekte).
+
+## Erledigte Schritte Runde 1 (2026-12-17)
 1. **Grafik überarbeiten** (Wunsch für beide Spiele): Einheiten filigraner (Lathe/Capsule/abgeschrägte Platten, Gelenke, Leuchtstreifen),
    Türme/Gebäude detaillierter und unterschiedlicher. Fraktionsweise: Stahlbund → Kh'tar → Skarr → Arachnae → Lumen → NPC. Nach jeder Fraktion Link geben.
    - Erledigt: global abgerundete Kästen (RoundedBoxGeometry), glattere Zylinder/Kugeln; Stahlbund-Einheiten neu (humDef: PCP Kapseln, PTP Torso, PHM Helm), Stahlbund-Gebäude mit Details (HUMX) und schmalen Teamringen (thinT).
