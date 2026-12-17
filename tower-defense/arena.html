@@ -1405,6 +1405,7 @@ function renderTroops(){const me=G.pl[G.me],F=FA[me.fac],st=uStats(me.fac,me.tl)
  $('tpB').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;me.split={};if(q==='fl'){const o={};for(const e of outE(G.me)){const t=other(e,G.me);o[e]=EDGES[e].k==='lane'?50:foes.some(f=>NB_(t).includes(f.i))?25:0}me.split[G.me]=o}
   else if(q!=='c'){const o={};for(const e of outE(4)){const j=other(e,4)-5;o[e]=j===+q?100:0}me.split[4]=o}act('sx',[me.split]);toast('Marschbefehl geändert');renderTroops()})}
 $('tpX').onclick=()=>{hideAll();G.pause=false;$('bPau').textContent='❚❚'};
+addEventListener('pointerdown',ev=>{if(window.__autoFs||ev.pointerType!=='touch')return;window.__autoFs=1;const d=document,e=d.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(d.fullscreenElement||d.webkitFullscreenElement||!f||matchMedia('(display-mode: fullscreen)').matches)return;try{const r=f.call(e,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(_){}},true);
 $('bTroop').onclick=troopPanel;$('veh').onclick=()=>{act('vt');tip('a_veh')};
 addEventListener('pointerdown',ev=>{if(!G)return;const t=ev.target,inn=id=>{const e=$(id);return e&&e.contains(t)};if($('pop').style.display==='block'&&!inn('pop')&&!inn('ctx'))closePop();if($('ctx').style.display==='flex'&&!inn('ctx'))closeCtx()},true);
 $('orb').onclick=()=>{const p=G&&G.pl[G.me];if(p&&p.orbCd<=0){G.orbMode=!G.orbMode;if(G.orbMode)toast('Ziel für den Orbitalschlag antippen');tip('a_abil')}};
