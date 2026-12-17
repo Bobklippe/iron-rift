@@ -37,6 +37,12 @@ _Zuletzt aktualisiert: 2026-12-17_
 - Bug: Start-Einheiten steckten fest (standen auf gesperrten Feldern) → neue Startformation vor dem HQ + spawn() setzt auf nächstes freies Feld.
 - Spiel-Link für den Nutzer jetzt GitHub Pages: https://bobklippe.github.io/iron-rift/rts/
 
+## Aktuell in Arbeit (2026-12-17): Karten, danach Online-Rangliste
+- Entscheidung Nutzer: BEIDES – 3–4 handgebaute Karten (Lavaschlucht, Giftdelta, Inselplateaus, Canyons) + Zufallsgenerator per Seed (teilbar).
+- Karte muss beim Partiestart neu erzeugt werden (Gelände ~2 s); Kartenwahl im Menü; Karte+Seed in cfg (online mitsenden).
+- Danach: Online-Rangliste.
+- Erledigt heute: Doppeltipp = gleiche Einheiten im Haufen, Dreifachtipp = alle dieses Typs auf dem Bildschirm.
+
 ## Offene Punkte / Ideen
 - Balance mit Skilltree + Juggernauts (KI-Sim, 160 Partien): Stahlbund 41 %, Kh'tar 50 %, Skarr 59 %, Arachnae 44 %, Lumen 56 % – alles im Rauschen (±9). Nach Spieltests nachjustieren.
 - Relikte-Shop ist da (7 Lackierungen, localStorage `rf-relikte`/`rf-shop`, CFG.paint je Fraktion, Paint reist in `load.p` mit). Ideen: Banner, Helden-Skins, Siegesanimationen.
