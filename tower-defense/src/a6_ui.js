@@ -3,6 +3,7 @@ const CX=[
  {id:'a_intro',c:'Arena',t:'Arena: Kampf um den Planeten',w:'KORA',x:'Vier Fraktionen landen gleichzeitig auf derselben Welt. In der Mitte liegt das Hauptlager der Einheimischen – es schickt Wellen über alle Wege zu euren Basen. Wer das Lager vernichtet, übernimmt das Zentrum. Ziel: Als Letzter mit stehender Basis übrig bleiben.'},
  {id:'a_lanes',c:'Arena',t:'Wegenetz & Schluchten',w:'Kommandantin Vahn',x:'Von jeder Basis führt eine Hauptstraße zur Gabelung und weiter ins Zentrum. Von der Gabelung und der Basis zweigen Flankenschluchten zu den Nachbarn ab – Abkürzungen ohne Umweg über die Mitte. Aber: Wer seine Truppen über die Flanke schickt, fehlt in der Mitte, und in den Schluchten brodeln Lava oder Gift.'},
  {id:'a_xenv',c:'Ressourcen',t:'Xenit-Adern',w:'KORA',x:'Das türkise Leuchten ist Xenit. Jede Basis hat eine Ader in ihrem Versorgungsnetz, eine weitere liegt beim Vorposten – und an jedem Schluchtposten eine reiche Ader, die schneller fördert und um die alle kämpfen. Halte den Finger auf die Ader gedrückt (Rechtsklick am PC) und bau einen Bohrturm.'},
+ {id:'a_veh',c:'Held',t:'Fahrzeuge',w:'KORA',x:'Jeder Held kann ein Fahrzeug seiner Fraktion bauen und in 5 Stufen aufrüsten: halte nahe deiner Basis gedrückt → „Fahrzeug bauen“ (der Held muss dort sein). Der FZG-Knopf (Taste V) ruft es, nochmal drücken = aussteigen. Im Fahrzeug bist du schneller und das Fahrzeug fängt den Schaden ab. Stufe 1–2: Schild, Handwaffe bleibt. Ab Stufe 3 feuert die Fahrzeugwaffe, Stufe 5 hat zusätzlich ein schweres Flächengeschütz. Bauen geht nur zu Fuß. Zerstört → 25 s Reparatur. Stahlbund: Hoverbike bis Hoverpanzer · Kh\'tar: Flügelkäfer bis Schwarmmutter-Koloss · Skarr: Raptor bis Gor\'Moth-Jungtier · Arachnae: Springspinne bis Brutwagen · Lumen-Chor: Lichtgleiter bis Sonnenschiff.'},
  {id:'a_xen',c:'Ressourcen',t:'Xenit-Bohrturm',w:'KORA',x:'Der Bohrturm fördert ständig Xenit ✦ (reiche Ader schneller). Xenit bezahlt die Turm-Spezialisierungen (6 ✦) und deine Truppenstufen ab 4 (4 ✦). Bohrtürme sind Gebäude: gegnerische Truppen und Helden greifen sie an, Gegner können sie als Angriffsziel markieren. Dein Held repariert sie. Ohne Versorgung (Außenposten verloren) steht der Bohrer still.'},
  {id:'a_rel',c:'Ressourcen',t:'Relikte',w:'KORA',x:'Relikte ⟡ bekommst du am Ende jeder Arena-Runde: 3 für den Sieg, 2 für Platz 2, sonst 1 – plus 1 für jeden Bohrturm, der bis zum Schluss steht. Ausgeben kannst du sie in der Kampagne (Bastion → Relikt-Kammer) für Lackierungen. Rein optisch, kein Vorteil im Kampf.'},
  {id:'a_ctx',c:'Steuerung',t:'Gedrückt halten = Befehlsmenü',w:'KORA',x:'Finger auf eine Stelle der Karte legen und kurz halten (am PC: Rechtsklick) öffnet das Befehlsmenü. Je nach Ort: Turm hier bauen · Held hierhin · Abzweigung einstellen (an Knotenpunkten) · feindliches Gebäude als Angriffsziel markieren · Außenposten errichten · Orbitalschlag. Kurz tippen auf eigene Türme oder Außenposten öffnet deren Menü.'},
@@ -73,7 +74,7 @@ function updHud(){if(!G)return;const p=G.pl[G.me];$('hS').textContent=p.scrap;$(
  $('pstrip').innerHTML=G.pl.map(q=>`<div class="ps" style="--c:${OWNC[q.i]};opacity:${q.alive?1:.4}"><b>${q.i===G.me?'Du':q.name}</b><small>${FA[q.fac].n}${G.mode==='team'?' · Team '+(G.team[q.i]+1):''}</small><div class="bar"><i style="width:${q.hp/q.max*100}%;background:${OWNC[q.i]}"></i></div>${q.alive?'':'<em>✖</em>'}</div>`).join('');
  if($('pop').style.display==='block'&&G.sel)refreshPop()}
 let hudT=0;
-function updHudLive(){const p=G.pl[G.me];if(performance.now()-hudT>400){hudT=performance.now();updHud()}
+function updHudLive(){const p=G.pl[G.me];if(p.veh){const v=p.veh;$('veh').style.display=v.lvl?'':'none';$('vhT').textContent=v.on?'aus':v.cd>0?Math.ceil(v.cd)+' s':'rufen';$('veh').classList.toggle('on',!!v.on)}if(performance.now()-hudT>400){hudT=performance.now();updHud()}
  $('orbT').textContent=p.orbCd>0?Math.ceil(p.orbCd)+'s':'bereit';$('orb').classList.toggle('on',G.orbMode);$('orb').disabled=p.orbCd>0||!p.alive;
  const h=p.hero;$('hN').textContent=FA[p.fac].hero;$('hLv').textContent=h.alive?'Stufe '+h.lvl:'Rückkehr '+Math.ceil(h.rt)+'s';$('hHp').style.width=(h.alive?h.hp/h.max*100:0)+'%';$('abil').firstChild.textContent=ABL[p.fac].n.split(' ').pop().toUpperCase().slice(0,9);$('abT').textContent=p.abCd>0?Math.ceil(p.abCd)+'s':'bereit';$('abil').disabled=p.abCd>0||!h.alive;
  $('trT').textContent=Math.ceil(p.sqT)+'s';$('bSk').textContent='SKILLS'+(p.pts?' +'+p.pts:'');$('bSk').classList.toggle('on',p.pts>0);
@@ -118,7 +119,7 @@ cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',ev=>{co
 cv.addEventListener('wheel',ev=>{ev.preventDefault();cam.z=clamp(cam.z*(1+Math.sign(ev.deltaY)*.1),.55,4.2);closePop();if(cam.z>1.3)tip('a_zoom')},{passive:false});
 function resetZoom(){cam.z=1;cam.ox=cam.oz=0;toast('Standard-Zoom',1000)}
 addEventListener('keydown',e=>{if(!G)return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys[k]=1;if(!G.kb){G.kb=1;tip('a_stick')}e.preventDefault()}
- if(k==='q'||k==='e')act('ab');if(k==='k')skillScreen();if(k==='f')$('tele').click();if(k==='o')$('orb').click();if(k==='t')troopPanel();if(k==='z')resetZoom();if(k==='escape'){closePop();closeCtx()}});
+ if(k==='q'||k==='e')act('ab');if(k==='k')skillScreen();if(k==='f')$('tele').click();if(k==='o')$('orb').click();if(k==='t')troopPanel();if(k==='v'){act('vt');tip('a_veh')}if(k==='z')resetZoom();if(k==='escape'){closePop();closeCtx()}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 function keysToCtl(){const c=G.ctl;let mx=0,my=0,ax=0,ay=0,aim=false,fire=false;
  const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(kx||ky){mx=kx;my=ky}
@@ -162,6 +163,8 @@ function ctxMenu(cx,cy){if(!G||G.over||!G.pl[G.me].alive)return;closePop();const
  const vn=L.veins.find(v=>hyp(v.x-x,v.y-y)<70&&v.seen);if(vn){if(vn.dr&&G.tw.includes(vn.dr))items.push([`⛏ Bohrturm von ${vn.dr.own===G.me?'dir':G.pl[vn.dr.own].name}`,()=>openPop({k:'tw',ref:vn.dr,x:vn.x,y:vn.y}),vn.dr.own!==G.me]);else{const e=drillErr(vn,G.me);items.push([e?'⛏ Bohrturm: '+e:`⛏ Xenit-Bohrturm bauen · ${DRC}${vn.rich?' (reiche Ader)':''}`,()=>{act('dr',[vn.id]);updHud()},!!e])}}
  const err=siteErr(x,y,G.me);items.push([err?`▣ Hier kein Bau: ${err}`:'▣ Turm hier bauen',()=>openPop({k:'site',x,y}),!!err]);
  items.push(['➜ Held hierhin',()=>moveHero(x,y)]);
+ {const v=me.veh,c=VC[v.lvl+1],nb=hyp(x-me.base[0],y-me.base[1])<300;if(nb&&c){const V=VEHF[me.fac][v.lvl+1],hn=hyp(me.hero.x-me.base[0],me.hero.y-me.base[1])<300;items.push([`⛟ Fahrzeug ${v.lvl?'aufrüsten':'bauen'}: ${V.n} · ${c[0]}${c[1]?' + ✦'+c[1]:''}${hn?'':' (Held muss zur Basis)'}`,()=>{if(!hn){moveHero(me.base[0]-40,me.base[1]);toast('Held läuft zur Basis – danach nochmal wählen');return}act('vb');tip('a_veh');setTimeout(updHud,100)},me.scrap<c[0]||(me.xen||0)<c[1]])}
+  if(v.lvl)items.push([v.on?'⇩ Aussteigen':v.cd>0?`⇧ Fahrzeug in Reparatur (${Math.ceil(v.cd)} s)`:'⇧ Fahrzeug rufen & einsteigen',()=>{act('vt');tip('a_veh')},!v.on&&v.cd>0])}
  if(me.orbCd<=0)items.push(['✹ Orbitalschlag hier',()=>act('or',[x,y])]);
  items.push(['☰ Truppen & Aufrüstung',troopPanel]);
  const c=$('ctx');c.innerHTML=items.map((it,i)=>`<button data-i="${i}" ${it[2]?'disabled':''}>${it[0]}</button>`).join('');c.querySelectorAll('button').forEach(b=>b.onclick=()=>{closeCtx();items[+b.dataset.i][1]()});
@@ -210,7 +213,8 @@ function renderTroops(){const me=G.pl[G.me],F=FA[me.fac],st=uStats(me.fac,me.tl)
  $('tpB').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const q=b.dataset.q;me.split={};if(q==='fl'){const o={};for(const e of outE(G.me)){const t=other(e,G.me);o[e]=EDGES[e].k==='lane'?50:foes.some(f=>NB_(t).includes(f.i))?25:0}me.split[G.me]=o}
   else if(q!=='c'){const o={};for(const e of outE(4)){const j=other(e,4)-5;o[e]=j===+q?100:0}me.split[4]=o}act('sx',[me.split]);toast('Marschbefehl geändert');renderTroops()})}
 $('tpX').onclick=()=>{hideAll();G.pause=false;$('bPau').textContent='❚❚'};
-$('bTroop').onclick=troopPanel;
+$('bTroop').onclick=troopPanel;$('veh').onclick=()=>{act('vt');tip('a_veh')};
+addEventListener('pointerdown',ev=>{if(!G)return;const t=ev.target,inn=id=>{const e=$(id);return e&&e.contains(t)};if($('pop').style.display==='block'&&!inn('pop')&&!inn('ctx'))closePop();if($('ctx').style.display==='flex'&&!inn('ctx'))closeCtx()},true);
 $('orb').onclick=()=>{const p=G&&G.pl[G.me];if(p&&p.orbCd<=0){G.orbMode=!G.orbMode;if(G.orbMode)toast('Ziel für den Orbitalschlag antippen');tip('a_abil')}};
 $('abil').onclick=()=>{if(G&&!act('ab'))toast('Keine Ziele in der Nähe');tip('a_abil')};
 $('bSpd').onclick=()=>{G.spd=G.spd===1?2:G.spd===2?3:1;$('bSpd').textContent=G.spd+'×'};
@@ -244,6 +248,6 @@ function endScreen(win,spec){G.ended=!spec;if(!G.counted){G.counted=1;const st=G
  const st=me.st;$('enD').textContent=spec?'Du kannst zuschauen, wie die anderen es unter sich ausmachen, oder neu starten.':`Heldenstufe ${me.hero.lvl} · Abschüsse ${st.kills} · Türme gebaut ${st.tb} / zerstört ${st.td} · Außenposten ${st.op} · Basen ausgelöscht ${st.bd} · Truppenstufe ${me.tl+1} · Spielzeit ${Math.floor(G.t/60)}:${String(Math.floor(G.t%60)).padStart(2,'0')}`+(G.relG?` · +${G.relG} Relikte ⟡${G.relD?' (davon '+G.relD+' für intakte Bohrtürme)':''} – einzulösen in der Kampagne, Bastion → Relikt-Kammer`:'');
  $('enSp').style.display=spec?'':'none'}
 $('enSp').onclick=()=>{hideAll();cam.z=2.6};$('enRe').onclick=()=>{if(G&&G.net){netLeave();G=null;lobby();return}newArena(JSON.parse(JSON.stringify(LB)))};$('enMe').onclick=menu;
-window.__game={act:(n,a)=>act(n,a),get NET(){return NET},learn,teleport,spawnPts,update:dt=>update(dt),get G(){return G},get L(){return L},newArena,build,FA,AT,ET,save,claimOp,siteErr,structs,ability,orbital,cam,tap,ctxMenu,EDGES,NODES,outE,splitW};
+window.__game={act:(n,a)=>act(n,a),get NET(){return NET},learn,teleport,spawnPts,update:dt=>update(dt),get G(){return G},get L(){return L},newArena,build,FA,AT,ET,save,claimOp,siteErr,structs,ability,orbital,cam,tap,ctxMenu,EDGES,NODES,outE,splitW,vehBuy,vehToggle,VEHF,heroStats,vehModelF,THREE};
 addEventListener('resize',resize);resize();menu();$('load').remove();requestAnimationFrame(frame);
 

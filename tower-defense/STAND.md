@@ -41,3 +41,11 @@
 - **Fahrzeuge** (HQ, 5 Stufen, Schrott + ✦): Hoverbike, Hover-Quad (Schild, Handwaffe aktiv), Hover-Jeep (Gatling-Schütze), Schützenpanzer (Zwillingskanone, Durchschlag 3), Hoverpanzer (zusätzlich Granatwerfer AoE). FZG-Knopf / Taste F / Gamepad LB. Kein Bauen im Fahrzeug; zerstört → 25 s Reparatur.
 - Balance-Sim (`sim5.js`, freie Platzierung): Trupps helfen spürbar, aber nicht entscheidend → Gegnerwerte vorerst unverändert.
 - Offen: Fahrzeuge für die anderen 4 Fraktionen in der Arena (Liste in lore/UNIVERSUM.md).
+
+## Update: Feedback-Runde (Held, Fenster, Arena-Fahrzeuge)
+- Held war im Twin-Stick-Modus unverwundbar (Blockade wurde jeden Frame gelöst) → jetzt greifen Gegner ihn auch beim Steuern an. Leben 420→360, Regeneration nur nach 3 s ohne Treffer (5/s).
+- Auto-Feuer auf das nächste Ziel in Reichweite, wenn nicht gesteuert (war vorhanden, getestet).
+- Klick/Tipp außerhalb schließt Popup/Kontextmenü/Skillfenster (Kampagne + Arena).
+- Munition im HQ für 70 Schrott pro Art (gilt für den Einsatz); Hinweis, wenn keine weitere Munition freigeschaltet ist.
+- Arena: Heldenfahrzeuge für alle 5 Fraktionen (VEHF in a4_sim.js, Modelle vehModelF in a3_models.js), Bau/Upgrade per Kontextmenü an der eigenen Basis, FZG-Knopf / Taste V, Snapshot-Sync (4 Bytes pro Spieler), KI nutzt Fahrzeuge.
+- Vollbild: im claude.ai-Artefakt-Rahmen nicht vollständig möglich (Einbettung) – echte Lösung: eigenes Hosting (z. B. GitHub Pages / itch.io).

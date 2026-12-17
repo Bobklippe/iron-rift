@@ -55,3 +55,28 @@ function makeTower(tw){if(tw.obj)entG.remove(tw.obj);if(tw.type==='dri'){makeDri
   else if(T==='cry'){P(new THREE.SphereGeometry(1.2,16,8,0,Math.PI*2,0,Math.PI/2),tw.fac==='sk'?MT.scale2:MT.steel,0,.2,0,t);const rg=piv(t,0,1.1,0,'spin');for(let k=0;k<2+(tw.lvl>2?1:0);k++){const r=P(new THREE.TorusGeometry(.7+k*.35,.07,6,24),gl,0,k*.25,0,rg);r.rotation.x=Math.PI/2+k*.5}}
   else{P(Bx(3,1.6,2.6),F,0,.8,0,t);P(Bx(3.2,.3,2.8),MT.gun,0,1.7,0,t);P(Bx(.1,.9,.9),gl,1.52,.6,0,t);if(tw.fac==='sk')for(let k=0;k<4;k++)P(Co(.12,.8,4),MT.bone,-1.4+k*.9,2.2,0,t)}}
  tw.obj=g;tw.tur=t;tw.spinO=t.getObjectByName('spin');wfTree(g);entG.add(g)}
+// ---------- hero vehicles per faction (tier 1-5) ----------
+function vLegs(g,n,len,m,y,spread,zr){const out=[];for(let i=0;i<n;i++){const side=i%2?1:-1,k=Math.floor(i/2),cnt=Math.ceil(n/2),x=(k-(cnt-1)/2)*spread;const l=piv(g,x,y,side*zr);l.name='vl'+i;
+ const a=P(Cap(.09*len,len*.55,6),m,0,0,side*len*.3,l);a.rotation.x=side*1.1;const b=P(Cap(.07*len,len*.6,6),m,0,-len*.35,side*len*.62,l);b.rotation.x=-side*.35;out.push(l)}return out}
+function hoverPods(g,xs,zs,y){for(const x of xs)for(const z of zs){P(Cy(.42,.5,.3,10),MT.gun,x,y,z,g);P(Cy(.36,.36,.05,10),MT.eCy,x,y-.17,z,g)}}
+function vehModelF(fk,l){const g=new THREE.Group(),tur=new THREE.Group();tur.name='tur';g.add(tur);let seat=0,s=1;
+ if(fk==='st'){if(l<=2){const w=l===1?1:1.5;P(Cap(.5*w,2.2,10),MT.white,0,1,0,g).rotation.z=Math.PI/2;P(Bx(1.2,.35,.9*w),MT.dk,-.2,1.5,0,g);P(Bx(.5,.5,.3),MT.blue,1.2,1.35,0,g);hoverPods(g,[-1.1,1.1],l===1?[0]:[-.9,.9],.55);seat=1.6}
+  else{const big=l===5;P(Bx(l===3?3.6:big?4.6:4,1,l===3?2.2:big?2.8:2.4),MT.olive,0,1.15,0,g);P(Bx(.1,.4,2),MT.eCy,l===3?1.85:2.1,1.3,0,g);hoverPods(g,[-1.4,1.4],[-1.1,1.1],.5);
+   tur.position.set(-.2,1.8,0);if(l===3){P(Cy(.45,.55,.4,10),MT.dk,0,0,0,tur);const gn=P(Cy(.12,.12,1.6,8),MT.gun,.9,.45,0,tur);gn.rotation.z=Math.PI/2;P(Sp(.25),MT.flesh,-.15,1,0,tur)}
+   else{P(Cy(1,1.2,.6,12),MT.white,0,.1,0,tur);for(const z of[-.3,.3])P(Cy(.13,.13,2.2,8),MT.gun,1.4,.25,z,tur).rotation.z=Math.PI/2;if(big){P(Cy(.34,.4,2.8,10),MT.dk,1.6,.75,0,tur).rotation.z=Math.PI/2;P(Bx(1,.5,1.4),MT.blue,-.6,.7,0,tur)}}}}
+ else if(fk==='kt'){s=.8+l*.12;const b=P(Sp(1,12,8),l>=2?MT.chit:MT.mant,0,1.4,0,g);b.scale.set(1.7,.75,1.05);P(Sp(.5,8,6),MT.mant2,1.6,1.3,0,g);for(const z of[-.25,.25])P(Sp(.09,6,4),MT.eLime,1.95,1.45,z,g);
+  for(const z of[-.3,.3]){const m=P(Co(.1,.8,5),MT.bone,2.25,1.15,z,g);m.rotation.z=-1.6}vLegs(g,6,1.6,MT.mant2,1.1,.9,.6);
+  if(l===1)for(const z of[-1,1]){const wg=P(Bx(1.8,.04,.8),new THREE.MeshStandardMaterial({color:0xc8e080,transparent:true,opacity:.35,side:THREE.DoubleSide}),-.4,1.9,z*.9,g);wg.rotation.x=z*.3}
+  if(l>=3){P(Sp(.6,10,8),MT.eLime,-.7,2.1,0,tur)}if(l>=4)for(let i=0;i<4;i++)P(Sp(.25,6,4),MT.mant,-1.2+i*.4,2.2,(i%2?.4:-.4),g);if(l===5)P(Co(.35,1.4,6),MT.chit,.4,2.3,0,tur).rotation.z=-1.3;seat=l<=2?1.6:0}
+ else if(fk==='sk'){s=.85+l*.12;const b=P(Cap(.7,2,10),l===2||l>=4?MT.scale2:MT.scale,0,1.6,0,g);b.rotation.z=Math.PI/2;const hd=P(Cap(.35,.8,8),MT.scale,1.8,1.9,0,g);hd.rotation.z=1.2;P(Sp(.08,6,4),l===5?MT.eOr:MT.eYel,2.1,2.05,.25,g);
+  const t=P(Co(.4,2.2,8),MT.scale,-2,1.5,0,g);t.rotation.z=Math.PI/2+.15;vLegs(g,4,1.4,MT.scale,1.2,1.5,.55);
+  if(l===2){P(Sp(.4,8,6),MT.bone,-3,1.3,0,g);for(let i=0;i<4;i++)P(Bx(.5,.2,1.3),MT.bone,-.9+i*.6,2.25,0,g)}
+  if(l===3){P(Bx(1.2,.8,1.2),MT.rust,0,2.6,0,tur);P(Sp(.2),MT.flesh,0,3.2,.3,tur);P(Sp(.2),MT.flesh,0,3.2,-.3,tur)}
+  if(l>=4)for(let i=0;i<6;i++){const sp=P(Co(.12,.9,5),MT.bone,-1.2+i*.45,2.5,0,g);sp.rotation.z=-.3}
+  if(l===5){P(Sp(.3,8,6),MT.eOr,2.4,1.7,0,tur)}seat=l<=2?2:0}
+ else if(fk==='ar'){s=.8+l*.13;const ab=P(Sp(1,12,10),MT.spid,-.9,1.7,0,g);ab.scale.set(1.2,.9,1);P(Sp(.6,10,8),MT.spid2,.6,1.5,0,g);for(const z of[-.2,0,.2])P(Sp(.07,6,4),MT.eVi,1.15,1.6,z,g);
+  vLegs(g,8,1.9,MT.spid2,1.4,.55,.5);for(let i=0;i<3;i++)P(Tor(.35+i*.12,.03),MT.ePu,-.9,2.4+i*.05,0,g).rotation.x=Math.PI/2;
+  if(l>=4){P(Bx(1.6,.5,1.6),MT.bone,-.6,2.75,0,tur);const c=P(Cy(.2,.28,1.6,8),MT.spid2,.4,3.05,0,tur);c.rotation.z=Math.PI/2}if(l===5){P(Sp(.7,10,8),MT.eVi,-1.6,3,0,g)}seat=l<=2?2.3:0}
+ else{s=.8+l*.13;const cr=P(new THREE.OctahedronGeometry(1,0),MT.eWh,0,2,0,g);cr.scale.set(l===5?2.2:1.2,.8,1);cr.name='spin';for(let i=0;i<Math.min(3,l);i++){const r=P(Tor(1.4+i*.4,.06),i%2?MT.eYel:MT.eWh,0,1.4-i*.15,0,g);r.rotation.x=Math.PI/2}
+  if(l>=3){for(const z of[-.9,.9])P(new THREE.OctahedronGeometry(.4,0),MT.eYel,.6,2.4,z,tur)}if(l===5){P(Cy(.2,.5,3,8),MT.eWh,1.8,2,0,tur).rotation.z=Math.PI/2}seat=l<=2?2.6:0}
+ g.scale.setScalar(2.1*s);g.userData.seat=seat*s*.8;return g}

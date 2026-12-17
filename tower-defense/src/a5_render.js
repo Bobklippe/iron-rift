@@ -2,6 +2,7 @@
 const ray=new THREE.Raycaster();const _q=new THREE.Vector3();
 let weatherT=0;
 function sync(t,dt){li=0;const me=G.me;
+ syncVeh(t);
  for(const u of G.un){const o=u.obj;if(!u.alive){o.visible=false;continue}u.vis=visible(u.x,u.y);o.visible=u.vis;if(!u.vis)continue;
   if(!u.hero&&u.own<0&&u.code&&!(save.seen||{})['en_'+u.code])tip('en_'+u.code);
   if(!u.hero&&u.own>=0&&hostile(u.own,me)&&!(save.seen||{})['a_fac_'+G.pl[u.own].fac])tip('a_fac_'+G.pl[u.own].fac);
@@ -13,6 +14,7 @@ function sync(t,dt){li=0;const me=G.me;
   if(u.hero){if(G.pl[u.own].fac==='st')o.traverse(c=>{if(c.name==='thr')c.scale.setScalar(u.moving?1.4+Math.random()*.4:.8)});else o.position.y+=Math.abs(Math.sin(u.walk*.5))*.4*(u.moving?1:0)}
   else o.scale.setScalar(u.code==='ju'?1.25:u.t.jug?3.2:1.45);
   if(u.buffT>0&&Math.random()<.2)sparks(u.x,u.y,2,1,'#ff9a30',3,.4,.4)}
+ placeVeh(t);
  // aim laser for my hero
  const h=G.pl[me].hero;if(h.alive&&G.ctl.aim){const w=h.t.w,a=h.a;V3(h.x+Math.cos(a)*20,h.y+Math.sin(a)*20,3,_v);V3(h.x+Math.cos(a)*w.range,h.y+Math.sin(a)*w.range,2,_w);line(_v,_w,.07,'#ff2020',3,.8);flash(_w,.8,'#ff3030',.05,3)}
  for(const o of L.ops)if(o.st==='on')o.parts.tur.rotation.y=-o.ang;
@@ -63,6 +65,7 @@ function drawBadges(){G.badges=[];if(G.spec||cam.z>2.2)return;const W2=innerWidt
 function drawOv(){const d=devicePixelRatio;ox.setTransform(d,0,0,d,0,0);ox.clearRect(0,0,innerWidth,innerHeight);if(!G)return;
  const bar=(x,y,w,f,c)=>{ox.fillStyle='rgba(0,0,0,.65)';ox.fillRect(x-w/2-1,y-1,w+2,5);ox.fillStyle=c;ox.fillRect(x-w/2,y,w*clamp(f,0,1),3)};
  const k=clamp(innerHeight/700,.6,1.3)/Math.max(.6,cam.z),on=(x,y,z)=>z<1&&x>-60&&x<innerWidth+60&&y>-60&&y<innerHeight+60,far=cam.z>2.2;
+ if(!far)for(const p of G.pl){const v=p.veh,h=p.hero;if(!v||!v.on||!h.alive||!h.vis)continue;const V=VD(p),[x,y,z]=toScr(h.x,h.y,13);if(!on(x,y,z))continue;bar(x,y,44*k,v.hp/V.hull,'#ffcf4a');if(V.sh)bar(x,y-5,44*k,v.sh/V.sh,'#9ae8ff')}
  if(!far)for(const u of G.un){if(!u.alive||!u.vis)continue;if(u.hp>=u.max&&!u.hero)continue;const[x,y,z]=toScr(u.x,u.y,u.hero?8:(u.t.air&&!u.t.fly?9:u.t.r*.18+2.6));if(!on(x,y,z))continue;bar(x,y,(u.hero?44:20)*k,u.hp/u.max,u.own<0?'#ff5a4a':OWNC[u.own])}
  ox.textAlign='center';
  for(const u of G.un)if(u.hero&&u.alive&&u.vis){const[x,y,z]=toScr(u.x,u.y,far?2:11);if(!on(x,y,z))continue;ox.font='700 12px Chakra Petch,sans-serif';ox.fillStyle=OWNC[u.own];ox.fillText((u.own===G.me?'▼ ':'')+FA[G.pl[u.own].fac].hero,x,y-(far?8:4))}
@@ -88,3 +91,10 @@ function drawMini(){const c=$('mini'),w=c.clientWidth,h=c.clientHeight;if(!w)ret
  for(const u of G.un)if(u.hero&&u.alive&&(u.vis||u.own===G.me)){x.fillStyle=u.own===G.me?'#fff':OWNC[u.own];x.strokeStyle='#000';x.beginPath();x.arc(u.x*k,u.y*k,u.own===G.me?4:3,0,7);x.fill();x.stroke()}
  const cs=[[0,0],[innerWidth,0],[innerWidth,innerHeight],[0,innerHeight]].map(([sx,sy])=>{ray.setFromCamera({x:sx/innerWidth*2-1,y:-(sy/innerHeight)*2+1},camera);const o=ray.ray.origin,dd=ray.ray.direction;if(dd.y>=-.01)return null;const t=(4-o.y)/dd.y;return[(o.x+dd.x*t)*SC+W/2,(o.z+dd.z*t)*SC+H/2]});
  if(cs.every(Boolean)){x.strokeStyle='rgba(255,255,255,.75)';x.beginPath();cs.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*k,p[1]*k));x.closePath();x.stroke()}}
+
+function syncVeh(t){for(const p of G.pl){const v=p.veh,h=p.hero;if(!v||!h)continue;const vis=visible(h.x,h.y),want=v.on&&v.lvl&&h.alive,key=want?p.fac+v.lvl:'';
+ if(p.vk!==key){if(p.vo){entG.remove(p.vo);p.vo=null}if(key){p.vo=vehModelF(p.fac,v.lvl);entG.add(p.vo)}p.vk=key}
+ if(!p.vo)continue;p.vo.visible=vis;p.vo.userData.h=h}}
+function placeVeh(t){for(const p of G.pl){const o=p.vo,h=p.hero;if(!o||!o.visible)continue;V3(h.x,h.y,0,o.position);o.position.y+=(p.fac==='lu'?2:p.fac==='st'?1:0)+Math.sin(t*3)*.2;o.rotation.y=-h.a;
+ const st=o.userData.seat;if(st&&h.obj.visible)h.obj.position.y=o.position.y+st;else h.obj.visible=false;
+ o.traverse(c=>{if(c.name&&c.name[0]==='v'&&c.name[1]==='l'){const i=+c.name.slice(2);c.rotation.z=h.moving?Math.sin(t*12+i*1.7)*.35:0}else if(c.name==='spin')c.rotation.y=t*2})}}
