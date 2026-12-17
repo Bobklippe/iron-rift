@@ -22,14 +22,13 @@ _Zuletzt aktualisiert: 2026-12-17_
    - Erledigt: Kh'tar-Einheiten neu (ktDef, Gottesanbeterinnen), Arachnae dünnere Beine + Sanduhr-Leuchtmarken statt Leuchtkugeln, Skarr schlanker (Kapseln, kürzerer Schwanz), Lumen-Glow gedimmt (×0.32).
    - Grafik-Runde 1 abgeschlossen. Mögliche Runde 2: Kollektiv/Vael-Brut (NPC) neu, Gebäude Kh'tar/Skarr/Arachnae mit mehr Kleinteilen.
 2. Kampagne: erledigt (5 Missionen, CAMP-Array, goalCheck(), Fortschritt rf-camp, Einkommens-Handicap hc je Spieler).
-3. → als Nächstes: Tech 3 / Titanen.
+3. Tech 3 / Titanen: erledigt (FAC[f].units.titan aus heavy abgeleitet, titanBusy, Tech-Stufe p.tech=2, Modell = heavy ×2,45 mit Goldring).
 2. **Kampagne** (Missionen).
 3. **Tech 3 / Titanen**.
 
 ## Offene Punkte / Ideen
 - Balance mit Skilltree + Juggernauts (KI-Sim, 160 Partien): Stahlbund 41 %, Kh'tar 50 %, Skarr 59 %, Arachnae 44 %, Lumen 56 % – alles im Rauschen (±9). Nach Spieltests nachjustieren.
 - Relikte-Shop ist da (7 Lackierungen, localStorage `rf-relikte`/`rf-shop`, CFG.paint je Fraktion, Paint reist in `load.p` mit). Ideen: Banner, Helden-Skins, Siegesanimationen.
-- Tech 3 / Titanen (Idee).
 
 ## Bekannte Bugs
 - keine bekannten offenen Fehler (Tests: Laden, Bau/Extraktor aller 5 Fraktionen, Online-Mock mit 2 Tabs).

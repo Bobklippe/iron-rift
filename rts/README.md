@@ -34,6 +34,20 @@ Die Fraktionen folgen der gemeinsamen Lore in [`../lore/UNIVERSUM.md`](../lore/U
 - Es greift ab Minute 5 regelmäßig an.
 - Der zentrale Punkt lässt sich erst erobern, wenn das Lager zerstört ist. Wer es zerstört, bekommt +300 Schrott und +120 Xenit (das ganze Team).
 
+### Tech 3: Titanen
+
+Nach Tech-Stufe 2 lässt sich im HQ **Tech-Stufe 3** erforschen (400 Schrott, 250 Energie, 120 Xenit, 45 s). Danach baut die Fabrik **einen Titan** (700 · 350, 45 s, 8 Versorgung). Es kann immer nur einer gleichzeitig existieren.
+
+| Fraktion | Titan |
+|---|---|
+| Stahlbund | Titan AEGIS |
+| Kh'tar | Brutkaiserin |
+| Skarr | Urechse Gor'Moth |
+| Arachnae | Weltenweberin |
+| Lumen | Seraph des Chors |
+
+Titanen haben etwa 3,2-mal so viel Lebenskraft und 2,3-mal so viel Schaden wie die schwere Einheit, dazu mehr Reichweite und Flächenschaden. Sie bevorzugen Gebäude, tragen einen goldenen Ring und vergehen in einer Kette von Explosionen. Die KI erforscht Tech 3 ab etwa Minute 9 und baut ihren Titan, wenn sie es sich leisten kann.
+
 ### Juggernauts
 
 Juggernauts sind die schwere Belagerungseinheit jeder Fraktion: Belagerungs-Mech, Brutkoloss, Kriegsechse, Brutmutter und Sternenkern. Die Regel folgt der gemeinsamen Lore.
