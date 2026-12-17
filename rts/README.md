@@ -48,7 +48,12 @@ Nach Tech-Stufe 2 lässt sich im HQ **Tech-Stufe 3** erforschen (400 Schrott, 25
 
 Titanen haben etwa 3,2-mal so viel Lebenskraft und 2,3-mal so viel Schaden wie die schwere Einheit, dazu mehr Reichweite und Flächenschaden. Sie bevorzugen Gebäude, tragen einen goldenen Ring und vergehen in einer Kette von Explosionen. Die KI erforscht Tech 3 ab etwa Minute 9 und baut ihren Titan, wenn sie es sich leisten kann.
 
-### Spezialgebäude (ab Tech-Stufe 2, eines pro Spieler)
+### Wetter & Tageszeit
+
+- Alle 8 Minuten wird es Nacht: Sichtweite der Einheiten −25 %, die Karte wird dunkel.
+- Etwa alle 6 Minuten zieht ein Sandsturm auf (60–95 s): Sichtweite −40 %, orangener Dunst. Gebäude sehen unverändert.
+
+## Spezialgebäude (ab Tech-Stufe 2, eines pro Spieler)
 
 | Fraktion | Gebäude | Wirkung |
 |---|---|---|
