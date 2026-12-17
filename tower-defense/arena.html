@@ -58,6 +58,9 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 #bot{display:flex;gap:8px;align-items:center}
 .hud .rnd,#abil,#orb,#tele{width:52px!important;height:52px!important;font-size:10px;padding:0!important}
 @media (max-height:520px){:root{--rh:32px}.hud .chip{font-size:12px;padding:0 8px;gap:7px}#top button{font-size:12px;padding:0 8px}#bGear{font-size:17px}#heroP .bar{width:64px}.hud .rnd,#abil,#orb,#tele{width:44px!important;height:44px!important;font-size:9px}#next{font-size:13px}}
+#skp{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}#skp .box{background:var(--pan);border:1px solid var(--cy);border-radius:12px;padding:14px;max-width:min(760px,94vw);max-height:92vh;overflow:auto}#skp h2{margin:0 0 4px}#skT{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.skc{display:flex;flex-direction:column;gap:6px}.skc button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:0;padding:6px 8px;border-color:var(--c)}.skc button small{font-size:11px;opacity:.85}.skc button.own{background:color-mix(in srgb,var(--c) 22%,#1a1613)}.skc button:disabled:not(.own){opacity:.45}
+@media (max-height:520px){#skp .box{padding:8px 10px}#skp h2{font-size:17px}#skp .sub{font-size:11px;margin:2px 0 6px}.skc{gap:4px}.skc button{padding:3px 7px;font-size:13px}.skc button small{font-size:10px}#skX{margin-top:6px!important;padding:4px 10px}}
+#heroP .sk{height:calc(var(--rh) - 10px)!important;min-height:0;padding:0 8px;font-size:12px}#heroP .sk.on{border-color:var(--cy);box-shadow:0 0 10px var(--cy)}#ammo{border:2px solid #ffcf4a;background:radial-gradient(#3a2a0e,#1a1206)}#ammo i{font-size:9px}
 #ctx{position:fixed;z-index:9;display:none;flex-direction:column;gap:4px;background:var(--pan);border:1px solid var(--cy);border-radius:10px;padding:8px;max-width:min(380px,92vw);box-shadow:0 8px 30px #000}#ctx button{text-align:left;min-height:40px;font-size:14px;padding:6px 12px}
 #pop{position:fixed;z-index:8;display:none;background:var(--pan);border:1px solid #5a4a3a;border-radius:10px;padding:10px;width:min(360px,92vw);box-shadow:0 8px 30px #000}
 #pop .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}
@@ -243,6 +246,7 @@ const TT={
  rai:{n:'Railgun',ty:'K',d:'Durchschlägt alles in einer Linie. Enormer Schaden, langsam.',cost:170,dmg:150,range:370,rate:2.6,col:'#fff0a0',
   br:[{n:'Overcharge',d:'Schaden +80 %',f:s=>s.dmg*=1.8},{n:'Gauss-Kaskade',d:'Feuerrate +65 %',f:s=>s.rate*=.6}]}
 };
+const curW=()=>(typeof G!=='undefined'&&G&&G.hw)||save.hw;
 const HW={
  rifle:{n:'Strahlgewehr',ty:'E',d:'Energie. Präzise Schüsse auf große Distanz, trifft Flieger.',dmg:44,range:170,rate:.7,air:1},
  gat:{n:'Rotationskanone',ty:'K',d:'Kinetik. Bleihagel auf mittlere Distanz, trifft Flieger.',dmg:9,range:140,rate:.085,air:1},
@@ -409,8 +413,8 @@ function makeMech(){ // ARES-7 hero frame – armoured walker with jump thruster
  P(Bx(.85,1.35,1.35),MT.gun,-1,4.55,0,s);for(const z of[.42,-.42]){P(Cy(.24,.34,.65,10),MT.dk,-1.5,3.85,z,s);P(Tor(.25,.04),MT.steel,-1.5,3.6,z,s).rotation.x=1.57;P(Sp(.24,8,6),MT.eBl,-1.6,3.5,z,s).name='thr'}
  for(let k=0;k<3;k++)P(Cy(.05,.05,.6,5),MT.steel,-1.45,4.95+k*.18,0,s).rotation.x=1.57;
  const w=piv(s,.5,3.05,-1.75,'wpn');
- if(save.hw==='blade'){P(Bx(.55,.35,.35),MT.gun,.2,0,0,w);P(Tor(.2,.05),MT.eOr,.45,0,0,w).rotation.y=1.57;const bl=P(Lat([[0,0],[.22,.1],[.18,2.6],[0,3.2]],4),MT.eOr,.5,0,0,w);bl.rotation.z=-1.57;bl.scale.set(1,1,.25)}
- else if(save.hw==='gat'){P(Bx(1.1,.65,.65),MT.gun,.4,0,0,w);P(Cy(.32,.32,.25,12),MT.dk,1,0,0,w).rotation.z=1.57;for(let i=0;i<6;i++){const c=P(Cy(.07,.07,2,6),MT.steel,1.9,Math.cos(i*1.047)*.2,Math.sin(i*1.047)*.2,w);c.rotation.z=Math.PI/2}P(Tor(.26,.04),MT.yel,2.8,0,0,w).rotation.y=1.57;P(Tor(.3,.06,3.2,10),MT.yel,0,-.4,0,w)}
+ if(curW()==='blade'){P(Bx(.55,.35,.35),MT.gun,.2,0,0,w);P(Tor(.2,.05),MT.eOr,.45,0,0,w).rotation.y=1.57;const bl=P(Lat([[0,0],[.22,.1],[.18,2.6],[0,3.2]],4),MT.eOr,.5,0,0,w);bl.rotation.z=-1.57;bl.scale.set(1,1,.25)}
+ else if(curW()==='gat'){P(Bx(1.1,.65,.65),MT.gun,.4,0,0,w);P(Cy(.32,.32,.25,12),MT.dk,1,0,0,w).rotation.z=1.57;for(let i=0;i<6;i++){const c=P(Cy(.07,.07,2,6),MT.steel,1.9,Math.cos(i*1.047)*.2,Math.sin(i*1.047)*.2,w);c.rotation.z=Math.PI/2}P(Tor(.26,.04),MT.yel,2.8,0,0,w).rotation.y=1.57;P(Tor(.3,.06,3.2,10),MT.yel,0,-.4,0,w)}
  else{P(Bx(2.6,.3,.34),MT.gun,1.2,0,0,w);P(Bx(.9,.24,.24),MT.dk,.9,.3,0,w);P(Cy(.08,.08,1.2,8),MT.steel,2.9,0,0,w).rotation.z=1.57;for(let k=0;k<3;k++)P(Tor(.13,.03),MT.eCy,2.5+k*.3,0,0,w).rotation.y=1.57;P(Sp(.07,6,4),MT.eCy,3.5,0,0,w)}
  return g}
 function cloneT(k){const o=TPL[k].clone();o.userData.legs=[];o.traverse(c=>{if(c.name.startsWith('leg'))o.userData.legs.push(c);if(c.name==='shield'){c.material=c.material.clone();o.userData.shield=c}if(c.name==='wingL'||c.name==='wingR')(o.userData.wings||(o.userData.wings=[])).push(c)});return o}

@@ -26,3 +26,9 @@
 - Xenit-Adern (bis 4 pro Einsatz, meist im Bereich der Außenposten). Bohrturm 80 Schrott, +1 ✦ alle 4 s während Wellen, wird von Gegnern in 150 Reichweite beschossen, ARES-7 repariert. Spezialisierungen (ab Stufe 3) kosten 6 ✦.
 - Relikte ⟡: 1 pro Sieg + 1 pro überlebendem Bohrturm + 1 für 3 Sterne. Ausgabe nur für Lackierungen von ARES-7 (Relikt-Kammer in der Bastion).
 - Offen: Xenit/Relikte noch nicht in der Arena; Twin-Stick in der Arena gab es schon.
+
+## Update: Held aufrüsten im Einsatz (Kampagne)
+- **Skilltree** (SKILLS-Knopf im Heldenkästchen, Taste K): 1 Punkt pro Heldenstufe, 3 Äste × 3 Stufen – Feuerkraft (Schaden, Feuerrate, Durchschlag), Panzerung (Leben, Regeneration, Schild), Taktik (Tempo, Salve-Ladezeit, Sprungdüsen). Gilt pro Einsatz.
+- **Waffenständer** an der Basis (gedrückt halten/Rechtsklick nahe Basis): Waffe mitten im Einsatz wechseln (Strahlgewehr/Rotationskanone/Plasmaklinge).
+- **Munitionsmodule** im Hangar (◆ 3 je Schadensart), im Einsatz per MUN.-Knopf / Taste R / Gamepad X umschalten. Kryo verlangsamt.
+- Minimap links oben unter der Ressourcenleiste; Grafik: abgerundete Rüstung, Kapsel-Gliedmaßen, eigene Turm-Silhouetten.
