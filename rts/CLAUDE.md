@@ -6,6 +6,7 @@ Gemeinsame Regeln: `../CLAUDE.md`. Stand und offene Punkte: `STAND.md` (bei Meil
 - Das Claude-Artefakt https://claude.ai/artifact/V5HmWZCHqfr4g42Uvcpnxq trotzdem weiter aktualisieren – nur dort geht Online-Mehrspieler.
   Freunde lädt der Nutzer per E-Mail über das Teilen-Menü ein. Neu veröffentlichen mit gleicher URL, Capability `room` bleibt.
 - Vollbild-Version (GitHub Pages, ohne Online-Mehrspieler): https://bobklippe.github.io/iron-rift/rts/ – baut `web/build.sh` bei jedem Push auf main; braucht das RTS weitere lokale Dateien, dort mitkopieren.
+- Eigene PWA „Rostfront“: `rts/manifest.webmanifest` + `rts/icon-192/512.png`, eingebunden von `web/build.sh` (nur auf Pages).
 - Diese Sitzung ändert nie `tower-defense/`.
 
 ## Technische Eckpunkte
