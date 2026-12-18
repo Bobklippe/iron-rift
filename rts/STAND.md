@@ -60,7 +60,7 @@ Gebäude-Details: Ebene `DSTY`/`addDetail`/`animDet` (Raycast-Platzierung der Fe
 Danach: 9) Koop-Kampagne, dann Balance.
 
 ## AKTUELLER AUFTRAG (2026-12-18, Reihenfolge verbindlich)
-1. Einheiten je Rolle mit eigener Grundform/Silhouette (Nutzer hat Tabelle bestätigt): Späher, Sanitäter, Elite, Artillerie, Schwere, Titan je Fraktion
+1. ✅ (2026-12-18: legionRole/ktNew/skRole/arRole/luRole, Titan via modelDef(f,'titan')) Einheiten je Rolle mit eigener Grundform/Silhouette (Nutzer hat Tabelle bestätigt): Späher, Sanitäter, Elite, Artillerie, Schwere, Titan je Fraktion
    verschieden; Infanterie + Helden bleiben. Stahlbund: Jetpack-Jäger, Feldscher (Rückentank+Greifarme), Scharfrichter-Schütze (Kapuze/Mantel),
    Raketen-Läufer (zweibeinig), Belagerungs-Mech mit Kanzel, Titan eigener Kriegsmech. Kh'tar: Flugwespe, Brutamme, Mantis-Elite, Säuremörser-Käfer,
    Panzerkäfer-Koloss, Schwarmkönigin. Skarr: Raptor-Reiter, Schädelmasken-Schamane, Doppelbeil-Berserker, Katapult-Echse, Kroko-Gigant, Gor'Moth.
