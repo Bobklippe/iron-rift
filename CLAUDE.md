@@ -44,13 +44,12 @@ Aktueller Stand und offene Punkte stehen je Spiel in einer eigenen Statusdatei (
 - Keine persönlichen Daten des Nutzers in externe Anfragen.
 
 ## Auswahl-Betrachter (für beide Spiele)
-- Claude-Artefakt https://claude.ai/artifact/MrmRSLKwxPtdFYYXjmSw8a (Quelle `tools/auswahl/index.html`). Immer nutzen, wenn der Nutzer
+- Claude-Artefakt https://claude.ai/artifact/MrmRSLKwxPtdFYYXjmSw8a. Quelle und Pflege jetzt im eigenen **Werkzeug-Chat** (Repo `Bobklippe/Tools-for-Games`, Datei `auswahl/index.html`); `tools/auswahl/` hier ist nur noch eine alte Kopie. Wünsche zum Betrachter selbst → an den Werkzeug-Chat (Sitzung session_01BjqTAFSPLKq3e9xkBczqcC). Immer nutzen, wenn der Nutzer
   zwischen Versionen wählen soll (Chat-Bilder sind auf dem Handy zu klein).
 - Bilder als Assets hochladen (Artifact asset:true, file_paths), dann je Auswahl ein Dokument in `fragen` (ord, titel, text,
   optionen:[{key,label,bild:'/_blob/<id>'}]) per ArtifactData schreiben. Antworten stehen in `antworten/<frage-id>` ({wahl, notiz, zeit}).
 - Nutzer tippt eine Version zweimal (Bestätigung) und kann zusätzlich eine Anweisung schreiben (z. B. Teile mischen).
-- ERINNERN (Nutzerwunsch 2026-12-18): Beim nächsten Mal, wenn der Nutzer etwas auswählen soll ODER ein neues Werkzeug gebaut wird,
-  den Nutzer daran erinnern, einen eigenen Werkzeug-Chat mit eigenem GitHub-Repo (z. B. „werkzeuge“) anzulegen und den Betrachter dorthin umzuziehen.
+- ✅ Werkzeug-Chat angelegt (2026-12-18).
 
 ## GitHub Pages (beide Spiele, echtes Vollbild)
 - Workflow `.github/workflows/pages.yml` baut bei jedem Push auf `main` mit `web/build.sh` die Seite `_site/` (Startseite `web/index.html`, `td/index.html`, `td/arena.html`, `rts/index.html`, PWA-Manifest für „Zum Startbildschirm hinzufügen“) und stellt sie auf https://bobklippe.github.io/iron-rift/.
