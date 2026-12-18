@@ -993,12 +993,12 @@ function modelDefBase(f,role,lo){const L=[];let body={},top={},muz=[1,1,0],h=2;
   if(f==='ali'&&role==='elite'){for(let i=0;i<6;i++){const sd=i<3?-1:1;leg({b:[[PC,AC1,[.3,.08,0],[.06,.6,.06],[0,0,-1.1]],[PK,ABn,[.6,-.2,0],[.07,.45,.07],[0,0,.6]]]},((i%3)-1)*.3,.4,sd*.22,i*1.05,.55,'y')}
    L.forEach((l,i)=>{l.rot=((i%3)-1)*.55*(i<3?-1:1)+(i<3?-Math.PI/2:Math.PI/2)});body={b:[[PS,AC2,[.35,.55,0],[.7,.45,.6]],[PK,ABn,[.75,.5,.12],[.08,.35,.08],[0,0,-1.6]],[PK,ABn,[.75,.5,-.12],[.08,.35,.08],[0,0,-1.6]]],g:[[PS,[2.6,2.2,.35],[-.35,.8,0],[1.3,1.05,1.1]]]};top={b:[[PS,AC1,[.5,.7,0],[.3,.2,.3]]]};muz=[.8,.6,0];h=1.4}}
  return{body,top,L,muz,h}}
-function makeUnitModel(u){const p=PL[u.team],f=u.role==='brood'?'ali':(u.T===FAC.ali.units.scout&&p.f!=='ali'?'ali':p.f);const lo=u.role==='hero'?p.load:null;const key=f+u.role+(lo?lo.w:'');const D=modelDef(f,u.role==='titan'?'heavy':u.role,lo);const M=mats(f,u.team);
+function makeUnitModel(u){const p=PL[u.team],f=u.role==='brood'?'ali':(u.T===FAC.ali.units.scout&&p.f!=='ali'?'ali':p.f);const lo=u.role==='hero'?p.load:null;const key=f+u.role+(lo?lo.w:'');const D=u.role==='titan'?(modelDef(f,'titan',lo)||modelDef(f,'heavy',lo)):modelDef(f,u.role,lo);const M=mats(f,u.team);
  const root=new THREE.Group(),bodyG=new THREE.Group(),topG=new THREE.Group();root.add(bodyG);root.add(topG);
  if(Object.keys(D.body).length)bodyG.add(nodeOf(key+'B',D.body,M));if(Object.keys(D.top).length)topG.add(nodeOf(key+'T',D.top,M));
  const legs=D.L.map((l,i)=>{const piv=new THREE.Group();piv.position.set(l.x,l.y,l.z);if(l.rot!==undefined)piv.rotation.y=l.rot;const inner=new THREE.Group();piv.add(inner);inner.add(nodeOf(key+'L'+(l.rot!==undefined?'r':i),l.def,M,quality==='high'&&u.role==='heavy'));bodyG.add(piv);return{o:inner,ph:l.ph,amp:l.amp,ax:l.ax}});
  const sc=(u.role==='titan'?2.45:u.role==='heavy'?1.3:1.55)*(u.role==='hero'&&p.load.a===0?1.1:1);root.scale.setScalar(sc);
- return{root,bodyG,topG,legs,muz:D.muz,h:D.h*sc}}
+ return{root,bodyG,topG,legs,muz:D.muz,h:D.h*sc,hover:D.hover||0,jet:D.jet||null}}
 /* --- Gebäude --- */
 function bldDefBase(f,type){let b={},t={},g={},tur=null,dish=null;
  if(f==='hum'){if(type==='hq'){b={b:[[PC8,HG,[0,.6,0],[11.2,1.2,11.2]],[PC8,HW,[0,1.95,0],[8.6,1.6,8.6]],[PC,HW,[0,3.9,0],[3.4,3.8,3.4]],[PS,'#c8ced6',[0,5.8,0],[3.2,2.2,3.2]],...[0,1,2,3].map(i=>{const a=i*Math.PI/2+Math.PI/4;return[PB,HG,[Math.cos(a)*4.7,1.6,Math.sin(a)*4.7],[1.5,2.8,1.5],[0,-a,0]]})],t:[[PC8,0,[0,2.8,0],[8.8,.22,8.8]]],g:[...[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4+Math.PI/8;return[PB,HA,[Math.cos(a)*4.25,2.1,Math.sin(a)*4.25],[.5,.3,.5]]}),[PC,[.3,.8,1.6],[0,3.9,0],[3.45,.12,3.45]]]};
@@ -1149,7 +1149,31 @@ function legionMake(C,role,lo){
  if(role==='hero'){T(PB,0,[-.4*s,y0+.4*s,0],P([.05,1.2,.8]),[0,0,.1]);if(C.crown)for(let i=-2;i<=2;i++)B(PK,C.c3,[0,hy+.38*s,i*.09*s],P([.04,.3,.04]),[i*.25,0,0])}
  return{body:{},top,L,muz,h:hy+.6*s}}
 const LEGION={c1:'#3a3d42',c2:'#1c1d20',c3:'#8a1a14',c4:'#2a0c0a',glow:[3.4,.3,.15],head:'skull',pauld:'big',spikes:1,torso:1.15,back:'chains',crown:1,weap:{inf:'rifle',scout:'smg',sup:'needle',elite:'sniper',hero:'axe',heavy:'gatling',art:'cannon'},artK:'rack'};
-function legionDef(role,lo){if(!['inf','scout','sup','elite','hero','heavy','art'].includes(role))return null;const C=role==='scout'?{...LEGION,pauld:'plate',thin:1,leg:1.25,torso:1,spikes:1}:role==='sup'?{...LEGION,pauld:'plate',cape:1,glow:LEGION.glow}:role==='elite'?{...LEGION,cape:1}:LEGION;return legionMake(C,role,lo)}
+/* Stahlbund: eigene Silhouetten je Rolle (Eiserne Legion) */
+const LGC={c1:'#3a3d42',c2:'#1c1d20',sp:'#8a1a14',bn:'#d8d0c0',rg:[3.4,.3,.15]};
+function mechLeg(L,x,y,z,s,c1,c2,ph,amp,rev){const d={b:[]};const th=rev?.5:-.25,sh=rev?-.7:.2;d.b.push([PB,c1,[Math.sin(th)*.45*s,-.45*s,0],[.32*s,.95*s,.32*s],[0,0,th]]);const kx=Math.sin(th)*.9*s,ky=-.9*s;d.b.push([PS,c2,[kx,ky,0],[.3*s,.3*s,.3*s]]);d.b.push([PB,c2,[kx+Math.sin(sh)*.45*s,ky-.45*s,0],[.26*s,.95*s,.26*s],[0,0,sh]]);const fx=kx+Math.sin(sh)*.9*s,fy=ky-.9*s;d.b.push([PB,c1,[fx+.12*s,fy-.05*s,0],[.75*s,.16*s,.42*s]]);d.b.push([PK,LGC.sp,[fx+.5*s,fy-.05*s,0],[.08*s,.25*s,.08*s],[0,0,-Math.PI/2]]);L.push({def:d,x,y,z,ph,amp,ax:'z',parent:'body'})}
+function legionRole(role){const C=LGC,L=[],top={b:[],t:[],g:[]};const B=(...a)=>top.b.push(a),G=(...a)=>top.g.push(a),T=(...a)=>top.t.push(a);
+ if(role==='scout'){/* Jetpack-Jäger: schwebend, Düsen, schlank */const D=legionMake({...LEGION,pauld:'plate',thin:1,leg:1.1,torso:.95,spikes:1,back:'none'},'scout');
+  const y=1.85;D.top.b.push([PB,C.c2,[-.4,y,0],[.35,.7,.6]],[PC,C.c1,[-.48,y-.35,.2],[.16,.5,.16]],[PC,C.c1,[-.48,y-.35,-.2],[.16,.5,.16]],[PB,C.c1,[-.45,y+.1,.45],[.5,.06,.4],[0,.3,-.2]],[PB,C.c1,[-.45,y+.1,-.45],[.5,.06,.4],[0,-.3,-.2]]);
+  D.top.g.push([PK,C.rg,[-.48,y-.75,.2],[.12,.45,.12],[Math.PI,0,0]],[PK,C.rg,[-.48,y-.75,-.2],[.12,.45,.12],[Math.PI,0,0]]);D.hover=.55;D.jet=[[-.48,y-.75,.2],[-.48,y-.75,-.2]];return D}
+ if(role==='sup'){/* Feldscher: Rückentank mit Glas, zwei Greifarme über den Schultern */const D=legionMake({...LEGION,pauld:'plate',back:'none',spikes:0},'sup');const y=1.75;
+  D.top.b.push([PC,C.c2,[-.5,y,0],[.5,1,.5]],[PC,C.c1,[-.5,y+.55,0],[.55,.12,.55]],[PC,C.c1,[-.5,y-.55,0],[.55,.12,.55]]);D.top.g.push([PC,[.5,3.2,.8],[-.5,y,0],[.42,.75,.42]]);
+  for(const z of [-1,1]){D.top.b.push([PB,C.c1,[-.3,y+.75,z*.3],[.12,.7,.12],[z*.3,0,.6]],[PS,C.c2,[0,y+1.05,z*.4],[.15,.15,.15]],[PB,C.c1,[.3,y+.8,z*.42],[.1,.6,.1],[0,0,-1]]);D.top.b.push([PK,'#b0b0b8',[.6,y+.62,z*.47],[.05,.25,.05],[0,0,-2]],[PK,'#b0b0b8',[.6,y+.62,z*.37],[.05,.25,.05],[0,0,-2.6]])}return D}
+ if(role==='elite')return legionMake({...LEGION,head:'hood',c4:'#140c0c',coat:1,cape:1,pauld:'plate',spikes:0,back:'skulls',leg:1.2},'elite');
+ if(role==='art'){/* Raketen-Läufer: zweibeiniger Kampfläufer mit Raketenkästen */const s=1.15;mechLeg(L,0,2.05*s,.45*s,s,C.c1,C.c2,0,.45,true);mechLeg(L,0,2.05*s,-.45*s,s,C.c1,C.c2,Math.PI,.45,true);
+  B(PB,C.c1,[0,2.35*s,0],[1.3*s,.7*s,1*s]);B(PB,C.c2,[.55*s,2.3*s,0],[.5*s,.45*s,.7*s],[0,0,-.3]);G(PB,C.rg,[.81*s,2.32*s,0],[.03,.1*s,.5*s]);B(PS,C.bn,[.75*s,2.1*s,0],[.3*s,.28*s,.3*s]);
+  for(const z of [-1,1]){B(PB,C.c2,[-.1*s,2.95*s,z*.42*s],[.9*s,.55*s,.4*s],[0,0,.35]);for(let i=0;i<6;i++)G(PC,[3.4,1,.2].map(v=>v*.5),[.32*s,(3.08+(i%2)*.16)*s,z*.42*s+((i>>1)-1)*.12*s],[.06*s,.02,.06*s],[0,0,Math.PI/2-.35])}
+  for(let i=0;i<4;i++)B(PK,C.sp,[(-.5+i*.3)*s,2.75*s,0],[.07,.35,.07]);T(PB,0,[0,2.72*s,.51*s],[1.2*s,.08,.02]);T(PB,0,[0,2.72*s,-.51*s],[1.2*s,.08,.02]);return{body:{},top,L,muz:[.4*s,3.1*s,.42*s],h:3.6*s}}
+ if(role==='heavy'||role==='titan'){/* Belagerungs-Mech mit Kanzel / Titan als Vierbein-Kriegsfestung */const tit=role==='titan',s=tit?1.25:1.6;
+  if(tit){for(const [x,z,ph] of [[.9,.9,0],[.9,-.9,Math.PI],[-.9,.9,Math.PI],[-.9,-.9,0]])mechLeg(L,x*s,2.1*s,z*s,s,C.c1,C.c2,ph,.3,false)}else{mechLeg(L,0,2.1*s,.55*s,s,C.c1,C.c2,0,.35,false);mechLeg(L,0,2.1*s,-.55*s,s,C.c1,C.c2,Math.PI,.35,false)}
+  const w=tit?2.6:1.6,l=tit?3:1.7;B(PB,C.c1,[0,2.55*s,0],[l*s,.95*s,w*s]);B(PB,C.c2,[0,3.1*s,0],[l*.8*s,.3*s,w*.85*s]);
+  B(PB,C.c2,[.75*s*(tit?1.4:1),2.85*s,0],[.7*s,.6*s,.9*s]);G(PB,C.rg,[1.11*s*(tit?1.4:1)-.0,2.92*s,0],[.03,.18*s,.7*s]);B(PS,C.bn,[.95*s*(tit?1.4:1),2.45*s,0],[.38*s,.34*s,.38*s]);
+  for(const z of [-1,1]){B(PB,C.c1,[.1*s,2.9*s,z*(w*.5+.25)*s],[.7*s,.6*s,.45*s]);B(PC,C.c2,[.85*s,2.9*s,z*(w*.5+.25)*s],[.18*s,1.4*s,.18*s],[0,0,Math.PI/2]);G(PC,C.rg,[1.56*s,2.9*s,z*(w*.5+.25)*s],[.14*s,.02,.14*s],[0,0,Math.PI/2]);for(let i=0;i<3;i++)B(PK,C.sp,[(-.4+i*.35)*s,3.25*s,z*(w*.5+.25)*s],[.08*s,.4*s,.08*s],[z*.4,0,0])}
+  if(tit){B(PB,C.c2,[-.6*s,3.7*s,0],[1.4*s,.9*s,1.4*s]);B(PC,C.c1,[.4*s,3.8*s,.25*s],[.22*s,2.2*s,.22*s],[0,0,Math.PI/2]);B(PC,C.c1,[.4*s,3.8*s,-.25*s],[.22*s,2.2*s,.22*s],[0,0,Math.PI/2]);G(PC,C.rg,[1.5*s,3.8*s,.25*s],[.17*s,.02,.17*s],[0,0,Math.PI/2]);for(let i=0;i<3;i++)B(PS,C.bn,[-1.3*s,3.4*s,(i-1)*.45*s],[.3*s,.3*s,.3*s]);for(let i=0;i<5;i++)B(PK,C.sp,[(-1.2+i*.3)*s,4.25*s,0],[.1*s,.6*s,.1*s])}
+  for(let i=0;i<4;i++)B(PTF,'#5a5a5a',[(-.4+i*.25)*s,2.35*s,w*.52*s],[.2*s,.2*s,.5*s],[i%2?Math.PI/2:0,0,0]);T(PB,0,[0,3.0*s,w*.51*s],[l*.8*s,.12*s,.03]);T(PB,0,[0,3.0*s,-w*.51*s],[l*.8*s,.12*s,.03]);
+  return{body:{},top,L,muz:tit?[1.55*s,3.8*s,.25*s]:[1.56*s,2.9*s,(w*.5+.25)*s],h:(tit?4.5:3.5)*s}}
+ return null}
+function legionDef(role,lo){{const R0=legionRole(role);if(R0)return R0}if(!['inf','scout','sup','elite','hero','heavy','art'].includes(role))return null;const C=role==='scout'?{...LEGION,pauld:'plate',thin:1,leg:1.25,torso:1,spikes:1}:role==='sup'?{...LEGION,pauld:'plate',cape:1,glow:LEGION.glow}:role==='elite'?{...LEGION,cape:1}:LEGION;return legionMake(C,role,lo)}
 function humDef(role,lo){{const LD=legionDef(role,lo);if(LD)return LD}const L=[];let body={},top={},muz=[1,1,0],h=2;const leg=(def,x,y,z,ph,amp,ax='z')=>L.push({def,x,y,z,ph,amp,ax,parent:'body'});const w=lo?lo.w:1,GD='#d9b04a',HEAL=[.4,2.8,1.6],KR=[.6,2.4,3.4];
  const trooperLegs=(y=1.15,z=.17,amp=.55,c1=HW,c2=HD)=>{for(const s of [-1,1])leg({b:[[PCP,c1,[0,-.3,0],[.23,.3,.25]],[PS,HG,[.08,-.62,0],[.19,.17,.21]],[PCP,c2,[0,-.86,0],[.17,.24,.18]],[PB,c1,[.08,-1.09,0],[.4,.13,.24]]]},0,y,s*z,s>0?0:Math.PI,amp)};
  const trooperTop=(armor=HW)=>({b:[[PB,HD,[0,1.12,0],[.32,.2,.46]],[PTP,armor,[0,1.48,0],[.6,.6,.68]],[PB,armor,[.14,1.54,0],[.26,.4,.48],[0,0,-.14]],[PS,armor,[0,1.78,.36],[.3,.22,.3]],[PS,armor,[0,1.78,-.36],[.3,.22,.3]],[PCP,HD,[.14,1.44,.34],[.12,.22,.12],[0,0,-.9]],[PCP,HD,[.14,1.44,-.3],[.12,.22,.12],[0,0,-1.1]],[PC,HD,[0,1.84,0],[.16,.12,.16]],[PHM,armor,[.02,1.98,0],[.42,.44,.4]],[PS,HD,[.07,1.94,0],[.32,.28,.3]]],
@@ -1209,7 +1233,14 @@ function ktWaspMake(C,role){
  if(role==='hero'){for(let i=0;i<5;i++)B(PK,C.c3,[(-.1-i*.18)*s,by+(.75-i*.04)*s,0],P([.06,.4,.06]),[0,0,.3]);for(let i=0;i<5;i++)B(PK,C.c3,[hx-.05*s,hy+.25*s,(i-2)*.1*s],P([.05,.35,.05]),[(i-2)*.3,0,.2])}
  return{body:{},top,L,muz,h:hy+.5*s}}
 const KTWASP={c1:'#5a4a3a',c2:'#2a2018',c3:'#8a6a5a',bone:'#b8a888',glow:[1.2,3.4,.3],head:'skull',arms:'claws',wings:1,stinger:1,stripes:1,sacs:1,lift:.95,legT:.06,wc:'#3a4220',abd:1.1};
-function ktNew(role){if(!['inf','scout','sup','elite','hero','heavy','art'].includes(role))return null;return ktWaspMake(role==='scout'?{...KTWASP,sacs:0}:KTWASP,role)}
+function ktNew(role){const K=KTWASP;
+ if(role==='scout'){const D=ktWaspMake({...K,sacs:0,lift:1.05,legT:.035,abd:.85},'scout');D.hover=1.3;return D}
+ if(role==='sup')return ktWaspMake({...K,wings:0,stinger:0,abd:1.7,head:'maw',arms:'tentacles',lift:.5,legT:.09,stripes:0},'sup');
+ if(role==='elite')return ktWaspMake({...K,head:'mantis',upright:1,arms:'scythe',big:1.35,wings:0,stinger:0,sacs:0,spikes:1,lift:.75},'elite');
+ if(role==='art')return ktWaspMake({...K,head:'horned',shell:1,horn:0,wings:0,stinger:0,arms:'claws',lift:.6,legT:.1,stripes:0},'art');
+ if(role==='heavy')return ktWaspMake({...K,head:'horned',shell:1,horn:1,arms:'claws',wings:0,stinger:0,lift:.6,legT:.11,spikes:1,stripes:0},'heavy');
+ if(role==='titan'){const D=ktWaspMake({...K,abd:1.9,arms:'scythe',big:1.2,spikes:1,legT:.08,lift:1},'hero');const k=1.45,by=1.45;for(let i=0;i<10;i++){const a=i*.9;D.top.g.push([PS,[1.2,3.4,.3].map(v=>v*.45),[(-1-(i%4)*.35)*k,by+(.8+Math.sin(a)*.2)*k,Math.cos(a)*.55*k],[.22*k,.26*k,.22*k]])}for(const z of [-1,1])D.top.b.push([PS,'#3a4220',[-.6*k,by+1.3*k,z*1.1*k],[2.2*k,.04*k,.7*k],[0,z*.4,z*.25]],[PS,'#3a4220',[-.9*k,by+1.15*k,z*.85*k],[1.6*k,.04*k,.5*k],[0,z*.9,z*.2]]);for(let i=0;i<7;i++)D.top.b.push([PK,'#b8a888',[.55*k,by+.75*k,(i-3)*.09*k],[.05*k,.5*k,.05*k],[(i-3)*.3,0,.2]]);return D}
+ if(!['inf','hero'].includes(role))return null;return ktWaspMake(K,role)}
 function ktDef(role,lo){{const N=ktNew(role);if(N)return N}const L=[],K1='#2e2210',K2='#8a6a1e',K3='#c8a040',KB='#eadc96',KG=[2.2,2.2,.25],TXG=[.6,3.2,.5],KRG=[.6,2.4,3.4];let body={b:[],t:[],g:[]},top={b:[],t:[],g:[]},muz=[1,1,0],h=2;
  const leg=(def,x,y,z,ph,amp,ax='z')=>L.push({def,x,y,z,ph,amp,ax,parent:'body'});
  const legs=(k,n=4,y=.62,col=K1)=>{for(let i=0;i<n;i++){const s=i%2?1:-1,x=(Math.floor(i/2)-(n/2-1)/2)*.32*k;leg({b:[[PCP,col,[0,-.04*k,s*.22*k],[.05*k,.18*k,.05*k],[s*1.05,0,0]],[PS,K2,[0,-.12*k,s*.4*k],[.07*k,.07*k,.07*k]],[PCP,col,[.04*k,-.34*k,s*.48*k],[.04*k,.22*k,.04*k],[-s*.25,0,.2]]]},x,y*k,0,i*1.7,.35)}};
@@ -1324,7 +1355,7 @@ function arSteelMake(C,role){
  return{body:{},top,L,muz,h:by+1.6*s}}
 const ARSTEEL={c1:'#22242a',c2:'#3a3e46',c3:'#8a8e96',glow:[.3,2.4,3.4],cyborg:1,armor:1,c4:'#2e3238',legSpikes:1,lift:1,knee:.75};
 function arNew(role){if(!['inf','scout','sup','elite','hero','heavy','art'].includes(role))return null;return arSteelMake(role==='scout'?{...ARSTEEL,armor:0,legT:.06}:ARSTEEL,role)}
-function modelDef(f,role,lo){if(window.__defHook){const d=window.__defHook(f,role,lo);if(d)return d}if(f==='sk'){const N=skNew(role);if(N)return N}if(f==='ar'){const N=arNew(role);if(N)return N}
+function modelDef(f,role,lo){if(window.__defHook){const d=window.__defHook(f,role,lo);if(d)return d}if(role==='titan'&&!['hum','kt','sk','ar','lu'].includes(f))return null;if(f==='sk'){const N=skNew(role);if(N)return N}if(f==='ar'){const N=arNew(role);if(N)return N}
  if(f==='cyb'||f==='ali')return npcDef(f,role,lo);
  if(f==='kt')return ktDef(role,lo);
  if(f==='hum')return humDef(role,lo);
@@ -1698,7 +1729,7 @@ function syncScene(al,dt,rt){
   v.ang+=angDiff(v.ang,u.ang)*Math.min(1,dt*12);v.tang+=angDiff(v.tang,u.tang)*Math.min(1,dt*12);v.bodyG.rotation.y=-v.ang;v.topG.rotation.y=-v.tang;
   if(u.role==='hero'&&(u.veh||0)!==(v.vehL||0)){if(v.vehG){v.bodyG.remove(v.vehG);v.vehG=null}v.vehL=u.veh||0;for(const l of v.legs)l.o.parent.visible=!v.vehL;if(v.vehL){const f0=PL[u.team].f,VD=vehDef(VN[f0]?f0:'hum',v.vehL);v.vehG=nodeOf('VEH'+f0+v.vehL,VD.d,mats(f0,u.team));v.vehS=VD.s;v.bodyG.add(v.vehG)}}
   const spd=u.moving?u.T.spd:0;v.walk+=spd*dt*.11;const ph=v.walk;for(const l of v.legs){if(l.ax==='spin'){l.o.rotation.y=rt*1.6+l.ph;continue}if(l.ax==='flap'){l.o.rotation.x=Math.sin(rt*(u.moving?7:3.2)+l.ph+u.id)*l.amp*(l.o.parent.position.z<0?-1:1);continue}const s=Math.sin(ph+l.ph)*l.amp*(u.moving?1:0);if(l.ax==='y'){l.o.rotation.y=s;l.o.rotation.z=Math.max(0,Math.cos(ph+l.ph))*.25*(u.moving?1:0)}else l.o.rotation.z=s}
-  const f=PL[u.team].f,bob=f==='lu'&&!u.veh?.35+.12*Math.sin(rt*2.2+u.id):u.moving?Math.abs(Math.sin(ph))*(u.T.veh?0:.08):0;v.bodyG.position.y=bob;v.topG.position.y=bob;if(v.vehL){const lift=(v.vehS||1.2)-1.6,hv=.08*Math.sin(rt*3+u.id);v.bodyG.position.y=hv;v.topG.position.y=lift+hv;if(v.vehG)v.vehG.position.y=-lift*0}if(f==='ali'||f==='kt'||f==='ar'){const pu=1+.03*Math.sin(rt*3+u.id);v.bodyG.scale.set(1,pu,1)}if(f==='lu'){const hb=.25+.18*Math.sin(rt*2.2+u.id);v.bodyG.position.y=hb;v.topG.position.y=hb}
+  const f=PL[u.team].f,bob=v.hover&&!u.veh?v.hover+.12*Math.sin(rt*2.6+u.id):f==='lu'&&!u.veh?.35+.12*Math.sin(rt*2.2+u.id):u.moving?Math.abs(Math.sin(ph))*(u.T.veh?0:.08):0;v.bodyG.position.y=bob;v.topG.position.y=bob;if(v.vehL){const lift=(v.vehS||1.2)-1.6,hv=.08*Math.sin(rt*3+u.id);v.bodyG.position.y=hv;v.topG.position.y=lift+hv;if(v.vehG)v.vehG.position.y=-lift*0}if(f==='ali'||f==='kt'||f==='ar'){const pu=1+.03*Math.sin(rt*3+u.id);v.bodyG.scale.set(1,pu,1)}if(f==='lu'){const hb=.25+.18*Math.sin(rt*2.2+u.id);v.bodyG.position.y=hb;v.topG.position.y=hb}
   if(u.stun>0&&Math.random()<.3){const q=v.root.position;P(true,q.x+rand(-1,1),q.y+rand(.5,2),q.z+rand(-1,1),0,0,0,.15,.4,'bl')}
   if(u.hp<u.mhp*.35&&Math.random()<dt*4){const q=v.root.position;P(false,q.x,q.y+v.h*.6,q.z,rand(-.3,.3),rand(1,2),rand(-.3,.3),rand(1,1.8),rand(1,1.8),[.12,.11,.12],0,.8)}
   if(u.burn&&Math.random()<dt*14){const q=v.root.position;P(true,q.x+rand(-.5,.5),q.y+rand(.3,v.h),q.z+rand(-.5,.5),0,rand(1,2.5),0,rand(.3,.6),rand(.5,.9),Math.random()<.5?'or':'ye',0,-.6)}
