@@ -774,9 +774,9 @@ function vehStat(p,L){const b=heroStat(p);b.spd*=VSPD[L]||1;if(L>=3&&VW[p.f])Obj
 function heroT(p,u){return u&&u.veh?vehStat(p,u.veh):heroStat(p)}
 function vehLost(e){const p=PL[e.team];e.veh=0;e.vhp=0;p.vcd=30;const f=e.hp/e.mhp;e.T=heroStat(p);e.mhp=e.T.hp;e.hp=Math.max(1,f*e.mhp);fx('bldDie',{x:e.x,y:e.y,r:14,team:e.team});ev('vehLost',e.team)}
 /* Fahrzeugmodelle (im Körper des Helden, vorwärts = +X); s = Sitzhöhe */
-const VW={hum:[{wpn:'mg',dt:'Kinetik',dmg:10,rof:.13,rng:230,splash:0},{wpn:'rail',dt:'Kinetik',dmg:62,rof:1.5,rng:270,splash:0},{wpn:'mortar',dt:'Feuer',dmg:72,rof:2,rng:310,splash:62}],
+const VW={hum:[{wpn:'mg',dt:'Kinetik',dmg:10,rof:.28,rng:230,splash:0},{wpn:'rail',dt:'Kinetik',dmg:62,rof:1.5,rng:270,splash:0},{wpn:'mortar',dt:'Feuer',dmg:72,rof:2,rng:310,splash:62}],
  kt:[{wpn:'acid',dt:'Toxin',dmg:13,rof:.55,rng:320,splash:16,dot:[3,2]},{wpn:'mg',dt:'Toxin',dmg:10,rof:.24,rng:230,splash:0},{wpn:'acid',dt:'Toxin',dmg:84,rof:2.3,rng:310,splash:64,trail:1}],
- sk:[{wpn:'spine',dt:'Kinetik',dmg:24,rof:.8,rng:250,splash:0},{wpn:'spine',dt:'Kinetik',dmg:42,rof:.9,rng:260,splash:0},{wpn:'flame',dt:'Feuer',dmg:34,rof:.35,rng:175,splash:52}],
+ sk:[{wpn:'spine',dt:'Kinetik',dmg:24,rof:.8,rng:250,splash:0},{wpn:'spine',dt:'Kinetik',dmg:42,rof:.9,rng:260,splash:0},{wpn:'flame',dt:'Feuer',dmg:20,rof:.36,rng:175,splash:52}],
  ar:[{wpn:'spine',dt:'Toxin',dmg:27,rof:.8,rng:250,splash:0},{wpn:'acid',dt:'Kryo',dmg:40,rof:1.8,rng:265,splash:56,web:1},{wpn:'acid',dt:'Toxin',dmg:72,rof:2.4,rng:310,splash:66,dot:[8,4]}],
  lu:[{wpn:'zap',dt:'Energie',dmg:26,rof:1,rng:230,splash:0},{wpn:'zap',dt:'Energie',dmg:44,rof:1.1,rng:250,splash:0},{wpn:'rail',dt:'Energie',dmg:96,rof:2.2,rng:310,splash:50}]};
 const VPOOL=[0,260,420,600,800,1050],VSPD=[1,1.5,1.42,1.32,1.22,1.12],VCOST=[0,0,[160,60,30],[220,100,60],[300,150,90],[380,200,130]];

@@ -78,7 +78,7 @@ Danach: 9) Koop-Kampagne, dann Balance.
   kt Stufe 3 dmg 13 (rof .55, rng 320, splash 16, dot [3,2]).
 - Balance: KI-Simulation 160 Spiele: hum 45, kt 56, sk 48, ar 47, lu 53 % (unverändert, KI kauft nur Fahrzeugstufe 1 → Stufen 3–5 in der Sim wirkungslos).
   Einzelziel-DPS Fahrzeugwaffen (Stufe 3/4/5): hum 77/41/36 · kt 24/42/37 · sk 30/47/97 (Flammen, Reichweite 175) · ar 34/22(+Netz)/30 · lu 26/40/44.
-  Ausreißer (schon vorher so): Stahlbund-MG Stufe 3 und Skarr-Flammenwerfer Stufe 5 → Nutzer fragen, ob angleichen. Idee: KI soll später höhere Fahrzeugstufen kaufen.
+  Ausreißer angeglichen (Nutzer ok): Stahlbund-MG Stufe 3 rof .13→.28 (≈36 DPS), Skarr-Flammen Stufe 5 dmg 34→20 (≈55 DPS). Idee: KI soll später höhere Fahrzeugstufen kaufen.
 1. ✅ (2026-12-18: legionRole/ktNew/skRole/arRole/luRole, Titan via modelDef(f,'titan')) Einheiten je Rolle mit eigener Grundform/Silhouette (Nutzer hat Tabelle bestätigt): Späher, Sanitäter, Elite, Artillerie, Schwere, Titan je Fraktion
    verschieden; Infanterie + Helden bleiben. Stahlbund: Jetpack-Jäger, Feldscher (Rückentank+Greifarme), Scharfrichter-Schütze (Kapuze/Mantel),
    Raketen-Läufer (zweibeinig), Belagerungs-Mech mit Kanzel, Titan eigener Kriegsmech. Kh'tar: Flugwespe, Brutamme, Mantis-Elite, Säuremörser-Käfer,
