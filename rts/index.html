@@ -767,36 +767,60 @@ const relGet=()=>{try{return +localStorage.getItem('rf-relikte')||0}catch(_){ret
 const shopOwned=()=>{try{return new Set(['std',...JSON.parse(localStorage.getItem('rf-shop')||'[]')])}catch(_){return new Set(['std'])}};
 function shopBuy(id){const P=paintOf(id),own=shopOwned();if(own.has(id))return true;const r=relGet();if(r<P.c)return false;try{localStorage.setItem('rf-relikte',r-P.c);own.delete('std');localStorage.setItem('rf-shop',JSON.stringify([...own,id]))}catch(_){return false}return true}
 /* ===== Heldenfahrzeuge (Lore: 5 Stufen je Fraktion) ===== */
-const VN={hum:['Hoverbike „Sperling“','Hover-Quad „Keiler“','Hover-Jeep „Mastiff“','Schützenpanzer „Bastion“','Hoverpanzer „Goliath“'],
- kt:['Flügelkäfer','Panzerkäfer','Säurespeier-Käfer','Brutpanzer','Schwarmmutter-Koloss'],sk:['Raptor-Reittier','Kampf-Ankylo','Kriegsechse mit Schützenturm','Dornenrücken','Gor\'Moth-Jungtier'],
- ar:['Springspinne','Weberläufer','Giftläufer','Netzfestung','Brutwagen der Weberin'],lu:['Lichtgleiter','Prismaschlitten','Bogenläufer','Resonanzkoloss','Sonnenschiff']};
+const VN={hum:['Schädelbike „Sense“','Stachel-Quad „Keiler“','Kettenjeep „Henker“','Schützenpanzer „Grabstein“','Hoverpanzer „Totenkönig“'],
+ kt:['Aasflügler','Eiterkäfer','Säurespeier-Wespe','Brutpanzer','Schwarmmutter-Koloss'],sk:['Sumpfraptor','Panzerkroko','Kriegskroko mit Schützenturm','Dornenrücken','Gor\'Moth-Jungtier'],
+ ar:['Springspinne','Stahlläufer','Giftläufer','Netzfestung','Brutwagen der Weberin'],lu:['Knochengleiter','Rippenschlitten','Gebeinläufer','Grabkoloss','Totenschiff']};
+function vehStat(p,L){const b=heroStat(p);b.spd*=VSPD[L]||1;if(L>=3&&VW[p.f])Object.assign(b,VW[p.f][L-3]);return b}
+function heroT(p,u){return u&&u.veh?vehStat(p,u.veh):heroStat(p)}
+function vehLost(e){const p=PL[e.team];e.veh=0;e.vhp=0;p.vcd=30;const f=e.hp/e.mhp;e.T=heroStat(p);e.mhp=e.T.hp;e.hp=Math.max(1,f*e.mhp);fx('bldDie',{x:e.x,y:e.y,r:14,team:e.team});ev('vehLost',e.team)}
+/* Fahrzeugmodelle (im Körper des Helden, vorwärts = +X); s = Sitzhöhe */
 const VW={hum:[{wpn:'mg',dt:'Kinetik',dmg:10,rof:.13,rng:230,splash:0},{wpn:'rail',dt:'Kinetik',dmg:62,rof:1.5,rng:270,splash:0},{wpn:'mortar',dt:'Feuer',dmg:72,rof:2,rng:310,splash:62}],
  kt:[{wpn:'acid',dt:'Toxin',dmg:30,rof:1.6,rng:230,splash:42,dot:[6,4]},{wpn:'spine',dt:'Toxin',dmg:42,rof:1,rng:240,splash:0},{wpn:'acid',dt:'Toxin',dmg:76,rof:2.3,rng:310,splash:66,dot:[8,4]}],
  sk:[{wpn:'spine',dt:'Kinetik',dmg:24,rof:.8,rng:250,splash:0},{wpn:'spine',dt:'Kinetik',dmg:42,rof:.9,rng:260,splash:0},{wpn:'flame',dt:'Feuer',dmg:34,rof:.35,rng:175,splash:52}],
  ar:[{wpn:'spine',dt:'Toxin',dmg:27,rof:.8,rng:250,splash:0},{wpn:'acid',dt:'Kryo',dmg:40,rof:1.8,rng:265,splash:56,web:1},{wpn:'acid',dt:'Toxin',dmg:72,rof:2.4,rng:310,splash:66,dot:[8,4]}],
  lu:[{wpn:'zap',dt:'Energie',dmg:26,rof:1,rng:230,splash:0},{wpn:'zap',dt:'Energie',dmg:44,rof:1.1,rng:250,splash:0},{wpn:'rail',dt:'Energie',dmg:96,rof:2.2,rng:310,splash:50}]};
 const VPOOL=[0,260,420,600,800,1050],VSPD=[1,1.5,1.42,1.32,1.22,1.12],VCOST=[0,0,[160,60,30],[220,100,60],[300,150,90],[380,200,130]];
-function vehStat(p,L){const b=heroStat(p);b.spd*=VSPD[L]||1;if(L>=3&&VW[p.f])Object.assign(b,VW[p.f][L-3]);return b}
-function heroT(p,u){return u&&u.veh?vehStat(p,u.veh):heroStat(p)}
-function vehLost(e){const p=PL[e.team];e.veh=0;e.vhp=0;p.vcd=30;const f=e.hp/e.mhp;e.T=heroStat(p);e.mhp=e.T.hp;e.hp=Math.max(1,f*e.mhp);fx('bldDie',{x:e.x,y:e.y,r:14,team:e.team});ev('vehLost',e.team)}
-/* Fahrzeugmodelle (im Körper des Helden, vorwärts = +X); s = Sitzhöhe */
-function vehDef(f,L){const k=1+(L-1)*.32,o={b:[],t:[],g:[]};let s=1.2;
- if(f==='hum'){if(L===1){o.b.push([PCP,HW,[0,.85,0],[.42,.85,.38],[0,0,Math.PI/2]],[PB,HG,[.7,1.1,0],[.5,.3,.9]],[PCP,HD,[-.9,.8,0],[.2,.35,.2],[0,0,Math.PI/2]]);o.g.push([PS,HBL,[0,.32,0],[1.6,.08,.6]],[PS,HA,[1.05,.95,0],[.08,.12,.3]]);o.t.push([PB,0,[0,1.2,0],[1,.03,.06]]);s=1.15}
-  else{const w=1.2+L*.35,l=2+L*.55,h=.55+L*.18;o.b.push([PB,HW,[0,.75+h/2,0],[l,h,w]],[PB,HG,[l*.42,.7+h*.4,0],[l*.25,h*.7,w*.9],[0,0,.5]],[PB,HD,[-l*.45,.9+h/2,0],[.3,h*.6,w*.8]]);for(const x of [-1,1])for(const z of [-1,1])o.b.push([PC,HG,[x*l*.36,.5,z*w*.48],[.5+L*.06,.28,.5+L*.06]]);
-   for(const x of [-1,1])for(const z of [-1,1])o.g.push([PC,HBL,[x*l*.36,.34,z*w*.48],[.42+L*.06,.03,.42+L*.06]]);o.g.push([PB,HA,[l*.5,.85+h*.6,0],[.04,.1,w*.6]]);o.t.push([PB,0,[0,.76+h,w*.5],[l*.7,.06,.02]],[PB,0,[0,.76+h,-w*.5],[l*.7,.06,.02]]);
-   if(L>=3){o.b.push([PB,HD,[-.3,1.25+h,0],[1.1,.45,1]],[PC,HD,[.7,1.3+h,.18],[.09,1.4,.09],[0,0,Math.PI/2]],[PC,HD,[.7,1.3+h,-.18],[.09,1.4,.09],[0,0,Math.PI/2]])}
-   if(L>=5)o.b.push([PB,HG,[-.9,1.3+h,.8],[.8,.45,.5]],...[0,1].map(i=>[PC,HD,[-.5,1.36+h,.65+i*.3],[.1,.4,.1],[0,0,Math.PI/2]]));s=.9+h+(L>=3?.45:0)}}
- else if(f==='kt'||f==='ar'){const C1=f==='kt'?'#2e2210':'#1a1222',C2=f==='kt'?'#8a6a1e':'#3e2650',C3=f==='kt'?'#c8a040':'#ddd4ee',G=f==='kt'?[2,2,.25]:[1.4,.3,1.3];
-  o.b.push([PS,C2,[0,.85*k,0],[2*k,1*k,1.5*k]],[PS,C3,[.1*k,1.05*k,0],[1.7*k,.6*k,1.25*k]],[PS,C1,[1.05*k,.85*k,0],[.6*k,.5*k,.6*k]]);const n=f==='ar'?8:6;
-  for(let i=0;i<n;i++){const sd=i<n/2?-1:1,x=((i%(n/2))-(n/4-.5))*.45*k;o.b.push([PCP,C1,[x,.45*k,sd*.85*k],[.07*k,.38*k,.07*k],[sd*.9,0,0]])}
-  o.g.push([PS,G,[1.3*k,.95*k,.18*k],[.1*k,.1*k,.1*k]],[PS,G,[1.3*k,.95*k,-.18*k],[.1*k,.1*k,.1*k]]);o.t.push([PB,0,[-.2*k,1.36*k,0],[1*k,.03,.1]]);
-  if(f==='kt'&&L<=2)o.b.push([PB,'#d8c890',[-.3*k,1.3*k,.6*k],[1.2*k,.02,.5*k],[.3,.2,.1]],[PB,'#d8c890',[-.3*k,1.3*k,-.6*k],[1.2*k,.02,.5*k],[-.3,-.2,.1]]);
-  if(L>=3)o.b.push([PC,C1,[.5*k,1.4*k,0],[.2*k,.8*k,.2*k],[0,0,-1.1]]),o.g.push([PS,f==='kt'?[.6,3.2,.5]:L===4?[.6,2.4,3.4]:[.6,3.2,.5],[-.3*k,1.35*k,0],[.6*k,.3*k,.6*k]]);s=1.35*k}
- else if(f==='sk'){const S1='#3e5222',S2='#6a7a3a',BO='#e0d6b8';o.b.push([PCP,S2,[0,1.2*k,0],[.55*k,.95*k,.6*k],[0,0,Math.PI/2]],[PS,S1,[1.3*k,1.45*k,0],[.55*k,.45*k,.45*k]],[PK,S2,[-1.6*k,1.1*k,0],[.3*k,1.4*k,.3*k],[0,0,Math.PI/2+.15]]);
-  for(const x of [-1,1])for(const z of [-1,1])o.b.push([PCP,S1,[x*.55*k,.55*k,z*.38*k],[.16*k,.4*k,.16*k]]);for(let i=0;i<3+L;i++)o.b.push([PK,BO,[(-.8+i*.32)*k,1.75*k,0],[.08*k,.3*k,.08*k]]);
-  if(L===2)o.b.push([PS,BO,[-2.3*k,1.1*k,0],[.45*k,.45*k,.45*k]]);if(L>=3)o.b.push([PB,'#6a4a2a',[-.3*k,2*k,0],[.9*k,.6*k,.8*k]]);o.g.push([PS,[3,.9,.2],[1.55*k,1.55*k,.16*k],[.06*k,.06*k,.06*k]]);o.t.push([PB,0,[0,1.68*k,0],[.8*k,.03,.1]]);s=(L>=3?2.2:1.7)*k}
- else{const W='#f4f0ff',LV='#c6bce6';o.b.push([PO,W,[0,1*k,0],[2.2*k,.5*k,1.2*k]],[PO,LV,[0,1.2*k,0],[1.2*k,.4*k,.8*k]]);o.g.push([PTF,[1.2,.4,1.2],[0,.6*k,0],[1.8*k,1.8*k,1.8*k],[Math.PI/2,0,0]],[PS,[1.4,.5,1.3],[0,.5*k,0],[.9*k,.12,.9*k]]);
-  if(L>=3)o.g.push([PS,L===5?[2,1.8,1]:[1.4,.4,1.4],[.4*k,1.6*k,0],[.4*k,.4*k,.4*k]]);if(L>=4)o.b.push(...RN(4,1*k,(a,x,z)=>[PO,W,[x,1*k,z],[.3*k,1.2*k,.3*k]]));o.t.push([PTF,0,[0,1*k,0],[1.4*k,1.4*k,.4],[Math.PI/2,0,0]]);s=1.3*k}
+/* Heldenfahrzeuge im Stil der gewählten Einheiten-Designs */
+function vehDef(f,L){const k=1+(L-1)*.3,o={b:[],t:[],g:[]};let s=1.2;const B=(...a)=>o.b.push(a),G=(...a)=>o.g.push(a),T=(...a)=>o.t.push(a);
+ if(f==='hum'){/* Eiserne Legion: schwarze Stachelfahrzeuge mit Schädelfront und roten Scheinwerfern */const C1='#3a3d42',C2='#1c1d20',SP='#8a1a14',BN='#d8d0c0',RG=[3.4,.3,.15];
+  if(L===1){B(PCP,C1,[0,.85,0],[.42,.9,.38],[0,0,Math.PI/2]);B(PB,C2,[.7,1.1,0],[.5,.3,.8]);B(PS,BN,[1.05,.95,0],[.3,.3,.3]);G(PS,RG,[1.18,.98,.08],[.06,.06,.06]);G(PS,RG,[1.18,.98,-.08],[.06,.06,.06]);for(const z of [-.25,.25])B(PK,SP,[-.2,1.15,z],[.06,.35,.06],[z>0?.5:-.5,0,.3]);G(PS,RG.map(v=>v*.3),[0,.32,0],[1.5,.06,.5]);T(PB,0,[0,1.22,0],[1,.03,.06]);s=1.15}
+  else{const w=1.2+L*.35,l=2+L*.55,h=.55+L*.18;B(PB,C1,[0,.75+h/2,0],[l,h,w]);B(PB,C2,[l*.42,.7+h*.4,0],[l*.25,h*.7,w*.9],[0,0,.5]);B(PB,C2,[-l*.45,.9+h/2,0],[.3,h*.6,w*.8]);
+   B(PS,BN,[l*.56,.85+h*.3,0],[.45*k,.42*k,.45*k]);G(PS,RG,[l*.56+.18*k,.9+h*.3,.1*k],[.07*k,.07*k,.07*k]);G(PS,RG,[l*.56+.18*k,.9+h*.3,-.1*k],[.07*k,.07*k,.07*k]);
+   for(let i=0;i<3+L;i++){const x=-l*.4+i*l*.8/(2+L);B(PK,SP,[x,.78+h,w*.45],[.07,.35+L*.04,.07],[.5,0,0]);B(PK,SP,[x,.78+h,-w*.45],[.07,.35+L*.04,.07],[-.5,0,0])}
+   for(const x of [-1,1])for(const z of [-1,1]){B(PC,C2,[x*l*.36,.5,z*w*.48],[.5+L*.06,.28,.5+L*.06]);G(PC,RG.map(v=>v*.4),[x*l*.36,.34,z*w*.48],[.42+L*.06,.03,.42+L*.06])}
+   for(let i=0;i<4;i++)B(PTF,'#5a5a5a',[l*.2-i*.25,.7+h*.3,w*.52],[.16,.16,.4],[i%2?Math.PI/2:0,0,0]);T(PB,0,[0,.76+h,w*.5],[l*.7,.06,.02]);T(PB,0,[0,.76+h,-w*.5],[l*.7,.06,.02]);
+   if(L>=3){B(PB,C2,[-.3,1.25+h,0],[1.1,.45,1]);B(PC,C2,[.7,1.3+h,.18],[.09,1.4,.09],[0,0,Math.PI/2]);B(PC,C2,[.7,1.3+h,-.18],[.09,1.4,.09],[0,0,Math.PI/2]);G(PB,RG,[.15,1.32+h,0],[.04,.08,.8])}
+   if(L>=5){B(PB,C1,[-.9,1.3+h,.8],[.8,.45,.5]);for(let i=0;i<3;i++)B(PS,BN,[-l*.45,1.1+h+i*.2,(i-1)*.3],[.22,.22,.22])}s=.9+h+(L>=3?.45:0)}}
+ else if(f==='kt'){/* Knochenwespen: riesige Aaswespen/Käfer, Schädelkopf, giftgrüne Eitersäcke */const C1='#5a4a3a',C2='#2a2018',BN='#b8a888',GL=[1.2,3.4,.3],WC='#3a4220';
+  B(PS,C1,[-.4*k,.95*k,0],[1.8*k,.9*k,1.3*k]);for(let i=0;i<3;i++)B(PS,'#8a6a5a',[(-.1-i*.35)*k,.97*k,0],[.22*k,.85*k,1.25*k]);B(PS,C2,[.55*k,.9*k,0],[.8*k,.65*k,.7*k]);B(PS,BN,[1.05*k,.95*k,0],[.5*k,.45*k,.45*k]);G(PS,GL,[1.25*k,1*k,.13*k],[.08*k,.08*k,.08*k]);G(PS,GL,[1.25*k,1*k,-.13*k],[.08*k,.08*k,.08*k]);
+  for(const z of [-1,1])B(PK,BN,[1.3*k,.8*k,z*.1*k],[.06*k,.3*k,.06*k],[0,0,-2]);
+  for(let i=0;i<6;i++){const sd=i<3?-1:1,x=((i%3)-1)*.5*k;B(PC,C2,[x,.5*k,sd*.7*k],[.06*k,.8*k,.06*k],[sd*.9,0,0]);B(PK,BN,[x,.12*k,sd*1.05*k],[.05*k,.3*k,.05*k],[Math.PI,0,0])}
+  for(let i=0;i<Math.min(4,1+L);i++)G(PS,GL.map(v=>v*.28),[(-.2-(i%3)*.4)*k,(1.35+(i>>1)*.05)*k,((i%2)-.5)*.6*k],[.22*k,.25*k,.22*k]);
+  for(const z of [-1,1]){B(PS,WC,[-.3*k,1.5*k,z*.65*k],[1.4*k,.03*k,.45*k],[0,z*.35,0]);B(PS,WC,[-.5*k,1.45*k,z*.45*k],[1*k,.03*k,.3*k],[0,z*.8,0])}
+  B(PK,'#8a6a5a',[-1.45*k,1*k,0],[.18*k,.7*k,.18*k],[0,0,1.9]);G(PS,GL,[-1.78*k,1.1*k,0],[.08*k,.08*k,.08*k]);
+  if(L>=3){B(PC,C2,[.3*k,1.45*k,0],[.2*k,.7*k,.2*k],[0,0,-1.1]);G(PS,GL,[.62*k,1.6*k,0],[.12*k,.12*k,.12*k])}if(L>=5)for(let i=0;i<5;i++)B(PK,BN,[(-.8+i*.3)*k,1.55*k,0],[.07*k,.4*k,.07*k],[0,0,.4]);
+  T(PB,0,[-.3*k,1.42*k,0],[1*k,.03,.12]);s=1.45*k}
+ else if(f==='sk'){/* Sumpfschlächter: Kampfkrokodile mit Haken, Ketten und violetten Runen */const S1='#3a4a2a',S2='#1e2a14',S3='#6a6a50',GL=[2,.4,3.4],TO='#e8e0cc';
+  B(PCP,S1,[0,1.1*k,0],[.6*k,1.1*k,.65*k],[0,0,Math.PI/2]);B(PB,S1,[1.55*k,1.15*k,0],[1.1*k,.26*k,.42*k]);B(PB,S2,[1.52*k,1*k,0],[1*k,.12*k,.36*k]);for(let i=0;i<6;i++)for(const z of [-.18,.18])B(PK,TO,[(1.15+i*.16)*k,1.05*k,z*k],[.03*k,.1*k,.03*k],[0,0,Math.PI]);
+  G(PS,GL,[1.2*k,1.33*k,.17*k],[.08*k,.08*k,.08*k]);G(PS,GL,[1.2*k,1.33*k,-.17*k],[.08*k,.08*k,.08*k]);B(PK,S1,[-1.7*k,1*k,0],[.35*k,1.6*k,.35*k],[0,0,Math.PI/2+.12]);B(PS,S3,[-2.5*k,.9*k,0],[.4*k,.4*k,.4*k]);G(PS,GL.map(v=>v*.45),[-2.5*k,.9*k,0],[.44*k,.44*k,.44*k]);
+  for(const x of [-1,1])for(const z of [-1,1])B(PCP,S2,[x*.6*k,.5*k,z*.45*k],[.18*k,.35*k,.18*k],[z*.35,0,0]);for(let i=0;i<4;i++)G(PB,GL.map(v=>v*.7),[(-.6+i*.35)*k,1.68*k,0],[.04*k,.02*k,.4*k]);
+  B(PB,'#6a4a30',[-.1*k,1.68*k,0],[1.2*k,.12*k,.95*k]);for(let i=0;i<4;i++)B(PTF,'#5a5a5a',[(-.4+i*.25)*k,1.4*k,.62*k],[.15*k,.15*k,.4*k],[i%2?Math.PI/2:0,0,0]);
+  if(L>=3){B(PB,'#4a3424',[-.3*k,2.05*k,0],[.9*k,.6*k,.8*k]);B(PC,'#3a3a3a',[.3*k,2.15*k,0],[.12*k,.9*k,.12*k],[0,0,Math.PI/2]);G(PS,GL,[.78*k,2.15*k,0],[.08*k,.08*k,.08*k])}
+  if(L>=4)for(let i=0;i<5;i++)B(PK,S3,[(-.9+i*.3)*k,1.85*k,0],[.09*k,.45*k,.09*k],[0,0,.3]);T(PB,0,[0,1.75*k,.5*k],[.9*k,.05,.02]);T(PB,0,[0,1.75*k,-.5*k],[.9*k,.05,.02]);s=(L>=3?2.4:1.85)*k}
+ else if(f==='ar'){/* Stahlspinnen: mechanische Spinnenläufer, Panzerplatten, eisblaue Sensoren */const C1='#22242a',C2='#3a3e46',C3='#8a8e96',GL=[.3,2.4,3.4];
+  B(PS,C1,[-.5*k,1.25*k,0],[1.7*k,1.2*k,1.5*k]);B(PS,'#2e3238',[-.45*k,1.4*k,0],[1.5*k,.9*k,1.3*k]);B(PS,C2,[.55*k,1.15*k,0],[.9*k,.7*k,.85*k]);for(let i=0;i<4;i++)G(PS,GL,[.98*k,(1.22+(i>>1)*.1)*k,((i%2)-.5)*.22*k],[.07*k,.07*k,.07*k]);
+  B(PB,C2,[.1*k,1.75*k,0],[.7*k,.15*k,.9*k]);B(PC,C3,[-.6*k,2*k,0],[.06*k,.8*k,.06*k]);G(PS,GL,[-.6*k,2.42*k,0],[.09*k,.09*k,.09*k]);
+  for(let i=0;i<8;i++){const sd=i%2?1:-1,row=i>>1,x=(.45-row*.3)*k,fx=(1.5-row)*.5*k;const K=[x+fx*.4,1.9*k,sd*.85*k],F=[x+fx,0,sd*1.5*k];const seg=(a,b,r,c)=>{const A=new THREE.Vector3(...a),Bv=new THREE.Vector3(...b),d=Bv.clone().sub(A),len=d.length(),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()),e=new THREE.Euler().setFromQuaternion(q);B(PC,c,A.clone().add(Bv).multiplyScalar(.5).toArray(),[r,len,r],[e.x,e.y,e.z])};
+   seg([x,1.2*k,sd*.35*k],K,.08*k,C2);seg(K,F,.065*k,C3);B(PS,C1,K,[.14*k,.14*k,.14*k]);B(PK,C3,[F[0],.12*k,F[2]],[.06*k,.25*k,.06*k],[Math.PI,0,0])}
+  if(L>=3){B(PB,C2,[-.4*k,2*k,0],[.8*k,.4*k,.7*k]);B(PC,C1,[.2*k,2.05*k,0],[.12*k,1*k,.12*k],[0,0,Math.PI/2]);G(PC,GL,[.72*k,2.05*k,0],[.1*k,.02*k,.1*k],[0,0,Math.PI/2])}if(L>=5)for(const z of [-.5,.5])B(PC,C1,[-.9*k,1.9*k,z*k],[.2*k,.6*k,.2*k],[0,0,.6]);
+  T(PS,0,[-.5*k,1.85*k,0],[.6*k,.06*k,.6*k]);s=2*k}
+ else{/* Knochenengel: Gebein-Gleiter, Rippenrumpf, Knochenflügel, eisblaue Ringe */const BN='#e0d6c0',B2='#b8ad94',DK='#2a2a30',GL=[.6,1.8,3.4];
+  B(PCP,B2,[0,1*k,0],[.12*k,2.2*k,.12*k],[0,0,Math.PI/2]);for(let i=0;i<4+L;i++){const x=(-.9+i*1.8/(3+L))*k,r=(.55-Math.abs(x/k)*.25)*k;B(PTF,BN,[x,1.05*k,0],[r*1.2,r*1.4,r*1.2],[0,Math.PI/2,0])}
+  B(PS,BN,[1.25*k,1.1*k,0],[.45*k,.42*k,.42*k]);G(PS,GL,[1.42*k,1.15*k,.1*k],[.07*k,.07*k,.07*k]);G(PS,GL,[1.42*k,1.15*k,-.1*k],[.07*k,.07*k,.07*k]);B(PK,BN,[1.45*k,.92*k,0],[.12*k,.22*k,.12*k],[0,0,Math.PI]);
+  for(const z of [-1,1])for(let j=0;j<4;j++){const a=.3+j*.3,l=(1.6-j*.25)*k;B(PC,BN,[-.2*k,(1.3+Math.cos(a)*l/2*.3)*k/k*k,z*(.4*k+Math.sin(a)*l/2)],[.04*k,l,.04*k],[z*(Math.PI/2-a*.4),0,0])}
+  G(PTF,GL.map(v=>v*.35),[0,.45*k,0],[1.8*k,1.8*k,1.8*k],[Math.PI/2,0,0]);G(PS,GL.map(v=>v*.15),[0,.4*k,0],[.9*k,.06,.9*k]);G(PTF,GL.map(v=>v*.35),[1.15*k,1.55*k,0],[.6*k,.6*k,.6*k],[Math.PI/2+.3,0,0]);
+  if(L>=3){G(PS,GL.map(v=>v*.6),[.3*k,1.55*k,0],[.3*k,.3*k,.3*k]);B(PK,DK,[-.3*k,1.6*k,0],[.4*k,.6*k,.4*k])}if(L>=4)for(let i=0;i<4;i++){const a=i/4*Math.PI*2;B(PK,BN,[Math.cos(a)*.9*k,.6*k,Math.sin(a)*.9*k],[.07*k,.6*k,.07*k],[Math.sin(a)*.5,0,-Math.cos(a)*.5])}
+  T(PTF,0,[0,1.05*k,0],[1.3*k,1.3*k,.4],[Math.PI/2,0,0]);s=1.4*k}
  return{d:o,s}}
 const myPaint=()=>{const id=(CFG.paint||{})[CFG.f]||'std';return shopOwned().has(id)?id:'std'};
 const myLoad=()=>({w:CFG.w,a:CFG.a,m:CFG.m,p:myPaint()});
