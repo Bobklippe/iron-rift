@@ -64,6 +64,10 @@ Danach: 9) Koop-Kampagne, dann Balance.
 ### 3. Detail-Durchgang (gestartet 2026-12-18) – Plan
 - Phase A (klare Wünsche, ohne Auswahl): Schüsse kommen exakt aus den Läufen (automatische Mündungserkennung aus dem Modell),
   Rückstoß beim Schuss, Nahkampf-Schlaganimation, Springer springen, Flieger fliegen höher mit Schräglage, Gleiter schweben weich und neigen sich in Kurven.
+- Phase A Teil 1 ✅ (2026-12-18): Mündungen geprüft (Markerbilder je Einheit): vorhandene muz-Werte stimmen meist, Auto-Erkennung war schlechter → verworfen.
+  Fahrzeugwaffen ab Stufe 3 schießen aus eigenen Läufen (VMZ in vehNew, v.vehMuz), sonst Held-Mündung um Sitzhöhe angehoben.
+  Rückstoß (topG zurück, schwere Waffen stärker), Nahkampf-Ausfall nach vorn, Schräglage in Kurven + Nase runter bei Schwebenden/Fliegern/Lumen,
+  Arachnae-Springspinne (Fahrzeug 1) hüpft.
 - Phase B (Auswahl im Betrachter, mit Videos/Bildern): Geschoss-/Laser-/Blitz-Stil je Fraktion, Explosionen, Gore-Stärke (Blut, abgetrennte Teile).
 - Danach: Nutzer an „Karten zu klein“ erinnern.
 
