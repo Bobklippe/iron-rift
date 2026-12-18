@@ -87,6 +87,13 @@ Rauch aus Schloten, pulsierende Brutsäcke/Eier oder kreisende Lichtsplitter.
   Online-Partien, Tutorial und Zuschauer-Partien lassen sich nicht speichern.
 - **⏻ Spiel beenden** in den Optionen fragt zweimal nach, bevor die Partie verlassen wird.
 
+## Koop-Kampagne (online)
+
+Im Online-Spiel wählt der Gastgeber in der Lobby unter **Modus** statt „Gefecht“ eine Kampagnen-Mission („Koop 1 …“, freigeschaltet
+bis zur eigenen Kampagnen-Stufe). Alle menschlichen Mitspieler kämpfen gemeinsam in Team A, jeder mit seiner gewählten Fraktion;
+die Gegner der Mission werden je zusätzlichem Mitspieler 40 % stärker. KI-Plätze werden im Koop ignoriert, verbündete KI der
+Mission bleibt, solange Platz ist (max. 4 Parteien). Sieg schaltet die nächste Mission für alle Mitspieler frei.
+
 ## Replays
 
 Jede Partie (Gefecht, Kampagne, Online als Gastgeber) wird aufgezeichnet: nur Startwerte und eure Befehle, die Simulation
