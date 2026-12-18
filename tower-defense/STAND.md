@@ -58,3 +58,10 @@
 - Heldenfahrzeuge aller Fraktionen nutzen jetzt die Rostfront-Fahrzeugmodelle (`vehDef` in `RTSD`, `rtsVeh`), Namen an Rostfront angeglichen (Schädelbike „Sense“ … Hoverpanzer „Totenkönig“ usw.). Werte/Waffen der TD-Fahrzeuge unverändert.
 - Gebäude & Turmkörper aus Rostfront: `RBLD` (aus bldDef/impDef gebacken, ~90 KB) + `rtsBld(fk,typ,teamfarbe,radius)`. HQ = hq, Exo-Kaserne/Brutstock = fac, Bohrer = ext, Außenposten = depot, Türme: Gatling/Laser/Kryo auf tl-Körper, Raketen/Rail auf th-Körper – die TD-Waffenköpfe bleiben (Lesbarkeit). Arena: Basis und Außenposten im Stil der Besitzer-Fraktion (`styleBase`, `styleOp`).
 - Neu backen: RTS-Seite mit Injektion laden (Scratch-Skript `bake.js`), wenn sich Gebäude im RTS ändern.
+
+## Offene Punkte (Stand 18.12.)
+- Abgleich mit Rostfront ausstehend: neue Rollen-Silhouetten (legionRole/skRole/arRole/luRole, ktNew-Zweige), Titanen-Modelle, Def-Felder hover/jet (RTS-Commit 217949f) sowie die neu gebauten Fahrzeuge – übernehmen, sobald die RTS-Sitzung mit Fahrzeugen/Animationen fertig ist. Dann Einheiten ebenfalls per Backen (wie RBLD) statt Code-Kopie.
+- Kampagnen-HQ-Panel zeigt beim Fahrzeug-Aufrüsten evtl. noch alte Namen (VEH-Texte prüfen).
+- Optional: Rostfront-Fenster/Tor-Details (addDetail) für Gebäude.
+- Bei Auswahlfragen an den Nutzer den Auswahl-Betrachter nutzen (siehe Root-CLAUDE.md).
+- Balance: Bot verliert Level 3–4 auch mit Truppen (Bot baut keine Außenposten) – echte Spielerrückmeldung abwarten.
