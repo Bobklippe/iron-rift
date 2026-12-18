@@ -7,7 +7,7 @@ function sync(t,dt){li=0;const me=G.me;
   if(!u.hero&&u.own<0&&u.code&&!(save.seen||{})['en_'+u.code])tip('en_'+u.code);
   if(!u.hero&&u.own>=0&&hostile(u.own,me)&&!(save.seen||{})['a_fac_'+G.pl[u.own].fac])tip('a_fac_'+G.pl[u.own].fac);
   const fly=u.t.fly,air=u.t.air&&!fly&&!u.hero;V3(u.x,u.y,air?7+Math.sin(t*3+u.off)*.6:fly?.8+Math.sin(t*4+u.off)*.3:0,o.position);o.rotation.y=-u.a;
-  const L2=o.userData.legs||[];const mv=u.moving||u.tg;for(let i=0;i<L2.length;i++)L2[i].rotation.z=mv?Math.sin(u.walk+i*Math.PI*(L2.length>2?.5:1))*(L2.length>2?.35:.45):0;
+  const L2=o.userData.legs||[];const mv=u.moving||u.tg;for(let i=0;i<L2.length;i++)L2[i].rotation.z=mv?Math.sin(u.walk+i*Math.PI*(L2.length>2?.5:1))*(L2.length>2?.35:.45):0;if(o.userData.rl)animRL(o,u.walk,t,mv,u.off);
   if(o.userData.wings)o.userData.wings.forEach((w,i)=>w.rotation.x=(i?-1:1)*Math.sin(t*18+u.off)*.6);
   if(o.userData.shield)o.userData.shield.material.opacity=.14+.08*Math.sin(t*4+u.off);
   if(fly){o.traverse(c=>{if(c.name==='ring0')c.rotation.set(t*2+u.off,t,0);else if(c.name==='ring1')c.rotation.set(0,t*3,t*1.5+u.off);else if(c.name==='core')c.rotation.y=t*4});if(Math.random()<.3){V3(u.x,u.y,2,_v);PSA.add(_v.x,_v.y,_v.z,R(-1,1),R(-1,1),R(-1,1),.3,.5,'#fff070',2)}}

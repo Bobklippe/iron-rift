@@ -49,3 +49,8 @@
 - Munition im HQ für 70 Schrott pro Art (gilt für den Einsatz); Hinweis, wenn keine weitere Munition freigeschaltet ist.
 - Arena: Heldenfahrzeuge für alle 5 Fraktionen (VEHF in a4_sim.js, Modelle vehModelF in a3_models.js), Bau/Upgrade per Kontextmenü an der eigenen Basis, FZG-Knopf / Taste V, Snapshot-Sync (4 Bytes pro Spieler), KI nutzt Fahrzeuge.
 - Vollbild: im claude.ai-Artefakt-Rahmen nicht vollständig möglich (Einbettung) – echte Lösung: eigenes Hosting (z. B. GitHub Pages / itch.io).
+
+## Einheiten-Designs aus Rostfront übernommen
+- Gemeinsamer Baukasten `RTSD` (Eiserne Legion, Knochenwespen, Sumpfschlächter, Stahlspinnen, Knochenengel) im geteilten Teil von `index.html`, Adapter `rtsUnit(fk,role,teamfarbe,höhe)` + `animRL` (Glieder-Animation wie im RTS).
+- Kampagne: Fußtrupp = Legion-Infanterie, Schwerer Trupp = Legion-Elite (Teamfarbe Cyan).
+- Arena: Truppen (inf), Juggernauts (heavy) und Helden (hero) aller Fraktionen außer dem Stahlbund-Helden ARES-7 (Mech bleibt, Rückfrage an Nutzer offen).
