@@ -81,6 +81,7 @@
 - Nach der letzten Welle: Riss-Phase (`startRifts`): je Pfadstart ein Riss (Gegnertyp `rf`, 850 HP × Levelfaktor), schickt alle 12 s (unter 50 % alle 8 s) kleine Trupps. Sieg, wenn alle Risse zu sind. Sim: Held allein braucht ~2 min, Partie gesamt ~10 min.
 - Skill-Forschung in der Bastion (`SKLOCK`, `save.skU`): Abzweigung B (2 ◆), Stufe 4 (3 ◆) und Salven-Ast (2/2/3 ◆) müssen einmal erforscht werden, gelernt wird weiter mit Punkten im Einsatz.
 - Ideen: Riss-Phase auch für andere Level; Versorgungslimit ggf. für alle Level.
+- Testphase: `TESTALL=true` in index.html schaltet alle Einsätze frei (Nutzerwunsch). Vor Veröffentlichung auf false setzen.
 
 ## Offene Punkte (Stand 18.12.)
 - Einheiten: vom Nutzer gewählte Rostfront-Varianten (RTS 40ac3c2) sind als `RUNI` gebacken übernommen (Skript `tower-defense/src/bakeu.js`, Gebäude `src/bake.js` – beide erwarten three unter scratchpad/three, Pfade anpassen). Arena-Juggernauts nutzen jetzt die Titan-Modelle.

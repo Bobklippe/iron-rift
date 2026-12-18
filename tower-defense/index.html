@@ -245,6 +245,8 @@ const UPS=[
  {k:'mech',n:'Mech-Werkstatt',d:'ARES-7 startet eine Stufe höher je Ausbau',max:3,c:[2,4,6]},
  {k:'rail',n:'Railgun-Forschung',d:'Schaltet den Railgun-Turm frei',max:1,c:[5]}
 ];
+/* Testphase: alle Einsätze offen (später auf false setzen) */
+const TESTALL=true;
 const LV=[
  {n:'Rostschlucht',d:'Ein ausgetrocknetes Flussbett voller Schrott. Hinter der Basis liegt Nebel. Baue Türme, um die Gegend aufzudecken, und errichte Außenposten, um weiter vorne bauen zu können. Der Weg gabelt sich – und später kommt ein zweiter Riss dazu. Deine Basis versorgt nur 4 Türme, jeder Außenposten 3 weitere. Nach der letzten Welle ziehst du los und schließt die Risse.',
   pal:{lo:'#3b2418',hi:'#b5683c',cl:'#4a2a1c',fl:'#6e4b32'},seed:11,hp:3.3,start:260,cap:{b:4,o:3},rifts:1,w:'dust',lt:{sky:0xffc9a0,gr:0x3a2010,sun:0xffd8b0,si:2.8,fog:0x24140c},
@@ -1379,7 +1381,7 @@ $('bMen').onclick=()=>{G.pause=true;menu()};
 addEventListener('keydown',e=>{if(!G)return;if(e.key===' '){$('next').click();e.preventDefault()}if(e.key==='o')$('orb').click();if(e.key==='q')salvo();if(e.key==='Escape')closePop()});
 const lvGrad=['linear-gradient(135deg,#b5683c,#3b2418)','linear-gradient(135deg,#6e7a48,#1d2418)','linear-gradient(135deg,#ff5a10,#160c0a)','linear-gradient(135deg,#6a6a68,#1c1e22)','linear-gradient(135deg,#8ab6c8,#0c1a26)'];
 function menu(){for(const id of['top','bot','heroP','mini'])$(id).style.display='none';if(G)while(entG.children.length)entG.remove(entG.children[0]);G=null;if(!L)buildLevel(0);show('menu');$('mC').textContent=save.cores;
- $('lvls').innerHTML=LV.map((l,i)=>{const open=i===0||save.best[i-1]>0;return`<button class="lv" data-i="${i}" ${open?'':'disabled'} style="--g:${lvGrad[i]}"><small>Einsatz ${i+1}</small><b>${l.n}</b><span class="st">${'★'.repeat(save.best[i])}${'☆'.repeat(3-save.best[i])}</span><small>${open?l.waves.length+' Wellen':'gesperrt'}</small></button>`}).join('');
+ $('lvls').innerHTML=LV.map((l,i)=>{const open=TESTALL||i===0||save.best[i-1]>0;return`<button class="lv" data-i="${i}" ${open?'':'disabled'} style="--g:${lvGrad[i]}"><small>Einsatz ${i+1}</small><b>${l.n}</b><span class="st">${'★'.repeat(save.best[i])}${'☆'.repeat(3-save.best[i])}</span><small>${open?l.waves.length+' Wellen':'gesperrt'}</small></button>`}).join('');
  $('lvls').querySelectorAll('.lv').forEach(b=>b.onclick=()=>brief(+b.dataset.i))}
 let cur=0;
 function brief(i){cur=i;buildLevel(i);show('brief');$('brT').textContent=`Einsatz ${i+1}: ${LV[i].n}`;$('brD').textContent=LV[i].d;
