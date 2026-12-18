@@ -80,6 +80,9 @@ Danach: 9) Koop-Kampagne, dann Balance.
   ar Elektro-Blitzbögen+Splitter, lu Lichtsäule), Mündungsfeuer-Formen je Fraktion, Einschlagkrater + Erdbrocken bei Raketen/Mörsern.
 - Auswahl-Betrachter kann jetzt Videos (option.video = /_blob/…). 5 Gefechtsvideos (fx_<f>, Aufnahme tools/concepts/recfx.js, MP4) liegen als Fragen fx_hum … fx_lu
   (A passt / B nachbessern + Notiz). ✅ Nutzer: alle 5 „passt so“. DETAIL-DURCHGANG ABGESCHLOSSEN. Nächstes Thema: Karten zu klein → Nutzer wählt: Kartengröße wählbar Klein (2400×1800) / Mittel (1,5×) / Groß (2×), mehr Spieler → größer vorgeschlagen. IN ARBEIT.
+  Plan: `let W,H`; allocGrids() legt hg/hzg (HS), blk-Gitter (C=20, GW/GHh/N), Nebel (FC=30, FW/FH, VIS/EXP) neu an; setMap(id,seed,msz) skaliert alle mapDef-Koordinaten
+  mit k (s 1 / m 1,5 / l 2), Pools/Plattformen leicht größer, bei k>1 zusätzliche Punkte/Lagerstätten; CEN neu; MAPKEY mit Größe; CFG.msz 'auto'|'s'|'m'|'l'
+  (auto: ≤2 Spieler s, 3 m, 4 l); netCfg/Replay/Spielstand speichern msz; Menü-Chips. Terrain wird bei regenMap ohnehin neu gebaut.
 - Phase B (Auswahl im Betrachter, mit Videos/Bildern): Geschoss-/Laser-/Blitz-Stil je Fraktion, Explosionen, Gore-Stärke (Blut, abgetrennte Teile).
 - Danach: Nutzer an „Karten zu klein“ erinnern.
 
