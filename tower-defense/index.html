@@ -58,7 +58,7 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 #bot{display:flex;gap:8px;align-items:center}
 .hud .rnd,#abil,#orb,#tele{width:52px!important;height:52px!important;font-size:10px;padding:0!important}
 @media (max-height:520px){:root{--rh:32px}.hud .chip{font-size:12px;padding:0 8px;gap:7px}#top button{font-size:12px;padding:0 8px}#bGear{font-size:17px}#heroP .bar{width:64px}.hud .rnd,#abil,#orb,#tele{width:44px!important;height:44px!important;font-size:9px}#next{font-size:13px}}
-#skp{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}#skp .box{background:var(--pan);border:1px solid var(--cy);border-radius:12px;padding:14px;max-width:min(760px,94vw);max-height:92vh;overflow:auto}#skp h2{margin:0 0 4px}#skT{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.skc{display:flex;flex-direction:column;gap:6px}.skc button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:0;padding:6px 8px;border-color:var(--c)}.skc button small{font-size:11px;opacity:.85}.skc button.own{background:color-mix(in srgb,var(--c) 22%,#1a1613)}.skc button:disabled:not(.own){opacity:.45}
+#skp{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}#skp .box{background:var(--pan);border:1px solid var(--cy);border-radius:12px;padding:14px;max-width:min(980px,96vw);max-height:92vh;overflow:auto}#skp h2{margin:0 0 4px}#skT{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.skc>b em{font-style:normal;font-size:11px;opacity:.7;float:right}.skf{display:grid;grid-template-columns:1fr 1fr;gap:4px}.skf button{padding:3px 5px}.skf button b{font-size:12px;overflow-wrap:anywhere}.skc button.own{opacity:1!important}.skc button.lost{opacity:.22!important;text-decoration:line-through}@media(max-width:560px){#skT{grid-template-columns:repeat(2,minmax(0,1fr))}}.skc{display:flex;flex-direction:column;gap:6px}.skc button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:0;padding:6px 8px;border-color:var(--c)}.skc button small{font-size:11px;opacity:.85}.skc button.own{background:color-mix(in srgb,var(--c) 22%,#1a1613)}.skc button:disabled:not(.own){opacity:.45}
 @media (max-height:520px){#skp .box{padding:8px 10px}#skp h2{font-size:17px}#skp .sub{font-size:11px;margin:2px 0 6px}.skc{gap:4px}.skc button{padding:3px 7px;font-size:13px}.skc button small{font-size:10px}#skX{margin-top:6px!important;padding:4px 10px}}
 #veh{border:2px solid #5ae0ff;background:radial-gradient(#0e2a3a,#06121a)}#veh.on{box-shadow:0 0 12px #5ae0ff}#veh i{font-size:9px}.sub2{font:700 11px Chakra Petch,sans-serif;color:var(--cy);margin:8px 0 4px;text-transform:uppercase;letter-spacing:.05em}
 #heroP .sk{height:calc(var(--rh) - 10px)!important;min-height:0;padding:0 8px;font-size:12px}#heroP .sk.on{border-color:var(--cy);box-shadow:0 0 10px var(--cy)}#ammo{border:2px solid #ffcf4a;background:radial-gradient(#3a2a0e,#1a1206)}#ammo i{font-size:9px}
@@ -103,7 +103,7 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 <div id="ctx"></div>
 <div id="bot" class="hud" style="display:none"><button id="next">Welle starten ▸</button><button id="veh" class="rnd" style="display:none">FZG<i id="vhT">rufen</i></button><button id="ammo" class="rnd">MUN.<i id="amT">Kinetik</i></button><button id="abil" class="rnd">SALVE<i id="abT"></i></button><button id="orb" class="rnd">ORBITAL<i id="orbT"></i></button></div>
 <div id="pop"></div>
-<div id="skp"><div class="box"><h2>ARES-7 · Skills</h2><p class="sub">Jede Heldenstufe im Einsatz bringt einen Punkt. Freie Punkte: <b id="skPts">0</b> · Jeder Ast wird von oben nach unten gelernt.</p><div id="skT"></div><button id="skX" style="margin-top:10px">Weiter kämpfen ▸</button></div></div>
+<div id="skp"><div class="box"><h2>ARES-7 · Skills</h2><p class="sub">Jede Heldenstufe im Einsatz bringt einen Punkt. Freie Punkte: <b id="skPts">0</b> · Jeder Ast wird von oben nach unten gelernt; auf Stufe 3 wählst du eine von zwei Abzweigungen.</p><div id="skT"></div><button id="skX" style="margin-top:10px">Weiter kämpfen ▸</button></div></div>
 <canvas id="mini" style="display:none"></canvas>
 <div id="toast"></div>
 <div id="tip"><div class="tb2"><small id="tipW"></small><h3 id="tipT"></h3><div id="tipK"></div><p id="tipX"></p><div class="row"><button id="tipN" style="border-color:var(--cy);font-weight:700">Verstanden</button><button id="tipS" style="font-size:13px;margin-left:auto">Tipps aus</button></div></div></div>
@@ -736,20 +736,25 @@ function opFall(o){o.st='ruin';o.hp=0;setOpVis(o);boom(o.x,o.y,60,'#ff8a3a',3);G
 function stats(tw){const T=TT[tw.type],s={ty:T.ty,dmg:T.dmg,range:T.range,rate:T.rate,splash:T.splash||0,slow:T.slow||0,air:T.air||0,pierce:T.pierce||0,chain:0,ramp:T.ramp||0,stun:0,burn:0,emp:0,hp:T.hp||0,sr:0};
  s.dmg*=Math.pow(1.45,tw.lvl-1);s.hp*=Math.pow(1.4,tw.lvl-1);s.range*=1+.08*(tw.lvl-1);if(s.slow)s.slow=Math.min(.6,s.slow+.05*(tw.lvl-1));if(tw.br!=null)T.br[tw.br].f(s);
  if(tw.hg){s.range*=1.2;s.dmg*=1.15}s.dmg*=1+up('lab')*.08;return s}
-const HSK=[{k:'f',n:'Feuerkraft',c:'#ff6a3a',s:[['Überladung','+20 % Waffenschaden'],['Schnellfeuer','+25 % Feuerrate'],['Durchschlag','Jeder Treffer trifft einen zweiten Gegner (60 %)']]},
- {k:'p',n:'Panzerung',c:'#5ae0ff',s:[['Verstärkte Platten','+30 % Leben'],['Nanoreparatur','Regeneriert 10 Leben/s'],['Ablativschild','−30 % erlittener Schaden']]},
- {k:'t',n:'Taktik',c:'#c8a0ff',s:[['Servos','+18 % Laufgeschwindigkeit'],['Raketenlader','Salve lädt 35 % schneller'],['Sprungdüsen','Sprung: halte gedrückt → „Sprung hierhin“ (alle 20 s)']]}];
-const hsk=b=>G&&G.sk?G.sk[b]||0:0;
+const HSK=[{k:'f',n:'Feuerkraft',c:'#ff6a3a',s:[['Überladung','+20 % Waffenschaden'],['Schnellfeuer','+25 % Feuerrate'],[['Durchschlag','Trifft einen zweiten Gegner (60 %)'],['Panzerbrecher','+40 % gegen Bosse und Riesen']],['Exekution','+50 % gegen Gegner unter 30 % Leben']]},
+ {k:'p',n:'Panzerung',c:'#5aff8a',s:[['Verstärkte Platten','+30 % Leben'],['Nanoreparatur','Regeneriert 10 Leben/s'],[['Ablativschild','−30 % erlittener Schaden'],['Notschild','Unter 30 % Leben 4 s −60 % Schaden']],['Rückkehr-Protokoll','ARES-7 ist 40 % schneller zurück']]},
+ {k:'t',n:'Taktik',c:'#c8a0ff',s:[['Servos','+18 % Laufgeschwindigkeit'],['Raketenlader','Salve lädt 35 % schneller'],[['Sprungdüsen','Sprung per Gedrückthalten (alle 20 s)'],['Kommandeur','Trupps nahe ARES-7 +25 % Schaden']],['Beutejäger','+20 % Schrott aus Abschüssen']]},
+ {k:'v',n:'Raketensalve',c:'#5ae0ff',s:[['Doppelrohr','12 statt 8 Raketen'],['Brandköpfe','+40 % Raketenschaden'],['Splitterwolke','Größerer Explosionsradius']]}];
+const hsk=b=>G&&G.sk?G.sk[b]||0:0,hfk=b=>G&&G.skf&&G.skf[b]!=null?G.skf[b]:-1,hs3=(b,i)=>hsk(b)>=3&&hfk(b)===i,hskMax=b=>b==='v'?3:4;
+function htm(tg){return(hsk('f')>=4&&tg.hp<tg.max*.3?1.5:1)*(hs3('f',1)&&(tg.t.boss||tg.t.r>=20)?1.4:1)}
+function cmdA(b){const h=G.hero;return hs3('t',1)&&h&&h.alive&&hyp(h.x-b.x,h.y-b.y)<260?1.25:1}
 function heroStats(h){const s=heroStats0(h);return G&&G.veh&&G.veh.on&&VEH[G.veh.lvl].gun?vehStats(h,s):s}
 function heroStats0(h){const w=HW[curW()]||HW.rifle,m=1+.12*(h.lvl-1);return{ty:(G&&G.ammo)||w.ty,dmg:w.dmg*m*(1+up('lab')*.08)*(hsk('f')>=1?1.2:1),range:w.range,rate:w.rate*(hsk('f')>=2?.8:1),air:w.air,cleave:w.cleave||0,max:360*(w.hpm||1)*(1+.1*(h.lvl-1))*(hsk('p')>=1?1.3:1)}}
-function learnSk(b){const t=hsk(b);if(G.sp<=0||t>=3)return;G.sp--;G.sk[b]=t+1;const h=G.hero,f=h.hp/h.max;h.max=heroStats(h).max;h.hp=h.max*f;sfx('build');renderSk();updHud()}
+function learnSk(b,f){const t=hsk(b);if(G.sp<=0||t>=hskMax(b))return;if(b!=='v'&&t===2){if(f!==0&&f!==1)return;(G.skf||(G.skf={}))[b]=f}G.sp--;G.sk[b]=t+1;const h=G.hero,hf=h.hp/h.max;h.max=heroStats(h).max;h.hp=h.max*hf;sfx('build');renderSk();updHud()}
 function skPanel(){if(!G||G.over)return;closePop();closeCtx();G.pause=true;$('bPau').textContent='▶';renderSk();$('skp').style.display='flex';tip('skills')}
 function closeSk(){$('skp').style.display='none';if(G){G.pause=false;$('bPau').textContent='❚❚'}}
-function renderSk(){$('skPts').textContent=G.sp;$('skT').innerHTML=HSK.map(br=>`<div class="skc"><b style="color:${br.c}">${br.n}</b>${br.s.map((q,i)=>{const own=hsk(br.k)>i,can=!own&&hsk(br.k)===i&&G.sp>0;return`<button data-b="${br.k}" ${can?'':'disabled'} class="${own?'own':''}" style="--c:${br.c}"><b>${own?'✓ ':''}${q[0]}</b><small>${q[1]}</small></button>`}).join('')}</div>`).join('');
- $('skT').querySelectorAll('button').forEach(b=>b.onclick=()=>learnSk(b.dataset.b))}
+function renderSk(){$('skPts').textContent=G.sp;
+ const nb=(br,i,q,f)=>{const lv=hsk(br.k),ch=hfk(br.k),own=lv>i&&(f==null||ch===f),lost=f!=null&&lv>2&&ch!==f,can=lv===i&&G.sp>0;return`<button data-b="${br.k}" ${f!=null?`data-f="${f}"`:''} ${can?'':'disabled'} class="${own?'own':''} ${lost?'lost':''}" style="--c:${br.c}"><b>${own?'✓ ':''}${q[0]}</b><small>${q[1]}</small></button>`};
+ $('skT').innerHTML=HSK.map(br=>`<div class="skc"><b style="color:${br.c}">${br.n} <em>${hsk(br.k)}/${hskMax(br.k)}</em></b>${br.s.map((q,i)=>Array.isArray(q[0])?`<div class="skf">${nb(br,i,q[0],0)}${nb(br,i,q[1],1)}</div>`:nb(br,i,q)).join('')}</div>`).join('');
+ $('skT').querySelectorAll('button').forEach(b=>b.onclick=()=>learnSk(b.dataset.b,b.dataset.f!=null?+b.dataset.f:undefined))}
 // weapon rack at the base and ammo modules
 function heroExtra(tg,s){if(s.ty==='C'){tg.slow=Math.max(tg.slow||0,.3);tg.slowT=Math.max(tg.slowT||0,1.2)}if(G.ammo)sparks(tg.x,tg.y,eh(tg),3,DT[G.ammo].c,6,.25,.4);
- if(hsk('f')>=3){let o=null,bd=70;for(const e of G.en)if(e.alive&&e!==tg&&(!e.t.air||s.air)){const d=hyp(e.x-tg.x,e.y-tg.y);if(d<bd){bd=d;o=e}}if(o){hurt(o,s.dmg*.6,s.ty);G.fx.push({k:'tr',a:ab(tg.x,tg.y,eh(tg)),b:ab(o.x,o.y,eh(o)),l:.06,m:.06,c:'#ff9a5a',w:.06})}}}
+ if(hs3('f',0)){let o=null,bd=70;for(const e of G.en)if(e.alive&&e!==tg&&(!e.t.air||s.air)){const d=hyp(e.x-tg.x,e.y-tg.y);if(d<bd){bd=d;o=e}}if(o){hurt(o,s.dmg*.6,s.ty);G.fx.push({k:'tr',a:ab(tg.x,tg.y,eh(tg)),b:ab(o.x,o.y,eh(o)),l:.06,m:.06,c:'#ff9a5a',w:.06})}}}
 function rackPanel(){const h=G.hero;if(hyp(h.x-L.base[0],h.y-L.base[1])>220){moveHero(L.base[0]-80,L.base[1]+30);toast('ARES-7 geht zum Waffenständer an der Basis …');G.rackPend=1;return}openRack()}
 function openRack(){tip('rack');const p=$('pop');G.sel={k:'rack',x:L.base[0],y:L.base[1],st:'rack'};p.innerHTML=`<h3>Waffenständer</h3><p class="d">Waffe wechseln – geht nur hier an der Basis.</p><div class="g">${Object.entries(HW).map(([k,w])=>`<button class="tb ${curW()===k?'sel':''}" data-w="${k}"><i style="--c:${DT[w.ty].c}"></i><span>${w.n}</span><span class="cost" style="color:${DT[w.ty].c}">${DT[w.ty].n}</span></button>`).join('')}</div>`;
  p.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{swapW(b.dataset.w);openRack()});p.style.display='block';const[sx,sy]=toScr(L.base[0],L.base[1],2),r=p.getBoundingClientRect();p.style.left=clamp(sx+30,8,innerWidth-r.width-8)+'px';p.style.top=clamp(sy-r.height/2,60,innerHeight-r.height-8)+'px'}
@@ -759,7 +764,7 @@ function cycleAmmo(){const l=ammoList();if(l.length<2){toast('Noch keine weitere
 function jumpTo(x,y){const h=G.hero;if(!h.alive||hsk('t')<3||(G.jCd||0)>0)return;if(hyp(x-h.x,y-h.y)>480){toast('Zu weit – Sprungdüsen reichen 480 m');return}G.jCd=20;smoke(h.x,h.y,1,14,2);release(h);h.x=h.hx=x;h.y=h.hy=y;h.order=false;sparks(x,y,2,30,'#c8a0ff',12,.5,.6);boom(x,y,40,'#c8a0ff',.8);for(const e of G.en)if(e.alive&&!e.t.air&&hyp(e.x-x,e.y-y)<70)hurt(e,80,'K')}
 function hurt(e,d,ty){if(!e.alive)return;if(ty){if(e.t.wk===ty)d*=1.8;else if(e.t.rs===ty)d*=.45}if(e.cor>0)d*=1.3;e.hp-=d;if(e.hp>0)goreHit(e.obj,e.hp,e.max,bkOf(e.t.bio));if(e.hp<=0)kill(e)}
 function kill(e){e.alive=0;goreDie(e.obj,bkOf(e.t.bio),Math.random()<.3||e.t.r>16,e.t.r/12,e.x,e.y);entG.remove(e.obj);if(e.blk){e.blk.eng=e.blk.eng.filter(o=>o!==e);e.blk=null}
- const b=Math.round(e.t.b*(1+up('salv')*.15));G.scrap+=b;G.tx.push({x:e.x,y:e.y,h:e.t.air?9:4,s:'+'+b,c:'#ffc15a',l:1});
+ const b=Math.round(e.t.b*(1+up('salv')*.15)*(hsk('t')>=4?1.2:1));G.scrap+=b;G.tx.push({x:e.x,y:e.y,h:e.t.air?9:4,s:'+'+b,c:'#ffc15a',l:1});
  for(const h of G.heroes)if(h.alive){h.xp+=e.t.b;const need=40+h.lvl*45;if(h.xp>=need&&h.lvl<12){h.xp-=need;h.lvl++;G.sp=(G.sp||0)+1;tip('skills');updHud();const s=heroStats(h);h.max=s.max;h.hp=Math.min(h.max,h.hp+h.max*.3);G.tx.push({x:h.x,y:h.y,h:8,s:'STUFE '+h.lvl,c:'#5ae0ff',l:1.6});sparks(h.x,h.y,3,30,'#5ae0ff',10,.7,.7)}}
  const bc=e.t.bio==='g'?'#6aff3a':'#ff3020';boom(e.x,e.y,e.t.r*1.3,e.t.bio?bc:'#ff9a40',e.t.air?7:1.5);if(e.t.bio)sparks(e.x,e.y,1.5,14,bc,6,.6,.45);splat(e.x,e.y,e.t.r,e.t.bio);
  if(e.t.boss){G.shake=1.2;sfx('big');for(let k=0;k<8;k++)setTimeout(()=>G&&boom(e.x+R(-50,50),e.y+R(-50,50),40,'#ffb040'),k*120);for(let k=0;k<6;k++){spawn('sc',L.paths.indexOf(e.path));G.en[G.en.length-1].d=e.d+R(-30,30)}}updHud()}
@@ -794,7 +799,7 @@ function solStats(tw){const s=stats(tw);return{ty:'K',dmg:s.dmg,range:s.sr||24,r
 function makeSoldiers(tw){tw.sol=[];tw.unit='inf';tw.sqT=3;return;let best=null,bd=1e9;for(const p of L.paths)for(const q of p.pts){const d=hyp(q[0]-tw.x,q[1]-tw.y);if(d<bd){bd=d;best=q}}tw.rally=best;tw.sol=[];
  for(let k=0;k<3;k++){const a=k*2.09,hx=best[0]+Math.cos(a)*14,hy=best[1]+Math.sin(a)*14,o=cloneT('sol');o.scale.setScalar(1.4);entG.add(o);const b={kind:'sol',tw,x:tw.x,y:tw.y,hx,hy,hp:stats(tw).hp,max:stats(tw).hp,cap:1,eng:[],alive:1,cd:0,rt:0,a:0,walk:0,obj:o};tw.sol.push(b);G.bl.push(b)}}
 function release(b){for(const e of b.eng)if(e.blk===b)e.blk=null;b.eng=[]}
-function blockerDie(b){b.alive=0;release(b);goreDie(b.obj,'flesh',Math.random()<.3,1,b.x,b.y,true);b.obj.visible=false;b.rt=b.kind==='hero'?15:8;boom(b.x,b.y,b.kind==='hero'?40:18,'#ff9a40',2);if(b.kind==='hero'){toast('ARES-7 ausgefallen – Neustart in 15 s');G.shake=.6}}
+function blockerDie(b){b.alive=0;release(b);goreDie(b.obj,'flesh',Math.random()<.3,1,b.x,b.y,true);b.obj.visible=false;b.rt=b.kind==='hero'?15*(hsk('p')>=4?.6:1):8;boom(b.x,b.y,b.kind==='hero'?40:18,'#ff9a40',2);if(b.kind==='hero'){toast('ARES-7 ausgefallen – Neustart in 15 s');G.shake=.6}}
 function updBlocker(b,dt){if(b.kind==='lt')return updLane(b,dt);
  if(!b.alive){if(b.kind==='hero'||b.tw.on!==false)b.rt-=dt;if(b.rt<=0){b.alive=1;b.hp=b.max;const sp=b.kind==='hero'?[L.base[0]-50,L.base[1]]:[b.tw.x,b.tw.y];b.x=sp[0];b.y=sp[1];if(b.kind==='hero'){b.hx=b.x;b.hy=b.y}b.obj.visible=true}return}
  b.eng=b.eng.filter(e=>e.alive&&e.blk===b);const hero=b.kind==='hero',s=hero?heroStats(b):solStats(b.tw),spd=hero?125*(hsk('t')>=1?1.18:1)*vehSp():85;let tgt=null;
@@ -809,8 +814,8 @@ function updBlocker(b,dt){if(b.kind==='lt')return updLane(b,dt);
  if(!tg&&s.range>50){let bd=s.range;for(const e of G.en){if(!e.alive||(e.t.air&&!s.air))continue;const d=hyp(e.x-b.x,e.y-b.y);if(d<bd){bd=d;tg=e}}}
  if(tg){if(!b.moving)b.a=Math.atan2(tg.y-b.y,tg.x-b.x);if(b.cd<=0){b.cd=s.rate;fireB(b,s,tg)}}}
 function fireB(b,s,tg){const hero=b.kind==='hero',mz=[b.x+Math.cos(b.a)*(hero?26:10),b.y+Math.sin(b.a)*(hero?26:10),gy(b.x,b.y)+(hero?3:1.6)],tb=ab(tg.x,tg.y,eh(tg));b.lf=performance.now()/1000;if(s.range>30&&!(hero&&curW()==='blade'))factFx('st',new THREE.Vector3(WX(mz[0]),mz[2],WZ(mz[1])),new THREE.Vector3(WX(tb[0]),tb[2],WZ(tb[1])),hero&&curW()!=='gat');
- if(!hero){hurt(tg,s.dmg,'K');if(s.range>30){G.fx.push({k:'tr',a:mz,b:tb,l:.06,m:.06,c:'#9ad0ff',w:.06});sfx('gat')}else{sparks(tg.x,tg.y,1.5,4,'#ffd070',5,.25,.35);sfx('hit')}return}
- if(G.veh.on&&VEH[G.veh.lvl].gun){vehFire(b,s,tg);return}
+ if(!hero){hurt(tg,s.dmg*cmdA(b),'K');if(s.range>30){G.fx.push({k:'tr',a:mz,b:tb,l:.06,m:.06,c:'#9ad0ff',w:.06});sfx('gat')}else{sparks(tg.x,tg.y,1.5,4,'#ffd070',5,.25,.35);sfx('hit')}return}
+ s={...s,dmg:s.dmg*htm(tg)};if(G.veh.on&&VEH[G.veh.lvl].gun){vehFire(b,s,tg);return}
  const w=curW(),ac=G.ammo?DT[G.ammo].c:null;heroExtra(tg,s);
  if(w==='blade'){for(const e of G.en)if(e.alive&&!e.t.air&&hyp(e.x-tg.x,e.y-tg.y)<s.cleave)hurt(e,s.dmg,s.ty);V3(tg.x,tg.y,2,_v);for(let k=0;k<18;k++){const a=b.a+R(-1.2,1.2);PSA.add(_v.x,_v.y,_v.z,Math.cos(a)*14,R(1,5),Math.sin(a)*14,.3,.6,'#ff8a2a',2.5)}flash(_v,3,'#ff7a1a',.2,3);sfx('hit')}
  else if(w==='gat'){hurt(tg,s.dmg,s.ty);G.fx.push({k:'tr',a:mz,b:tb,l:.05,m:.05,c:ac||'#ffd070',w:.08});sparks(tg.x,tg.y,eh(tg),2,'#ffd070',6,.2,.35);sfx('gat')}
@@ -824,7 +829,7 @@ function heroShotDir(b,s){const a=b.a,len=Math.max(s.range,60);let best=null,bt=
  if(best){fireB(b,s,best);return}const w=curW(),c=w==='gat'?'#ffd070':w==='blade'?'#ff8a2a':'#5ae0ff';if(w==='blade'){V3(b.x+Math.cos(a)*30,b.y+Math.sin(a)*30,2,_v);for(let k=0;k<10;k++){const q=a+R(-1,1);PSA.add(_v.x,_v.y,_v.z,Math.cos(q)*12,R(1,4),Math.sin(q)*12,.3,.5,c,2)}sfx('hit');return}
  G.fx.push({k:'tr',a:[b.x+Math.cos(a)*26,b.y+Math.sin(a)*26,gy(b.x,b.y)+3],b:ab(b.x+Math.cos(a)*len,b.y+Math.sin(a)*len,2),l:.1,m:.1,c,w:w==='gat'?.08:.18});sfx(w==='gat'?'gat':'beam')}
 function salvo(){const h=G.hero;if(!h.alive||G.abCd>0)return;const ts=G.en.filter(e=>e.alive&&hyp(e.x-h.x,e.y-h.y)<280).sort((a,b)=>b.d/b.path.total-a.d/a.path.total);if(!ts.length){toast('Keine Ziele in Reichweite von ARES-7');return}
- G.abCd=18;const m=1+.12*(h.lvl-1);for(let k=0;k<8;k++){const e=ts[k%ts.length];G.pr.push({x:h.x,y:h.y,h0:6,a:R(0,6.28),v:120,tg:e,tx:e.x,ty:e.y,dt2:'F',dmg:70*m,sp:38,burn:0,air:1,l:4,tr:0,tot:hyp(e.x-h.x,e.y-h.y)+60,o:rocketMesh()})}sfx('roc')}
+ G.abCd=18;const m=1+.12*(h.lvl-1)*1,V=hsk('v');for(let k=0;k<(V>=1?12:8);k++){const e=ts[k%ts.length];G.pr.push({x:h.x,y:h.y,h0:6,a:R(0,6.28),v:120,tg:e,tx:e.x,ty:e.y,dt2:'F',dmg:70*m*(V>=2?1.4:1),sp:V>=3?60:38,burn:0,air:1,l:4,tr:0,tot:hyp(e.x-h.x,e.y-h.y)+60,o:rocketMesh()})}sfx('roc')}
 
 /* ---------- HQ, lane troops, junctions, vehicle ---------- */
 const TRP={
@@ -903,9 +908,9 @@ function updLane(b,dt){if(!b.alive)return;
  b.cd-=dt;if(b.brk)return;let tg=e0&&hyp(e0.x-b.x,e0.y-b.y)<=b.range+12?e0:null;
  if(!tg){let bd=b.range;for(const e of G.en){if(!e.alive||(e.t.air&&!b.air))continue;const d=hyp(e.x-b.x,e.y-b.y);if(d<bd){bd=d;tg=e}}}
  if(tg&&b.cd<=0){b.cd=b.rate;if(!b.moving)b.a=Math.atan2(tg.y-b.y,tg.x-b.x);const h=b.air?9:b.u==='tnk'?5:2,mz=[b.x+Math.cos(b.a)*8,b.y+Math.sin(b.a)*8,gy(b.x,b.y)+h];
-  if(b.splash){G.pr.push({x:mz[0],y:mz[1],h0:h,a:b.a,v:150,tg,tx:tg.x,ty:tg.y,dt2:b.ty,dmg:b.dmg,sp:b.splash,burn:0,air:0,l:4,tr:0,tot:hyp(tg.x-b.x,tg.y-b.y),o:rocketMesh()});sfx('roc')}
-  else if(b.u==='hvy'){hurt(tg,b.dmg,b.ty);V3(b.x,b.y,2,_v);for(let k=0;k<6;k++){const q=b.a+R(-.3,.3),s=R(10,16);PSA.add(_v.x,_v.y,_v.z,Math.cos(q)*s,R(0,1.5),Math.sin(q)*s,.25,.7,k%2?'#ff8a2a':'#ffd070',2.5)}if(Math.random()<.3)sfx('hit')}
-  else{hurt(tg,b.dmg,b.ty);G.fx.push({k:'tr',a:mz,b:ab(tg.x,tg.y,eh(tg)),l:.05,m:.05,c:b.ty==='E'?'#5ae0ff':'#ffe0a0',w:.05});if(Math.random()<.35)sfx('gat')}}}
+  if(b.splash){G.pr.push({x:mz[0],y:mz[1],h0:h,a:b.a,v:150,tg,tx:tg.x,ty:tg.y,dt2:b.ty,dmg:b.dmg*cmdA(b),sp:b.splash,burn:0,air:0,l:4,tr:0,tot:hyp(tg.x-b.x,tg.y-b.y),o:rocketMesh()});sfx('roc')}
+  else if(b.u==='hvy'){hurt(tg,b.dmg*cmdA(b),b.ty);V3(b.x,b.y,2,_v);for(let k=0;k<6;k++){const q=b.a+R(-.3,.3),s=R(10,16);PSA.add(_v.x,_v.y,_v.z,Math.cos(q)*s,R(0,1.5),Math.sin(q)*s,.25,.7,k%2?'#ff8a2a':'#ffd070',2.5)}if(Math.random()<.3)sfx('hit')}
+  else{hurt(tg,b.dmg*cmdA(b),b.ty);G.fx.push({k:'tr',a:mz,b:ab(tg.x,tg.y,eh(tg)),l:.05,m:.05,c:b.ty==='E'?'#5ae0ff':'#ffe0a0',w:.05});if(Math.random()<.35)sfx('gat')}}}
 function ltDie(b){b.alive=0;release(b);goreDie(b.obj,'flesh',Math.random()<.35,b.u==='hvy'?1.5:1,b.x,b.y);if(b.u==='tnk'||b.u==='air')factBoom('st',b.x,b.y,1.2);entG.remove(b.obj);V3(b.x,b.y,2,_v);for(let k=0;k<14;k++)PSN.add(_v.x,_v.y,_v.z,R(-6,6),R(2,8),R(-6,6),.9,.9,k%3?'#7a0a0a':'#3a3d42',2.2,0,1.6);flash(_v,2,'#ff7a3a',.2,3)}
 function squadAt(x,y){let best=null,bd=45;for(const b of G.bl)if(b.kind==='lt'&&b.alive){const d=hyp(b.x-x,b.y-y);if(d<bd){bd=d;best=b}}return best}
 function breakThrough(sq){let n=0;for(const b of G.bl)if(b.kind==='lt'&&b.alive&&b.sq===sq){b.brk=200;release(b);n++}if(n){toast(`Trupp bricht durch – ${n} Einheiten rennen 100 m weiter`);sfx('build')}}
@@ -942,6 +947,7 @@ function vehOff(silent){const v=G.veh,h=G.hero;if(!v.on)return;v.on=0;if(v.obj)e
 const vehSp=()=>G.veh&&G.veh.on?VEH[G.veh.lvl].sp:1;
 function dmgB(bb,x){bb.calm=0;if(bb.kind==='hero'&&G.veh.on){const v=G.veh;v.shT=3;if(v.sh>0){const a=Math.min(v.sh,x);v.sh-=a;x-=a}v.hp-=x;
   if(v.hp<=0){v.hp=0;v.cd=25;boom(bb.x,bb.y,40,'#ff9a40',2);toast('Fahrzeug zerstört – Reparatur 25 s');vehOff(true)}return}
+ if(bb.kind==='hero'&&hs3('p',1)){if((bb.nsT||0)<=0&&(G.nsCd||0)<=0&&bb.hp-x<bb.max*.3){bb.nsT=4;G.nsCd=40;G.fx.push({k:'ring',x:bb.x,y:bb.y,r:50,l:.5,m:.5,c:'#5aff8a'});toast('Notschild aktiv!',1200)}if(bb.nsT>0)x*=.4}
  bb.hp-=x;if(bb.hp<=0){if(bb.kind==='lt')ltDie(bb);else blockerDie(bb)}}
 function updVeh(dt){const v=G.veh;if(!v.lvl)return;const V=VEH[v.lvl];v.cd=Math.max(0,v.cd-dt);
  if(v.on){v.shT-=dt;if(v.shT<=0&&V.sh)v.sh=Math.min(V.sh,v.sh+V.sh*.12*dt);v.mcd=(v.mcd||0)-dt;if(!G.hero.alive)vehOff(true)}
@@ -962,10 +968,10 @@ function drawJn(){if(!L.jn||!G.hq||!(G.hq.lvl||G.tw.some(t=>t.type==='bar')))ret
 function update(dt){G.t+=dt;updDrills(dt);
  if(G.ev.length){G.evT+=dt;while(G.ev.length&&G.ev[0].t<=G.evT){const v=G.ev.shift();spawn(v.code,v.p)}if(!G.ev.length&&G.wave<L.waves.length)G.timer=25}
  if(G.timer>0){G.timer-=dt;if(G.timer<=0){G.timer=0;startWave()}}
- G.orbCd=Math.max(0,G.orbCd-dt);G.abCd=Math.max(0,G.abCd-dt*(hsk('t')>=2?1.35:1));G.jCd=Math.max(0,(G.jCd||0)-dt);if(hsk('p')>=2&&G.hero.alive)G.hero.hp=Math.min(G.hero.max,G.hero.hp+10*dt);if(G.hqPend&&G.hero.alive&&hyp(G.hero.x-L.base[0],G.hero.y-L.base[1])<230){G.hqPend=0;if(!window.__sim)openHQ()}if(G.rackPend&&G.hero.alive&&hyp(G.hero.x-L.base[0],G.hero.y-L.base[1])<220){G.rackPend=0;if(!window.__sim)openRack()}
+ G.orbCd=Math.max(0,G.orbCd-dt);G.abCd=Math.max(0,G.abCd-dt*(hsk('t')>=2?1.35:1));G.jCd=Math.max(0,(G.jCd||0)-dt);G.nsCd=Math.max(0,(G.nsCd||0)-dt);if(G.hero&&G.hero.nsT>0)G.hero.nsT-=dt;if(hsk('p')>=2&&G.hero.alive)G.hero.hp=Math.min(G.hero.max,G.hero.hp+10*dt);if(G.hqPend&&G.hero.alive&&hyp(G.hero.x-L.base[0],G.hero.y-L.base[1])<230){G.hqPend=0;if(!window.__sim)openHQ()}if(G.rackPend&&G.hero.alive&&hyp(G.hero.x-L.base[0],G.hero.y-L.base[1])<220){G.rackPend=0;if(!window.__sim)openRack()}
  for(const e of G.en){if(!e.alive)continue;e.stun-=dt;e.cor-=dt;if(e.slowT>0)e.slowT-=dt;else e.slow=0;
   const b=e.blk;if(b&&(!b.alive||hyp(e.x-b.x,e.y-b.y)>70)){e.blk=null}
-  if(e.blk&&hyp(e.x-e.blk.x,e.y-e.blk.y)<(e.blk.kind==='hero'?30:24)+e.t.r*.4){const bb=e.blk;e.a=Math.atan2(bb.y-e.y,bb.x-e.x);if(e.stun<=0){dmgB(bb,e.t.atk*dt*(bb.kind==='hero'&&hsk('p')>=3?.7:1));e.walk+=dt*3}}
+  if(e.blk&&hyp(e.x-e.blk.x,e.y-e.blk.y)<(e.blk.kind==='hero'?30:24)+e.t.r*.4){const bb=e.blk;e.a=Math.atan2(bb.y-e.y,bb.x-e.x);if(e.stun<=0){dmgB(bb,e.t.atk*dt*(bb.kind==='hero'&&hs3('p',0)?.7:1));e.walk+=dt*3}}
   else{const sp=e.t.sp*(1-e.slow)*(e.stun>0?0:1);e.d+=sp*dt;e.walk+=sp*dt*.18;
    if(e.d>=e.path.total){e.alive=0;entG.remove(e.obj);G.lives-=e.t.dmg;G.shake=.4;sfx('leak');G.tx.push({x:L.base[0],y:L.base[1],h:10,s:'−'+e.t.dmg,c:'#ff5a4a',l:1});updHud();if(G.lives<=0)return end(false);continue}
    const[x,y,a]=posOn(e.path,e.d),f=e.t.air?.3:1;e.x=x-Math.sin(a)*e.off*f;e.y=y+Math.cos(a)*e.off*f;let da=((a-e.a+Math.PI*3)%(Math.PI*2))-Math.PI;e.a+=da*Math.min(1,dt*8)}
@@ -1152,7 +1158,7 @@ const CX=[
  {id:'troops',c:'Basis',t:'Trupps auf den Lanes',w:'Sergeant Brask',x:'Unsere Trupps laufen die Lanes entlang, dem Feind entgegen. Sobald sie Kontakt haben, bleiben sie stehen und kämpfen bis zum Letzten. Halte auf einen Trupp gedrückt → „Durchbrechen“: Dann rennt er 100 m weiter, ohne zu feuern, und kämpft dort weiter. Auch Exo-Kasernen schicken Trupps – Einheitentyp im Turmmenü wählbar.'},
  {id:'jn',c:'Basis',t:'Abzweigungen',w:'KORA',x:'Wo sich Lanes teilen, siehst du ein ⑂ mit Prozentzahlen. Halte dort gedrückt → „Truppen-Verteilung“ und stelle ein, wie viel Prozent der ankommenden Trupps welche Lane nehmen. So drückst du gezielt dort, wo es brennt.'},
  {id:'veh',c:'Held',t:'Fahrzeuge',w:'Waffenmeisterin Okonkwo',x:'ARES-7 hat von Anfang an das Hover-Bike; im HQ rüstest du es in 5 Stufen auf: Hover-Bike, Hover-Quad, Hover-Jeep mit Bordschütze, Flak-Hoverpanzer mit Zwillingskanone, Hover-Kampfpanzer mit Granatwerfer. Der FZG-Knopf (Taste F) materialisiert es und ARES-7 steigt ein – nochmal drücken zum Aussteigen. Im Fahrzeug ist ARES-7 schneller, das Fahrzeug fängt den Schaden ab. Bauen geht nur zu Fuß. Wird es zerstört, braucht es 25 s Reparatur.'},
- {id:'skills',c:'Held',t:'Skills im Einsatz',w:'ARES-7',x:'Jede Stufe, die ARES-7 im Einsatz aufsteigt, bringt einen Skillpunkt. Tippe auf SKILLS im Heldenkästchen (Taste K) – das Spiel pausiert. Drei Äste: Feuerkraft (Schaden, Feuerrate, Durchschlag), Panzerung (Leben, Reparatur, Schild) und Taktik (Tempo, schnellere Salve, Sprungdüsen). Die Skills gelten für diesen Einsatz.'},
+ {id:'skills',c:'Held',t:'Skills im Einsatz',w:'ARES-7',x:'Jede Stufe, die ARES-7 im Einsatz aufsteigt, bringt einen Skillpunkt. Tippe auf SKILLS im Heldenkästchen (Taste K) – das Spiel pausiert. Vier Äste: Feuerkraft, Panzerung und Taktik mit je vier Stufen, dazu die Raketensalve mit drei Stufen. Auf Stufe 3 von Feuerkraft, Panzerung und Taktik wählst du eine von zwei Abzweigungen, die andere ist für diesen Einsatz gesperrt. Bis Stufe 12 gibt es 11 Punkte für 15 Fähigkeiten, also musst du dich entscheiden. Die Skills gelten für diesen Einsatz.'},
  {id:'rack',c:'Held',t:'Waffenständer',w:'Waffenmeisterin Okonkwo',x:'An der Basis steht der Waffenständer: Halte nahe der Basis gedrückt (Rechtsklick) → „Waffenständer“. Dort tauschst du mitten im Einsatz zwischen Strahlgewehr (Energie, weit), Rotationskanone (Kinetik, schnell) und Plasmaklinge (Feuer, Nahkampf). ARES-7 muss dafür zur Basis.'},
  {id:'ammo',c:'Held',t:'Munitionsarten',w:'Waffenmeisterin Okonkwo',x:'Weitere Munition schaltest du im Hauptquartier für 70 Schrott frei (gilt für diesen Einsatz) oder dauerhaft im Hangar mit Energiekernen. Im Einsatz wechselst du mit dem MUN.-Knopf neben SALVE (Taste R, Gamepad X) die Schadensart deiner Waffe – passend zur Schwäche der anrollenden Gegner. Kryo verlangsamt zusätzlich.'},
  {id:'ctx',c:'Grundlagen',t:'Befehlsmenü',w:'Kommandantin Vahn',x:'Gedrückt halten (Rechtsklick am PC) öffnet das Befehlsmenü an dieser Stelle: Turm bauen, ARES-7 hinschicken, Orbitalschlag, Außenposten errichten oder die nächste Welle rufen. Graue Einträge sagen dir, warum es dort gerade nicht geht.'},
@@ -1280,7 +1286,7 @@ function ctxMenu(cx,cy){if(!G||G.over)return;closePop();const wp=worldAt(cx,cy);
  const jj=jnAt(x,y);if(jj&&revealed(jj.x,jj.y))items.push(['⑂ Truppen-Verteilung einstellen',()=>openJn(jj)]);
  const err=G.veh.on?'im Fahrzeug – erst aussteigen':siteErrC(x,y);const gs=L.tips.some(t=>hyp(t.x-x,t.y-y)<45);items.push([err?'▣ Hier kein Bau: '+err:'▣ Turm hier bauen'+(mkSite(x,y).hg?' (▲ Anhöhe)':'')+(gs?' ◇ guter Platz':''),()=>interact(mkSite(x,y)),!!err]);
  items.push(['➜ ARES-7 hierhin',()=>moveHero(x,y)]);
- if(hsk('t')>=3&&G.hero.alive){const d=hyp(x-G.hero.x,y-G.hero.y);items.push([(G.jCd||0)>0?`⤴ Sprung lädt (${Math.ceil(G.jCd)} s)`:d>480?'⤴ Sprung: zu weit':'⤴ Sprung hierhin',()=>jumpTo(x,y),(G.jCd||0)>0||d>480])}
+ if(hs3('t',0)&&G.hero.alive){const d=hyp(x-G.hero.x,y-G.hero.y);items.push([(G.jCd||0)>0?`⤴ Sprung lädt (${Math.ceil(G.jCd)} s)`:d>480?'⤴ Sprung: zu weit':'⤴ Sprung hierhin',()=>jumpTo(x,y),(G.jCd||0)>0||d>480])}
  if(hyp(x-L.base[0],y-L.base[1])<200){items.unshift(['⌂ Hauptquartier: Ausbau · Truppen · Fahrzeug',hqPanel]);items.push(['⚔ Waffenständer – Waffe wechseln',rackPanel])}
  if(G.veh.lvl)items.push([G.veh.on?'⇩ Aussteigen':G.veh.cd>0?`⇧ Fahrzeug in Reparatur (${Math.ceil(G.veh.cd)} s)`:'⇧ Fahrzeug rufen & einsteigen',vehToggle,!G.veh.on&&G.veh.cd>0]);
  if(G.sp>0)items.push([`★ Skills verteilen (+${G.sp})`,skPanel]);

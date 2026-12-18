@@ -72,7 +72,8 @@
 - Stufe 4: Exekution (+50 % gegen Ziele < 30 % Leben), Schildgenerator, Beutejäger (+20 % Schrott).
 - Max. Heldenstufe 12 = 11 Punkte für 15 Knoten → echte Entscheidungen. KI lernt reihum inkl. Fraktions-Ast.
 - Netz: Byte 2 = m | f<<3 | Abzweigungen<<5.
-- Idee für später: Skilltree auch in der Kampagne auf Abzweigungen umstellen; mehr Knoten bei höherem Stufenlimit.
+- Kampagne ebenfalls umgestellt (`HSK`, `G.skf`): Feuerkraft (Durchschlag | Panzerbrecher, dann Exekution), Panzerung (Ablativschild | Notschild, dann Rückkehr-Protokoll), Taktik (Sprungdüsen | Kommandeur, dann Beutejäger), Raketensalve 3 Stufen (12 Raketen, +40 %, Splitterwolke).
+- Idee für später: mehr Knoten bei höherem Stufenlimit; dauerhafte Freischaltungen im Hangar.
 
 ## Offene Punkte (Stand 18.12.)
 - Einheiten: vom Nutzer gewählte Rostfront-Varianten (RTS 40ac3c2) sind als `RUNI` gebacken übernommen (Skript `tower-defense/src/bakeu.js`, Gebäude `src/bake.js` – beide erwarten three unter scratchpad/three, Pfade anpassen). Arena-Juggernauts nutzen jetzt die Titan-Modelle.
