@@ -84,6 +84,9 @@ Danach: 9) Koop-Kampagne, dann Balance.
   mit k (s 1 / m 1,5 / l 2), Pools/Plattformen leicht größer, bei k>1 zusätzliche Punkte/Lagerstätten; CEN neu; MAPKEY mit Größe; CFG.msz 'auto'|'s'|'m'|'l'
   (auto: ≤2 Spieler s, 3 m, 4 l); netCfg/Replay/Spielstand speichern msz; Menü-Chips. Terrain wird bei regenMap ohnehin neu gebaut.
   ✅ EINGEBAUT (2026-12-18): allocGrids, scaleMapDef (+ Zusatzpunkte/-lager), Basis-Layout/Startkamera/Sammelpunkt relativ zu BASE0, Nebel-Shader mit Uniform uFWS.
+  + Größer (3×, 'xl') und Noch größer (4×, 'xxl') auf Nutzerwunsch (5×/6× nach Rückfrage verworfen: am Handy kaum spielbar). Technik wächst mit:
+    Höhenraster HS=2·MK ab 3×, Geländenetz bis 2× Segmente, Bodentextur 2048 ab 3×, Deko-Mengen ×MK, weitere Punkte/Lager ab 3× und 4×.
+    Messung (Testrechner ohne GPU): Start Klein 10 s, Groß 13 s, 4× 18 s; KI-Sim 4× ≈ 9× langsamer als Klein (≈5 ms/Tick).
   Kampagne/Tutorial immer Klein. Getestet: alle Größen laden, KI-Simulation auf Groß läuft, Replays identisch, Online ok.
 - TD-Sitzung gebeten (Nutzerwunsch), Effekte/Gore/Animationen aus dem Detail-Durchgang ins TD zu übernehmen.
 - Phase B (Auswahl im Betrachter, mit Videos/Bildern): Geschoss-/Laser-/Blitz-Stil je Fraktion, Explosionen, Gore-Stärke (Blut, abgetrennte Teile).
