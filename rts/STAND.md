@@ -83,6 +83,9 @@ Danach: 9) Koop-Kampagne, dann Balance.
   Plan: `let W,H`; allocGrids() legt hg/hzg (HS), blk-Gitter (C=20, GW/GHh/N), Nebel (FC=30, FW/FH, VIS/EXP) neu an; setMap(id,seed,msz) skaliert alle mapDef-Koordinaten
   mit k (s 1 / m 1,5 / l 2), Pools/Plattformen leicht größer, bei k>1 zusätzliche Punkte/Lagerstätten; CEN neu; MAPKEY mit Größe; CFG.msz 'auto'|'s'|'m'|'l'
   (auto: ≤2 Spieler s, 3 m, 4 l); netCfg/Replay/Spielstand speichern msz; Menü-Chips. Terrain wird bei regenMap ohnehin neu gebaut.
+  ✅ EINGEBAUT (2026-12-18): allocGrids, scaleMapDef (+ Zusatzpunkte/-lager), Basis-Layout/Startkamera/Sammelpunkt relativ zu BASE0, Nebel-Shader mit Uniform uFWS.
+  Kampagne/Tutorial immer Klein. Getestet: alle Größen laden, KI-Simulation auf Groß läuft, Replays identisch, Online ok.
+- TD-Sitzung gebeten (Nutzerwunsch), Effekte/Gore/Animationen aus dem Detail-Durchgang ins TD zu übernehmen.
 - Phase B (Auswahl im Betrachter, mit Videos/Bildern): Geschoss-/Laser-/Blitz-Stil je Fraktion, Explosionen, Gore-Stärke (Blut, abgetrennte Teile).
 - Danach: Nutzer an „Karten zu klein“ erinnern.
 
