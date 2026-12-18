@@ -1,0 +1,2 @@
+const path=require('path');const NM='/tmp/claude-0/s/894737594925/scratchpad/np/node_modules/three/';
+module.exports=async(page)=>{await page.route('https://cdn.jsdelivr.net/npm/three@0.160.0/**',r=>{const u=r.request().url().replace('https://cdn.jsdelivr.net/npm/three@0.160.0/','');r.fulfill({path:NM+u,contentType:'application/javascript'})});await page.route('https://fonts.googleapis.com/**',r=>r.abort());};

@@ -65,7 +65,7 @@ Danach: 9) Koop-Kampagne, dann Balance.
 - Nacheinander: Stahlbund → Kh'tar → Skarr → Arachnae → Lumen (Feedback fließt in nächste Runde).
 - Lumen: engelartig bleibt Pflicht, aber dunkle/bedrohliche Engel (gefallene Engel, Seraphim mit Augen/Feuerflügeln, Racheengel …).
 - Technik: Konzepte über `window.__defHook(f,role,lo)` aus Scratchpad-Skripten einspeisen (kein Ballast in index.html), je Konzept frische Seite (Geometrie-Cache).
-- Konzept-Dateien: `tools/concepts/<fraktion>.js` (+ `shot.js` für Gruppenbilder). Stahlbund: 5 Konzepte gezeigt (1 Eiserne Legion, 2 Schlachthaus-Cyborgs, 3 Gasmasken-Sturmtrupp, 4 Henkersorden, 5 Todesmaschinen) → Nutzer wählte 1 „Eiserne Legion“: als `legionDef`/`legionMake` in index.html eingebaut (alle Rollen außer Fahrzeuge; Titan = schwere Einheit skaliert). Kh'tar: 5 Konzepte gezeigt (1 Klingenbrut, 2 Parasitenschwarm, 3 Panzerkäfer-Horde, 4 Knochenwespen, 5 Tiefenbrut) → Nutzer wählte 4 mit Farben/Leuchten von 2: `ktNew`/`ktWaspMake` eingebaut. Skarr: 5 Konzepte gezeigt (1 Schlachthäuter, 2 Drachenblut-Krieger, 3 Sumpfschlächter, 4 Schädeltotem-Schamanen, 5 Eisenschuppen-Legion) → Nutzer wählte 3 mit Leuchten von 4: `skNew`/`skCrocMake` (violette Runen) eingebaut. Arachnae: 5 Konzepte gezeigt (1 Witwenkult, 2 Schädelweberinnen, 3 Brutmütter, 4 Stahlspinnen, 5 Knochenjäger) → Nutzer wählte 4: `arNew`/`arSteelMake` eingebaut. Lumen: 5 Konzepte gezeigt (1 Gefallene, 2 Seraphim des Zorns, 3 Racheengel, 4 Leere-Engel, 5 Knochenengel) → Nutzer wählte 5: `luBoneMake`/`LUBONE` ersetzt `luDef`. ALLE FRAKTIONEN FERTIG. Fahrzeuge (`vehDef`, Namen `VN`) im neuen Stil angepasst (2026-12-18). Gebäude Runde 2 erledigt. Koop-Kampagne erledigt (`NET.coop`, `coopCfg`, Lobby-Modus). Nächster Schritt: Balance-Durchgang.
+- Konzept-Dateien: `tools/concepts/<fraktion>.js` (+ `shot.js` für Gruppenbilder). Stahlbund: 5 Konzepte gezeigt (1 Eiserne Legion, 2 Schlachthaus-Cyborgs, 3 Gasmasken-Sturmtrupp, 4 Henkersorden, 5 Todesmaschinen) → Nutzer wählte 1 „Eiserne Legion“: als `legionDef`/`legionMake` in index.html eingebaut (alle Rollen außer Fahrzeuge; Titan = schwere Einheit skaliert). Kh'tar: 5 Konzepte gezeigt (1 Klingenbrut, 2 Parasitenschwarm, 3 Panzerkäfer-Horde, 4 Knochenwespen, 5 Tiefenbrut) → Nutzer wählte 4 mit Farben/Leuchten von 2: `ktNew`/`ktWaspMake` eingebaut. Skarr: 5 Konzepte gezeigt (1 Schlachthäuter, 2 Drachenblut-Krieger, 3 Sumpfschlächter, 4 Schädeltotem-Schamanen, 5 Eisenschuppen-Legion) → Nutzer wählte 3 mit Leuchten von 4: `skNew`/`skCrocMake` (violette Runen) eingebaut. Arachnae: 5 Konzepte gezeigt (1 Witwenkult, 2 Schädelweberinnen, 3 Brutmütter, 4 Stahlspinnen, 5 Knochenjäger) → Nutzer wählte 4: `arNew`/`arSteelMake` eingebaut. Lumen: 5 Konzepte gezeigt (1 Gefallene, 2 Seraphim des Zorns, 3 Racheengel, 4 Leere-Engel, 5 Knochenengel) → Nutzer wählte 5: `luBoneMake`/`LUBONE` ersetzt `luDef`. ALLE FRAKTIONEN FERTIG. Fahrzeuge (`vehDef`, Namen `VN`) im neuen Stil angepasst (2026-12-18). Gebäude Runde 2 erledigt. Koop-Kampagne erledigt (`NET.coop`, `coopCfg`, Lobby-Modus). Balance-Durchgang erledigt (2026-12-18).
 - Danach weiter mit I (Gebäude Runde 2), Koop-Kampagne, Balance.
 
 ## In Arbeit (2026-12-17, Nutzerwunsch): Reihenfolge
@@ -88,6 +88,12 @@ Danach Koop-Kampagne, dann Balance.
 9. ✅ Koop-Kampagne online.
 Status je Punkt hier abhaken.
 - Nach allem: Balance-Durchgang (Kurztest nach Spezialgebäuden: Lumen zu stark, Arachnae/Stahlbund schwach – nur 8 Partien je Fraktion).
+
+## Balance (2026-12-18, KI gegen KI, 160 Partien, tools/balance-sim.js 8)
+- Vorher (48 je Fraktion): Stahlbund 31 %, Kh'tar 54, Skarr 52, Arachnae 56, Lumen 56.
+- Änderungen Stahlbund: Exo-Soldat 145→168 LP, 11→12 Schaden, Kosten 69→64; Lanze 300→330 LP; Belagerungs-Mech 1485→1600 LP;
+  Held Serra Vahn 720→760 LP, 26→28 Schaden; Schwächen gestreut (Feldtechniker Feuer, Scharfschütze Energie statt alle Toxin).
+- Nachher (64 je Fraktion): Stahlbund 45 %, Kh'tar 56, Skarr 48, Arachnae 47, Lumen 53 – im Rauschbereich (±6). Kh'tar beobachten.
 
 ## Offene Punkte / Ideen
 - Balance mit Skilltree + Juggernauts (KI-Sim, 160 Partien): Stahlbund 41 %, Kh'tar 50 %, Skarr 59 %, Arachnae 44 %, Lumen 56 % – alles im Rauschen (±9). Nach Spieltests nachjustieren.
