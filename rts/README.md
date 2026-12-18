@@ -73,6 +73,8 @@ Konzept-Skripte: `tools/concepts/`.
 
 ## Gebäude-Details
 
+Runde 2: Alle Gebäude tragen die Farben ihrer Fraktion (passend zu den Einheiten) und imposante Aufbauten: Wachtürme, ein hoher Zentralturm und ein Mauerring mit Zinnen um das HQ, Türme an Fabrik, Raffinerie und Spezialgebäude – je Fraktion im eigenen Stil (Stachel-Türme mit Schädeln, Brut-Spitzen mit Eitersäcken, Pfahlhütten mit Haken-Totems, Stahl-Sensormasten, Knochen-Säulenringe mit Heiligenschein).
+
 Alle Gebäude haben beleuchtete Fenster (nachts heller), ein blinkendes Leuchtfeuer in Teamfarbe und – bei Produktionsgebäuden –
 ein Tor mit Lichtkegel davor, das sich öffnet, wenn eine Einheit herauskommt: Stahlbund Schiebetor mit Warnstreifen, Kh'tar
 Waben-Iris, Skarr Fallgitter mit Feuerkörben und Fahnen, Arachnae Seidennetz, Lumen Lichtportal. Dazu je Fraktion
