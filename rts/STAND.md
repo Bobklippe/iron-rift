@@ -59,6 +59,22 @@ _Zuletzt aktualisiert: 2026-12-17_
 Gebäude-Details: Ebene `DSTY`/`addDetail`/`animDet` (Raycast-Platzierung der Fenster/Tore, Cache `DETC`); Tor-fx 'gate' (Netz 'G').
 Danach: 9) Koop-Kampagne, dann Balance.
 
+## AKTUELLER AUFTRAG (2026-12-18, Reihenfolge verbindlich)
+1. Einheiten je Rolle mit eigener Grundform/Silhouette (Nutzer hat Tabelle bestätigt): Späher, Sanitäter, Elite, Artillerie, Schwere, Titan je Fraktion
+   verschieden; Infanterie + Helden bleiben. Stahlbund: Jetpack-Jäger, Feldscher (Rückentank+Greifarme), Scharfrichter-Schütze (Kapuze/Mantel),
+   Raketen-Läufer (zweibeinig), Belagerungs-Mech mit Kanzel, Titan eigener Kriegsmech. Kh'tar: Flugwespe, Brutamme, Mantis-Elite, Säuremörser-Käfer,
+   Panzerkäfer-Koloss, Schwarmkönigin. Skarr: Raptor-Reiter, Schädelmasken-Schamane, Doppelbeil-Berserker, Katapult-Echse, Kroko-Gigant, Gor'Moth.
+   Arachnae: Springspinne, Injektor-Spinne, Spinnenkriegerin (Taur), Mörser-Spinne, Spinnen-Mech, Matriarchin-Festung. Lumen: Schädel-Irrlicht,
+   Laternen-Engel, Racheengel (Klingenflügel+Speer), Knochenrad (bleibt), Seraph 6 Flügel, Lichtkoloss. Nach jeder Fraktion Gruppenbild schicken.
+2. Fahrzeuge neu: je Stufe grundverschiedener Typ (Tabelle im Chat bestätigt). AUSNAHME Stahlbund: alle 5 futuristisch, stromlinienförmig,
+   aggressiv, SCHWEBEND ohne Räder (Hover-Bike, -Quad, -Jeep, Flak-Hoverpanzer, schwerer Hover-Kampfpanzer).
+3. Danach tiefer Detail-Durchgang für Einheiten UND Fahrzeuge (Nutzerwunsch): Fortbewegungsstile, Animationen, Lackierungen, Gliedmaßen, Effekte
+   viel unterschiedlicher, aber im Fraktionsdesign: Gliedmaßen bewegen sich, Schüsse kommen wirklich aus den Läufen, Springer springen,
+   Flieger fliegen, Gleiter hovern weich; Schuss-/Schlaganimationen, Kugeln, Laser, Blitze, Explosionen, Gore. Selbst weitere Details überlegen,
+   an entscheidenden Stellen Vorschläge MIT Screenshots machen.
+4. ERINNERN: Nutzer findet die Karten viel zu klein → nach Punkt 3 ansprechen.
+- Nach Änderungen an Einheiten/Fahrzeugen/Gebäuden die TD-Sitzung informieren.
+
 ## NEU – hat Vorrang (Nutzerwunsch 2026-12-17): brutalere Einheiten-Designs
 - Je Fraktion 5 grundverschiedene, brutale/furchteinflößende/böse Konzepte, je als Gruppenbild: Held + Infanterie + schwere Einheit + Artillerie.
   Nutzer wählt je Fraktion eins → dann ALLE Einheiten dieses Konzepts ausbauen und Gruppenbild aller Einheiten mit Held zeigen.
