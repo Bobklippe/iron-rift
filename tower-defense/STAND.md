@@ -66,6 +66,14 @@
 - Arena: Fraktionsindex im 't'-Netzereignis, Gore auch beim Client.
 - Kh'tar-Fahrzeugwaffen exakt wie Rostfront: St.3 Säurespucke, St.4 Gift-Stachel-MG, St.5 Gift-Stachel-MG + Säureball. **Keine Säurepfützen mehr** (Nutzerwunsch).
 
+## Arena-Skilltree mit Abzweigungen (18.12.)
+- 4 Äste: Angriff, Überleben, Taktik (je 4 Stufen) + Fraktions-Ast (3 Stufen, verstärkt die Spezialfähigkeit, je Fraktion eigene Texte in `SKF`).
+- Stufe 3 der drei Hauptäste ist eine Abzweigung (exklusiv, `p.fk[b]` 0/1): Durchschlag | Gebäudebrecher, Schnelle Rückkehr | Notschild, Teleport | Kommandeur.
+- Stufe 4: Exekution (+50 % gegen Ziele < 30 % Leben), Schildgenerator, Beutejäger (+20 % Schrott).
+- Max. Heldenstufe 12 = 11 Punkte für 15 Knoten → echte Entscheidungen. KI lernt reihum inkl. Fraktions-Ast.
+- Netz: Byte 2 = m | f<<3 | Abzweigungen<<5.
+- Idee für später: Skilltree auch in der Kampagne auf Abzweigungen umstellen; mehr Knoten bei höherem Stufenlimit.
+
 ## Offene Punkte (Stand 18.12.)
 - Einheiten: vom Nutzer gewählte Rostfront-Varianten (RTS 40ac3c2) sind als `RUNI` gebacken übernommen (Skript `tower-defense/src/bakeu.js`, Gebäude `src/bake.js` – beide erwarten three unter scratchpad/three, Pfade anpassen). Arena-Juggernauts nutzen jetzt die Titan-Modelle.
 - Fahrzeuge: neue, vom Nutzer gewählte Rostfront-Fahrzeuge (vehNew, RTS 88f3a8a) als `RVEH` gebacken (`src/bakev.js`), inkl. Glieder-Animation (Achsen y/z/flap/spin/wave) und Gangart hop/fly; Namen an neue VN angeglichen. TD-Fahrzeugwerte/-waffen unverändert (RTS hat Kh'tar-Waffen geändert, Säurepfützen auf Stufe 5 – im TD noch nicht).

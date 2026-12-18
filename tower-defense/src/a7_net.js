@@ -80,7 +80,7 @@ function doAct(pi,n,a){const p=G.pl[pi];if(!p||(!p.alive&&n!=='rs'))return false
   case'or':return num(a[0])&&num(a[1])&&orbital(p,a[0],a[1]);
   case'ab':return ability(p);
   case'tp':return num(a[0])&&num(a[1])&&teleport(p,a[0],a[1]);
-  case'ln':return['a','s','m'].includes(a[0])&&learn(p,a[0]);
+  case'ln':return['a','s','m','f'].includes(a[0])&&learn(p,a[0],a[1]===0||a[1]===1?a[1]:undefined);
   case'tl':return troopUp(p);
   case'vb':return vehBuy(p);
   case'vt':return vehToggle(p);
@@ -94,7 +94,7 @@ const encBuf=new ArrayBuffer(24576),encDV=new DataView(encBuf),encU8=new Uint8Ar
 const TAU=Math.PI*2,angB=a=>(((a%TAU)+TAU)%TAU)/TAU*256;
 function encSnap(page,pages){const d=encDV;let o=0;const w8=v=>{d.setUint8(o,clamp(Math.round(v)||0,0,255));o+=1},w16=v=>{d.setUint16(o,clamp(Math.round(v)||0,0,65535));o+=2},w32=v=>{d.setUint32(o,v>>>0);o+=4};
  w32(++NET.tick);w16(G.t*20);w8((G.over?1:0)|(G.endP?2:0));w8(G.winP==null?255:G.winP);w8(page|(pages<<4));w8(G.pl.length);w8(L.ops.length);
- for(const p of G.pl){const h=p.hero,st=p.st;w16(p.scrap);w8(p.xen||0);w16(p.hp);w8((p.alive?1:0)|(h.alive?2:0)|(p.ai?4:0)|(h.ready?8:0));w8(p.tl);w8(h.lvl);w8(p.pts);w8(sk(p,'a')|(sk(p,'s')<<3));w8(sk(p,'m'));w16(h.xp);w8(h.alive?0:Math.min(255,Math.max(0,h.rt)));w8(Math.max(0,h.rw||0));
+ for(const p of G.pl){const h=p.hero,st=p.st;w16(p.scrap);w8(p.xen||0);w16(p.hp);w8((p.alive?1:0)|(h.alive?2:0)|(p.ai?4:0)|(h.ready?8:0));w8(p.tl);w8(h.lvl);w8(p.pts);w8(sk(p,'a')|(sk(p,'s')<<3));w8(sk(p,'m')|(sk(p,'f')<<3)|((p.fk&&p.fk.a?1:0)<<5)|((p.fk&&p.fk.s?1:0)<<6)|((p.fk&&p.fk.m?1:0)<<7));w16(h.xp);w8(h.alive?0:Math.min(255,Math.max(0,h.rt)));w8(Math.max(0,h.rw||0));
   w8(p.abCd*4);w8(p.orbCd);w8((p.tpCd||0)*4);w8(p.sqT*10);w16(st.kills);w8(st.tb);w8(st.td);w8(st.op);w8(st.bd);w8(st.deaths);w16(Math.min(65535,st.xp));w8(p.place||0);{const v=p.veh,V=VD(p);w8(v.lvl|(v.on?8:0));w8(V?clamp(v.hp/V.hull,0,1)*255:0);w8(V&&V.sh?clamp(v.sh/V.sh,0,1)*255:0);w8(Math.min(255,v.cd*4))}}
  for(const q of L.ops){w8((q.st==='site'?0:q.st==='on'?1:q.st==='ruin'?2:3)|((q.own+1)<<2)|(q.bs?32:0));w8(q.max?q.hp/q.max*255:0);w8(angB(q.ang||0));w16(q.max);if(q.bs)w8(G.pl.findIndex(p=>p.base[0]===q.x&&p.base[1]===q.y))}
  for(const p of G.pl)w8(angB(p.ang||0));
@@ -126,7 +126,7 @@ function cElim(p){p.alive=0;const b=L.bobj[p.i];b.getObjectByName('core').visibl
 function netApply(pr){let u8;try{u8=unb64(pr.s)}catch(_){return}const d=new DataView(u8.buffer);let o=0;const r8=()=>d.getUint8(o++),r16=()=>{const v=d.getUint16(o);o+=2;return v},r32=()=>{const v=d.getUint32(o);o+=4;return v};
  try{const tk=r32();if(tk<=NET.lastTick)return;NET.lastTick=tk;const now=performance.now();
  const t=r16()/20,fl=r8(),winP=r8(),pg=r8(),pages=pg>>4||1,np=r8(),nops=r8();G.t=t;if(fl&2&&!G.endP)G.endP=1;
- for(let i=0;i<np;i++){const p=G.pl[i],h=p.hero;p.scrap=r16();p.xen=r8();p.hp=r16();const f=r8();const lvl0=h.lvl,sk0=JSON.stringify(p.sk);p.tl=r8();h.lvl=r8();p.pts=r8();const s1=r8(),s2=r8();p.sk={a:s1&7,s:(s1>>3)&7,m:s2&7};h.xp=r16();h.rt=r8();h.rw=r8();
+ for(let i=0;i<np;i++){const p=G.pl[i],h=p.hero;p.scrap=r16();p.xen=r8();p.hp=r16();const f=r8();const lvl0=h.lvl,sk0=JSON.stringify(p.sk);p.tl=r8();h.lvl=r8();p.pts=r8();const s1=r8(),s2=r8();p.sk={a:s1&7,s:(s1>>3)&7,m:s2&7,f:(s2>>3)&3};p.fk={a:(s2>>5)&1,s:(s2>>6)&1,m:(s2>>7)&1};h.xp=r16();h.rt=r8();h.rw=r8();
   p.abCd=r8()/4;p.orbCd=r8();p.tpCd=r8()/4;p.sqT=r8()/10;const st=p.st;st.kills=r16();st.tb=r8();st.td=r8();st.op=r8();st.bd=r8();st.deaths=r8();st.xp=r16();p.place=r8();{const vb=r8(),vh=r8(),vs=r8(),vc=r8(),v=p.veh,ch=v.lvl!==(vb&7)||v.on!==((vb&8)?1:0);v.lvl=vb&7;v.on=(vb&8)?1:0;const V=VD(p);v.hp=V?vh/255*V.hull:0;v.sh=V&&V.sh?vs/255*V.sh:0;v.cd=vc/4;if(ch){h.t=heroStats(p);h.max=h.t.hp}}p.ai=!!(f&4);
   if(lvl0!==h.lvl||sk0!==JSON.stringify(p.sk)){h.t=heroStats(p);h.max=h.t.hp}
   if(p.alive&&!(f&1))cElim(p);
