@@ -66,11 +66,11 @@ Danach: 9) Koop-Kampagne, dann Balance.
    Panzerkäfer-Koloss, Schwarmkönigin. Skarr: Raptor-Reiter, Schädelmasken-Schamane, Doppelbeil-Berserker, Katapult-Echse, Kroko-Gigant, Gor'Moth.
    Arachnae: Springspinne, Injektor-Spinne, Spinnenkriegerin (Taur), Mörser-Spinne, Spinnen-Mech, Matriarchin-Festung. Lumen: Schädel-Irrlicht,
    Laternen-Engel, Racheengel (Klingenflügel+Speer), Knochenrad (bleibt), Seraph 6 Flügel, Lichtkoloss. Nach jeder Fraktion Gruppenbild schicken.
-1b. (IN ARBEIT) Nutzer: Kh'tar und Lumen sehen noch zu gleich aus → mehr Varianz für ALLE Fraktionen: je Rolle 2 neue kreative Vorschläge
+1b. ✅ Nutzer: Kh'tar und Lumen sehen noch zu gleich aus → mehr Varianz für ALLE Fraktionen: je Rolle 2 neue kreative Vorschläge
    NEBEN dem aktuellen zeigen, Nutzer wählt je Rolle. Kh'tar: auch Skorpione, Hundertfüßer, Gottesanbeter, Falter usw.; Lumen: nicht alle Kegel/aufrecht
    – Schneidersitz schwebend, Flügel statt Beine, Energiewolke, vier Beine, dürre Beine + Schwebegeneratoren, waagerecht fliegend, Phaseshift.
    Konzept-Skripte: tools/concepts/<f>2.js (window.__concept 1=A, 2=B). Kh'tar- und Lumen-Varianten sind gebaut (kt2.js, lu2.js),
-   AUSWAHL GETROFFEN (2026-12-18, Betrachter-Antworten; A=aktuell, B=Konzept-Variante A, C=Konzept-Variante B):
+   ✅ EINGEBAUT (chosenDef/CHOICE in index.html, Konzeptcode aus tools/concepts/*2.js). AUSWAHL GETROFFEN (2026-12-18, Betrachter-Antworten; A=aktuell, B=Konzept-Variante A, C=Konzept-Variante B):
    Kh'tar: Inf C Ameise, Späher C Libelle, Heiler C Leuchtkäfer, Elite C Gottesanbeterin, Art A, Schwer A, Titan B Riesenskorpion.
    Lumen: Inf C Energiewolke, Späher B Superman-Flieger, Heiler B Flügel statt Beine, Elite A, Art A, Schwer B Todesengel-Gleiter, Titan C vierarmiger Knochenengel.
    Stahlbund: Inf B Schildträger, Späher B Schädel-Drohne, Sani C Kampfpriester, Elite C Cyborg-Assassine, Art A, Schwer C Juggernaut (Hammer in LINKE Hand), Titan C Riesenmech.
