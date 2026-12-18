@@ -76,7 +76,10 @@ Danach: 9) Koop-Kampagne, dann Balance.
   Kamerawackeln an/aus (CFG.shk). Fraktionsstil-Schüsse (factFx): hum Hülsenauswurf + Rauch + rote Laserseele, kt tropfende Säure,
   sk violette Voodoo-Funken + Knochenspeer-Spur, ar cyan Pulssegmente, lu weiße Lichtseele + Kettenblitz-Optik (nur optisch, kein Zusatzschaden).
   Testhaken __rts.hurt(id,amt,w).
-- OFFEN Phase B Teil 2: Explosionen je Fraktion, Mündungsfeuer-Formen, Einschlagkrater; dann Nutzer Video-Vorschau zeigen.
+- Phase B Teil 2 ✅ (2026-12-18): factBoom (hum Feuer+Rauchsäule+Funken+Druckring+Brandfleck, kt Gaswolke+Säurespritzer, sk violette Flammen+Knochensplitter (GIBC.bone),
+  ar Elektro-Blitzbögen+Splitter, lu Lichtsäule), Mündungsfeuer-Formen je Fraktion, Einschlagkrater + Erdbrocken bei Raketen/Mörsern.
+- Auswahl-Betrachter kann jetzt Videos (option.video = /_blob/…). 5 Gefechtsvideos (fx_<f>, Aufnahme tools/concepts/recfx.js, MP4) liegen als Fragen fx_hum … fx_lu
+  (A passt / B nachbessern + Notiz). OFFEN: Antworten auslesen und umsetzen; danach an „Karten zu klein“ erinnern.
 - Phase B (Auswahl im Betrachter, mit Videos/Bildern): Geschoss-/Laser-/Blitz-Stil je Fraktion, Explosionen, Gore-Stärke (Blut, abgetrennte Teile).
 - Danach: Nutzer an „Karten zu klein“ erinnern.
 
