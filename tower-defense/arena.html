@@ -41,7 +41,7 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 .lv::before{content:"";position:absolute;inset:0;background:var(--g);opacity:.35;z-index:-1}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .cores{color:var(--cy);font-weight:700}
-#ups,#hang{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}
+#ups,#hang,#skU{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}
 .up{background:#16120f;border:1px solid #3a3028;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .up.sel{border-color:var(--cy);background:#0f1c22}
 .up p{margin:0;color:#b9a998;font-size:14px}.dots{color:var(--acc);letter-spacing:3px}
@@ -58,7 +58,7 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 #bot{display:flex;gap:8px;align-items:center}
 .hud .rnd,#abil,#orb,#tele{width:52px!important;height:52px!important;font-size:10px;padding:0!important}
 @media (max-height:520px){:root{--rh:32px}.hud .chip{font-size:12px;padding:0 8px;gap:7px}#top button{font-size:12px;padding:0 8px}#bGear{font-size:17px}#heroP .bar{width:64px}.hud .rnd,#abil,#orb,#tele{width:44px!important;height:44px!important;font-size:9px}#next{font-size:13px}}
-#skp{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}#skp .box{background:var(--pan);border:1px solid var(--cy);border-radius:12px;padding:14px;max-width:min(980px,96vw);max-height:92vh;overflow:auto}#skp h2{margin:0 0 4px}#skT{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.skc>b em{font-style:normal;font-size:11px;opacity:.7;float:right}.skf{display:grid;grid-template-columns:1fr 1fr;gap:4px}.skf button{padding:3px 5px}.skf button b{font-size:12px;overflow-wrap:anywhere}.skc button.own{opacity:1!important}.skc button.lost{opacity:.22!important;text-decoration:line-through}@media(max-width:560px){#skT{grid-template-columns:repeat(2,minmax(0,1fr))}}.skc{display:flex;flex-direction:column;gap:6px}.skc button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:0;padding:6px 8px;border-color:var(--c)}.skc button small{font-size:11px;opacity:.85}.skc button.own{background:color-mix(in srgb,var(--c) 22%,#1a1613)}.skc button:disabled:not(.own){opacity:.45}
+#skp{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}#skp .box{background:var(--pan);border:1px solid var(--cy);border-radius:12px;padding:14px;max-width:min(980px,96vw);max-height:92vh;overflow:auto}#skp h2{margin:0 0 4px}#skT{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.skc>b em{font-style:normal;font-size:11px;opacity:.7;float:right}.skf{display:grid;grid-template-columns:1fr 1fr;gap:4px}.skf button{padding:3px 5px}.skf button b{font-size:12px;overflow-wrap:anywhere}.skc button.own{opacity:1!important}.skc button.lock{border-style:dashed}.skc button.lost{opacity:.22!important;text-decoration:line-through}@media(max-width:560px){#skT{grid-template-columns:repeat(2,minmax(0,1fr))}}.skc{display:flex;flex-direction:column;gap:6px}.skc button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:0;padding:6px 8px;border-color:var(--c)}.skc button small{font-size:11px;opacity:.85}.skc button.own{background:color-mix(in srgb,var(--c) 22%,#1a1613)}.skc button:disabled:not(.own){opacity:.45}
 @media (max-height:520px){#skp .box{padding:8px 10px}#skp h2{font-size:17px}#skp .sub{font-size:11px;margin:2px 0 6px}.skc{gap:4px}.skc button{padding:3px 7px;font-size:13px}.skc button small{font-size:10px}#skX{margin-top:6px!important;padding:4px 10px}}
 #veh{border:2px solid #5ae0ff;background:radial-gradient(#0e2a3a,#06121a)}#veh.on{box-shadow:0 0 12px #5ae0ff}#veh i{font-size:9px}.sub2{font:700 11px Chakra Petch,sans-serif;color:var(--cy);margin:8px 0 4px;text-transform:uppercase;letter-spacing:.05em}
 #heroP .sk{height:calc(var(--rh) - 10px)!important;min-height:0;padding:0 8px;font-size:12px}#heroP .sk.on{border-color:var(--cy);box-shadow:0 0 10px var(--cy)}#ammo{border:2px solid #ffcf4a;background:radial-gradient(#3a2a0e,#1a1206)}#ammo i{font-size:9px}
@@ -231,6 +231,7 @@ const ET={
  br:{n:'Brecher-Cyborg',d:'Schwer gepanzert. Kugeln prallen ab, Laser schneiden durch.',hp:230,sp:34,b:14,r:17,dmg:2,iv:1.5,atk:22,wk:'E',rs:'K',g:'s'},
  sh:{n:'Psi-Wächter',d:'Sein Psi-Schild lenkt Energie ab, Projektile schlagen durch.',hp:150,sp:46,b:11,r:13,dmg:1,iv:1.1,atk:9,bio:'g',wk:'K',rs:'E',g:'h'},
  fl:{n:'Schwarmflieger',d:'Fliegt über alles hinweg, nur Luftabwehr trifft. Feuer verpufft.',hp:64,sp:72,b:8,r:13,dmg:1,iv:.85,atk:5,air:1,bio:'g',wk:'K',rs:'F',g:'w'},
+ rf:{n:'Riss',d:'Ein Spalt im Raum, aus dem die Gegner strömen. Zerstöre ihn mit ARES-7, Trupps und Türmen.',hp:850,sp:0,b:150,r:30,dmg:0,iv:1,atk:0,rift:1,g:'o'},
  ju:{n:'Behemoth',d:'Riesiger Brutkoloss. Nur Energie dringt durch seinen Panzer.',hp:3400,sp:20,b:220,r:36,dmg:12,iv:1,boss:1,atk:110,bio:'g',wk:'E',rs:'K',g:'b'}
 };
 const TT={
@@ -263,8 +264,8 @@ const UPS=[
  {k:'rail',n:'Railgun-Forschung',d:'Schaltet den Railgun-Turm frei',max:1,c:[5]}
 ];
 const LV=[
- {n:'Rostschlucht',d:'Ein ausgetrocknetes Flussbett voller Schrott. Hinter der Basis liegt Nebel. Baue Türme, um die Gegend aufzudecken, und errichte Außenposten, um weiter vorne bauen zu können. Der Weg gabelt sich – und später kommt ein zweiter Riss dazu.',
-  pal:{lo:'#3b2418',hi:'#b5683c',cl:'#4a2a1c',fl:'#6e4b32'},seed:11,hp:3.3,start:260,w:'dust',lt:{sky:0xffc9a0,gr:0x3a2010,sun:0xffd8b0,si:2.8,fog:0x24140c},
+ {n:'Rostschlucht',d:'Ein ausgetrocknetes Flussbett voller Schrott. Hinter der Basis liegt Nebel. Baue Türme, um die Gegend aufzudecken, und errichte Außenposten, um weiter vorne bauen zu können. Der Weg gabelt sich – und später kommt ein zweiter Riss dazu. Deine Basis versorgt nur 4 Türme, jeder Außenposten 3 weitere. Nach der letzten Welle ziehst du los und schließt die Risse.',
+  pal:{lo:'#3b2418',hi:'#b5683c',cl:'#4a2a1c',fl:'#6e4b32'},seed:11,hp:3.3,start:260,cap:{b:4,o:3},rifts:1,w:'dust',lt:{sky:0xffc9a0,gr:0x3a2010,sun:0xffd8b0,si:2.8,fog:0x24140c},
   paths:[[[-40,400],[350,380],[700,550],[900,850],[1250,700],[1600,600],[1950,750],[2150,950],[2450,1050],[2750,1000]],
    [[-40,400],[350,380],[700,550],[900,850],[1100,1200],[1500,1350],[1900,1150],[2150,950],[2450,1050],[2750,1000]],
    [[1350,1840],[1400,1600],[1500,1350],[1900,1150],[2150,950],[2450,1050],[2750,1000]]],

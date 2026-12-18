@@ -75,11 +75,12 @@
 - Kampagne ebenfalls umgestellt (`HSK`, `G.skf`): Feuerkraft (Durchschlag | Panzerbrecher, dann Exekution), Panzerung (Ablativschild | Notschild, dann Rückkehr-Protokoll), Taktik (Sprungdüsen | Kommandeur, dann Beutejäger), Raketensalve 3 Stufen (12 Raketen, +40 %, Splitterwolke).
 - Idee für später: mehr Knoten bei höherem Stufenlimit; dauerhafte Freischaltungen im Hangar.
 
-## Balance-Test Level 1 (18.12.) – wartet auf Nutzerentscheidung
-- Sim (tl1.js im Scratchpad): 4 Türme (gat, las, gat, roc) direkt am Zusammenfluss vor der Basis (2150,950) + Upgrades, Held untätig, keine Außenposten → alle 10 Wellen, 20/20 Leben, ~7,8 min, ~1100 Schrott übrig. 3 Türme verlieren knapp in Welle 10.
-- Ursache: alle 3 Pfade laufen vor der Basis zusammen; Rest der Karte bringt keinen Vorteil; Schrott wird gehortet.
-- Vorschläge an Nutzer: (1) Versorgungslimit pro Basis/Außenposten, (2) Risse schließen als Siegziel / Gegenangriffsphase, (3) mehr, aber sanftere Wellen mit Atempausen, (4) Einkommen nur über gehaltene Außenposten/Bohrer, (5) Karte umbauen: Pfade treffen erst an der Basis zusammen / zwei Basistore.
-- Skills dauerhaft im Hangar: Nutzer gefragt, welche Variante (Freischalten von Knoten vs. Startpunkte vs. komplett dauerhaft).
+## Level 1 überarbeitet + Skill-Forschung (18.12.)
+- Vorher (Sim): 4 Türme am Zusammenfluss reichten für 20/20 Leben in ~7,8 min. Nutzer wählte Versorgungslimit + Risse schließen.
+- Level 1 (`cap:{b:4,o:3},rifts:1`): Basis versorgt 4 Türme, jeder gehaltene Außenposten +3 (`twCap`, `capErr`, HUD ⌂n/m).
+- Nach der letzten Welle: Riss-Phase (`startRifts`): je Pfadstart ein Riss (Gegnertyp `rf`, 850 HP × Levelfaktor), schickt alle 12 s (unter 50 % alle 8 s) kleine Trupps. Sieg, wenn alle Risse zu sind. Sim: Held allein braucht ~2 min, Partie gesamt ~10 min.
+- Skill-Forschung in der Bastion (`SKLOCK`, `save.skU`): Abzweigung B (2 ◆), Stufe 4 (3 ◆) und Salven-Ast (2/2/3 ◆) müssen einmal erforscht werden, gelernt wird weiter mit Punkten im Einsatz.
+- Ideen: Riss-Phase auch für andere Level; Versorgungslimit ggf. für alle Level.
 
 ## Offene Punkte (Stand 18.12.)
 - Einheiten: vom Nutzer gewählte Rostfront-Varianten (RTS 40ac3c2) sind als `RUNI` gebacken übernommen (Skript `tower-defense/src/bakeu.js`, Gebäude `src/bake.js` – beide erwarten three unter scratchpad/three, Pfade anpassen). Arena-Juggernauts nutzen jetzt die Titan-Modelle.
