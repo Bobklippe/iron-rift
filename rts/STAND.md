@@ -71,6 +71,12 @@ Danach: 9) Koop-Kampagne, dann Balance.
 - Nutzer-Entscheidungen Phase B (2026-12-18): Gore „so extrem stark wie nur möglich“ (Gliedmaßen abtrennbar, Zerfetzen bei Explosionen, Blutlachen, Teile bleiben liegen);
   Effekte im Fraktionsstil (hum Leuchtspur+Hülsen+rote Laser, kt grüne Säurebatzen, sk Knochenspeere/violettes Voodoo-Feuer, ar cyan Pulslaser/Netze, lu weiße Lichtstrahlen/Kettenblitze; Schadensart-Farbe als Rand);
   Kamerawackeln bei großen Explosionen, in Optionen abschaltbar. Gore-Regler in Optionen (Standard Extrem) für Spiele mit Freunden.
+- Phase B Teil 1 ✅ (2026-12-18): Extrem-Gore (PARTS: echte Modellteile als Klone fliegen weg, bluten, bleiben liegen; goreDie bei Tod,
+  goreHit trennt im Kampf Gliedmaßen ab; mehr Blut/Lachen; Gibs ×1,6). Optionen: Gore wenig/mittel/extrem (CFG.gore, Standard extrem),
+  Kamerawackeln an/aus (CFG.shk). Fraktionsstil-Schüsse (factFx): hum Hülsenauswurf + Rauch + rote Laserseele, kt tropfende Säure,
+  sk violette Voodoo-Funken + Knochenspeer-Spur, ar cyan Pulssegmente, lu weiße Lichtseele + Kettenblitz-Optik (nur optisch, kein Zusatzschaden).
+  Testhaken __rts.hurt(id,amt,w).
+- OFFEN Phase B Teil 2: Explosionen je Fraktion, Mündungsfeuer-Formen, Einschlagkrater; dann Nutzer Video-Vorschau zeigen.
 - Phase B (Auswahl im Betrachter, mit Videos/Bildern): Geschoss-/Laser-/Blitz-Stil je Fraktion, Explosionen, Gore-Stärke (Blut, abgetrennte Teile).
 - Danach: Nutzer an „Karten zu klein“ erinnern.
 
