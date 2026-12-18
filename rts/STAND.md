@@ -69,7 +69,12 @@ Danach: 9) Koop-Kampagne, dann Balance.
   Dornenrücken+Voodoo-Turm, Gor'Moth+Kampfturm. Arachnae: Springspinne, Rennspinne, Giftläufer, Netzfestung, Brutwagen-Koloss.
   Lumen: Knochengleiter-Sarg, Rippenschlitten, Gebeinläufer, Grabkoloss, Totenschiff.
 - 25 Auswahlen (A bisher / B neu) liegen im Auswahl-Betrachter (fragen veh_<f>_<L>, Modelle m_vehA/B_<f>.json, Export tools/concepts/exportveh.js).
-- OFFEN: Antworten auslesen, einbauen (bei Wahl A: alte Stufe zurückholen), VN-Namen anpassen, TD-Sitzung informieren.
+- ✅ EINGEBAUT nach Nutzerwahl (2026-12-18): alle B außer Lumen Stufe 3 = A (altes Modell via vehDef('lu',3)). Wünsche umgesetzt:
+  Stahlbund 3–5 Seitenspoiler, Heckflosse (5 groß), Frontflügel/Schürze wie Lok-Schienenräumer; Stufe 3 MG-Geschützturm.
+  Kh'tar 2 hüpft (gait 'hop'), 3 gleitet schlängelnd ohne Beine (ax 'wave') und schießt kleine Säuregeschosse mit großer Reichweite
+  (VW kt[0]: dmg 10, rof .55, rng 320), 4 Hakenspritzen-MG (VW kt[1]: mg Toxin 10/.24s), 5 fliegt (hover 1.6) und spuckt Säurebälle mit
+  Giftspur, die 3 s große Säurepfützen hinterlassen (VW kt[2]: dmg 58, pool:[70,3] → fields k 'acid'). Lumen 4 Engelsflügel aus Federn, 5 Wikingerschiff.
+- Balance der neuen Kh'tar-Fahrzeugwaffen noch nicht per Simulation geprüft (Kh'tar lag schon bei 56 %).
 1. ✅ (2026-12-18: legionRole/ktNew/skRole/arRole/luRole, Titan via modelDef(f,'titan')) Einheiten je Rolle mit eigener Grundform/Silhouette (Nutzer hat Tabelle bestätigt): Späher, Sanitäter, Elite, Artillerie, Schwere, Titan je Fraktion
    verschieden; Infanterie + Helden bleiben. Stahlbund: Jetpack-Jäger, Feldscher (Rückentank+Greifarme), Scharfrichter-Schütze (Kapuze/Mantel),
    Raketen-Läufer (zweibeinig), Belagerungs-Mech mit Kanzel, Titan eigener Kriegsmech. Kh'tar: Flugwespe, Brutamme, Mantis-Elite, Säuremörser-Käfer,
