@@ -56,3 +56,5 @@
 - Arena: Truppen (inf), Juggernauts (heavy) und Helden (hero) aller Fraktionen außer dem Stahlbund-Helden ARES-7 (Mech bleibt, Rückfrage an Nutzer offen).
 - ARES-7 im Legion-Look (schwarze Panzerung, Schädel-Gesichtsplatte, rote Augen/Leuchtstreifen, Hörner, Schulterstacheln, Kettenringe, rote Banner) – Form und Waffen unverändert.
 - Heldenfahrzeuge aller Fraktionen nutzen jetzt die Rostfront-Fahrzeugmodelle (`vehDef` in `RTSD`, `rtsVeh`), Namen an Rostfront angeglichen (Schädelbike „Sense“ … Hoverpanzer „Totenkönig“ usw.). Werte/Waffen der TD-Fahrzeuge unverändert.
+- Gebäude & Turmkörper aus Rostfront: `RBLD` (aus bldDef/impDef gebacken, ~90 KB) + `rtsBld(fk,typ,teamfarbe,radius)`. HQ = hq, Exo-Kaserne/Brutstock = fac, Bohrer = ext, Außenposten = depot, Türme: Gatling/Laser/Kryo auf tl-Körper, Raketen/Rail auf th-Körper – die TD-Waffenköpfe bleiben (Lesbarkeit). Arena: Basis und Außenposten im Stil der Besitzer-Fraktion (`styleBase`, `styleOp`).
+- Neu backen: RTS-Seite mit Injektion laden (Scratch-Skript `bake.js`), wenn sich Gebäude im RTS ändern.

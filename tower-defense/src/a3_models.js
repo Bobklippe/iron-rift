@@ -36,7 +36,7 @@ const TYM={K:MT.eYel,F:MT.eOr,E:MT.ePk,C:MT.eCy,T:MT.eLime};
 const MXV={x:emi(0x3fffc8,3.2),xd:emi(0x3fffc8,1.3)};
 function mkVein(rich){const g=new THREE.Group();for(let k=0;k<(rich?11:7);k++){const a=k*.9,r=k?1.4+k%3*.6:0,c=P(Co(.45+R(0,.35),2.2+R(0,rich?3.4:2.4),5),MXV.x,Math.cos(a)*r,0,Math.sin(a)*r,g);c.rotation.set(R(-.5,.5),R(0,6),R(-.5,.5));c.castShadow=false}
  const d=new THREE.Mesh(new THREE.CircleGeometry(rich?4.6:3.6,20),new THREE.MeshBasicMaterial({color:0x3fffc8,transparent:true,opacity:.18,depthWrite:false,blending:THREE.AdditiveBlending}));d.rotation.x=-Math.PI/2;d.position.y=.25;g.add(d);g.userData.glow=d;return g}
-function makeDrill(tw){const g=new THREE.Group();g.scale.setScalar(1.2);g.position.set(WX(tw.x),tw.gh,WZ(tw.y));P(Cy(2.6,3,1.2,8),MT.gun,0,.6,0,g);P(new THREE.TorusGeometry(2.7,.14,6,24),FMAT(tw.own),0,1.25,0,g).rotation.x=Math.PI/2;
+function makeDrill(tw){{const fk=tw.fac||(G.pl[tw.own]||{}).fac||'st',e=rtsBld(fk,'ext',OWNC[tw.own]||FA[fk].c,2.8);if(e){const g=new THREE.Group();g.scale.setScalar(1.2);g.position.set(WX(tw.x),tw.gh,WZ(tw.y));g.add(e);P(new THREE.TorusGeometry(2.9,.12,6,24),FMAT(tw.own),0,.3,0,g).rotation.x=Math.PI/2;const bit=new THREE.Group();bit.name='tur';g.add(bit);P(Cy(.9,.9,2.2,10),MXV.xd,3.2,1.6,0,g);tw.tur=bit;tw.top=tw.gh+e.userData.h*1.2;tw.obj=g;wfTree(g);entG.add(g);return}}const g=new THREE.Group();g.scale.setScalar(1.2);g.position.set(WX(tw.x),tw.gh,WZ(tw.y));P(Cy(2.6,3,1.2,8),MT.gun,0,.6,0,g);P(new THREE.TorusGeometry(2.7,.14,6,24),FMAT(tw.own),0,1.25,0,g).rotation.x=Math.PI/2;
  for(let k=0;k<3;k++){const a=k*2.094,l=P(Bx(.5,5,.5),MT.yel,Math.cos(a)*1.9,3,Math.sin(a)*1.9,g);l.rotation.set(Math.sin(a)*.25,0,-Math.cos(a)*.25)}P(Bx(2.2,1,2.2),MT.dk,0,5.3,0,g);
  const bit=new THREE.Group();bit.name='tur';bit.position.y=2.6;g.add(bit);P(Co(.8,3.4,6),MT.steel,0,-1,0,bit).rotation.x=Math.PI;P(Cy(.35,.35,3,6),MT.steel,0,1.2,0,bit);P(Cy(.9,.9,2.2,10),MXV.xd,2.6,1.6,0,g);P(Cy(1,1,.3,10),MT.gun,2.6,2.8,0,g);
  tw.tur=bit;tw.top=tw.gh+5;tw.obj=g;entG.add(g)}
@@ -44,7 +44,7 @@ function makeTower(tw){if(tw.obj)entG.remove(tw.obj);if(tw.type==='dri'){makeDri
  const F=FMATS[tw.fac],gl=TYM[tw.ty];
  P(Cy(2.1,3.2,4,7),L.padM,0,-1.8,0,g);P(Cy(1.95,2.05,.35,8),MT.conc,0,.15,0,g);P(new THREE.TorusGeometry(2.05,.12,6,24),FMAT(tw.own),0,.5,0,g).rotation.x=Math.PI/2;
  for(let k=0;k<tw.lvl;k++)P(Bx(.3,.15,.3),tw.br!=null?MT.eOr:MT.eCy,1.6,.55,-.6+k*.6,g);
- const T=tw.type,sc=1+.08*(tw.lvl-1)+(tw.br!=null?.08:0),t=piv(g,0,.6,0,'tur');t.scale.setScalar(sc);tw.top=y0+.6*1.2;
+ const T=tw.type,sc=1+.08*(tw.lvl-1)+(tw.br!=null?.08:0),tc=OWNC[tw.own]||FA[tw.fac].c,tb=T==='bar'?rtsBld(tw.fac,'fac',tc,2.7):rtsBld(tw.fac,T==='roc'||T==='rai'?'th':'tl',tc,T==='roc'||T==='rai'?2.1:1.8,{tur:false});if(tb)g.add(tb);const ty0=tb&&T!=='bar'?tb.userData.top:.6,t=piv(g,0,ty0,0,'tur');t.scale.setScalar(sc);tw.top=y0+ty0*1.2;
  if(tw.fac==='lu'){P(Cy(.6,1.1,1.4,6),MT.dk,0,.4,0,t);const o=P(new THREE.OctahedronGeometry(.6+tw.lvl*.1),gl,0,2.1,0,t);o.name='spinY';const r=piv(t,0,2.1,0,'spin');P(new THREE.TorusGeometry(1.1,.06,6,24),MT.eWh,0,0,0,r).rotation.x=Math.PI/2;if(T!=='cry')P(Bx(1.4,.12,.12),gl,1,2.1,0,t)}
  else if(tw.fac==='kt'||tw.fac==='ar'){const nest=P(Sp(1.1,10,8),F,0,.7,0,t);nest.scale.set(1,1.3,1);for(let k=0;k<5;k++){const s=P(Co(.15,1.2,4),tw.fac==='kt'?MT.mant2:MT.spid,Math.cos(k*1.256)*.8,1.1,Math.sin(k*1.256)*.8,t);s.rotation.set(Math.sin(k*1.256)*.5,0,-Math.cos(k*1.256)*.5)}
   P(Sp(.4,8,6),gl,.9,1.4,0,t);if(T==='bar'){for(let k=0;k<3;k++)P(Sp(.35,6,4),gl,Math.cos(k*2.1)*.9,.3,Math.sin(k*2.1)*.9,t)}else P(Co(.25,1.4,6),MT.bone,1.4,1.4,0,t).rotation.z=-1.57}
@@ -54,7 +54,7 @@ function makeTower(tw){if(tw.obj)entG.remove(tw.obj);if(tw.type==='dri'){makeDri
   else if(T==='las'){for(let k=0;k<3;k++){const l=P(Bx(.15,1.6,.15),MT.gun,Math.cos(k*2.1)*.6,.6,Math.sin(k*2.1)*.6,t);l.rotation.set(Math.sin(k*2.1)*.4,0,-Math.cos(k*2.1)*.4)}P(Bx(1.4,.8,.9),F,0,1.5,0,t);P(new THREE.OctahedronGeometry(.45+tw.lvl*.08),gl,1,1.6,0,t)}
   else if(T==='cry'){P(new THREE.SphereGeometry(1.2,16,8,0,Math.PI*2,0,Math.PI/2),tw.fac==='sk'?MT.scale2:MT.steel,0,.2,0,t);const rg=piv(t,0,1.1,0,'spin');for(let k=0;k<2+(tw.lvl>2?1:0);k++){const r=P(new THREE.TorusGeometry(.7+k*.35,.07,6,24),gl,0,k*.25,0,rg);r.rotation.x=Math.PI/2+k*.5}}
   else{P(Bx(3,1.6,2.6),F,0,.8,0,t);P(Bx(3.2,.3,2.8),MT.gun,0,1.7,0,t);P(Bx(.1,.9,.9),gl,1.52,.6,0,t);if(tw.fac==='sk')for(let k=0;k<4;k++)P(Co(.12,.8,4),MT.bone,-1.4+k*.9,2.2,0,t)}}
- tw.obj=g;tw.tur=t;tw.spinO=t.getObjectByName('spin');wfTree(g);entG.add(g)}
+ if(T==='bar'&&tb){t.clear();tw.top=y0+tb.userData.h*.6*1.2}tw.obj=g;tw.tur=t;tw.spinO=t.getObjectByName('spin');wfTree(g);entG.add(g)}
 // ---------- hero vehicles per faction (tier 1-5) ----------
 function vLegs(g,n,len,m,y,spread,zr){const out=[];for(let i=0;i<n;i++){const side=i%2?1:-1,k=Math.floor(i/2),cnt=Math.ceil(n/2),x=(k-(cnt-1)/2)*spread;const l=piv(g,x,y,side*zr);l.name='vl'+i;
  const a=P(Cap(.09*len,len*.55,6),m,0,0,side*len*.3,l);a.rotation.x=side*1.1;const b=P(Cap(.07*len,len*.6,6),m,0,-len*.35,side*len*.62,l);b.rotation.x=-side*.35;out.push(l)}return out}

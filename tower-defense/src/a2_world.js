@@ -98,7 +98,7 @@ function mergeStatic(grp,par){grp.updateMatrixWorld(true);const by=new Map();
 const beamMat=c=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(1.4),transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
 const beamGeo=new THREE.CylinderGeometry(.5,1.2,34,14,1,true);
 function opColor(o){return o.st==='on'?(o.own>=0?OWNC[o.own]:'#5ae0ff'):o.st==='ruin'?'#ff3030':o.st==='hive'?NPCC:'#ffa040'}
-function setOpVis(o){const p=o.parts;if(p.site)p.site.visible=o.st==='site';p.bt.visible=o.st==='on';p.ruin.visible=o.st==='ruin';if(p.hive)p.hive.visible=o.st==='hive';p.beam.material.color.copy(col(opColor(o))).multiplyScalar(1.4);if(p.flag)p.flag.material=FMAT(o.own)}
+function setOpVis(o){const p=o.parts;if(o.st==='on')styleOp(o);if(p.site)p.site.visible=o.st==='site';p.bt.visible=o.st==='on';p.ruin.visible=o.st==='ruin';if(p.hive)p.hive.visible=o.st==='hive';p.beam.material.color.copy(col(opColor(o))).multiplyScalar(1.4);if(p.flag)p.flag.material=FMAT(o.own)}
 const FMC={};const FMAT=own=>{const k=own<0?'n':own;return FMC[k]||(FMC[k]=emi(own<0?0x806060:new THREE.Color(OWNC[own]).getHex(),3))};
 function mkOpObj(o){const g=piv(lvlG,WX(o.x),gy(o.x,o.y),WZ(o.y));
   P(Cy(5,5.8,1.6,6),MT.conc,0,-.2,0,g);
@@ -162,3 +162,10 @@ function build3D(D,S,nearPath){
  const mk=new THREE.Mesh(new THREE.RingGeometry(.8,1.1,32),new THREE.MeshBasicMaterial({color:new THREE.Color(0x5ae0ff).multiplyScalar(2),transparent:true,depthTest:false,toneMapped:false}));mk.rotation.x=-Math.PI/2;mk.visible=false;mk.renderOrder=6;lvlG.add(mk);L.mark=mk;
  const fk=new THREE.Mesh(new THREE.RingGeometry(1.6,2.2,6),new THREE.MeshBasicMaterial({color:new THREE.Color(0xff3a2a).multiplyScalar(2),transparent:true,depthTest:false,toneMapped:false,side:THREE.DoubleSide}));fk.rotation.x=-Math.PI/2;fk.visible=false;fk.renderOrder=6;lvlG.add(fk);L.fmark=fk;
  wfTree(lvlG)}
+
+/* Basis & Außenposten im Rostfront-Stil der Besitzer-Fraktion */
+function styleBase(i,fk){const b=L.bobj[i],core=b.getObjectByName('core');if(!core||core.userData.fk===fk)return;const hq=rtsBld(fk,'hq',OWNC[i],7.4);if(!hq)return;core.clear();core.userData.fk=fk;core.add(hq);
+ const tur=new THREE.Group();tur.name='tur';core.add(tur);if(hq.userData.tur){tur.add(hq.userData.tur);hq.userData.tur.position.set(0,hq.userData.top,0);hq.userData.tur.scale.setScalar(hq.userData.k)}
+ P(Cy(.08,.12,7,5),MT.gun,6.2,hq.userData.h*.35,-6.2,core);P(Bx(.1,1.4,2.2),FMAT(i),6.2,hq.userData.h*.35+3,-5,core).name='flag';wfTree(core)}
+function styleOp(o){if(!o.parts||!o.parts.bt||o.own<0||o.c)return;const fk=G&&G.pl[o.own]&&G.pl[o.own].fac;if(!fk||o.parts.bf===fk+o.own)return;const dp=rtsBld(fk,'depot',OWNC[o.own],4.6);if(!dp)return;o.parts.bf=fk+o.own;
+ const bt=o.parts.bt,tur=o.parts.tur,fl=o.parts.flag;bt.clear();bt.add(dp);const ty=dp.userData.h*.75;tur.position.y=ty;bt.add(tur);if(fl){fl.position.set(-3.4,ty+2.4,3.4);bt.add(fl)}P(Cy(.08,.1,6,5),MT.gun,-3.4,ty,3.4,bt);wfTree(bt)}
