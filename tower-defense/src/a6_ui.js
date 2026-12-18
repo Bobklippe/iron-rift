@@ -57,7 +57,7 @@ function frame(now){const t=now/1000;let dt=Math.min(.05,(now-last)/1000);last=n
  if(!G){cam.tx=Math.sin(t*.05)*90;cam.tz=Math.cos(t*.037)*35;cam.z=1.3;cam.ox=cam.oz=0}
  else{const h=G.pl[G.me].hero,b=G.pl[G.me].base,zf=clamp((cam.z-1.3)/1.5,0,1),tx=lerp(WX(h.alive?h.x:b[0]),0,zf),tz=lerp(WZ(h.alive?h.y:b[1]),0,zf),f=Math.min(1,dt*4);cam.tx+=(tx-cam.tx)*f;cam.tz+=(tz-cam.tz)*f;
   if(cam.peekT>0)cam.peekT-=dt;else if(cam.z<1.6&&!G.spec){const q=Math.exp(-dt*2.5);cam.ox*=q;cam.oz*=q}const lim=140*cam.z+(cam.z>1.6||G.spec?2000:0);cam.ox=clamp(cam.ox,-lim,lim);cam.oz=clamp(cam.oz,-lim*.65,lim*.65)}
- const sh=G?G.shake:0;placeCam();if(sh){camera.position.x+=R(-sh,sh);camera.position.z+=R(-sh,sh)}
+ const sh=G&&SHAKEOPT()?G.shake:0;placeCam();if(sh){camera.position.x+=R(-sh,sh);camera.position.z+=R(-sh,sh)}
  const pdt=G&&!G.net&&!G.pause&&!tipOpen?dt*G.spd:dt;
  if(L&&!window.__sim){syncLevel(t,pdt);if(G)sync(t,pdt);else{for(let i=0;i<lines.length;i++)lines[i].visible=false}
   if(G&&L.mark.visible){L.mark.scale.setScalar(1+Math.sin(t*6)*.15);const h=G.pl[G.me].hero;if(!h.order&&!G.pl[G.me].pend)L.mark.visible=false}
@@ -222,7 +222,7 @@ $('bSpd').onclick=()=>{G.spd=G.spd===1?2:G.spd===2?3:1;$('bSpd').textContent=G.s
 $('bPau').onclick=()=>{G.pause=!G.pause;$('bPau').textContent=G.pause?'▶':'❚❚'};
 $('bFs').onclick=()=>{const d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}const f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f){toast('Vollbild wird hier nicht unterstützt – im Browser-Menü „Zum Startbildschirm hinzufügen“ startet das Spiel randlos.',4500);return}try{const r=f.call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>toast('Vollbild wurde vom Browser abgelehnt. Tipp: Seite direkt im Browser öffnen (nicht in der Vorschau) oder zum Startbildschirm hinzufügen.',5000));if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){toast('Vollbild nicht möglich in dieser Ansicht.')}};
 $('bGear').onclick=()=>{const o=$('tBtns').classList.toggle('open');$('bGear').classList.toggle('on',o)};
-$('bSnd').onclick=()=>{mute=!mute;$('bSnd').style.opacity=mute?.4:1};
+$('bSnd').onclick=()=>{mute=!mute;$('bSnd').style.opacity=mute?.4:1};setupFxOpts();
 $('bZoom').onclick=resetZoom;
 $('bMen').onclick=()=>{if(G&&G.net){netLeave()}else G.pause=true;menu()};
 // ---------- menu / lobby / end ----------
@@ -249,6 +249,6 @@ function endScreen(win,spec){G.ended=!spec;if(!G.counted){G.counted=1;const st=G
  const st=me.st;$('enD').textContent=spec?'Du kannst zuschauen, wie die anderen es unter sich ausmachen, oder neu starten.':`Heldenstufe ${me.hero.lvl} · Abschüsse ${st.kills} · Türme gebaut ${st.tb} / zerstört ${st.td} · Außenposten ${st.op} · Basen ausgelöscht ${st.bd} · Truppenstufe ${me.tl+1} · Spielzeit ${Math.floor(G.t/60)}:${String(Math.floor(G.t%60)).padStart(2,'0')}`+(G.relG?` · +${G.relG} Relikte ⟡${G.relD?' (davon '+G.relD+' für intakte Bohrtürme)':''} – einzulösen in der Kampagne, Bastion → Relikt-Kammer`:'');
  $('enSp').style.display=spec?'':'none'}
 $('enSp').onclick=()=>{hideAll();cam.z=2.6};$('enRe').onclick=()=>{if(G&&G.net){netLeave();G=null;lobby();return}newArena(JSON.parse(JSON.stringify(LB)))};$('enMe').onclick=menu;
-window.__game={act:(n,a)=>act(n,a),get NET(){return NET},learn,teleport,spawnPts,update:dt=>update(dt),get G(){return G},get L(){return L},newArena,build,FA,AT,ET,save,claimOp,siteErr,structs,ability,orbital,cam,tap,ctxMenu,EDGES,NODES,outE,splitW,vehBuy,vehToggle,VEHF,heroStats,vehModelF,THREE,rtsUnit,tplH,makeHeroModel,rtsBld};
+window.__game={act:(n,a)=>act(n,a),get NET(){return NET},learn,teleport,spawnPts,update:dt=>update(dt),get G(){return G},get L(){return L},newArena,build,FA,AT,ET,save,claimOp,siteErr,structs,ability,orbital,cam,tap,ctxMenu,EDGES,NODES,outE,splitW,vehBuy,vehToggle,VEHF,heroStats,vehModelF,THREE,rtsUnit,tplH,makeHeroModel,rtsBld,acidTrail,vehMain};
 addEventListener('resize',resize);resize();menu();$('load').remove();requestAnimationFrame(frame);
 

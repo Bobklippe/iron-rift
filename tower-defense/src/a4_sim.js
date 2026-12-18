@@ -338,7 +338,7 @@ function vehMain(u,tx,ty){const p=G.pl[u.own],v=p.veh,V=VD(p);if(!v||!v.on||!V||
  for(const q of G.un)if(q.alive&&hostile(own,q.own)&&!(q.t.air&&!q.t.fly)&&hyp(q.x-tx,q.y-ty)<V.m.splash+q.t.r*.5)hurtU(q,V.m.dmg*m,V.m.ty,own);
  for(const s of structs())if(hostile(own,s.own)&&hyp(s.x-tx,s.y-ty)<V.m.splash+s.r)hurtS(s,V.m.dmg*m*.5,own);
  if(NETFX){netEv(['t',Math.round(u.x),Math.round(u.y),Math.round(tx),Math.round(ty),V.m.c.slice(1),5]);netEv(['b',Math.round(tx),Math.round(ty),V.m.splash,V.m.c.slice(1),2])}
- if(visible(tx,ty)){boom(tx,ty,V.m.splash,V.m.c,2);G.shake=Math.max(G.shake,.25);sfx('big')}}
+ if(visible(tx,ty)||visible(u.x,u.y)){if(V.m.c==='#b8ff30')acidTrail(u.x,u.y,9,tx,ty)}if(visible(tx,ty)){boom(tx,ty,V.m.splash,V.m.c,2);G.shake=Math.max(G.shake,.25);sfx('big')}}
 function aoeW(u,x,y,r,d,ty){const own=u.own;for(const q of G.un)if(q.alive&&hostile(own,q.own)&&hyp(q.x-x,q.y-y)<r+q.t.r*.5)hurtU(q,d,ty,own);if(NETFX)netEv(['b',Math.round(x),Math.round(y),r,DT[ty].c.slice(1),1.5]);if(visible(x,y))boom(x,y,r,DT[ty].c,1.5)}
 
 /* Rostfront-Gore & Explosionen für Arena-Einheiten */

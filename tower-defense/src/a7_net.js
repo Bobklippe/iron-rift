@@ -160,7 +160,7 @@ function netPlay(e){const k=e[0],n=v=>+v||0,col=c=>'#'+String(c).replace(/[^0-9a
  else if(k==='m'){if(e[1]===G.me)toast(String(e[2]).slice(0,200),Math.min(8000,n(e[3])||2800))}
  else if(k==='h'){if(e[1]===G.me&&cxById(String(e[2])))tip(String(e[2]))}
  else if(k==='x'){if(e[1]===G.me)G.tx.push({x:n(e[2]),y:n(e[3]),h:8,s:String(e[4]).slice(0,40),c:col(e[5]),l:1.4})}
- else if(k==='t'){const x1=n(e[1]),y1=n(e[2]),x2=n(e[3]),y2=n(e[4]),c=col(e[5]),kd=n(e[6]);if(!visible(x1,y1)&&!visible(x2,y2))return;
+ else if(k==='t'){const x1=n(e[1]),y1=n(e[2]),x2=n(e[3]),y2=n(e[4]),c=col(e[5]),kd=n(e[6]);if(!visible(x1,y1)&&!visible(x2,y2))return;if(kd===5&&e[5]==='b8ff30')acidTrail(x1,y1,9,x2,y2);
   if(kd===0){sparks(x2,y2,1.5,4,c,5,.25,.35);return}const W2=[0,.06,.12,.15,.2,.35,.07,.1][kd]||.08,Lf=[0,.07,.07,.12,.14,.3,.05,.06][kd]||.08,h1=[0,1.8,3,2,3,3,4,6][kd]||2;
   G.fx.push({k:'tr',a:ab(x1,y1,h1),b:ab(x2,y2,2),l:Lf,m:Lf,c,w:W2});if(e[7]!=null&&e[7]>=0)factFx(FKF[e[7]],V3(x1,y1,h1),V3(x2,y2,2),kd>=5);const nw=performance.now();if(nw-sfxT>60){sfxT=nw;sfx(c==='#ff3bd0'||kd===5?'beam':'gat')}}
  else if(k==='b')boom(n(e[1]),n(e[2]),clamp(n(e[3]),1,200),col(e[4]),n(e[5])||1.5);

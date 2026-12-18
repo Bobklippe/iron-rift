@@ -98,7 +98,7 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 <div id="top" class="hud" style="display:none">
   <div class="lft"><div class="chip"><span class="scr">⛭ <b id="hS">0</b></span><span class="xen" style="color:#3fffc8">✦ <b id="hX">0</b></span><span class="liv">♥ <b id="hL">0</b></span><span class="wav">Welle <b id="hW">0</b></span></div>
   <div id="heroP" class="chip hero"><b>ARES-7</b><span id="hLv" style="color:var(--cy)">Stufe 1</span><div class="bar"><i id="hHp"></i></div><button id="bSk" class="sk">SKILLS</button></div></div>
-  <div class="gear"><div class="row" id="tBtns"><button id="bSpd">1×</button><button id="bPau">❚❚</button><button id="bSnd">♪</button><button id="bFs" aria-label="Vollbild">⛶</button><button id="bHelp" aria-label="Archiv">?</button><button id="bMen">Menü</button></div><button id="bGear" aria-label="Einstellungen">⚙</button></div>
+  <div class="gear"><div class="row" id="tBtns"><button id="bSpd">1×</button><button id="bPau">❚❚</button><button id="bSnd">♪</button><button id="bGore" aria-label="Gore-Stufe">🩸³</button><button id="bShk" aria-label="Kamera-Wackeln">〰</button><button id="bFs" aria-label="Vollbild">⛶</button><button id="bHelp" aria-label="Archiv">?</button><button id="bMen">Menü</button></div><button id="bGear" aria-label="Einstellungen">⚙</button></div>
 </div>
 <div id="ctx"></div>
 <div id="bot" class="hud" style="display:none"><button id="next">Welle starten ▸</button><button id="veh" class="rnd" style="display:none">FZG<i id="vhT">rufen</i></button><button id="ammo" class="rnd">MUN.<i id="amT">Kinetik</i></button><button id="abil" class="rnd">SALVE<i id="abT"></i></button><button id="orb" class="rnd">ORBITAL<i id="orbT"></i></button></div>
@@ -479,6 +479,18 @@ function rtsBld(fk,ty,tc,R,o={}){const f=fk==='st'?'hum':fk,D=RBLD[f+'_'+ty];if(
 const FKS=['hum','kt','sk','ar','lu'],fkOf=f=>f==='st'||!f?'hum':f,bkOf=(bio,fk)=>fk==='lu'?'light':bio==='r'?'flesh':bio==='g'?'chitin':'metal';
 const RIBS=[],PARTS=[],_fa=new THREE.Vector3(),_fb=new THREE.Vector3(),_fc=new THREE.Vector3();
 const GOREOPT=()=>{try{return localStorage.getItem('ir-gore')||'ex'}catch(_){return'ex'}};
+const SHAKEOPT=()=>{try{return localStorage.getItem('ir-shake')!=='0'}catch(_){return true}};
+const GORE_N={ex:'extrem',mi:'mittel',wenig:'wenig'},GORE_I={ex:'🩸³',mi:'🩸²',wenig:'🩸¹'};
+function setupFxOpts(){const g=document.getElementById('bGore'),k=document.getElementById('bShk');if(!g||!k)return;
+ const show=()=>{g.textContent=GORE_I[GOREOPT()]||'🩸³';g.title='Gore: '+(GORE_N[GOREOPT()]||'extrem');k.style.opacity=SHAKEOPT()?1:.4};show();
+ g.onclick=()=>{const o=['ex','mi','wenig'],n=o[(o.indexOf(GOREOPT())+1)%3];try{localStorage.setItem('ir-gore',n)}catch(_){}show();if(typeof toast==='function')toast('Gore: '+GORE_N[n]+(n==='ex'?' – Körperteile fliegen ab':n==='mi'?' – Blut, keine abgetrennten Teile':' – kaum Blut'),2000)};
+ k.onclick=()=>{const n=!SHAKEOPT();try{localStorage.setItem('ir-shake',n?'1':'0')}catch(_){}show();if(typeof toast==='function')toast('Kamera-Wackeln '+(n?'an':'aus'),1600)}}
+/* grüne Säurespur (Kh'tar-Säureball) im Bogen vom Schützen zum Ziel */
+function acidTrail(x1,y1,h1,x2,y2){const d=Math.hypot(x2-x1,y2-y1),N=Math.max(18,Math.min(60,d/6|0)),arc=Math.min(22,d*.09);
+ for(let i=0;i<=N;i++){const t=i/N,x=x1+(x2-x1)*t,y=y1+(y2-y1)*t,h=h1+(2-h1)*t+Math.sin(t*Math.PI)*arc;V3(x,y,h,_fc);const q=_fc,dl=t*.35;
+  PSA.add(q.x,q.y,q.z,R(-.6,.6),R(-.3,.6),R(-.6,.6),.55+dl,R(2.6,3.8),i%3?'#b8ff30':'#eaff9a',2.6,0,-1.2);PSA.add(q.x,q.y,q.z,0,0,0,.25+dl*.5,R(1.2,1.8),'#ffffff',2,0,0);
+  if(i%2===0)PSN.add(q.x,q.y,q.z,R(-1,1),R(-1,1),R(-1,1),R(.6,1.1),R(.6,1.1),'#5ac010',1.4,14)}
+ V3(x2,y2,2,_fc);flash(_fc,6,'#b8ff30',.3,2);for(let i=0;i<4;i++)splat(x2+R(-22,22),y2+R(-22,22),R(6,13),'g')}
 function rib(a,b,w,c,l){if(RIBS.length>160)RIBS.shift();RIBS.push({a:a.clone(),b:b.clone(),w,c,l,m:l})}
 const gToW=(x,y)=>[x*SC+W/2,y*SC+H/2];
 /* p1,p2 = Weltpositionen (Vector3); heavy = schwere Waffe */
@@ -1184,7 +1196,7 @@ function frame(now){const t=now/1000;let dt=Math.min(.05,(now-last)/1000);last=n
  if(!G){cam.tx=Math.sin(t*.05)*90;cam.tz=Math.cos(t*.037)*35;cam.z=1.15;cam.ox=cam.oz=0}
  else{const h=G.hero,tx=WX(h.alive?h.x:L.base[0]),tz=WZ(h.alive?h.y:L.base[1]),f=Math.min(1,dt*4);cam.tx+=(tx-cam.tx)*f;cam.tz+=(tz-cam.tz)*f;
   if(cam.peekT>0)cam.peekT-=dt;else{const q=Math.exp(-dt*2.5);cam.ox*=q;cam.oz*=q}cam.ox=clamp(cam.ox,-140,140);cam.oz=clamp(cam.oz,-90,90)}
- const sh=G?G.shake:0;placeCam();if(sh){camera.position.x+=R(-sh,sh);camera.position.z+=R(-sh,sh)}
+ const sh=G&&SHAKEOPT()?G.shake:0;placeCam();if(sh){camera.position.x+=R(-sh,sh);camera.position.z+=R(-sh,sh)}
  const pdt=G&&!G.pause&&!tipOpen?dt*G.spd:dt;
  if(L){syncLevel(t,pdt);if(G)sync(t,pdt);else{for(let i=0;i<lines.length;i++)lines[i].visible=false}
   if(G&&L.mark.visible){L.mark.scale.setScalar(1+Math.sin(t*6)*.15);if(!G.hero.order)L.mark.visible=false}
@@ -1330,7 +1342,7 @@ addEventListener('pointerdown',ev=>{if(!G)return;const t=ev.target,inn=id=>{cons
 addEventListener('pointerdown',ev=>{if(window.__autoFs||ev.pointerType!=='touch')return;window.__autoFs=1;const d=document,e=d.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(d.fullscreenElement||d.webkitFullscreenElement||!f||matchMedia('(display-mode: fullscreen)').matches)return;try{const r=f.call(e,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{})}catch(_){}},true);
 $('bSk').onclick=skPanel;$('veh').onclick=vehToggle;$('skX').onclick=closeSk;$('ammo').onclick=cycleAmmo;
 $('bGear').onclick=()=>{const o=$('tBtns').classList.toggle('open');$('bGear').classList.toggle('on',o)};
-$('bSnd').onclick=()=>{mute=!mute;$('bSnd').style.opacity=mute?.4:1};
+$('bSnd').onclick=()=>{mute=!mute;$('bSnd').style.opacity=mute?.4:1};setupFxOpts();
 $('bMen').onclick=()=>{G.pause=true;menu()};
 addEventListener('keydown',e=>{if(!G)return;if(e.key===' '){$('next').click();e.preventDefault()}if(e.key==='o')$('orb').click();if(e.key==='q')salvo();if(e.key==='Escape')closePop()});
 const lvGrad=['linear-gradient(135deg,#b5683c,#3b2418)','linear-gradient(135deg,#6e7a48,#1d2418)','linear-gradient(135deg,#ff5a10,#160c0a)','linear-gradient(135deg,#6a6a68,#1c1e22)','linear-gradient(135deg,#8ab6c8,#0c1a26)'];
