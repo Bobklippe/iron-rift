@@ -43,6 +43,13 @@ Aktueller Stand und offene Punkte stehen je Spiel in einer eigenen Statusdatei (
   und committen. Beim Komprimieren Entscheidungen, offene Bugs und offene Punkte behalten.
 - Keine persönlichen Daten des Nutzers in externe Anfragen.
 
+## Auswahl-Betrachter (für beide Spiele)
+- Claude-Artefakt https://claude.ai/artifact/MrmRSLKwxPtdFYYXjmSw8a (Quelle `tools/auswahl/index.html`). Immer nutzen, wenn der Nutzer
+  zwischen Versionen wählen soll (Chat-Bilder sind auf dem Handy zu klein).
+- Bilder als Assets hochladen (Artifact asset:true, file_paths), dann je Auswahl ein Dokument in `fragen` (ord, titel, text,
+  optionen:[{key,label,bild:'/_blob/<id>'}]) per ArtifactData schreiben. Antworten stehen in `antworten/<frage-id>` ({wahl, notiz, zeit}).
+- Nutzer tippt eine Version zweimal (Bestätigung) und kann zusätzlich eine Anweisung schreiben (z. B. Teile mischen).
+
 ## GitHub Pages (beide Spiele, echtes Vollbild)
 - Workflow `.github/workflows/pages.yml` baut bei jedem Push auf `main` mit `web/build.sh` die Seite `_site/` (Startseite `web/index.html`, `td/index.html`, `td/arena.html`, `rts/index.html`, PWA-Manifest für „Zum Startbildschirm hinzufügen“) und stellt sie auf https://bobklippe.github.io/iron-rift/.
 - `web/` und `.github/` sind gemeinsame Dateien. Das RTS wird von `rts/index.html` übernommen – neue lokale Dateien, die das RTS braucht, in `web/build.sh` mitkopieren.

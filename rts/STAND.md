@@ -70,7 +70,7 @@ Danach: 9) Koop-Kampagne, dann Balance.
    NEBEN dem aktuellen zeigen, Nutzer wählt je Rolle. Kh'tar: auch Skorpione, Hundertfüßer, Gottesanbeter, Falter usw.; Lumen: nicht alle Kegel/aufrecht
    – Schneidersitz schwebend, Flügel statt Beine, Energiewolke, vier Beine, dürre Beine + Schwebegeneratoren, waagerecht fliegend, Phaseshift.
    Konzept-Skripte: tools/concepts/<f>2.js (window.__concept 1=A, 2=B). Kh'tar- und Lumen-Varianten sind gebaut (kt2.js, lu2.js),
-   Auswahl des Nutzers STEHT NOCH AUS (je Rolle A=aktuell, B=Neu A, C=Neu B). Danach Stahlbund, Skarr, Arachnae genauso.
+   Auswahl des Nutzers STEHT NOCH AUS – liegt als 14 Fragen (kt_*, lu_*) im Auswahl-Betrachter; Antworten mit ArtifactData list antworten lesen. Danach Stahlbund, Skarr, Arachnae genauso.
    Auswahlverfahren (Nutzerwunsch 2026-12-18): Chat-Bilder sind zu klein → eigenes Werkzeug „Auswahl-Betrachter“ als Claude-Artefakt:
    je Seite alle Versionen einer Einheit als eigene, eng zugeschnittene Einzelbilder (Einheit füllt das Bild), Pinch-Zoom,
    Antippen = vormerken, nochmal Antippen = bestätigen (Sicherheitsabfrage), dann automatisch nächste Seite; Antworten in der

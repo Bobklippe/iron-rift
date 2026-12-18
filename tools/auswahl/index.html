@@ -1,0 +1,76 @@
+<title>Auswahl-Betrachter</title>
+<meta name="claude:search" content="Ein Auswahl-Werkzeug: Je Seite stehen mehrere Bild-Versionen nebeneinander, man zoomt mit zwei Fingern hinein, tippt die gewünschte Version zweimal an und kann zusätzlich eine Anweisung schreiben. Danach erscheint automatisch die nächste Auswahl. Ähnlich einer Abstimmung oder einem Bildvergleich.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe9df,#14110f);--card:light-dark(#fff,#211c18);--ink:light-dark(#1e1915,#f2ebe2);--mut:light-dark(#6d6259,#a89c90);--acc:#e0562a;--ok:#2f9e5b;--line:light-dark(#d8cfc3,#3a322b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
+.wrap{padding:12px max(3vw,12px,env(safe-area-inset-left,0px)) 40px max(3vw,12px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto}
+header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 10px}
+h1{font-size:clamp(22px,4vw,34px);line-height:1.1;margin:0}
+.prog{color:var(--mut);font-size:15px}
+.text{margin:0 0 12px;color:var(--mut);font-size:16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.opt{position:relative;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:0;overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.opt img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#9a9488}
+.opt .lab{display:flex;gap:10px;align-items:baseline;padding:8px 12px;font-size:17px}
+.opt .k{font-size:26px;font-weight:800}
+.opt.sel{border-color:var(--acc)}
+.opt.sel::after{content:"Nochmal tippen = bestätigen";position:absolute;left:8px;right:8px;top:8px;background:var(--acc);color:#fff;font-weight:700;padding:8px 10px;border-radius:10px;text-align:center}
+.opt.done{border-color:var(--ok)}
+.note{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.note label{display:block;font-weight:700;margin-bottom:6px}
+textarea{width:100%;min-height:90px;font:16px/1.4 inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+button.b{min-height:46px;padding:10px 16px;border-radius:10px;border:0;font:600 16px inherit;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.msg{margin-top:10px;font-weight:600;color:var(--ok)}
+.empty{padding:40px 0;font-size:18px;color:var(--mut)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+nav button{min-height:40px}
+button:focus-visible,.opt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+<div class="wrap">
+ <header><h1 id="ti">Auswahl-Betrachter</h1><span class="prog" id="pr"></span></header>
+ <p class="text" id="tx">Lade Auswahlen …</p>
+ <div class="opts" id="op"></div>
+ <div class="note" id="nb" hidden>
+  <label for="nt">Anweisung an Claude (optional)</label>
+  <textarea id="nt" placeholder="z. B. Version A, aber mit den Fühlern von B und dem Leuchten von C"></textarea>
+  <div class="row"><button class="b" id="sn">Anweisung senden</button><button class="b g" id="sk">Ohne Wahl überspringen</button></div>
+  <div class="msg" id="ms" hidden></div>
+ </div>
+ <nav id="nv"></nav>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null,Q=[],A={},cur=null,sel=null,showAll=false;
+function pending(){return Q.filter(q=>!A[q.id])}
+function render(){
+ const open=pending();
+ if(!cur||A[cur.id]&&!showAll)cur=open[0]||null;
+ $('nv').innerHTML=Q.map(q=>`<button class="b g" data-q="${esc(q.id)}">${A[q.id]?'✓ ':''}${esc(q.titel)}</button>`).join('');
+ if(!cur){$('ti').textContent='Alles beantwortet';$('pr').textContent=Q.length?`${Q.length} von ${Q.length}`:'';$('tx').textContent=Q.length?'Danke! Claude liest deine Auswahl aus. Unten kannst du jede Seite noch einmal öffnen.':'Gerade gibt es nichts auszuwählen. Claude legt hier neue Auswahlen an.';$('op').innerHTML='';$('nb').hidden=true;return}
+ const a=A[cur.id];$('ti').textContent=cur.titel||'Auswahl';$('pr').textContent=`${Q.indexOf(cur)+1} von ${Q.length} · noch ${open.length} offen`;$('tx').textContent=cur.text||'Tippe deine Version an und tippe zur Bestätigung noch einmal.';
+ $('op').innerHTML=(cur.optionen||[]).map(o=>`<button class="opt${sel===o.key?' sel':''}${a&&a.wahl===o.key?' done':''}" data-k="${esc(o.key)}"><img alt="${esc(o.label)}" src="${esc(/^(https:|\/_blob\/)/.test(o.bild||'')?o.bild:'')}"><span class="lab"><span class="k">${esc(o.key)}</span><span>${esc(o.label)}</span></span></button>`).join('');
+ $('nb').hidden=false;$('nt').value=a&&a.notiz||$('nt').value;
+}
+async function save(wahl,notiz){if(!db){$('ms').hidden=false;$('ms').textContent='Speichern geht nur in claude.ai.';return}
+ const doc={wahl:wahl||'',notiz:notiz||'',zeit:new Date().toLocaleString('de-DE')};
+ try{await db.doc('antworten/'+cur.id).set(doc);A[cur.id]=doc;sel=null;$('nt').value='';showAll=false;cur=null;render();window.scrollTo({top:0,behavior:'smooth'})}catch(e){$('ms').hidden=false;$('ms').textContent='Konnte nicht speichern: '+(e&&e.message||e)}}
+$('op').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||!cur)return;const k=b.dataset.k;if(sel===k){save(k,$('nt').value.trim())}else{sel=k;render()}});
+$('sn').addEventListener('click',()=>{const t=$('nt').value.trim();if(!t&&!sel){$('ms').hidden=false;$('ms').textContent='Bitte erst etwas schreiben oder eine Version antippen.';return}save(sel||'',t)});
+$('sk').addEventListener('click',()=>{const i=Q.indexOf(cur);const nx=pending().find(q=>Q.indexOf(q)>i)||pending()[0];if(nx&&nx!==cur){cur=nx;showAll=true;sel=null;render()}});
+$('nv').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;cur=Q.find(q=>q.id===b.dataset.q);showAll=true;sel=null;render();window.scrollTo({top:0})});
+render();
+(async()=>{try{db=await window.claude?.use?.('db')}catch(_){db=null}
+ if(!db){$('tx').textContent='Dieses Werkzeug funktioniert nur in claude.ai.';return}
+ const t=setTimeout(()=>{if(!Q.length)$('tx').textContent='Die Auswahlen laden gerade nicht. Bitte später neu öffnen.'},10000);
+ db.collection('fragen').onSnapshot(s=>{clearTimeout(t);Q=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ord||0)-(b.ord||0));render()},()=>{});
+ db.collection('antworten').onSnapshot(s=>{A={};for(const d of s.docs)A[d.id]=d.data();render()},()=>{});
+})();
+}
+</script>
