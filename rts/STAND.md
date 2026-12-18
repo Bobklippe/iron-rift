@@ -66,6 +66,10 @@ Danach: 9) Koop-Kampagne, dann Balance.
    Panzerkäfer-Koloss, Schwarmkönigin. Skarr: Raptor-Reiter, Schädelmasken-Schamane, Doppelbeil-Berserker, Katapult-Echse, Kroko-Gigant, Gor'Moth.
    Arachnae: Springspinne, Injektor-Spinne, Spinnenkriegerin (Taur), Mörser-Spinne, Spinnen-Mech, Matriarchin-Festung. Lumen: Schädel-Irrlicht,
    Laternen-Engel, Racheengel (Klingenflügel+Speer), Knochenrad (bleibt), Seraph 6 Flügel, Lichtkoloss. Nach jeder Fraktion Gruppenbild schicken.
+1b. (IN ARBEIT) Nutzer: Kh'tar und Lumen sehen noch zu gleich aus → mehr Varianz für ALLE Fraktionen: je Rolle 2 neue kreative Vorschläge
+   NEBEN dem aktuellen zeigen, Nutzer wählt je Rolle. Kh'tar: auch Skorpione, Hundertfüßer, Gottesanbeter, Falter usw.; Lumen: nicht alle Kegel/aufrecht
+   – Schneidersitz schwebend, Flügel statt Beine, Energiewolke, vier Beine, dürre Beine + Schwebegeneratoren, waagerecht fliegend, Phaseshift.
+   Konzept-Skripte: tools/concepts/<f>2.js (window.__concept 1=A, 2=B).
 2. Fahrzeuge neu: je Stufe grundverschiedener Typ (Tabelle im Chat bestätigt). AUSNAHME Stahlbund: alle 5 futuristisch, stromlinienförmig,
    aggressiv, SCHWEBEND ohne Räder (Hover-Bike, -Quad, -Jeep, Flak-Hoverpanzer, schwerer Hover-Kampfpanzer).
 3. Danach tiefer Detail-Durchgang für Einheiten UND Fahrzeuge (Nutzerwunsch): Fortbewegungsstile, Animationen, Lackierungen, Gliedmaßen, Effekte
