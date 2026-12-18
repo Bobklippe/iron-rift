@@ -648,7 +648,7 @@ function fire(u,tg){const T=u.T;u.cd=T.rof*(.85+.3*sr())*(u.oc>0?.6:1);u.lastFir
  else if(w==='smash'){for(const e of units)if(!e.dead&&foe(e.team,u.team)&&dist(e,tg)<T.splash+e.r)damage(e,T.dmg*wm('smash',e)*(e===tg?1:.6),u);if(tg.isB)damage(tg,dm,u)}
  else if(w==='flame'){for(const e of units)if(!e.dead&&foe(e.team,u.team)&&dist(e,tg)<T.splash+e.r){damage(e,T.dmg*wm('flame',e),u);if(!e.dead)e.burn={dps:5,t:3,src:u}}if(tg.isB)damage(tg,dm,u)}
  else if(w==='rocket'){for(const s of [-1,1])projs.push({k:'rocket',x:u.x,y:u.y,sx:u.x,sy:u.y,tx:tx+sr(-6,6),ty:ty+sr(-6,6),sp:400,team:u.team,dm:dm/2,spl:T.splash,src:u,t:0,side:s,wpn:w})}
- else if(w==='mortar'||w==='acid'){const d=Math.hypot(tx-u.x,ty-u.y);projs.push({k:w,x:u.x,y:u.y,sx:u.x,sy:u.y,tx,ty,arc:1,T:.6+d/320,t:0,team:u.team,dm,spl:T.splash,src:u,dot:T.dot,pool:T.pool,wpn:w,dt:T.dt,f:PL[u.team].f})}
+ else if(w==='mortar'||w==='acid'){const d=Math.hypot(tx-u.x,ty-u.y);projs.push({k:w,x:u.x,y:u.y,sx:u.x,sy:u.y,tx,ty,arc:1,T:.6+d/320,t:0,team:u.team,dm,spl:T.splash,src:u,dot:T.dot,pool:T.pool,trail:T.trail,wpn:w,dt:T.dt,f:PL[u.team].f})}
  else if(w==='spine'||w==='plasma'){projs.push({k:w,x:u.x,y:u.y,sx:u.x,sy:u.y,tx,ty,sp:w==='spine'?700:950,team:u.team,dm,hitT:hit?tg:null,src:u,t:0,spl:T.splash||0,wpn:w,f:PL[u.team].f,dt:T.dt})}
  if(T.splash&&(w==='rail'||w==='laser'||w==='mg'||w==='rifle')&&hit)for(const e of units)if(!e.dead&&e!==tg&&foe(e.team,u.team)&&dist(e,{x:tx,y:ty})<T.splash)damage(e,dm*.5,u);
  fx('fire',u,tg,tx,ty,hit)}
@@ -775,7 +775,7 @@ function heroT(p,u){return u&&u.veh?vehStat(p,u.veh):heroStat(p)}
 function vehLost(e){const p=PL[e.team];e.veh=0;e.vhp=0;p.vcd=30;const f=e.hp/e.mhp;e.T=heroStat(p);e.mhp=e.T.hp;e.hp=Math.max(1,f*e.mhp);fx('bldDie',{x:e.x,y:e.y,r:14,team:e.team});ev('vehLost',e.team)}
 /* Fahrzeugmodelle (im Körper des Helden, vorwärts = +X); s = Sitzhöhe */
 const VW={hum:[{wpn:'mg',dt:'Kinetik',dmg:10,rof:.13,rng:230,splash:0},{wpn:'rail',dt:'Kinetik',dmg:62,rof:1.5,rng:270,splash:0},{wpn:'mortar',dt:'Feuer',dmg:72,rof:2,rng:310,splash:62}],
- kt:[{wpn:'acid',dt:'Toxin',dmg:10,rof:.55,rng:320,splash:16,dot:[3,2]},{wpn:'mg',dt:'Toxin',dmg:10,rof:.24,rng:230,splash:0},{wpn:'acid',dt:'Toxin',dmg:58,rof:2.3,rng:310,splash:60,dot:[6,4],pool:[70,3]}],
+ kt:[{wpn:'acid',dt:'Toxin',dmg:13,rof:.55,rng:320,splash:16,dot:[3,2]},{wpn:'mg',dt:'Toxin',dmg:10,rof:.24,rng:230,splash:0},{wpn:'acid',dt:'Toxin',dmg:84,rof:2.3,rng:310,splash:64,trail:1}],
  sk:[{wpn:'spine',dt:'Kinetik',dmg:24,rof:.8,rng:250,splash:0},{wpn:'spine',dt:'Kinetik',dmg:42,rof:.9,rng:260,splash:0},{wpn:'flame',dt:'Feuer',dmg:34,rof:.35,rng:175,splash:52}],
  ar:[{wpn:'spine',dt:'Toxin',dmg:27,rof:.8,rng:250,splash:0},{wpn:'acid',dt:'Kryo',dmg:40,rof:1.8,rng:265,splash:56,web:1},{wpn:'acid',dt:'Toxin',dmg:72,rof:2.4,rng:310,splash:66,dot:[8,4]}],
  lu:[{wpn:'zap',dt:'Energie',dmg:26,rof:1,rng:230,splash:0},{wpn:'zap',dt:'Energie',dmg:44,rof:1.1,rng:250,splash:0},{wpn:'rail',dt:'Energie',dmg:96,rof:2.2,rng:310,splash:50}]};
@@ -2109,7 +2109,7 @@ function syncScene(al,dt,rt){
  for(const p of projs){if(!visLocal(p.x,p.y))continue;let x=p.x,y=p.y,z=p.net?p.z:1.2;if(p.arc){const k=clamp(p.t/p.T,0,1);x=lerp(p.sx,p.tx,k);y=lerp(p.sy,p.ty,k);z=1.5+Math.sin(k*Math.PI)*(4+p.T*6)}const q=V3(x,y,z);
   if(p.k==='rocket'){P(true,q.x,q.y,q.z,0,0,0,.05,1.2,'or');P(false,q.x,q.y,q.z,rand(-.2,.2),rand(.2,.6),rand(-.2,.2),rand(.6,1.1),rand(.5,.9),[.22,.2,.2],0,1)}
   else if(p.k==='mortar'){P(true,q.x,q.y,q.z,0,0,0,.05,1.3,'or');if(Math.random()<.5)P(false,q.x,q.y,q.z,0,.3,0,.8,.6,[.2,.19,.18],0,1)}
-  else if(p.k==='acid'){P(true,q.x,q.y,q.z,0,0,0,.05,1.6,'ac');P(true,q.x,q.y,q.z,rand(-.5,.5),-1,rand(-.5,.5),.4,.4,'ac');if(p.pool){for(let i=0;i<3;i++)P(true,q.x+rand(-.4,.4),q.y+rand(-.4,.4),q.z+rand(-.4,.4),rand(-.3,.3),-.6,rand(-.3,.3),rand(.6,1.1),rand(1.2,2),'ac',-1);P(false,q.x,q.y,q.z,0,.2,0,rand(.9,1.4),rand(1.5,2.2),[.25,.5,.08],0,.6)}}
+  else if(p.k==='acid'){P(true,q.x,q.y,q.z,0,0,0,.05,1.6,'ac');P(true,q.x,q.y,q.z,rand(-.5,.5),-1,rand(-.5,.5),.4,.4,'ac');if(p.trail||p.pool){for(let i=0;i<3;i++)P(true,q.x+rand(-.4,.4),q.y+rand(-.4,.4),q.z+rand(-.4,.4),rand(-.3,.3),-.6,rand(-.3,.3),rand(.6,1.1),rand(1.2,2),'ac',-1);P(false,q.x,q.y,q.z,0,.2,0,rand(.9,1.4),rand(1.5,2.2),[.25,.5,.08],0,.6)}}
   else{const c=DTK[p.dt]||(p.f==='ali'?'gr':p.f==='cyb'?'rd':'pu');P(true,q.x,q.y,q.z,0,0,0,.05,p.k==='spine'?.9:1.5,c);P(true,q.x,q.y,q.z,0,0,0,.05,.5,'wh')}}
 }
 function updFx(dt,rt){

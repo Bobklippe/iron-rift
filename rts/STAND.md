@@ -74,7 +74,11 @@ Danach: 9) Koop-Kampagne, dann Balance.
   Kh'tar 2 hüpft (gait 'hop'), 3 gleitet schlängelnd ohne Beine (ax 'wave') und schießt kleine Säuregeschosse mit großer Reichweite
   (VW kt[0]: dmg 10, rof .55, rng 320), 4 Hakenspritzen-MG (VW kt[1]: mg Toxin 10/.24s), 5 fliegt (hover 1.6) und spuckt Säurebälle mit
   Giftspur, die 3 s große Säurepfützen hinterlassen (VW kt[2]: dmg 58, pool:[70,3] → fields k 'acid'). Lumen 4 Engelsflügel aus Federn, 5 Wikingerschiff.
-- Balance der neuen Kh'tar-Fahrzeugwaffen noch nicht per Simulation geprüft (Kh'tar lag schon bei 56 %).
+- Säurepfützen auf Nutzerwunsch wieder entfernt (2026-12-18): kt Stufe 5 = Säureball dmg 84, splash 64, nur Giftspur-Optik (trail:1). Pool-Mechanik (pool:[r,t]) bleibt im Code, ungenutzt.
+  kt Stufe 3 dmg 13 (rof .55, rng 320, splash 16, dot [3,2]).
+- Balance: KI-Simulation 160 Spiele: hum 45, kt 56, sk 48, ar 47, lu 53 % (unverändert, KI kauft nur Fahrzeugstufe 1 → Stufen 3–5 in der Sim wirkungslos).
+  Einzelziel-DPS Fahrzeugwaffen (Stufe 3/4/5): hum 77/41/36 · kt 24/42/37 · sk 30/47/97 (Flammen, Reichweite 175) · ar 34/22(+Netz)/30 · lu 26/40/44.
+  Ausreißer (schon vorher so): Stahlbund-MG Stufe 3 und Skarr-Flammenwerfer Stufe 5 → Nutzer fragen, ob angleichen. Idee: KI soll später höhere Fahrzeugstufen kaufen.
 1. ✅ (2026-12-18: legionRole/ktNew/skRole/arRole/luRole, Titan via modelDef(f,'titan')) Einheiten je Rolle mit eigener Grundform/Silhouette (Nutzer hat Tabelle bestätigt): Späher, Sanitäter, Elite, Artillerie, Schwere, Titan je Fraktion
    verschieden; Infanterie + Helden bleiben. Stahlbund: Jetpack-Jäger, Feldscher (Rückentank+Greifarme), Scharfrichter-Schütze (Kapuze/Mantel),
    Raketen-Läufer (zweibeinig), Belagerungs-Mech mit Kanzel, Titan eigener Kriegsmech. Kh'tar: Flugwespe, Brutamme, Mantis-Elite, Säuremörser-Käfer,
