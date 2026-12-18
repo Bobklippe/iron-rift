@@ -49,6 +49,8 @@ Aktueller Stand und offene Punkte stehen je Spiel in einer eigenen Statusdatei (
 - Bilder als Assets hochladen (Artifact asset:true, file_paths), dann je Auswahl ein Dokument in `fragen` (ord, titel, text,
   optionen:[{key,label,bild:'/_blob/<id>'}]) per ArtifactData schreiben. Antworten stehen in `antworten/<frage-id>` ({wahl, notiz, zeit}).
 - Nutzer tippt eine Version zweimal (Bestätigung) und kann zusätzlich eine Anweisung schreiben (z. B. Teile mischen).
+- ERINNERN (Nutzerwunsch 2026-12-18): Beim nächsten Mal, wenn der Nutzer etwas auswählen soll ODER ein neues Werkzeug gebaut wird,
+  den Nutzer daran erinnern, einen eigenen Werkzeug-Chat mit eigenem GitHub-Repo (z. B. „werkzeuge“) anzulegen und den Betrachter dorthin umzuziehen.
 
 ## GitHub Pages (beide Spiele, echtes Vollbild)
 - Workflow `.github/workflows/pages.yml` baut bei jedem Push auf `main` mit `web/build.sh` die Seite `_site/` (Startseite `web/index.html`, `td/index.html`, `td/arena.html`, `rts/index.html`, PWA-Manifest für „Zum Startbildschirm hinzufügen“) und stellt sie auf https://bobklippe.github.io/iron-rift/.
