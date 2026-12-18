@@ -70,7 +70,13 @@ Danach: 9) Koop-Kampagne, dann Balance.
    NEBEN dem aktuellen zeigen, Nutzer wählt je Rolle. Kh'tar: auch Skorpione, Hundertfüßer, Gottesanbeter, Falter usw.; Lumen: nicht alle Kegel/aufrecht
    – Schneidersitz schwebend, Flügel statt Beine, Energiewolke, vier Beine, dürre Beine + Schwebegeneratoren, waagerecht fliegend, Phaseshift.
    Konzept-Skripte: tools/concepts/<f>2.js (window.__concept 1=A, 2=B). Kh'tar- und Lumen-Varianten sind gebaut (kt2.js, lu2.js),
-   Auswahl des Nutzers STEHT NOCH AUS – liegt als 14 Fragen (kt_*, lu_*) im Auswahl-Betrachter; Antworten mit ArtifactData list antworten lesen. Danach Stahlbund, Skarr, Arachnae genauso.
+   AUSWAHL GETROFFEN (2026-12-18, Betrachter-Antworten; A=aktuell, B=Konzept-Variante A, C=Konzept-Variante B):
+   Kh'tar: Inf C Ameise, Späher C Libelle, Heiler C Leuchtkäfer, Elite C Gottesanbeterin, Art A, Schwer A, Titan B Riesenskorpion.
+   Lumen: Inf C Energiewolke, Späher B Superman-Flieger, Heiler B Flügel statt Beine, Elite A, Art A, Schwer B Todesengel-Gleiter, Titan C vierarmiger Knochenengel.
+   Stahlbund: Inf B Schildträger, Späher B Schädel-Drohne, Sani C Kampfpriester, Elite C Cyborg-Assassine, Art A, Schwer C Juggernaut (Hammer in LINKE Hand), Titan C Riesenmech.
+   Skarr: Inf B Speerwerfer, Späher C Flugechse, Sani A, Elite C Dornen-Berserker, Art B Schildkröten-Mörser, Schwer C Dreihorn, Titan B Sumpfhydra MIT 3 echten Köpfen.
+   Arachnae: Inf C Zecken-Drohne, Späher B Flug-Spinnendrohne, Sani C Reparatur-Krabbler, Elite C Skorpion-Mech, Art B Netzkatapult (Beine vorne/hinten am Körper, nicht schwebend),
+   Schwer C Stahl-Tausendfüßer, Titan A (Matriarchin-Festung) mit den Beinen von C (Weberknecht-Stelzen). Betrachter: 35 Fragen (3D, m_<tag>.json). Danach Stahlbund, Skarr, Arachnae genauso.
    Auswahlverfahren (Nutzerwunsch 2026-12-18): Chat-Bilder sind zu klein → eigenes Werkzeug „Auswahl-Betrachter“ als Claude-Artefakt:
    je Seite alle Versionen einer Einheit als eigene, eng zugeschnittene Einzelbilder (Einheit füllt das Bild), Pinch-Zoom,
    Antippen = vormerken, nochmal Antippen = bestätigen (Sicherheitsabfrage), dann automatisch nächste Seite; Antworten in der
