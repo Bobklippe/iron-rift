@@ -60,6 +60,16 @@ Gebäude-Details: Ebene `DSTY`/`addDetail`/`animDet` (Raycast-Platzierung der Fe
 Danach: 9) Koop-Kampagne, dann Balance.
 
 ## AKTUELLER AUFTRAG (2026-12-18, Reihenfolge verbindlich)
+
+### Fahrzeuge neu (2026-12-18) – Stand
+- `vehNew(f,L)` in rts/index.html (vor `modelDef`) ersetzt im Spiel `vehDef` (alt bleibt für Vergleich). Liefert {d,s,L,hover}: Fahrzeuge haben jetzt bewegliche Teile
+  (Beine 'y'/'z', Flügel/Ruder 'flap', Düsenrotoren 'spin'; Animation in syncScene über v.vlegs) und Schweben (v.vehHov).
+- Stahlbund: Hover-Bike, Hover-Quad, Hover-Jeep, Flak-Hoverpanzer, schwerer Hover-Kampfpanzer (alle ohne Räder).
+  Kh'tar: Aasfliege, Sprungkäfer, Säureraupe, Stachelpanzer-Käfer, Schwarmmutter. Skarr: Sumpfraptor, Panzerkroko, Kriegswaran+Sänfte,
+  Dornenrücken+Voodoo-Turm, Gor'Moth+Kampfturm. Arachnae: Springspinne, Rennspinne, Giftläufer, Netzfestung, Brutwagen-Koloss.
+  Lumen: Knochengleiter-Sarg, Rippenschlitten, Gebeinläufer, Grabkoloss, Totenschiff.
+- 25 Auswahlen (A bisher / B neu) liegen im Auswahl-Betrachter (fragen veh_<f>_<L>, Modelle m_vehA/B_<f>.json, Export tools/concepts/exportveh.js).
+- OFFEN: Antworten auslesen, einbauen (bei Wahl A: alte Stufe zurückholen), VN-Namen anpassen, TD-Sitzung informieren.
 1. ✅ (2026-12-18: legionRole/ktNew/skRole/arRole/luRole, Titan via modelDef(f,'titan')) Einheiten je Rolle mit eigener Grundform/Silhouette (Nutzer hat Tabelle bestätigt): Späher, Sanitäter, Elite, Artillerie, Schwere, Titan je Fraktion
    verschieden; Infanterie + Helden bleiben. Stahlbund: Jetpack-Jäger, Feldscher (Rückentank+Greifarme), Scharfrichter-Schütze (Kapuze/Mantel),
    Raketen-Läufer (zweibeinig), Belagerungs-Mech mit Kanzel, Titan eigener Kriegsmech. Kh'tar: Flugwespe, Brutamme, Mantis-Elite, Säuremörser-Käfer,

@@ -1,24 +1,29 @@
 <title>Auswahl-Betrachter</title>
-<meta name="claude:search" content="Ein Auswahl-Werkzeug: Je Seite stehen mehrere Bild-Versionen nebeneinander, man zoomt mit zwei Fingern hinein, tippt die gewünschte Version zweimal an und kann zusätzlich eine Anweisung schreiben. Danach erscheint automatisch die nächste Auswahl. Ähnlich einer Abstimmung oder einem Bildvergleich.">
+<meta name="claude:search" content="Ein Auswahl-Werkzeug: Je Seite stehen mehrere Versionen nebeneinander, als drehbares, animiertes 3D-Modell oder als Bild. Man dreht und zoomt mit dem Finger, tippt die gewünschte Version zweimal an und kann zusätzlich eine Anweisung schreiben. Danach erscheint automatisch die nächste Auswahl. Ähnlich einer Abstimmung oder einem 3D-Modellvergleich.">
 <meta name="claude:viewport-fit-sides" content="cover">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#efe9df,#14110f);--card:light-dark(#fff,#211c18);--ink:light-dark(#1e1915,#f2ebe2);--mut:light-dark(#6d6259,#a89c90);--acc:#e0562a;--ok:#2f9e5b;--line:light-dark(#d8cfc3,#3a322b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-x:clip}
 .wrap{padding:12px max(3vw,12px,env(safe-area-inset-left,0px)) 40px max(3vw,12px,env(safe-area-inset-right,0px));max-width:1500px;margin:0 auto}
-header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 10px}
+header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 6px}
 h1{font-size:clamp(22px,4vw,34px);line-height:1.1;margin:0}
 .prog{color:var(--mut);font-size:15px}
-.text{margin:0 0 12px;color:var(--mut);font-size:16px}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
-.opt{position:relative;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:0;overflow:hidden;cursor:pointer;text-align:left;font:inherit;color:inherit}
-.opt img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#9a9488}
-.opt .lab{display:flex;gap:10px;align-items:baseline;padding:8px 12px;font-size:17px}
-.opt .k{font-size:26px;font-weight:800}
+.text{margin:0 0 10px;color:var(--mut)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.opt{position:relative;background:var(--card);border:3px solid var(--line);border-radius:14px;overflow:hidden}
+.view{position:relative;width:100%;aspect-ratio:1;background:#2a2622;touch-action:none}
+.view canvas{display:block;width:100%!important;height:100%!important}
+.view img{display:block;width:100%;height:100%;object-fit:contain}
+.hint{position:absolute;left:8px;bottom:8px;font-size:12px;color:#ddd;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:8px;pointer-events:none}
+.pick{display:flex;gap:10px;align-items:center;width:100%;min-height:54px;padding:8px 12px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.pick .k{font-size:26px;font-weight:800}
 .opt.sel{border-color:var(--acc)}
-.opt.sel::after{content:"Nochmal tippen = bestätigen";position:absolute;left:8px;right:8px;top:8px;background:var(--acc);color:#fff;font-weight:700;padding:8px 10px;border-radius:10px;text-align:center}
+.opt.sel .pick{background:var(--acc);color:#fff;font-weight:700}
 .opt.done{border-color:var(--ok)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .note{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 .note label{display:block;font-weight:700;margin-bottom:6px}
 textarea{width:100%;min-height:90px;font:16px/1.4 inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -26,14 +31,13 @@ textarea{width:100%;min-height:90px;font:16px/1.4 inherit;padding:10px;border-ra
 button.b{min-height:46px;padding:10px 16px;border-radius:10px;border:0;font:600 16px inherit;cursor:pointer;background:var(--ink);color:var(--bg)}
 button.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .msg{margin-top:10px;font-weight:600;color:var(--ok)}
-.empty{padding:40px 0;font-size:18px;color:var(--mut)}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-nav button{min-height:40px}
-button:focus-visible,.opt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 </style>
 <div class="wrap">
  <header><h1 id="ti">Auswahl-Betrachter</h1><span class="prog" id="pr"></span></header>
  <p class="text" id="tx">Lade Auswahlen …</p>
+ <div class="tools"><button class="b g" id="anim">⏸ Animation anhalten</button><button class="b g" id="rot">⟳ Automatisch drehen: an</button><button class="b g" id="mode">Bilder statt 3D</button></div>
  <div class="opts" id="op"></div>
  <div class="note" id="nb" hidden>
   <label for="nt">Anweisung an Claude (optional)</label>
@@ -43,34 +47,70 @@ button:focus-visible,.opt:focus-visible{outline:3px solid var(--acc);outline-off
  </div>
  <nav id="nv"></nav>
 </div>
-<script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let db=null,Q=[],A={},cur=null,sel=null,showAll=false;
+const okUrl=u=>/^(https:|\/_blob\/)/.test(u||'')?u:'';
+let db=null,Q=[],A={},cur=null,sel=null,showAll=false,anim=true,auto=true,use3d=true;
+try{use3d=localStorage.getItem('aw-3d')!=='0'}catch(_){}
+/* ---------- 3D ---------- */
+const TAU=Math.PI*2;
+const GEO={PB:new RoundedBoxGeometry(1,1,1,1,.12),PC:new THREE.CylinderGeometry(.5,.5,1,18),PC8:new THREE.CylinderGeometry(.5,.5,1,8),PS:new THREE.SphereGeometry(.5,20,14),PK:new THREE.ConeGeometry(.5,1,16),PO:new THREE.OctahedronGeometry(.5),PI:new THREE.IcosahedronGeometry(.5,0),PCP:new THREE.CapsuleGeometry(.5,1,3,10),PTP:new THREE.CylinderGeometry(.5,.36,1,10),PHM:new THREE.SphereGeometry(.5,16,10,0,TAU,0,Math.PI*.62),PTF:new THREE.TorusGeometry(.5,.05,6,28),PH6:new THREE.CylinderGeometry(.5,.5,1,6)};
+const geoOf=g=>{if(typeof g==='string')return GEO[g]||GEO.PB;const p=g&&g.p||{};try{if(g.type==='CylinderGeometry')return new THREE.CylinderGeometry(p.radiusTop,p.radiusBottom,p.height,p.radialSegments);if(g.type==='SphereGeometry')return new THREE.SphereGeometry(p.radius,p.widthSegments,p.heightSegments);if(g.type==='TorusGeometry')return new THREE.TorusGeometry(p.radius,p.tube,p.radialSegments,p.tubularSegments,p.arc);if(g.type==='ConeGeometry')return new THREE.ConeGeometry(p.radius,p.height,p.radialSegments);if(g.type==='CircleGeometry')return new THREE.CircleGeometry(p.radius,p.segments);if(g.type==='PlaneGeometry')return new THREE.PlaneGeometry(p.width,p.height)}catch(_){}return GEO.PB};
+const TEAM=new THREE.Color('#2fc8ff');const MC=new Map();
+function mat(k,c){const key=k+JSON.stringify(c);if(MC.has(key))return MC.get(key);let m;if(k==='g'){const col=Array.isArray(c)?new THREE.Color(Math.min(1,c[0]/2.4),Math.min(1,c[1]/2.4),Math.min(1,c[2]/2.4)):new THREE.Color(c);m=new THREE.MeshBasicMaterial({color:col})}else if(k==='t')m=new THREE.MeshStandardMaterial({color:TEAM,roughness:.4,metalness:.2,emissive:TEAM,emissiveIntensity:.25});else m=new THREE.MeshStandardMaterial({color:new THREE.Color(Array.isArray(c)?'#888':c),roughness:.6,metalness:.25,flatShading:false});MC.set(key,m);return m}
+function nodeOf(def){const g=new THREE.Group();for(const k of ['b','t','g'])for(const it of (def&&def[k])||[]){const [gn,c,pos,scl,rot]=it;const m=new THREE.Mesh(geoOf(gn),mat(k,c));m.position.set(...pos);m.scale.set(...scl);m.rotation.set(rot[0],rot[1],rot[2],'ZYX');g.add(m)}return g}
+function build(D){const root=new THREE.Group(),bodyG=new THREE.Group(),topG=new THREE.Group();root.add(bodyG,topG);bodyG.add(nodeOf(D.body));topG.add(nodeOf(D.top));const legs=(D.L||[]).map(l=>{const piv=new THREE.Group();piv.position.set(l.x,l.y,l.z);if(l.rot!==undefined&&l.rot!==null)piv.rotation.y=l.rot;const inner=new THREE.Group();piv.add(inner);inner.add(nodeOf(l.def));bodyG.add(piv);return{o:inner,ph:l.ph||0,amp:l.amp||0,ax:l.ax||'z',zs:l.z<0?-1:1}});root.scale.setScalar(D.sc||1.5);return{root,bodyG,topG,legs,hover:D.hover||0,h:(D.h||3)*(D.sc||1.5)}}
+const views=[];let last=performance.now(),T=0;
+function makeView(el,D){const r=new THREE.WebGLRenderer({antialias:true,alpha:false});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.outputColorSpace=THREE.SRGBColorSpace;el.appendChild(r.domElement);
+ const sc=new THREE.Scene();sc.background=new THREE.Color('#2a2622');sc.add(new THREE.HemisphereLight('#d8d0ff','#4a2e1c',1.4));const sun=new THREE.DirectionalLight('#ffe8cc',2.4);sun.position.set(5,9,6);sc.add(sun);const back=new THREE.DirectionalLight('#9ab8ff',1);back.position.set(-6,4,-5);sc.add(back);
+ const ground=new THREE.Mesh(new THREE.CircleGeometry(30,48),new THREE.MeshStandardMaterial({color:'#7a4a30',roughness:1}));ground.rotation.x=-Math.PI/2;sc.add(ground);
+ const M=build(D);sc.add(M.root);const box=new THREE.Box3().setFromObject(M.root),size=box.getSize(new THREE.Vector3()),ctr=box.getCenter(new THREE.Vector3());const rad=Math.max(size.x,size.y,size.z)*.62+.3;
+ const cam=new THREE.PerspectiveCamera(35,1,.05,400);cam.position.set(ctr.x+rad*1.9,ctr.y+rad*.9,ctr.z+rad*1.9);const ctl=new OrbitControls(cam,r.domElement);ctl.target.copy(ctr);ctl.enableDamping=true;ctl.autoRotate=auto;ctl.autoRotateSpeed=1.6;ctl.minDistance=rad*.6;ctl.maxDistance=rad*6;ctl.update();
+ const v={el,r,sc,cam,ctl,M,walk:0};const ro=new ResizeObserver(()=>{const w=el.clientWidth;r.setSize(w,w,false);cam.aspect=1;cam.updateProjectionMatrix()});ro.observe(el);v.ro=ro;views.push(v);return v}
+function disposeViews(){for(const v of views.splice(0)){v.ro.disconnect();v.ctl.dispose();v.r.dispose();v.r.forceContextLoss&&v.r.forceContextLoss()}}
+function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;if(anim)T+=dt;
+ for(const v of views){const M=v.M;if(anim)v.walk+=dt*6;const ph=v.walk;for(const l of M.legs){if(l.ax==='spin'){l.o.rotation.y=T*1.6+l.ph;continue}if(l.ax==='flap'){l.o.rotation.x=Math.sin(T*3.2+l.ph)*l.amp*l.zs;continue}const s=Math.sin(ph+l.ph)*l.amp;if(l.ax==='y'){l.o.rotation.y=s;l.o.rotation.z=Math.max(0,Math.cos(ph+l.ph))*.25}else l.o.rotation.z=s}
+  const bob=M.hover?M.hover+.12*Math.sin(T*2.6):Math.abs(Math.sin(ph))*.08;M.bodyG.position.y=bob;M.topG.position.y=bob;v.ctl.autoRotate=auto;v.ctl.update();v.r.render(v.sc,v.cam)}}
+requestAnimationFrame(tick);
+const MODELS={};async function loadModels(file){if(MODELS[file])return MODELS[file];try{const r=await fetch(file);MODELS[file]=r.ok?await r.json():{}}catch(_){MODELS[file]={}}return MODELS[file]}
+/* ---------- Auswahl ---------- */
 function pending(){return Q.filter(q=>!A[q.id])}
-function render(){
- const open=pending();
- if(!cur||A[cur.id]&&!showAll)cur=open[0]||null;
+async function render(){
+ const open=pending();if(!cur||A[cur.id]&&!showAll)cur=open[0]||null;
  $('nv').innerHTML=Q.map(q=>`<button class="b g" data-q="${esc(q.id)}">${A[q.id]?'✓ ':''}${esc(q.titel)}</button>`).join('');
+ disposeViews();
  if(!cur){$('ti').textContent='Alles beantwortet';$('pr').textContent=Q.length?`${Q.length} von ${Q.length}`:'';$('tx').textContent=Q.length?'Danke! Claude liest deine Auswahl aus. Unten kannst du jede Seite noch einmal öffnen.':'Gerade gibt es nichts auszuwählen. Claude legt hier neue Auswahlen an.';$('op').innerHTML='';$('nb').hidden=true;return}
- const a=A[cur.id];$('ti').textContent=cur.titel||'Auswahl';$('pr').textContent=`${Q.indexOf(cur)+1} von ${Q.length} · noch ${open.length} offen`;$('tx').textContent=cur.text||'Tippe deine Version an und tippe zur Bestätigung noch einmal.';
- $('op').innerHTML=(cur.optionen||[]).map(o=>`<button class="opt${sel===o.key?' sel':''}${a&&a.wahl===o.key?' done':''}" data-k="${esc(o.key)}"><img alt="${esc(o.label)}" src="${esc(/^(https:|\/_blob\/)/.test(o.bild||'')?o.bild:'')}"><span class="lab"><span class="k">${esc(o.key)}</span><span>${esc(o.label)}</span></span></button>`).join('');
+ const a=A[cur.id];$('ti').textContent=cur.titel||'Auswahl';$('pr').textContent=`${Q.indexOf(cur)+1} von ${Q.length} · noch ${open.length} offen`;$('tx').textContent=cur.text||'';
+ const opts=cur.optionen||[];$('mode').hidden=!opts.some(o=>o.bild);
+ $('op').innerHTML=opts.map((o,i)=>`<div class="opt${sel===o.key?' sel':''}${a&&a.wahl===o.key?' done':''}"><div class="view" id="v${i}"></div><button class="pick" data-k="${esc(o.key)}"><span class="k">${esc(o.key)}</span><span>${sel===o.key?'Nochmal tippen = bestätigen':esc(o.label)}</span></button></div>`).join('');
  $('nb').hidden=false;$('nt').value=a&&a.notiz||$('nt').value;
+ const qid=cur.id;
+ for(let i=0;i<opts.length;i++){const o=opts[i],el=$('v'+i);let shown=false;
+  if(use3d&&o.model&&o.model.file){const all=await loadModels(o.model.file);if(cur.id!==qid)return;const D=all[o.model.role];if(D){try{makeView(el,D);el.insertAdjacentHTML('beforeend','<span class="hint">Ziehen = drehen · zwei Finger = zoomen</span>');shown=true}catch(_){}}}
+  if(!shown){const src=okUrl(o.bild);el.innerHTML=src?`<img alt="${esc(o.label)}" src="${esc(src)}">`:''}}
 }
 async function save(wahl,notiz){if(!db){$('ms').hidden=false;$('ms').textContent='Speichern geht nur in claude.ai.';return}
  const doc={wahl:wahl||'',notiz:notiz||'',zeit:new Date().toLocaleString('de-DE')};
  try{await db.doc('antworten/'+cur.id).set(doc);A[cur.id]=doc;sel=null;$('nt').value='';showAll=false;cur=null;render();window.scrollTo({top:0,behavior:'smooth'})}catch(e){$('ms').hidden=false;$('ms').textContent='Konnte nicht speichern: '+(e&&e.message||e)}}
-$('op').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||!cur)return;const k=b.dataset.k;if(sel===k){save(k,$('nt').value.trim())}else{sel=k;render()}});
+$('op').addEventListener('click',e=>{const b=e.target.closest('.pick');if(!b||!cur)return;const k=b.dataset.k;if(sel===k){save(k,$('nt').value.trim())}else{sel=k;for(const o of document.querySelectorAll('.opt')){const p=o.querySelector('.pick');const on=p.dataset.k===k;o.classList.toggle('sel',on);const opt=(cur.optionen||[]).find(x=>x.key===p.dataset.k);p.lastElementChild.textContent=on?'Nochmal tippen = bestätigen':(opt?opt.label:'')}}});
 $('sn').addEventListener('click',()=>{const t=$('nt').value.trim();if(!t&&!sel){$('ms').hidden=false;$('ms').textContent='Bitte erst etwas schreiben oder eine Version antippen.';return}save(sel||'',t)});
 $('sk').addEventListener('click',()=>{const i=Q.indexOf(cur);const nx=pending().find(q=>Q.indexOf(q)>i)||pending()[0];if(nx&&nx!==cur){cur=nx;showAll=true;sel=null;render()}});
 $('nv').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;cur=Q.find(q=>q.id===b.dataset.q);showAll=true;sel=null;render();window.scrollTo({top:0})});
+$('anim').addEventListener('click',()=>{anim=!anim;$('anim').textContent=anim?'⏸ Animation anhalten':'▶ Animation abspielen'});
+$('rot').addEventListener('click',()=>{auto=!auto;$('rot').textContent='⟳ Automatisch drehen: '+(auto?'an':'aus')});
+$('mode').addEventListener('click',()=>{use3d=!use3d;try{localStorage.setItem('aw-3d',use3d?'1':'0')}catch(_){}$('mode').textContent=use3d?'Bilder statt 3D':'3D statt Bilder';render()});
+$('mode').textContent=use3d?'Bilder statt 3D':'3D statt Bilder';
 render();
 (async()=>{try{db=await window.claude?.use?.('db')}catch(_){db=null}
  if(!db){$('tx').textContent='Dieses Werkzeug funktioniert nur in claude.ai.';return}
  const t=setTimeout(()=>{if(!Q.length)$('tx').textContent='Die Auswahlen laden gerade nicht. Bitte später neu öffnen.'},10000);
- db.collection('fragen').onSnapshot(s=>{clearTimeout(t);Q=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ord||0)-(b.ord||0));render()},()=>{});
- db.collection('antworten').onSnapshot(s=>{A={};for(const d of s.docs)A[d.id]=d.data();render()},()=>{});
+ let first=true;db.collection('fragen').onSnapshot(s=>{clearTimeout(t);const old=JSON.stringify(Q.map(q=>q.id));Q=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ord||0)-(b.ord||0));if(first||old!==JSON.stringify(Q.map(q=>q.id))){first=false;render()}},()=>{});
+ db.collection('antworten').onSnapshot(s=>{A={};for(const d of s.docs)A[d.id]=d.data();$('nv').innerHTML=Q.map(q=>`<button class="b g" data-q="${esc(q.id)}">${A[q.id]?'✓ ':''}${esc(q.titel)}</button>`).join('')},()=>{});
 })();
 }
 </script>
