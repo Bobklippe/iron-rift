@@ -79,7 +79,7 @@ Danach: 9) Koop-Kampagne, dann Balance.
 - Phase B Teil 2 ✅ (2026-12-18): factBoom (hum Feuer+Rauchsäule+Funken+Druckring+Brandfleck, kt Gaswolke+Säurespritzer, sk violette Flammen+Knochensplitter (GIBC.bone),
   ar Elektro-Blitzbögen+Splitter, lu Lichtsäule), Mündungsfeuer-Formen je Fraktion, Einschlagkrater + Erdbrocken bei Raketen/Mörsern.
 - Auswahl-Betrachter kann jetzt Videos (option.video = /_blob/…). 5 Gefechtsvideos (fx_<f>, Aufnahme tools/concepts/recfx.js, MP4) liegen als Fragen fx_hum … fx_lu
-  (A passt / B nachbessern + Notiz). ✅ Nutzer: alle 5 „passt so“. DETAIL-DURCHGANG ABGESCHLOSSEN. Nächstes Thema: Karten zu klein (Nutzer erinnert).
+  (A passt / B nachbessern + Notiz). ✅ Nutzer: alle 5 „passt so“. DETAIL-DURCHGANG ABGESCHLOSSEN. Nächstes Thema: Karten zu klein → Nutzer wählt: Kartengröße wählbar Klein (2400×1800) / Mittel (1,5×) / Groß (2×), mehr Spieler → größer vorgeschlagen. IN ARBEIT.
 - Phase B (Auswahl im Betrachter, mit Videos/Bildern): Geschoss-/Laser-/Blitz-Stil je Fraktion, Explosionen, Gore-Stärke (Blut, abgetrennte Teile).
 - Danach: Nutzer an „Karten zu klein“ erinnern.
 
