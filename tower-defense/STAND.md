@@ -60,7 +60,8 @@
 - Neu backen: RTS-Seite mit Injektion laden (Scratch-Skript `bake.js`), wenn sich Gebäude im RTS ändern.
 
 ## Offene Punkte (Stand 18.12.)
-- Abgleich mit Rostfront ausstehend: neue Rollen-Silhouetten (legionRole/skRole/arRole/luRole, ktNew-Zweige), Titanen-Modelle, Def-Felder hover/jet (RTS-Commit 217949f) sowie die neu gebauten Fahrzeuge – übernehmen, sobald die RTS-Sitzung mit Fahrzeugen/Animationen fertig ist. Dann Einheiten ebenfalls per Backen (wie RBLD) statt Code-Kopie.
+- Einheiten: vom Nutzer gewählte Rostfront-Varianten (RTS 40ac3c2) sind als `RUNI` gebacken übernommen (Skript `tower-defense/src/bakeu.js`, Gebäude `src/bake.js` – beide erwarten three unter scratchpad/three, Pfade anpassen). Arena-Juggernauts nutzen jetzt die Titan-Modelle.
+- Ausstehend: neu gebaute Rostfront-Fahrzeuge übernehmen, sobald die RTS-Sitzung damit fertig ist (vehDef im RTSD-Block ersetzen bzw. ebenfalls backen).
 - Kampagnen-HQ-Panel zeigt beim Fahrzeug-Aufrüsten evtl. noch alte Namen (VEH-Texte prüfen).
 - Optional: Rostfront-Fenster/Tor-Details (addDetail) für Gebäude.
 - Bei Auswahlfragen an den Nutzer den Auswahl-Betrachter nutzen (siehe Root-CLAUDE.md).

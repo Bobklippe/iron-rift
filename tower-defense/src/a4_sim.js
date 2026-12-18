@@ -38,7 +38,7 @@ function newArena(cfg){buildArena(cfg.map);while(entG.children.length)entG.remov
  for(const v of L.veins){v.dr=null;v.seen=0;v.obj=mkVein(v.rich);V3(v.x,v.y,0,v.obj.position);entG.add(v.obj)}
  hideAll();for(const id of['top','bot','heroP','mini','pstrip'])$(id).style.display='';$('bSpd').style.display=G.net?'none':'';$('bPau').style.display=G.net?'none':'';cam.z=1;cam.ox=cam.oz=0;const h=G.pl[G.me].hero;cam.tx=WX(h.x);cam.tz=WZ(h.y);updHud();
  toast(L.n+' – halte deine Basis, nimm die Mitte, sei der Letzte!',4500);setTimeout(()=>G&&tip('a_intro','a_fac_'+G.pl[G.me].fac,'a_lanes','a_ctx','a_stick','a_troops','a_hive'),600)}
-function mkUnit(own,t,x,y,extra){const fk=own>=0?G.pl[own].fac:null,o=extra&&extra.hero?makeHeroModel(fk,own):(own>=0&&rtsUnit(fk,t.jug?'heavy':'inf',OWNC[own],tplH(t.m)*(t.jug?1.1:1.05)))||cloneT(t.m);
+function mkUnit(own,t,x,y,extra){const fk=own>=0?G.pl[own].fac:null,o=extra&&extra.hero?makeHeroModel(fk,own):(own>=0&&rtsUnit(fk,t.jug?'titan':'inf',OWNC[own],tplH(t.m)*(t.jug?1.1:1.05)))||cloneT(t.m);
  if(!extra||!extra.hero){const rg=new THREE.Mesh(ringGeo,RM[t.wk]||RM.K);rg.rotation.x=-Math.PI/2;rg.position.y=t.air&&!t.fly&&own<0?-.4:.2;rg.scale.setScalar(t.r/9);rg.renderOrder=3;o.add(rg);if(!t.wk)rg.visible=false}
  const og=new THREE.Mesh(ownGeo,OM[own]);og.rotation.x=-Math.PI/2;og.position.y=.15;og.scale.setScalar((extra&&extra.hero?26:t.r)/(extra&&extra.hero?SC*1.2:9));og.renderOrder=3;o.add(og);
  entG.add(o);const u={id:++G.eid,own,t,x,y,a:0,hp:t.hp,max:t.hp,e:-1,dir:1,d:0,off:R(-13,13),alive:1,cd:R(0,.5),re:0,tg:null,free:0,mode:'path',walk:R(0,6),slow:0,slowT:0,stun:0,cor:0,buffT:0,obj:o,vis:false,...extra};G.un.push(u);return u}
