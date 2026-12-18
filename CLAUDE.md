@@ -37,6 +37,8 @@ Aktueller Stand und offene Punkte stehen je Spiel in einer eigenen Statusdatei (
   Links stehen in der CLAUDE.md des jeweiligen Spiels.
 - **Letzte Zeile jeder Antwort = GitHub-Pages-Link zur aktuellen Spielversion** (Wunsch des Nutzers, nicht mehr der Claude-Artefakt-Link), damit er direkt über der nächsten Nachricht steht. RTS: https://bobklippe.github.io/iron-rift/rts/ · Startseite: https://bobklippe.github.io/iron-rift/ (Pages baut bei jedem Push auf main neu; vor dem Link also pushen).
 - Nutzer arbeitet oft nur vom Smartphone: keine Schritte verlangen, die einen PC brauchen.
+- **Vor jedem Komprimieren** (und rechtzeitig, bevor der Kontext knapp wird) die wichtigsten Dinge sichern: alle Entscheidungen,
+  Ideen, offenen Punkte und laufenden Aufträge in die Statusdatei des Spiels schreiben und pushen. Es darf nichts verloren gehen.
 - Kontext sichern: Statusdatei bei Meilensteinen, vor großen Umbauten und spätestens bei knappem Kontext aktualisieren
   und committen. Beim Komprimieren Entscheidungen, offene Bugs und offene Punkte behalten.
 - Keine persönlichen Daten des Nutzers in externe Anfragen.

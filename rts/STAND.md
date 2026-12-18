@@ -69,7 +69,13 @@ Danach: 9) Koop-Kampagne, dann Balance.
 1b. (IN ARBEIT) Nutzer: Kh'tar und Lumen sehen noch zu gleich aus → mehr Varianz für ALLE Fraktionen: je Rolle 2 neue kreative Vorschläge
    NEBEN dem aktuellen zeigen, Nutzer wählt je Rolle. Kh'tar: auch Skorpione, Hundertfüßer, Gottesanbeter, Falter usw.; Lumen: nicht alle Kegel/aufrecht
    – Schneidersitz schwebend, Flügel statt Beine, Energiewolke, vier Beine, dürre Beine + Schwebegeneratoren, waagerecht fliegend, Phaseshift.
-   Konzept-Skripte: tools/concepts/<f>2.js (window.__concept 1=A, 2=B).
+   Konzept-Skripte: tools/concepts/<f>2.js (window.__concept 1=A, 2=B). Kh'tar- und Lumen-Varianten sind gebaut (kt2.js, lu2.js),
+   Auswahl des Nutzers STEHT NOCH AUS (je Rolle A=aktuell, B=Neu A, C=Neu B). Danach Stahlbund, Skarr, Arachnae genauso.
+   Auswahlverfahren (Nutzerwunsch 2026-12-18): Chat-Bilder sind zu klein → eigenes Werkzeug „Auswahl-Betrachter“ als Claude-Artefakt:
+   je Seite alle Versionen einer Einheit als eigene, eng zugeschnittene Einzelbilder (Einheit füllt das Bild), Pinch-Zoom,
+   Antippen = vormerken, nochmal Antippen = bestätigen (Sicherheitsabfrage), dann automatisch nächste Seite; Antworten in der
+   Artefakt-Datenbank, Claude liest sie aus. Soll künftig für ALLE Auswahlen genutzt werden. Porträts: tools/concepts/portrait.js
+   (Einheit allein vor einfarbigem Hintergrund) + crop.py (Zuschnitt).
 2. Fahrzeuge neu: je Stufe grundverschiedener Typ (Tabelle im Chat bestätigt). AUSNAHME Stahlbund: alle 5 futuristisch, stromlinienförmig,
    aggressiv, SCHWEBEND ohne Räder (Hover-Bike, -Quad, -Jeep, Flak-Hoverpanzer, schwerer Hover-Kampfpanzer).
 3. Danach tiefer Detail-Durchgang für Einheiten UND Fahrzeuge (Nutzerwunsch): Fortbewegungsstile, Animationen, Lackierungen, Gliedmaßen, Effekte
