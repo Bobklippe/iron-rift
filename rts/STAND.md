@@ -68,6 +68,9 @@ Danach: 9) Koop-Kampagne, dann Balance.
   Fahrzeugwaffen ab Stufe 3 schießen aus eigenen Läufen (VMZ in vehNew, v.vehMuz), sonst Held-Mündung um Sitzhöhe angehoben.
   Rückstoß (topG zurück, schwere Waffen stärker), Nahkampf-Ausfall nach vorn, Schräglage in Kurven + Nase runter bei Schwebenden/Fliegern/Lumen,
   Arachnae-Springspinne (Fahrzeug 1) hüpft.
+- Nutzer-Entscheidungen Phase B (2026-12-18): Gore „so extrem stark wie nur möglich“ (Gliedmaßen abtrennbar, Zerfetzen bei Explosionen, Blutlachen, Teile bleiben liegen);
+  Effekte im Fraktionsstil (hum Leuchtspur+Hülsen+rote Laser, kt grüne Säurebatzen, sk Knochenspeere/violettes Voodoo-Feuer, ar cyan Pulslaser/Netze, lu weiße Lichtstrahlen/Kettenblitze; Schadensart-Farbe als Rand);
+  Kamerawackeln bei großen Explosionen, in Optionen abschaltbar. Gore-Regler in Optionen (Standard Extrem) für Spiele mit Freunden.
 - Phase B (Auswahl im Betrachter, mit Videos/Bildern): Geschoss-/Laser-/Blitz-Stil je Fraktion, Explosionen, Gore-Stärke (Blut, abgetrennte Teile).
 - Danach: Nutzer an „Karten zu klein“ erinnern.
 
