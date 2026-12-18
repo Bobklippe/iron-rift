@@ -57,11 +57,11 @@ Jeder Held kann ein Fahrzeug materialisieren (Knopf „FZG“, nochmal drücken 
 
 | Stufe | Stahlbund (Menschen) | Kh'tar (Insekten) | Skarr (Echsen) | Arachnae (Spinnen) | Lumen-Chor (Energie) |
 |---|---|---|---|---|---|
-| 1 | Schädelbike „Sense“ – leichter Schild | Aasflügler – Chitinschild | Sumpfraptor – Sprint | Springspinne – Netzsprung | Knochengleiter – Phasenschild |
-| 2 | Stachel-Quad „Keiler“ – stärkerer Schild | Eiterkäfer – dickerer Panzer | Panzerkroko – Schwanzkeule (Nahkampf-AoE) | Stahlläufer – verlangsamende Netze | Rippenschlitten – reflektiert Projektile |
-| 3 | Kettenjeep „Henker“ – Bordschütze mit Gatling | Säurespeier-Wespe – Säurestrahl (Gift) | Kriegskroko mit Schützenturm (Kinetik) | Giftläufer – Giftbolzen | Gebeinläufer – Blitzbogen (Energie) |
-| 4 | Schützenpanzer „Grabstein“ – Zwillingskanone, Durchschlag | Brutpanzer – spuckt Larven-Schwärme | Dornenrücken – Stachelsalven, Durchschlag | Netzfestung – Netzkanone (Kryo-Verlangsamung) | Grabkoloss – Kettenblitz |
-| 5 | Hoverpanzer „Totenkönig“ – Zwillingskanone + Granatwerfer (AoE) | Schwarmmutter-Koloss – Säure-Mörser (AoE) | Gor'Moth-Jungtier – Feueratem (AoE) | Brutwagen der Weberin – Giftwolken-Mörser | Totenschiff – Orbitalstrahl (AoE) |
+| 1 | Hover-Bike „Sense“ – leichter Schild | Aasfliege – Chitinschild | Sumpfraptor – Sprint | Springspinne – Netzsprung | Knochengleiter – Phasenschild |
+| 2 | Hover-Quad „Keiler“ – stärkerer Schild | Sprungkäfer – dickerer Panzer | Panzerkroko – Schwanzkeule (Nahkampf-AoE) | Rennspinne – verlangsamende Netze | Rippenschlitten – reflektiert Projektile |
+| 3 | Hover-Jeep „Henker“ – Bordschütze mit Gatling | Säureraupe – Säurestrahl (Gift) | Kriegswaran mit Hakenwerfer (Kinetik) | Giftläufer – Giftbolzen | Gebeinläufer – Blitzbogen (Energie) |
+| 4 | Flak-Hoverpanzer „Grabstein“ – Zwillingskanone, Durchschlag | Stachelpanzer-Käfer – spuckt Larven-Schwärme | Dornenrücken mit Voodoo-Turm – Stachelsalven, Durchschlag | Netzfestung – Netzkanone (Kryo-Verlangsamung) | Grabkoloss – Kettenblitz |
+| 5 | Hover-Kampfpanzer „Totenkönig“ – Zwillingskanone + Granatwerfer (AoE) | Schwarmmutter – Säure-Mörser (AoE) | Gor'Moth mit Kampfturm – Feueratem (AoE) | Brutwagen-Koloss – Giftwolken-Mörser | Totenschiff – Orbitalstrahl (AoE) |
 
 ## Trupps aus Basis & Kasernen (beide Spiele)
 Basis/HQ und Kasernen schicken regelmäßig Trupps die Lanes entlang. Bei Feindkontakt bleiben sie stehen und kämpfen bis zum Tod. Befehl „Durchbrechen“ (gedrückt halten auf den Trupp): 100 m weiterrennen ohne zu feuern, dann wieder kämpfen. An Abzweigungen (⑂) stellt man ein, wie viel Prozent welche Lane nehmen. Stahlbund-Linie: Fußtrupp → Sturm-Exos + Gleiter-Drohnen → Läufer-Panzer.

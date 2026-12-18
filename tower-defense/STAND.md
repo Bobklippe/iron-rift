@@ -61,7 +61,7 @@
 
 ## Offene Punkte (Stand 18.12.)
 - Einheiten: vom Nutzer gewählte Rostfront-Varianten (RTS 40ac3c2) sind als `RUNI` gebacken übernommen (Skript `tower-defense/src/bakeu.js`, Gebäude `src/bake.js` – beide erwarten three unter scratchpad/three, Pfade anpassen). Arena-Juggernauts nutzen jetzt die Titan-Modelle.
-- Ausstehend: neu gebaute Rostfront-Fahrzeuge übernehmen, sobald die RTS-Sitzung damit fertig ist (vehDef im RTSD-Block ersetzen bzw. ebenfalls backen).
+- Fahrzeuge: neue, vom Nutzer gewählte Rostfront-Fahrzeuge (vehNew, RTS 88f3a8a) als `RVEH` gebacken (`src/bakev.js`), inkl. Glieder-Animation (Achsen y/z/flap/spin/wave) und Gangart hop/fly; Namen an neue VN angeglichen. TD-Fahrzeugwerte/-waffen unverändert (RTS hat Kh'tar-Waffen geändert, Säurepfützen auf Stufe 5 – im TD noch nicht).
 - Kampagnen-HQ-Panel zeigt beim Fahrzeug-Aufrüsten evtl. noch alte Namen (VEH-Texte prüfen).
 - Optional: Rostfront-Fenster/Tor-Details (addDetail) für Gebäude.
 - Bei Auswahlfragen an den Nutzer den Auswahl-Betrachter nutzen (siehe Root-CLAUDE.md).
