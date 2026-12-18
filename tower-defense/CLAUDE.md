@@ -1,6 +1,7 @@
 # Tower Defense – Regeln für Claude (nur `tower-defense/`)
 
-- Spiel-Link (Artefakt): https://claude.ai/artifact/CdmAG1NwW9LqaPj98xaiAC
+- Spiel-Link (letzte Zeile jeder Antwort): https://bobklippe.github.io/iron-rift/td/ (GitHub Pages, Vollbild; vorher pushen).
+- Artefakt https://claude.ai/artifact/CdmAG1NwW9LqaPj98xaiAC trotzdem weiter aktualisieren (öffentlich, nur dort Online-Mehrspieler).
   – enthält `index.html` (Solo-Kampagne) und `arena.html` (Arena, Online-Mehrspieler).
 - **Jede Antwort an den Nutzer endet mit dem Link zur aktuellen Version als letzte Zeile.**
 - `arena.html` wird aus Modulen zusammengebaut (Kopf/Shared-Teil aus `index.html` + Arena-Module a1–a7).

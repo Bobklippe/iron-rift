@@ -59,7 +59,15 @@
 - Gebäude & Turmkörper aus Rostfront: `RBLD` (aus bldDef/impDef gebacken, ~90 KB) + `rtsBld(fk,typ,teamfarbe,radius)`. HQ = hq, Exo-Kaserne/Brutstock = fac, Bohrer = ext, Außenposten = depot, Türme: Gatling/Laser/Kryo auf tl-Körper, Raketen/Rail auf th-Körper – die TD-Waffenköpfe bleiben (Lesbarkeit). Arena: Basis und Außenposten im Stil der Besitzer-Fraktion (`styleBase`, `styleOp`).
 - Neu backen: RTS-Seite mit Injektion laden (Scratch-Skript `bake.js`), wenn sich Gebäude im RTS ändern.
 
+## Effekte aus Rostfront übernommen
+- Fraktions-Mündungsfeuer (factFx), Fraktions-Explosionen (factBoom), Krater mit Erdbrocken, Rückstoß/Nahkampf-Ausfallschritt/Neigung (animPose), Turm-Rückstoß (towerKick).
+- Extrem-Gore: echte Modellteile fliegen ab (detachPart/goreDie/goreHit), Blutspuren, Teile bleiben liegen. Option in localStorage 'ir-gore' (Standard 'ex'); Menü-Schalter noch offen.
+- Arena: Fraktionsindex im 't'-Netzereignis, Gore auch beim Client.
+- Kh'tar-Fahrzeugwaffen exakt wie Rostfront: St.3 Säurespucke, St.4 Gift-Stachel-MG, St.5 Gift-Stachel-MG + Säureball. **Keine Säurepfützen mehr** (Nutzerwunsch).
+
 ## Offene Punkte (Stand 18.12.)
+- Gore-Stufe (wenig/mittel/extrem) und Kamera-Wackeln als Schalter im Menü.
+- Grüne Spur am Säureball-Geschoss wie im RTS.
 - Einheiten: vom Nutzer gewählte Rostfront-Varianten (RTS 40ac3c2) sind als `RUNI` gebacken übernommen (Skript `tower-defense/src/bakeu.js`, Gebäude `src/bake.js` – beide erwarten three unter scratchpad/three, Pfade anpassen). Arena-Juggernauts nutzen jetzt die Titan-Modelle.
 - Fahrzeuge: neue, vom Nutzer gewählte Rostfront-Fahrzeuge (vehNew, RTS 88f3a8a) als `RVEH` gebacken (`src/bakev.js`), inkl. Glieder-Animation (Achsen y/z/flap/spin/wave) und Gangart hop/fly; Namen an neue VN angeglichen. TD-Fahrzeugwerte/-waffen unverändert (RTS hat Kh'tar-Waffen geändert, Säurepfützen auf Stufe 5 – im TD noch nicht).
 - Kampagnen-HQ-Panel zeigt beim Fahrzeug-Aufrüsten evtl. noch alte Namen (VEH-Texte prüfen).

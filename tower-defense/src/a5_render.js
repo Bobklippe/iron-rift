@@ -1,13 +1,13 @@
 /* ========== ARENA: render ========== */
 const ray=new THREE.Raycaster();const _q=new THREE.Vector3();
 let weatherT=0;
-function sync(t,dt){li=0;const me=G.me;
+function sync(t,dt){li=0;updFX(dt);const me=G.me;
  syncVeh(t);
  for(const u of G.un){const o=u.obj;if(!u.alive){o.visible=false;continue}u.vis=visible(u.x,u.y);o.visible=u.vis;if(!u.vis)continue;
   if(!u.hero&&u.own<0&&u.code&&!(save.seen||{})['en_'+u.code])tip('en_'+u.code);
   if(!u.hero&&u.own>=0&&hostile(u.own,me)&&!(save.seen||{})['a_fac_'+G.pl[u.own].fac])tip('a_fac_'+G.pl[u.own].fac);
   const fly=u.t.fly,air=u.t.air&&!fly&&!u.hero;V3(u.x,u.y,air?7+Math.sin(t*3+u.off)*.6:fly?.8+Math.sin(t*4+u.off)*.3:0,o.position);o.rotation.y=-u.a;
-  const L2=o.userData.legs||[];const mv=u.moving||u.tg;for(let i=0;i<L2.length;i++)L2[i].rotation.z=mv?Math.sin(u.walk+i*Math.PI*(L2.length>2?.5:1))*(L2.length>2?.35:.45):0;if(o.userData.rl)animRL(o,u.walk,t,mv,u.off);
+  const L2=o.userData.legs||[];const mv=u.moving||u.tg;for(let i=0;i<L2.length;i++)L2[i].rotation.z=mv?Math.sin(u.walk+i*Math.PI*(L2.length>2?.5:1))*(L2.length>2?.35:.45):0;if(o.userData.rl){animRL(o,u.walk,t,mv,u.off);animPose(o,u.a,dt,u.lf,u.t.rng<=40,u.t.fly||o.userData.hov,mv)}
   if(o.userData.wings)o.userData.wings.forEach((w,i)=>w.rotation.x=(i?-1:1)*Math.sin(t*18+u.off)*.6);
   if(o.userData.shield)o.userData.shield.material.opacity=.14+.08*Math.sin(t*4+u.off);
   if(fly){o.traverse(c=>{if(c.name==='ring0')c.rotation.set(t*2+u.off,t,0);else if(c.name==='ring1')c.rotation.set(0,t*3,t*1.5+u.off);else if(c.name==='core')c.rotation.y=t*4});if(Math.random()<.3){V3(u.x,u.y,2,_v);PSA.add(_v.x,_v.y,_v.z,R(-1,1),R(-1,1),R(-1,1),.3,.5,'#fff070',2)}}
@@ -19,7 +19,7 @@ function sync(t,dt){li=0;const me=G.me;
  const h=G.pl[me].hero;if(h.alive&&G.ctl.aim){const w=h.t.w,a=h.a;V3(h.x+Math.cos(a)*20,h.y+Math.sin(a)*20,3,_v);V3(h.x+Math.cos(a)*w.range,h.y+Math.sin(a)*w.range,2,_w);line(_v,_w,.07,'#ff2020',3,.8);flash(_w,.8,'#ff3030',.05,3)}
  for(const o of L.ops)if(o.st==='on')o.parts.tur.rotation.y=-o.ang;
  for(const p of G.pl)if(p.alive&&p.ang!=null){const tu=L.bobj[p.i].getObjectByName('tur');if(tu)tu.rotation.y=-p.ang}
- for(const tw of G.tw){tw.vis=visible(tw.x,tw.y);tw.obj.visible=tw.vis;if(!tw.vis)continue;tw.tur.rotation.y=-tw.ang;if(tw.spinO)tw.spinO.rotation[tw.type==='cry'||tw.fac==='lu'?'y':'x']=tw.spin*(tw.type==='gat'&&tw.mf>0?6:1);
+ for(const tw of G.tw){tw.vis=visible(tw.x,tw.y);tw.obj.visible=tw.vis;if(!tw.vis)continue;tw.tur.rotation.y=-tw.ang;if(tw.type!=='dri')towerKick(tw);if(tw.spinO)tw.spinO.rotation[tw.type==='cry'||tw.fac==='lu'?'y':'x']=tw.spin*(tw.type==='gat'&&tw.mf>0?6:1);
   if(tw.mf>0){const m=muzzle(tw,24,0);_v.set(WX(m[0]),tw.top+1.6,WZ(m[1]));flash(_v,1.4,DT[tw.ty].c,.06,3)}
   if(tw.beam){const c=DT[tw.ty].c,w=.12+tw.heat*.25+(tw.br===1?.12:0);const m=muzzle(tw,10,0);_v.set(WX(m[0]),tw.top+1.6,WZ(m[1]));let a=_v.clone();for(const b of tw.beam){V3(b.x,b.y,eh(b),_w);line(a,_w,w,c,3,.9);line(a,_w,w*.35,'#ffffff',2,1);a=_w.clone()}
    if(Math.random()<.5)flash(_w,1.2+tw.heat,c,.08,3)}}

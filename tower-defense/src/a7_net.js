@@ -154,7 +154,7 @@ function netApply(pr){let u8;try{u8=unb64(pr.s)}catch(_){return}const d=new Data
  }catch(err){console.warn('snapshot',err)}}
 let sfxT=0;
 function netPlay(e){const k=e[0],n=v=>+v||0,col=c=>'#'+String(c).replace(/[^0-9a-f]/gi,'').slice(0,6);
- if(k==='k'){const u=NET.um.get(e[1]);if(!u)return;if(e[2]!==0&&visible(u.x,u.y)){const bio=u.t.bio,bc=bio==='g'?'#6aff3a':'#ff3020';gore(u.x,u.y,u.t.r*(u.hero?2:1.3),bio,u.t.air&&!u.t.fly?7:1.5,u.own===-1||bio?bc:'#ffe070')}
+ if(k==='k'){const u=NET.um.get(e[1]);if(!u)return;if(e[2]!==0&&visible(u.x,u.y)){uGore(u);const bio=u.t.bio,bc=bio==='g'?'#6aff3a':'#ff3020';gore(u.x,u.y,u.t.r*(u.hero?2:1.3),bio,u.t.air&&!u.t.fly?7:1.5,u.own===-1||bio?bc:'#ffe070')}
   if(u.hero){u.alive=0;u.obj.visible=false;if(u.own===G.me){toast(FA[G.pl[G.me].fac].hero+' ist gefallen – gleich wählst du, wo er zurückkehrt.',4000);G.shake=.6}}else{u.alive=0;entG.remove(u.obj);NET.um.delete(u.id);G.un=G.un.filter(q=>q!==u)}}
  else if(k==='K'){const tw=NET.tm.get(e[1]);if(!tw)return;G.tw=G.tw.filter(q=>q!==tw);entG.remove(tw.obj);NET.tm.delete(tw.id);if(e[2]!==0)boom(tw.x,tw.y,40,'#ff8a3a',3);if(G.sel&&G.sel.ref===tw)closePop()}
  else if(k==='m'){if(e[1]===G.me)toast(String(e[2]).slice(0,200),Math.min(8000,n(e[3])||2800))}
@@ -162,7 +162,7 @@ function netPlay(e){const k=e[0],n=v=>+v||0,col=c=>'#'+String(c).replace(/[^0-9a
  else if(k==='x'){if(e[1]===G.me)G.tx.push({x:n(e[2]),y:n(e[3]),h:8,s:String(e[4]).slice(0,40),c:col(e[5]),l:1.4})}
  else if(k==='t'){const x1=n(e[1]),y1=n(e[2]),x2=n(e[3]),y2=n(e[4]),c=col(e[5]),kd=n(e[6]);if(!visible(x1,y1)&&!visible(x2,y2))return;
   if(kd===0){sparks(x2,y2,1.5,4,c,5,.25,.35);return}const W2=[0,.06,.12,.15,.2,.35,.07,.1][kd]||.08,Lf=[0,.07,.07,.12,.14,.3,.05,.06][kd]||.08,h1=[0,1.8,3,2,3,3,4,6][kd]||2;
-  G.fx.push({k:'tr',a:ab(x1,y1,h1),b:ab(x2,y2,2),l:Lf,m:Lf,c,w:W2});const nw=performance.now();if(nw-sfxT>60){sfxT=nw;sfx(c==='#ff3bd0'||kd===5?'beam':'gat')}}
+  G.fx.push({k:'tr',a:ab(x1,y1,h1),b:ab(x2,y2,2),l:Lf,m:Lf,c,w:W2});if(e[7]!=null&&e[7]>=0)factFx(FKF[e[7]],V3(x1,y1,h1),V3(x2,y2,2),kd>=5);const nw=performance.now();if(nw-sfxT>60){sfxT=nw;sfx(c==='#ff3bd0'||kd===5?'beam':'gat')}}
  else if(k==='b')boom(n(e[1]),n(e[2]),clamp(n(e[3]),1,200),col(e[4]),n(e[5])||1.5);
  else if(k==='r'){G.fx.push({k:'ring',x:n(e[1]),y:n(e[2]),r:clamp(n(e[3]),10,400),l:.5,m:.5,c:col(e[4])})}
  else if(k==='w'){const x=n(e[1]),y=n(e[2]),a=n(e[3]);if(!visible(x,y))return;if(e[4]===1){V3(x+Math.cos(a)*30,y+Math.sin(a)*30,2,_v);for(let q=0;q<18;q++){const b=a+R(-1.2,1.2);PSA.add(_v.x,_v.y,_v.z,Math.cos(b)*14,R(1,5),Math.sin(b)*14,.3,.6,'#b8ff30',2.5)}sfx('hit')}
