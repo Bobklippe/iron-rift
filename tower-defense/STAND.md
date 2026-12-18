@@ -75,6 +75,12 @@
 - Kampagne ebenfalls umgestellt (`HSK`, `G.skf`): Feuerkraft (Durchschlag | Panzerbrecher, dann Exekution), Panzerung (Ablativschild | Notschild, dann Rückkehr-Protokoll), Taktik (Sprungdüsen | Kommandeur, dann Beutejäger), Raketensalve 3 Stufen (12 Raketen, +40 %, Splitterwolke).
 - Idee für später: mehr Knoten bei höherem Stufenlimit; dauerhafte Freischaltungen im Hangar.
 
+## Balance-Test Level 1 (18.12.) – wartet auf Nutzerentscheidung
+- Sim (tl1.js im Scratchpad): 4 Türme (gat, las, gat, roc) direkt am Zusammenfluss vor der Basis (2150,950) + Upgrades, Held untätig, keine Außenposten → alle 10 Wellen, 20/20 Leben, ~7,8 min, ~1100 Schrott übrig. 3 Türme verlieren knapp in Welle 10.
+- Ursache: alle 3 Pfade laufen vor der Basis zusammen; Rest der Karte bringt keinen Vorteil; Schrott wird gehortet.
+- Vorschläge an Nutzer: (1) Versorgungslimit pro Basis/Außenposten, (2) Risse schließen als Siegziel / Gegenangriffsphase, (3) mehr, aber sanftere Wellen mit Atempausen, (4) Einkommen nur über gehaltene Außenposten/Bohrer, (5) Karte umbauen: Pfade treffen erst an der Basis zusammen / zwei Basistore.
+- Skills dauerhaft im Hangar: Nutzer gefragt, welche Variante (Freischalten von Knoten vs. Startpunkte vs. komplett dauerhaft).
+
 ## Offene Punkte (Stand 18.12.)
 - Einheiten: vom Nutzer gewählte Rostfront-Varianten (RTS 40ac3c2) sind als `RUNI` gebacken übernommen (Skript `tower-defense/src/bakeu.js`, Gebäude `src/bake.js` – beide erwarten three unter scratchpad/three, Pfade anpassen). Arena-Juggernauts nutzen jetzt die Titan-Modelle.
 - Fahrzeuge: neue, vom Nutzer gewählte Rostfront-Fahrzeuge (vehNew, RTS 88f3a8a) als `RVEH` gebacken (`src/bakev.js`), inkl. Glieder-Animation (Achsen y/z/flap/spin/wave) und Gangart hop/fly; Namen an neue VN angeglichen. TD-Fahrzeugwerte/-waffen unverändert (RTS hat Kh'tar-Waffen geändert, Säurepfützen auf Stufe 5 – im TD noch nicht).
