@@ -93,8 +93,8 @@ function drawMini(){const c=$('mini'),w=c.clientWidth,h=c.clientHeight;if(!w)ret
  if(cs.every(Boolean)){x.strokeStyle='rgba(255,255,255,.75)';x.beginPath();cs.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*k,p[1]*k));x.closePath();x.stroke()}}
 
 function syncVeh(t){for(const p of G.pl){const v=p.veh,h=p.hero;if(!v||!h)continue;const vis=visible(h.x,h.y),want=v.on&&v.lvl&&h.alive,key=want?p.fac+v.lvl:'';
- if(p.vk!==key){if(p.vo){entG.remove(p.vo);p.vo=null}if(key){p.vo=vehModelF(p.fac,v.lvl);entG.add(p.vo)}p.vk=key}
+ if(p.vk!==key){if(p.vo){entG.remove(p.vo);p.vo=null}if(key){p.vo=vehModelF(p.fac,v.lvl,OWNC[p.i]);entG.add(p.vo)}p.vk=key}
  if(!p.vo)continue;p.vo.visible=vis;p.vo.userData.h=h}}
-function placeVeh(t){for(const p of G.pl){const o=p.vo,h=p.hero;if(!o||!o.visible)continue;V3(h.x,h.y,0,o.position);o.position.y+=(p.fac==='lu'?2:p.fac==='st'?1:0)+Math.sin(t*3)*.2;o.rotation.y=-h.a;
+function placeVeh(t){for(const p of G.pl){const o=p.vo,h=p.hero;if(!o||!o.visible)continue;V3(h.x,h.y,0,o.position);o.position.y+=(o.userData.rtsv?(p.fac==='st'||p.fac==='lu'?.8:0):(p.fac==='lu'?2:p.fac==='st'?1:0))+Math.sin(t*3)*.2;o.rotation.y=-h.a;
  const st=o.userData.seat;if(st&&h.obj.visible)h.obj.position.y=o.position.y+st;else h.obj.visible=false;
  o.traverse(c=>{if(c.name&&c.name[0]==='v'&&c.name[1]==='l'){const i=+c.name.slice(2);c.rotation.z=h.moving?Math.sin(t*12+i*1.7)*.35:0}else if(c.name==='spin')c.rotation.y=t*2})}}

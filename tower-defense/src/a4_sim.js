@@ -305,26 +305,26 @@ function troopUp(p){const c=Math.round(120*(p.tl+1)*(FA[p.fac].uc||1));if(p.scra
 // ---------- hero vehicles (5 tiers per faction) ----------
 const VC=[null,[140,0],[200,3],[300,6],[420,10],[560,14]];
 const VEHF={
- st:[null,{n:'Hoverbike „Sperling“',hull:300,sh:150,sp:1.75},{n:'Hover-Quad „Keiler“',hull:520,sh:280,sp:1.6},
-  {n:'Hover-Jeep „Mastiff“',hull:900,sh:0,sp:1.5,w:{n:'Bord-Gatling',ty:'K',dmg:13,rate:.09,range:175}},
-  {n:'Schützenpanzer „Bastion“',hull:1400,sh:0,sp:1.35,w:{n:'Zwillingskanone',ty:'K',dmg:52,rate:.42,range:230,pierce:3}},
-  {n:'Hoverpanzer „Goliath“',hull:2000,sh:0,sp:1.2,w:{n:'Zwillingskanone',ty:'K',dmg:60,rate:.42,range:240,pierce:3},m:{dmg:200,rate:1.5,splash:62,ty:'F',c:'#ff8a3a'}}],
- kt:[null,{n:'Flügelkäfer',hull:280,sh:140,sp:1.85},{n:'Panzerkäfer',hull:600,sh:220,sp:1.55},
-  {n:'Säurespeier-Käfer',hull:950,sh:0,sp:1.45,w:{n:'Säurestrahl',ty:'T',dmg:15,rate:.12,range:125,cone:1}},
+ st:[null,{n:'Schädelbike „Sense“',hull:300,sh:150,sp:1.75},{n:'Stachel-Quad „Keiler“',hull:520,sh:280,sp:1.6},
+  {n:'Kettenjeep „Henker“',hull:900,sh:0,sp:1.5,w:{n:'Bord-Gatling',ty:'K',dmg:13,rate:.09,range:175}},
+  {n:'Schützenpanzer „Grabstein“',hull:1400,sh:0,sp:1.35,w:{n:'Zwillingskanone',ty:'K',dmg:52,rate:.42,range:230,pierce:3}},
+  {n:'Hoverpanzer „Totenkönig“',hull:2000,sh:0,sp:1.2,w:{n:'Zwillingskanone',ty:'K',dmg:60,rate:.42,range:240,pierce:3},m:{dmg:200,rate:1.5,splash:62,ty:'F',c:'#ff8a3a'}}],
+ kt:[null,{n:'Aasflügler',hull:280,sh:140,sp:1.85},{n:'Eiterkäfer',hull:600,sh:220,sp:1.55},
+  {n:'Säurespeier-Wespe',hull:950,sh:0,sp:1.45,w:{n:'Säurestrahl',ty:'T',dmg:15,rate:.12,range:125,cone:1}},
   {n:'Brutpanzer',hull:1450,sh:0,sp:1.3,w:{n:'Larvenschleuder',ty:'T',dmg:48,rate:.5,range:200,splash:40}},
   {n:'Schwarmmutter-Koloss',hull:2100,sh:0,sp:1.15,w:{n:'Larvenschleuder',ty:'T',dmg:55,rate:.5,range:210,splash:42},m:{dmg:190,rate:1.6,splash:70,ty:'T',c:'#b8ff30'}}],
- sk:[null,{n:'Raptor-Reittier',hull:320,sh:80,sp:1.95},{n:'Kampf-Ankylo',hull:700,sh:120,sp:1.5},
-  {n:'Kriegsechse mit Schützen',hull:1000,sh:0,sp:1.45,w:{n:'Bogenschützen',ty:'K',dmg:14,rate:.11,range:180}},
+ sk:[null,{n:'Sumpfraptor',hull:320,sh:80,sp:1.95},{n:'Panzerkroko',hull:700,sh:120,sp:1.5},
+  {n:'Kriegskroko mit Schützenturm',hull:1000,sh:0,sp:1.45,w:{n:'Bogenschützen',ty:'K',dmg:14,rate:.11,range:180}},
   {n:'Dornenrücken',hull:1500,sh:0,sp:1.3,w:{n:'Stachelsalve',ty:'K',dmg:50,rate:.45,range:220,pierce:3}},
   {n:"Gor'Moth-Jungtier",hull:2200,sh:0,sp:1.15,w:{n:'Feueratem',ty:'F',dmg:22,rate:.1,range:140,cone:1},m:{dmg:180,rate:1.7,splash:66,ty:'F',c:'#ff6a1a'}}],
- ar:[null,{n:'Springspinne',hull:280,sh:130,sp:1.85},{n:'Weberläufer',hull:540,sh:260,sp:1.6},
+ ar:[null,{n:'Springspinne',hull:280,sh:130,sp:1.85},{n:'Stahlläufer',hull:540,sh:260,sp:1.6},
   {n:'Giftläufer',hull:880,sh:0,sp:1.5,w:{n:'Giftbolzen',ty:'T',dmg:30,rate:.28,range:190}},
   {n:'Netzfestung',hull:1400,sh:0,sp:1.3,w:{n:'Netzkanone',ty:'C',dmg:42,rate:.5,range:210,splash:34,slow:.45}},
   {n:'Brutwagen der Weberin',hull:2000,sh:0,sp:1.15,w:{n:'Netzkanone',ty:'C',dmg:48,rate:.5,range:220,splash:36,slow:.45},m:{dmg:170,rate:1.6,splash:72,ty:'T',c:'#c080ff'}}],
- lu:[null,{n:'Lichtgleiter',hull:240,sh:200,sp:1.85},{n:'Prismaschlitten',hull:440,sh:380,sp:1.6},
-  {n:'Bogenläufer',hull:850,sh:0,sp:1.5,w:{n:'Blitzbogen',ty:'E',dmg:30,rate:.4,range:190,chain:2}},
-  {n:'Resonanzkoloss',hull:1350,sh:0,sp:1.3,w:{n:'Kettenblitz',ty:'E',dmg:44,rate:.48,range:210,chain:4}},
-  {n:'Sonnenschiff',hull:1950,sh:0,sp:1.15,w:{n:'Kettenblitz',ty:'E',dmg:50,rate:.48,range:220,chain:4},m:{dmg:210,rate:1.6,splash:60,ty:'E',c:'#fff070'}}]};
+ lu:[null,{n:'Knochengleiter',hull:240,sh:200,sp:1.85},{n:'Rippenschlitten',hull:440,sh:380,sp:1.6},
+  {n:'Gebeinläufer',hull:850,sh:0,sp:1.5,w:{n:'Blitzbogen',ty:'E',dmg:30,rate:.4,range:190,chain:2}},
+  {n:'Grabkoloss',hull:1350,sh:0,sp:1.3,w:{n:'Kettenblitz',ty:'E',dmg:44,rate:.48,range:210,chain:4}},
+  {n:'Totenschiff',hull:1950,sh:0,sp:1.15,w:{n:'Kettenblitz',ty:'E',dmg:50,rate:.48,range:220,chain:4},m:{dmg:210,rate:1.6,splash:60,ty:'E',c:'#fff070'}}]};
 const VD=p=>p.veh&&p.veh.lvl?VEHF[p.fac][p.veh.lvl]:null;
 function vehAbsorb(u,d){if(!u.hero||u.own<0)return false;const p=G.pl[u.own],v=p.veh;if(!v||!v.on)return false;v.shT=3;if(v.sh>0){const a=Math.min(v.sh,d);v.sh-=a;d-=a}v.hp-=d;
  if(v.hp<=0){v.hp=0;v.cd=25;vehSet(p,0);if(NETFX)netEv(['b',Math.round(u.x),Math.round(u.y),40,'ff9a40',2]);if(u.vis)boom(u.x,u.y,40,'#ff9a40',2);say(p.i,'Fahrzeug zerstört – Reparatur 25 s',2500)}return true}
