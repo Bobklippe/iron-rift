@@ -8,7 +8,7 @@ Gemeinsame Regeln: `../CLAUDE.md`. Stand und offene Punkte: `STAND.md` (bei Meil
 - Vollbild-Version (GitHub Pages, ohne Online-Mehrspieler): https://bobklippe.github.io/iron-rift/rts/ – baut `web/build.sh` bei jedem Push auf main; braucht das RTS weitere lokale Dateien, dort mitkopieren.
 - Eigene PWA „Rostfront“: `rts/manifest.webmanifest` + `rts/icon-192/512.png`, eingebunden von `web/build.sh` (nur auf Pages).
 - Diese Sitzung ändert nie `tower-defense/`.
-- Das TD übernimmt die Einheiten-Design-Funktionen (`legionMake` … `luDef`) unverändert in seine Kapsel `RTSD`. Ändern sich diese Funktionen, die TD-Sitzung per Nachricht informieren.
+- Das TD übernimmt Einheiten-Designs (`legionMake` … `luDef`), Fahrzeuge (`vehDef`, `VN`) und Gebäude (`bldDef`, `impDef`, gebacken als RTBLD/RBLD). Bei Änderungen daran die TD-Sitzung per Nachricht informieren.
 
 ## Technische Eckpunkte
 - Three.js 0.160 per importmap von cdn.jsdelivr.net. Im Container ist das CDN gesperrt: Tests leiten per Playwright
