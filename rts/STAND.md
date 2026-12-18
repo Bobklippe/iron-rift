@@ -61,6 +61,12 @@ Danach: 9) Koop-Kampagne, dann Balance.
 
 ## AKTUELLER AUFTRAG (2026-12-18, Reihenfolge verbindlich)
 
+### 3. Detail-Durchgang (gestartet 2026-12-18) – Plan
+- Phase A (klare Wünsche, ohne Auswahl): Schüsse kommen exakt aus den Läufen (automatische Mündungserkennung aus dem Modell),
+  Rückstoß beim Schuss, Nahkampf-Schlaganimation, Springer springen, Flieger fliegen höher mit Schräglage, Gleiter schweben weich und neigen sich in Kurven.
+- Phase B (Auswahl im Betrachter, mit Videos/Bildern): Geschoss-/Laser-/Blitz-Stil je Fraktion, Explosionen, Gore-Stärke (Blut, abgetrennte Teile).
+- Danach: Nutzer an „Karten zu klein“ erinnern.
+
 ### Fahrzeuge neu (2026-12-18) – Stand
 - `vehNew(f,L)` in rts/index.html (vor `modelDef`) ersetzt im Spiel `vehDef` (alt bleibt für Vergleich). Liefert {d,s,L,hover}: Fahrzeuge haben jetzt bewegliche Teile
   (Beine 'y'/'z', Flügel/Ruder 'flap', Düsenrotoren 'spin'; Animation in syncScene über v.vlegs) und Schweben (v.vehHov).
