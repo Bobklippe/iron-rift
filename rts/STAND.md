@@ -199,4 +199,5 @@ Status je Punkt hier abhaken.
 - Gemeinsam genutzte hd/-Dateien wurden im TD erweitert: hd/actor.js (ARES-Reiter, loadModel 5. Parameter), hd/audio.js (Töne shh/shb/shu), hd/hd.js importiert jetzt hd/beasts.js.
   → Beim nächsten Aktualisieren des RTS-Artefakts hd/hd.js NUR zusammen mit hd/beasts.js (+ Daten hd/ktva*, hd/ktvb*) per publish_files schicken.
 - Im TD neu, im RTS (noch) nicht: Fahrer zielt mit Oberkörper, drehende Turbinen, Staub, Fahrzeug-Trägheit, Garage, Fahrzeugrollen mit Energieschild,
-  neu modellierte Kh'tar-Fahrzeuge (beasts.js). Nutzer gefragt, ob Optik-Teile ins RTS sollen (Trägheit/Rollen würden Simulation ändern) – Antwort offen.
+  neu modellierte Kh'tar-Fahrzeuge (beasts.js), Ganzkörper-Nahkampf (hd/melee.js), Salven je Handwaffe (hd/salvo.js), neue ARES-Handwaffen (hd/aresw.*).
+  Geteilte hd/actor.js, hd/audio.js und Modell-JSONs (LOD) am 24.12. erneut geändert → beim RTS-Artefakt-Update mitschicken. Nutzer gefragt, ob Optik-Teile ins RTS sollen (Trägheit/Rollen würden Simulation ändern) – Antwort offen.
