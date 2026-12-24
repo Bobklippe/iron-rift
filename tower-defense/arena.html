@@ -204,7 +204,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
  const vf=camera.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);cam.fit=Math.max(72/Math.tan(hf/2),(40*Math.sin(cam.tilt)+8)/Math.tan(vf/2))*1.04;camera.updateProjectionMatrix();
  ov.width=w*devicePixelRatio;ov.height=h*devicePixelRatio;PSA&&(PSA.mat.uniforms.uH.value=PSN.mat.uniforms.uH.value=renderer.domElement.height)}
 function placeCam(){const d=cam.fit*cam.z,x=clamp(cam.tx+cam.ox,WX(260),WX(W-260)),z=clamp(cam.tz+cam.oz,WZ(150),WZ(H-60));camera.position.set(x,d*Math.sin(cam.tilt),z+d*Math.cos(cam.tilt));camera.lookAt(x,0,z);
- sun.position.set(x-60,95,z-45);sun.target.position.set(x,0,z);const sc=Math.max(1,cam.z),sc2=sun.shadow.camera;if(sc2.right!==95*sc){Object.assign(sc2,{left:-95*sc,right:95*sc,top:62*sc,bottom:-62*sc});sc2.updateProjectionMatrix()}
+ {const S=window.HDSUN;S?sun.position.set(x+S[0],S[1],z+S[2]):sun.position.set(x-60,95,z-45)}sun.target.position.set(x,0,z);const sc=Math.max(1,cam.z),sc2=sun.shadow.camera;if(sc2.right!==95*sc){Object.assign(sc2,{left:-95*sc,right:95*sc,top:62*sc,bottom:-62*sc});sc2.updateProjectionMatrix()}
  if(scene.fog){scene.fog.near=d*.95;scene.fog.far=d*2.1}}
 
 /* ---------- noise ---------- */
@@ -216,7 +216,7 @@ function mix(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2]
 
 /* ---------- audio ---------- */
 let AC=null,mute=false;const lastS={};
-function sfx(t){if(mute)return;const now=performance.now();if(now-(lastS[t]||0)<({gat:70,boom:60,las:200,hit:90}[t]||40))return;lastS[t]=now;try{AC=AC||new AudioContext()}catch(e){return}
+function sfx(t){if(mute)return;if(window.HDX&&HDX.sfx(t))return;const now=performance.now();if(now-(lastS[t]||0)<({gat:70,boom:60,las:200,hit:90}[t]||40))return;lastS[t]=now;try{AC=AC||new AudioContext()}catch(e){return}
  const o=AC.currentTime,g=AC.createGain();g.connect(AC.destination);
  if(t==='boom'||t==='big'){const len=t==='big'?1.2:.35,b=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.5);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=t==='big'?500:900;s.connect(f);f.connect(g);g.gain.value=t==='big'?.5:.18;s.start(o);return}
  const os=AC.createOscillator();os.connect(g);

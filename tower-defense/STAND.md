@@ -90,3 +90,13 @@
 - Optional: Rostfront-Fenster/Tor-Details (addDetail) für Gebäude.
 - Bei Auswahlfragen an den Nutzer den Auswahl-Betrachter nutzen (siehe Root-CLAUDE.md).
 - Balance: Bot verliert Level 3–4 auch mit Truppen (Bot baut keine Außenposten) – echte Spielerrückmeldung abwarten.
+
+## Probestück „Neue Grafik“ in Einsatz 1 (24.12.)
+- Entscheidung des Nutzers: im Browser bleiben (Link für Handy, PC, Quest), keine Unreal Engine. Erst Einsatz 1 als Probe, dann nach Zustimmung alle Einsätze und Rostfront (RTS-Chat erst dann informieren).
+- Umschalter im Zahnrad-Menü „Grafik alt / neu / neu +“ (localStorage `ir-gfx`: alt, mittel = Handy-Standard, hoch = PC-Standard). „alt“ = alter Look und alter Ton zum Vergleich. ♫/♪ = Musik+Effekte / nur Effekte / aus (`ir-snd`).
+- **Blender-Teil** `tower-defense/art/`: `kit.py` (Baukasten, backt alb/nrm/orm/emi + JSON-Netz mit Knochen, `groups` = Einzelteile, `lod` = vereinfachte Stufe), `ares7.py`, `drone.py`, `props.py` (Felsen, Wracks, Ruinen …), `ground.py` (nahtlose Boden-/Fels-/Metalltexturen). Läuft ohne Blender-Programm: `python3 -m venv bl && bl/bin/pip install bpy==5.2.6`, dann `bl/bin/python art/ares7.py`. Ergebnis landet in `hd/`.
+- **Spiel-Teil** `tower-defense/hd/`: `hd.js` (Verbindung zum Spiel, `window.HDX`), `actor.js` (Skelett, Animationen per Code, Arm-IK, Körperteile), `world.js` (Licht, Bodenmaterial, Dunst, Feuerbälle, Nachbearbeitung), `audio.js` (16 Effekte, Musik nach Kampfintensität). Nachgeladen per `import()`; scheitert das (z. B. file://), bleibt der alte Look.
+- `H.active` in hd.js bestimmt, welche Einsätze den neuen Look haben (derzeit nur 0). Arena ist nicht umgestellt.
+- Zeichenlast Handy-Einstellung mit 20 Drohnen: 139 Aufrufe / 484k Dreiecke (alt: 264 / 368k). Bildrate auf echtem Handy und Klang konnten hier nicht geprüft werden – Rückmeldung des Nutzers abwarten.
+- Noch alt in Einsatz 1: Türme, Basis, Außenposten, Fahrzeuge, übrige Gegnertypen (bekommen aber neues Licht und Metallstruktur).
+- Beim Artefakt müssen alle Dateien aus `hd/` mit aktualisiert werden.
