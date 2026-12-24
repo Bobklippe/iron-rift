@@ -31,7 +31,7 @@ export function makeVehicles(c,H,Ms,uPaint){
   o.userData=u;return o};
  const gyW=(x,z)=>{const g=c.gToW(x,z);return c.gy(g[0],g[1])};
  const foot=(u,f,o,x,z,out)=>{const cs=Math.cos(u.yaw),sn=Math.sin(u.yaw);out.set(o.position.x+f.hx*cs-f.hz*sn+x,0,o.position.z+f.hx*sn+f.hz*cs+z);out.y=gyW(out.x,out.z);return out};
- const dust=(x,y,z,n,s,k=1)=>{for(let i=0;i<n;i++){const a=R(0,6.28),q=R(.4,1)*s;c.PSN.add(x+Math.cos(a)*.6*k,y+.15,z+Math.sin(a)*.6*k,Math.cos(a)*q,R(.4,1.6),Math.sin(a)*q,R(.5,1.1),R(.8,1.3)*k,'#8a5636',1,.6,1.6)}};
+ const dust=(x,y,z,n,s,k=1)=>{for(let i=0;i<n;i++){const a=R(0,6.28),q=R(.4,1)*s;c.PSN.add(x+Math.cos(a)*.6*k,y+.15,z+Math.sin(a)*.6*k,Math.cos(a)*q,R(.4,1.6),Math.sin(a)*q,R(.5,1.1),R(.8,1.3)*k,(H.T&&H.T.dust||'#8a5636'),1,.6,1.6)}};
  /* h: Held (x,y Kartenpunkt, a Zielrichtung), ma: Fahrtrichtung */
  T.sync=(o,h,v,G,dt,t)=>{const u=o.userData,S=u.S,bd=u.bd,ma=h.ma??h.a,mob=c.mobile;c.V3(h.x,h.y,0,o.position);
   if(u.yaw==null||u.px==null||Math.hypot(o.position.x-u.px,o.position.z-u.pz)>12){u.yaw??=ma;u.px=o.position.x;u.pz=o.position.z;u.gy=o.position.y;u.set=0}

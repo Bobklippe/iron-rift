@@ -4,30 +4,34 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 const V=THREE.Vector3;
 export function makeWorld(c,T){
  const{renderer,scene,camera,composer,bloom,hemi,sun,mobile}=c;
- const U={uHT:{value:0},uNoise:{value:T.noise},uMetal:{value:T.metal},uGC:{value:T.gc},uGN:{value:T.gn},uRC:{value:T.rc},uRN:{value:T.rn},uAO:{value:null},uAOB:{value:new THREE.Vector4()},uMist:{value:new THREE.Color('#c07a4a')},uMistA:{value:.5},uRimC:{value:new THREE.Color('#ffb884')}};
+ const U={uHT:{value:0},uNoise:{value:T.noise},uMetal:{value:T.metal},uGC:{value:T.gc},uGN:{value:T.gn},uRC:{value:T.rc},uRN:{value:T.rn},uAO:{value:null},uAOB:{value:new THREE.Vector4()},uMist:{value:new THREE.Color('#c07a4a')},uMistA:{value:.5},uRimC:{value:new THREE.Color('#ffb884')},uLM:{value:null},uLMI:{value:2.3},uLT:{value:new V(1.22,1,.8)},uKeep:{value:.36},uGain:{value:1.32},uRT:{value:new V(.62,.5,.42)},uDT:{value:new V(.6,.42,.3)},uDW:{value:0},uPud:{value:new THREE.Vector2(-1,-1)},uGlowC:{value:new THREE.Color(0)},uWetR:{value:new THREE.Vector2(2.2,5)},uCl:{value:new V(1.1,1.1,1.1)}};
+ const lmC=document.createElement('canvas');lmC.width=400;lmC.height=Math.round(400*c.TH/c.TW);const lmX=lmC.getContext('2d'),lmT=new THREE.CanvasTexture(lmC);lmT.flipY=false;lmT.generateMipmaps=false;lmT.minFilter=THREE.LinearFilter;U.uLM.value=lmT;
  const HEADV='varying vec3 vHP;varying vec3 vHN;varying vec3 vHO;varying vec3 vHOn;\n';
  const VERT='#include <project_vertex>\nvHP=(modelMatrix*vec4(transformed,1.0)).xyz;vHN=mat3(modelMatrix)*objectNormal;vHO=position*length(modelMatrix[0].xyz);vHOn=normal;';
- const COMMON=HEADV+'uniform float uHT;uniform sampler2D uNoise;uniform vec3 uMist;uniform float uMistA;uniform vec3 uRimC;\n';
+ const COMMON=HEADV+'uniform float uHT;uniform sampler2D uNoise;uniform vec3 uMist;uniform float uMistA;uniform vec3 uRimC,uCl;uniform sampler2D uLM;uniform vec4 uAOB;uniform float uLMI;\n';
  /* Wolkenschatten + Bodendunst, danach erst Kriegsnebel */
  const END=(rim)=>`#include <opaque_fragment>
  {vec3 vd=normalize(cameraPosition-vHP);${rim?`float rf=pow(1.-clamp(dot(normalize(vHN),vd),0.,1.),3.);gl_FragColor.rgb+=uRimC*rf*${rim}*(.35+.65*clamp(vHN.y+.4,0.,1.));`:''}
- float cn=texture2D(uNoise,vHP.xz*.0055+uHT*vec2(.006,.0035)).g;gl_FragColor.rgb*=mix(.66,1.1,smoothstep(.36,.62,cn));
+ float cn=texture2D(uNoise,vHP.xz*.0055+uHT*vec2(.006,.0035)).g;gl_FragColor.rgb*=mix(vec3(.66),uCl,smoothstep(.36,.62,cn));
+ vec3 lm=texture2D(uLM,(vHP.xz-uAOB.xy)/uAOB.zw).rgb;gl_FragColor.rgb+=lm*lm*uLMI*(diffuseColor.rgb+.012)*(${rim?'1.15-.5*vHN.y':'1.'});
  float mn=texture2D(uNoise,vHP.xz*.012+uHT*vec2(.011,.004)).r*.6+texture2D(uNoise,vHP.xz*.031-uHT*vec2(.009,-.013)).b*.4;
- float ma=exp(-max(vHP.y-.2,0.)*.5)*smoothstep(.34,.72,mn)*uMistA;gl_FragColor.rgb=mix(gl_FragColor.rgb,uMist*mix(.55,1.,cn),ma);}`;
+ float ma=exp(-max(vHP.y-.2,0.)*.5)*(1.-.7*min(1.,dot(lm,vec3(.5))))*smoothstep(.34,.72,mn)*uMistA;gl_FragColor.rgb=mix(gl_FragColor.rgb,(uMist+lm*.5)*mix(.55,1.,cn),ma);}`;
  const TERR=[
  ['#include <map_fragment>',`#include <map_fragment>
  vec3 hN=normalize(vHN);vec4 hn1=texture2D(uGN,vHP.xz*.082),hn2=texture2D(uGN,vHP.zx*.0293+.37);float hb=smoothstep(.42,.6,texture2D(uNoise,vHP.xz*.021).b);
  vec4 gN=mix(hn1,hn2,hb*.75);vec3 gC=mix(texture2D(uGC,vHP.xz*.082).rgb,texture2D(uGC,vHP.zx*.0293+.37).rgb,hb*.75);
  vec2 wS=pow(abs(hN.xz),vec2(3.));wS/=(wS.x+wS.y+1e-4);vec4 rX=texture2D(uRN,vHP.zy*vec2(.05,.066)),rZ=texture2D(uRN,vHP.xy*vec2(.05,.066));vec3 rC=texture2D(uRC,vHP.zy*vec2(.05,.066)).rgb*wS.x+texture2D(uRC,vHP.xy*vec2(.05,.066)).rgb*wS.y;float rH=rX.b*wS.x+rZ.b*wS.y;
  float rk=smoothstep(.07,.24,(1.-hN.y)+(rH-gN.b)*.22);vec3 hc=mix(gC*1.75,rC*1.9,rk);vec3 mc=diffuseColor.rgb;
- float wet=smoothstep(2.2,5.,mc.r/(mc.g+.004))*smoothstep(.035,.1,mc.r);wet=max(wet,smoothstep(1.7,3.,mc.g/(mc.r+.004))*smoothstep(.03,.1,mc.g));
- vec3 lum=vec3(dot(mc,vec3(.35,.5,.15)));mc=mix(mc,mix(lum*vec3(1.22,1.,.8),mc,.36),1.-wet);diffuseColor.rgb=mc*mix(hc,vec3(.9),wet*.7)*1.32;
+ float wet=smoothstep(uWetR.x,uWetR.y,mc.r/(mc.g+.004))*smoothstep(.035,.1,mc.r);wet=max(wet,smoothstep(1.7,3.,mc.g/(mc.r+.004))*smoothstep(.03,.1,mc.g)*step(uWetR.x,5.));float pud=uPud.x<0.?0.:smoothstep(uPud.x,uPud.y,gN.b)*(1.-rk);
+ vec3 lum=vec3(dot(mc,vec3(.35,.5,.15)));mc=mix(mc,mix(lum*uLT,mc,uKeep),1.-wet);diffuseColor.rgb=mc*mix(hc,vec3(.9),wet*.7)*uGain;
  vec2 au=(vHP.xz-uAOB.xy)/uAOB.zw;float tAO=texture2D(uAO,au).r;diffuseColor.rgb*=mix(.36,1.08,tAO);`],
- ['#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.98,.7,smoothstep(.5,.85,gN.b)),mix(.95,.62,rH),rk);roughnessFactor=mix(roughnessFactor,.16,wet);'],
- ['#include <normal_fragment_maps>',`{vec3 wn=hN;vec2 g=(gN.xy*2.-1.)*(1.-wet*.6);wn+=vec3(g.x,0.,g.y)*(1.-rk)*.62;vec2 a=rX.xy*2.-1.,b=rZ.xy*2.-1.;wn+=(vec3(0.,a.y,a.x)*wS.x+vec3(b.x,b.y,0.)*wS.y)*rk*1.15;normal=normalize((viewMatrix*vec4(normalize(wn),0.)).xyz);}`]];
+ ['#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.98,.7,smoothstep(.5,.85,gN.b)),mix(.95,.62,rH),rk);roughnessFactor=mix(roughnessFactor,.16,wet);roughnessFactor=mix(roughnessFactor,.07,pud);'],
+ ['#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+ {float gl=smoothstep(.2,.02,gN.b)*(1.-rk)*smoothstep(.44,.62,texture2D(uNoise,vHP.xz*.017+.3).r);float pu=.65+.35*sin(uHT*1.3+texture2D(uNoise,vHP.xz*.03).g*22.);totalEmissiveRadiance+=uGlowC*uGlowC*gl*gl*pu*5.;}`],
+ ['#include <normal_fragment_maps>',`{vec3 wn=hN;vec2 g=(gN.xy*2.-1.)*(1.-wet*.6)*(1.-pud*.85);wn+=vec3(g.x,0.,g.y)*(1.-rk)*.62;vec2 a=rX.xy*2.-1.,b=rZ.xy*2.-1.;wn+=(vec3(0.,a.y,a.x)*wS.x+vec3(b.x,b.y,0.)*wS.y)*rk*1.15;normal=normalize((viewMatrix*vec4(normalize(wn),0.)).xyz);}`]];
  const ROCK=[['#include <map_fragment>',`#include <map_fragment>
  vec3 hN=normalize(vHN);vec3 w3=pow(abs(hN),vec3(3.));w3/=w3.x+w3.y+w3.z;vec4 rX=texture2D(uRN,vHP.zy*.13),rY=texture2D(uRN,vHP.xz*.13),rZ=texture2D(uRN,vHP.xy*.13);vec3 rC=texture2D(uRC,vHP.zy*.13).rgb*w3.x+texture2D(uRC,vHP.xz*.13).rgb*w3.y+texture2D(uRC,vHP.xy*.13).rgb*w3.z;float rH=rX.b*w3.x+rY.b*w3.y+rZ.b*w3.z;
- float du=smoothstep(.55,.95,hN.y+(rH-.5)*.3);diffuseColor.rgb=mix(rC*vec3(.62,.5,.42),texture2D(uGC,vHP.xz*.12).rgb*vec3(.6,.42,.3),du*.8);`],
+ float du=smoothstep(.55,.95,hN.y+(rH-.5)*.3);diffuseColor.rgb=mix(rC*uRT,mix(texture2D(uGC,vHP.xz*.12).rgb,vec3(1.),uDW)*uDT,du*.8);`],
   ['#include <roughnessmap_fragment>','float roughnessFactor=mix(.95,.6,rH);'],['#include <metalnessmap_fragment>','float metalnessFactor=0.;'],
   ['#include <normal_fragment_maps>','{vec2 a=rX.xy*2.-1.,q=rY.xy*2.-1.,b=rZ.xy*2.-1.;normal=normalize((viewMatrix*vec4(normalize(hN+(vec3(0.,a.y,a.x)*w3.x+vec3(q.x,0.,q.y)*w3.y+vec3(b.x,b.y,0.)*w3.z)*.9),0.)).xyz);}']];
  const GEN=[
@@ -43,19 +47,30 @@ export function makeWorld(c,T){
  #endif
  }
  #endif`]];
- const kind=m=>m.userData.rock?'rock':m.userData.ext?'ext':m.userData.terr?'terr':m.transparent||m.emissiveIntensity>1.9&&m.color.r<.01?'soft':'gen';
+ /* Fluessigkeiten: 0 Lava, 1 Saeure, 2 Wasser, 3 Kryo */
+ const LIQ=[['#include <map_fragment>',`vec2 lq=vHP.xz*.055;float lt=uHT*.022;vec2 w1=vec2(texture2D(uNoise,lq*.6+lt).g,texture2D(uNoise,lq*.6-lt+.4).g)-.5;float la=texture2D(uNoise,lq+w1*.55+vec2(lt,-lt*.6)).r,lb=texture2D(uNoise,lq*2.3+w1*.9-vec2(lt*1.4,lt)).b,lc=texture2D(uNoise,lq*5.+w1*2.+lt*2.).r;
+  float hot=0.;vec3 le=vec3(0.);
+  if(uK<.5){float cr=smoothstep(.44,.6,la*.62+lb*.38);hot=1.-cr;float vein=1.-smoothstep(.0,.07,abs(la*.6+lb*.4-.5));diffuseColor.rgb=mix(vec3(.05,.02,.014),vec3(.09,.05,.045),lc);le=mix(vec3(1.5,.16,.01),vec3(3.6,1.15,.12),smoothstep(.45,.95,hot*(.6+.6*lc)))*hot+vec3(1.9,.3,.02)*vein*cr;}
+  else if(uK<1.5){float s=smoothstep(.35,.65,la*.6+lb*.4);diffuseColor.rgb=mix(vec3(.05,.16,.01),vec3(.32,.6,.04),s);float bu=smoothstep(.66,.72,lc+.12*sin(uHT*2.+la*30.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.7,.9,.25),bu*.6);le=vec3(.07,.2,.008)*(s*s*1.2+bu*.7);hot=s;}
+  else if(uK<2.5){diffuseColor.rgb=mix(vec3(.012,.018,.026),vec3(.03,.04,.05),la);}
+  else{float s=smoothstep(.4,.62,la*.6+lb*.4);diffuseColor.rgb=mix(vec3(.02,.12,.2),vec3(.16,.42,.55),s);float fl=smoothstep(.56,.6,texture2D(uNoise,lq*.8+w1*.1+lt*.35).r);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.75,.88,.95),fl);le=vec3(.006,.12,.24)*(1.-fl)*(.4+s);hot=fl;}`],
+  ['#include <roughnessmap_fragment>','float roughnessFactor=uK<.5?mix(.85,.5,hot):uK>2.5?mix(.06,.8,hot):.05;'],['#include <metalnessmap_fragment>','float metalnessFactor=0.;'],
+  ['#include <normal_fragment_maps>','{vec2 r=(vec2(texture2D(uNoise,lq*3.+uHT*.05).r,texture2D(uNoise,lq*3.4-uHT*.045).g)-.5)*(uK<.5?.9:uK<2.5&&uK>1.5?.5:.32)+(vec2(la,lb)-.5)*.3;normal=normalize((viewMatrix*vec4(normalize(vec3(r.x,1.,r.y)),0.)).xyz);}'],
+  ['#include <emissivemap_fragment>','totalEmissiveRadiance=le;']];
+ const kind=m=>m.userData.rock?'rock':m.userData.ext?'ext':m.userData.terr?'terr':m.userData.liq?'liq':m.transparent||m.emissiveIntensity>1.9&&m.color.r<.01?'soft':'gen';
  function patch(sh,m,on){const k=kind(m);Object.assign(sh.uniforms,U);if(k==='ext')Object.assign(sh.uniforms,m.userData.ext.U);if(!on){/* Fahrzeuge fahren auch in den Einsaetzen mit alter Kulisse: nur Glut und Lack einsetzen */if(k==='ext'){const e=m.userData.ext;let f=sh.fragmentShader;for(const[a,b]of e.rep)f=f.replace(a,b);sh.fragmentShader=e.head+f}return}sh.vertexShader=HEADV+sh.vertexShader.replace('#include <project_vertex>',VERT);let f=sh.fragmentShader,h=COMMON;
   if(k==='ext'){const e=m.userData.ext;Object.assign(sh.uniforms,e.U);h+=e.head;for(const[a,b]of e.rep)f=f.replace(a,b);f=f.replace('#include <opaque_fragment>',END(m.userData.rim??.55))}
-  else if(k==='terr'){h+='uniform sampler2D uGC,uGN,uRC,uRN,uAO;uniform vec4 uAOB;\n';for(const[a,b]of TERR)f=f.replace(a,b);f=f.replace('#include <opaque_fragment>',END(0))}
-  else if(k==='rock'){h+='uniform sampler2D uGC,uRC,uRN;\n';for(const[a,b]of ROCK)f=f.replace(a,b);f=f.replace('#include <opaque_fragment>',END('.12'))}
+  else if(k==='terr'){h+='uniform sampler2D uGC,uGN,uRC,uRN,uAO;uniform vec3 uLT,uGlowC;uniform vec2 uPud,uWetR;uniform float uKeep,uGain;\n';for(const[a,b]of TERR)f=f.replace(a,b);f=f.replace('#include <opaque_fragment>',END(0))}
+  else if(k==='rock'){h+='uniform sampler2D uGC,uRC,uRN;uniform vec3 uRT,uDT;uniform float uDW;\n';for(const[a,b]of ROCK)f=f.replace(a,b);f=f.replace('#include <opaque_fragment>',END('.12'))}
+  else if(k==='liq'){h+='uniform float uK;\n';sh.uniforms.uK=m.userData.liq;for(const[a,b]of LIQ)f=f.replace(a,b);f=f.replace('#include <opaque_fragment>',END(0))}
   else if(k==='gen'){h+='uniform sampler2D uMetal;uniform mat3 normalMatrix;\n#define nMat normalMatrix\n';for(const[a,b]of GEN)f=f.replace(a,b);f=f.replace('#include <opaque_fragment>',END('.3'))}
   sh.fragmentShader=h+f}
  const keyOf=m=>{const k=kind(m);return'hd-'+(k==='ext'?m.userData.ext.key+(m.userData.rim??''):k)};
 
  /* Himmel als Lichtquelle (Spiegelungen + Umgebungslicht) */
- let env=null;function mkEnv(lt){const s=new THREE.Scene(),m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{a:{value:new THREE.Color(lt.zen)},b:{value:new THREE.Color(lt.hor)},g:{value:new THREE.Color(lt.gnd)},s:{value:new THREE.Color(lt.sunC)},d:{value:new V(...lt.dir).normalize()}},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ const envs=new Map();function mkEnv(lt){const s=new THREE.Scene(),m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{a:{value:new THREE.Color(lt.zen)},b:{value:new THREE.Color(lt.hor)},g:{value:new THREE.Color(lt.gnd)},s:{value:new THREE.Color(lt.sunC)},d:{value:new V(...lt.dir).normalize()}},vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'uniform vec3 a,b,g,s,d;varying vec3 p;void main(){vec3 n=normalize(p);float h=n.y;vec3 c=h>0.?mix(b,a,pow(h,.45)):mix(b*.5,g,pow(-h,.35));c+=b*1.4*exp(-abs(h)*9.);float k=max(dot(n,d),0.);c+=s*(pow(k,5.)*.7+pow(k,60.)*5.+smoothstep(.985,.995,k)*22.);float st=step(.93,fract(n.x*3.+n.z*2.))*step(.1,h)*step(h,.5);c+=vec3(.35,.5,.8)*st*.35;gl_FragColor=vec4(c,1.);}'});
-  s.add(new THREE.Mesh(new THREE.SphereGeometry(50,48,24),m));const g=new THREE.PMREMGenerator(renderer),t=g.fromScene(s,.01).texture;g.dispose();return t}
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(50,48,24),m));const g=new THREE.PMREMGenerator(renderer),t=g.fromScene(s,.01).texture;g.dispose();envs.set(lt,t);return t}
 
  /* Kontaktschatten unter Einheiten und Gebaeuden */
  const bc=document.createElement('canvas');bc.width=bc.height=64;{const x=bc.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(0,0,0,.85)');g.addColorStop(.45,'rgba(0,0,0,.5)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}
@@ -73,21 +88,32 @@ export function makeWorld(c,T){
  function boom(p,r,col){const s=Math.max(1.2,Math.min(9,r*.11)),q=new V();fire(p,s*1.5,.55+s*.07,col,3);if(s>2){for(let i=0;i<Math.min(5,s);i++){q.set(p.x+(Math.random()-.5)*s*1.2,p.y+Math.random()*s*.5,p.z+(Math.random()-.5)*s*1.2);fire(q,s*(.7+Math.random()*.6),.7+Math.random()*.7,col,2+Math.random()*3)}wave(p,s*2.6,col);for(let i=0;i<(mobile?6:14);i++)c.PSN.add(p.x,p.y+.3,p.z,c.R(-1,1)*s*3,c.R(2,5)+s*1.6,c.R(-1,1)*s*3,c.R(.6,1.2),c.R(.2,.5),'#2a1c14',1,24);for(let i=0;i<(mobile?6:12);i++)c.PSA.add(p.x,p.y+.3,p.z,c.R(-1,1)*s*4.5,c.R(2,6)+s*1.8,c.R(-1,1)*s*4.5,c.R(.3,.8),c.R(.18,.4),'#ffb050',3,20)}}
 
  /* Bildnachbearbeitung: Farbstimmung, Schaerfe, Randabdunklung, Korn */
- const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},px:{value:new THREE.Vector2()},t:{value:0},hurt:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:'uniform sampler2D tDiffuse;uniform vec2 px;uniform float t,hurt;varying vec2 u;void main(){vec3 c=texture2D(tDiffuse,u).rgb;vec3 b=(texture2D(tDiffuse,u+vec2(px.x,0.)).rgb+texture2D(tDiffuse,u-vec2(px.x,0.)).rgb+texture2D(tDiffuse,u+vec2(0.,px.y)).rgb+texture2D(tDiffuse,u-vec2(0.,px.y)).rgb)*.25;c=clamp(c+(c-b)*.42,0.,1.);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.1);c+=(1.-smoothstep(0.,.42,l))*vec3(-.006,.006,.022);c=mix(c,c*c*(3.-2.*c),.28);vec2 q=u-.5;float v=dot(q,q);c*=1.-v*.75;c=mix(c,vec3(.45,.0,.0),hurt*smoothstep(.12,.5,v)*.7);float n=fract(sin(dot(u*vec2(913.,717.)+t,vec2(12.98,78.2)))*43758.5);c+=(n-.5)*.018;gl_FragColor=vec4(c,1.);}'});
+ const grade=new ShaderPass({uniforms:{tDiffuse:{value:null},px:{value:new THREE.Vector2()},t:{value:0},hurt:{value:0},sh:{value:new V(-.006,.006,.022)},tn:{value:new V(1,1,1)},sat:{value:1.1}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:'uniform sampler2D tDiffuse;uniform vec2 px;uniform float t,hurt,sat;uniform vec3 sh,tn;varying vec2 u;void main(){vec3 c=texture2D(tDiffuse,u).rgb;vec3 b=(texture2D(tDiffuse,u+vec2(px.x,0.)).rgb+texture2D(tDiffuse,u-vec2(px.x,0.)).rgb+texture2D(tDiffuse,u+vec2(0.,px.y)).rgb+texture2D(tDiffuse,u-vec2(0.,px.y)).rgb)*.25;c=clamp(c+(c-b)*.42,0.,1.);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,sat)*tn;c+=(1.-smoothstep(0.,.42,l))*sh;c=mix(c,c*c*(3.-2.*c),.28);vec2 q=u-.5;float v=dot(q,q);c*=1.-v*.75;c=mix(c,vec3(.45,.0,.0),hurt*smoothstep(.12,.5,v)*.7);float n=fract(sin(dot(u*vec2(913.,717.)+t,vec2(12.98,78.2)))*43758.5);c+=(n-.5)*.018;gl_FragColor=vec4(c,1.);}'});
  grade.enabled=false;composer.addPass(grade);
  const old={bs:bloom.strength,br:bloom.radius,bt:bloom.threshold,ex:renderer.toneMappingExposure,sm:sun.shadow.mapSize.x,hi:hemi.intensity};
  const setSamples=n=>{for(const r of[composer.renderTarget1,composer.renderTarget2])if(r.samples!==n){r.samples=n;r.dispose()}};
  const setShadow=n=>{if(sun.shadow.mapSize.x!==n){sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}};
+ let hemI=.28;
+ /* Werte des Einsatzes in die Shader */
+ function theme(T){for(const k in T.u){const v=T.u[k],o=U[k];if(typeof v==='string')o.value.set(v);else if(Array.isArray(v))o.value.set(...v);else o.value=v}const g=grade.uniforms;g.sh.value.set(...T.gr.sh);g.tn.value.set(...T.gr.tn);g.sat.value=T.gr.sat;mkWx(T.wx);storm=T.storm?6:0;flick=T.id==='lava'?1:T.id==='ruin'?.5:.2}
+ /* Lichtkarte: farbiger Schein von Lava, Feuern, Schildern usw. auf Boden und Figuren */
+ function glows(a){const w=lmC.width,h=lmC.height,sx=w/(c.W+2*c.MX),sy=h/(c.H+2*c.MY);lmX.globalCompositeOperation='source-over';lmX.fillStyle='#000';lmX.fillRect(0,0,w,h);lmX.globalCompositeOperation='lighter';for(const[x,y,r,col,k=1]of a){if(!r)continue;const X=(x+c.MX)*sx,Y=(y+c.MY)*sy,q=r*sx,g=lmX.createRadialGradient(X,Y,0,X,Y,q);const C=new THREE.Color(col),f=(A)=>`rgba(${C.getStyle().match(/[\d.]+/g).slice(0,3).join()},${A*k})`;g.addColorStop(0,f(.95));g.addColorStop(.3,f(.55));g.addColorStop(.65,f(.16));g.addColorStop(1,f(0));lmX.fillStyle=g;lmX.beginPath();lmX.arc(X,Y,q,0,7);lmX.fill()}lmT.needsUpdate=true}
+ /* Wetter auf der Grafikkarte: ein Zeichenaufruf fuer Regen, Schnee, Funken, Sporen, Staub */
+ let wx=null,storm=0,flick=0,flash_=0;function mkWx(o){if(wx){scene.remove(wx);wx.geometry.dispose();wx.material.dispose();wx=null}if(!o)return;const n=Math.round(o.n*(mobile?.42:1)),g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(1,1);g.index=q.index;g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);const s=new Float32Array(n*4);for(let i=0;i<n*4;i++)s[i]=Math.random();g.setAttribute('sd',new THREE.InstancedBufferAttribute(s,4));g.instanceCount=n;
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:o.add?THREE.AdditiveBlending:THREE.NormalBlending,uniforms:{t:{value:0},C:{value:new V()},v:{value:new V(...o.v)},s:{value:new THREE.Vector2(...o.s)},c:{value:new THREE.Color(o.c).multiplyScalar(o.add||1)},a:{value:o.a},w:{value:o.w||0},r:{value:o.rain?1:0},k:{value:1}},
+   vertexShader:'attribute vec4 sd;uniform float t,w,r,k;uniform vec3 C,v;uniform vec2 s;varying vec2 u;varying float f;void main(){u=uv;vec3 B=vec3(150.,42.,110.)*vec3(k,1.,k);vec3 p=sd.xyz*B+v*t*(.7+.6*sd.w)+vec3(sin(t*.9+sd.w*40.),cos(t*.7+sd.x*30.)*.5,cos(t*.8+sd.y*50.))*w;p=mod(p-C,B)-B*.5+C;vec4 m=viewMatrix*vec4(p,1.);vec2 q=position.xy;if(r>.5){vec2 d=normalize((viewMatrix*vec4(v,0.)).xy+1e-5);m.xy+=d*q.y*s.y+vec2(-d.y,d.x)*q.x*s.x*sqrt(k);}else m.xy+=q*s*(.5+1.1*sd.w)*sqrt(k)*2.;vec3 e=abs((p-C)/B);f=(1.-smoothstep(.34,.5,max(e.x,max(e.y,e.z))))*(.35+.65*sd.w);gl_Position=projectionMatrix*m;}',
+   fragmentShader:'uniform vec3 c;uniform float a,r;varying vec2 u;varying float f;void main(){float d=r>.5?(1.-abs(u.x*2.-1.))*smoothstep(0.,.3,u.y)*smoothstep(1.,.6,u.y):smoothstep(1.,.1,length(u*2.-1.));gl_FragColor=vec4(c,a*f*d);}'});wx=new THREE.Mesh(g,m);wx.frustumCulled=false;wx.renderOrder=6;scene.add(wx)}
+ function weather(t,dt,x,y,z,k,snd){if(wx){const u=wx.material.uniforms;u.t.value=t%4000;u.C.value.set(x,y+16,z);u.k.value=Math.max(1,k*1.15)}U.uLMI.value=2.3*(1+flick*(.12*Math.sin(t*7.3)+.1*Math.sin(t*12.1+1)+.05*Math.sin(t*23)));if(storm>0){storm-=dt;if(storm<=0){storm=9+Math.random()*16;flash_=1;setTimeout(()=>snd&&snd(),500+Math.random()*1400)}if(flash_>0){flash_-=dt*2.4;const q=Math.max(0,flash_);hemi.intensity=hemI+q*q*(q>.55&&q<.7?.3:1)*2.6;if(flash_<=0)hemi.intensity=hemI}}}
  let sunI=0;
  function enable(on,q,lt){grade.enabled=on;blobs.visible=on;for(const f of FB)f.o.visible=false;for(const w of RW)w.m.visible=false;
-  if(on){if(!env)env=mkEnv(lt);scene.environment=env;bloom.strength=.55;bloom.radius=.6;bloom.threshold=1.0;renderer.toneMappingExposure=1.12;hemi.intensity=.28;setSamples(q==='hoch'?4:2);setShadow(q==='hoch'?(mobile?2048:4096):(mobile?1536:2048));sun.color.set(lt.sunC);sun.intensity=lt.sunI}
-  else{scene.environment=null;bloom.strength=old.bs;bloom.radius=old.br;bloom.threshold=old.bt;renderer.toneMappingExposure=old.ex;hemi.intensity=old.hi;setSamples(0);setShadow(old.sm)}}
+  if(on){scene.environment=envs.get(lt)||mkEnv(lt);bloom.strength=.55;bloom.radius=.6;bloom.threshold=1.0;renderer.toneMappingExposure=lt.ex||1.12;hemi.intensity=hemI=lt.hemi||.28;setSamples(q==='hoch'?4:2);setShadow(q==='hoch'?(mobile?2048:4096):(mobile?1536:2048));sun.color.set(lt.sunC);sun.intensity=lt.sunI}
+  else{mkWx(null);storm=0;scene.environment=null;bloom.strength=old.bs;bloom.radius=old.br;bloom.threshold=old.bt;renderer.toneMappingExposure=old.ex;hemi.intensity=old.hi;setSamples(0);setShadow(old.sm)}}
  function ao(heights,TW,TH,box){const n=TW*TH,h=Float32Array.from(heights),b1=Float32Array.from(heights),b2=Float32Array.from(heights);c.blur(b1,TW,TH,4);c.blur(b2,TW,TH,14);const d=new Uint8Array(n);for(let i=0;i<n;i++){const v=1-Math.max(0,(b1[i]-h[i])*7)-Math.max(0,(b2[i]-h[i])*2.6)+Math.max(0,(h[i]-b1[i])*3);d[i]=Math.max(0,Math.min(255,(v*.86)*255))}if(U.uAO.value)U.uAO.value.dispose();const t=new THREE.DataTexture(d,TW,TH,THREE.RedFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;U.uAO.value=t;U.uAOB.value.set(...box)}
  function frame(t,dt,list){U.uHT.value=t;const r=composer.renderTarget1;grade.uniforms.px.value.set(1/r.width,1/r.height);grade.uniforms.t.value=t%7;grade.uniforms.hurt.value=Math.max(0,grade.uniforms.hurt.value-dt*1.6);bn=0;for(const[x,y,rr]of list)blob(x,y,rr);blobs.count=bn;blobs.instanceMatrix.needsUpdate=true;
   for(const f of FB){if(!f.o.visible)continue;f.l+=dt/f.d;if(f.l>=1){f.o.visible=false;continue}f.o.position.y+=f.vy*dt*(1-f.l);f.o.quaternion.copy(camera.quaternion);f.o.rotateZ(f.rot);f.o.scale.setScalar(f.r*2.1*(.45+.75*Math.pow(f.l,.35)));f.m.uniforms.l.value=f.l}
   for(const w of RW){if(!w.m.visible)continue;w.l+=dt/w.d;if(w.l>=1){w.m.visible=false;continue}w.m.scale.setScalar(w.r*Math.pow(w.l,.5));w.m.material.uniforms.a.value=(1-w.l)*(1-w.l)}}
- return{U,patch,keyOf,enable,ao,frame,boom,fire,wave,grade,envMap:lt=>env||(env=mkEnv(lt))}}
+ return{U,patch,keyOf,enable,ao,frame,boom,fire,wave,grade,envMap:lt=>envs.get(lt)||mkEnv(lt),theme,glows,weather,setTex:(a,b,d,e)=>{U.uGC.value=a;U.uGN.value=b;U.uRC.value=d;U.uRN.value=e}}}
 
 /* Kulisse aus Blender-Teilen: in Kacheln zusammengefasst, damit nur Sichtbares gezeichnet wird */
 export function placeProps(M,mat,rock,merge,list,lite){const g=new THREE.Group(),cells=new Map(),m=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new V(),s=new V(),tl=new THREE.Quaternion();

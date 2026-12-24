@@ -11,7 +11,7 @@ const TD={gat:{A:0,b:['gat_b'],t:['gat_t'],p:G,s:'gat_s',q:[.95,.95],m:[2.9,G+.9
  las:{A:1,b:['las_b'],t:['las_t'],p:G,s:'las_s',q:[.95,1.25],m:[1.6,G+1.25],c:'#ff3bd0',kick:0},
  cry:{A:1,b:['cry_b'],t:[],p:0,s:'cry_s',q:[0,3.55],m:[0,4],c:'#5ae0ff',cx:'#b080ff',kick:0},
  bar:{A:1,b:['bar_b'],t:[],p:0,m:[0,3],c:'#4ad8ff',cx:'#ff5a30',kick:0}};
-export function makeBuild(c,M1,M2,MB,mR,shield){const Ms=[M1,M2],mats=new Map(),geos=new Map(),pipG=new THREE.BoxGeometry(.2,.09,.2);
+export function makeBuild(c,M1,M2,MB,mR,shield,H_T){const Ms=[M1,M2],mats=new Map(),geos=new Map(),pipG=new THREE.BoxGeometry(.2,.09,.2);
  const mat=(M,col,I=3)=>{const k=M.name+col+I;let m=mats.get(k);if(!m){m=actorMat(M,{glow:col,glowI:I,lift:1.02,env:1.1});m.userData.rim=.35;c.wf(m);mats.set(k,m)}return m};
  const geo=(L,p)=>{const k=L.map(x=>x[1]).join()+p;let g=geos.get(k);if(!g){const parts=L.map(([M,n])=>{const s=M.geo[n],q=new THREE.BufferGeometry();for(const a of['position','normal','uv'])q.setAttribute(a,s.attributes[a]);q.setIndex(s.index);return q});g=parts.length>1?mergeGeometries(parts.map(q=>{const r=q.clone();r.setIndex(new THREE.BufferAttribute(new Uint32Array(r.index.array),1));return r})):parts[0].clone();g.translate(-p[0],-p[1],-p[2]);g.computeBoundingSphere();geos.set(k,g)}return g};
  const mesh=(M,ns,p,m,par)=>{const o=new THREE.Mesh(geo(ns.map(n=>[M,n]),p),m);o.position.set(...p);o.castShadow=o.receiveShadow=true;par.add(o);return o};
@@ -30,7 +30,7 @@ export function makeBuild(c,M1,M2,MB,mR,shield){const Ms=[M1,M2],mats=new Map(),
  B.old=tw=>{tw.hdH=null;tw.mzd=0;tw.k0=null};
  /* Rueckstoss + Aufbau aus dem Boden */
  B.sync=(tw,dt)=>{const d=performance.now()/1000-(tw.lf||-9),k=tw.kick&&d<.3?(d<.03?d/.03:1-(d-.03)/.27):0;tw.hdH.position.x=-tw.kick*k*k;
-  if(tw.bt<.8){tw.bt+=dt;const f=Math.min(1,tw.bt/.8),e=1-Math.pow(1-f,3);tw.obj.position.y=tw.y0-(1-e)*6;tw.hdH.scale.setScalar(Math.max(.01,Math.min(1,f*2-1)));if(Math.random()<.7){const a=Math.random()*6.28;c.PSN.add(c.WX(tw.x)+Math.cos(a)*2.6,tw.y0+.2,c.WZ(tw.y)+Math.sin(a)*2.6,Math.cos(a)*3,1.5+Math.random()*2,Math.sin(a)*3,.9,1.1,'#8a5636',1,.6,1.6)}if(f>=1)tw.obj.position.y=tw.y0}};
+  if(tw.bt<.8){tw.bt+=dt;const f=Math.min(1,tw.bt/.8),e=1-Math.pow(1-f,3);tw.obj.position.y=tw.y0-(1-e)*6;tw.hdH.scale.setScalar(Math.max(.01,Math.min(1,f*2-1)));if(Math.random()<.7){const a=Math.random()*6.28;c.PSN.add(c.WX(tw.x)+Math.cos(a)*2.6,tw.y0+.2,c.WZ(tw.y)+Math.sin(a)*2.6,Math.cos(a)*3,1.5+Math.random()*2,Math.sin(a)*3,.9,1.1,H_T().dust,1,.6,1.6)}if(f>=1)tw.obj.position.y=tw.y0}};
  /* Zitadelle: ersetzt die alte Basis, solange die neue Grafik an ist */
  B.base=(L,on)=>{const b=L.baseObj;let n=b.getObjectByName('hdbase');for(const o of b.children)if(!o.isLight&&o.name!=='bshield'&&o!==n&&o.name!=='beacon')o.visible=!on;const sh=b.getObjectByName('bshield');sh.visible=!on;const be=b.getObjectByName('beacon');if(be){be.userData.y??=be.position.y;be.position.y=on?-50:be.userData.y}
   if(!on){if(n)n.visible=false;return}if(!n){n=new THREE.Group();n.name='hdbase';const m=mat(MB,'#4ad8ff');mesh(MB,['hq'],[0,0,0],m,n);rock(SK.b,n);const q=shield('#2a86ff','#c8e8ff',.42);q.scale.set(5.1,5.6,5.1);n.add(q);const r=mesh(MB,['hq_r'],[0,9.2,0],m,n),s=mesh(MB,['hq_s'],[0,4.6,0],m,n),a=mesh(MB,['hq_2'],[0,0,0],m,n),d=mesh(MB,['hq_3'],[0,0,0],m,n);n.userData={r,s,a,d,q};b.add(n)}n.visible=true;L.hdb=n.userData};

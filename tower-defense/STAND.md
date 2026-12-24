@@ -123,3 +123,10 @@
 ## Nachtauftrag des Nutzers (24.12., schläft): Rest des TD komplett in diesem Stil umbauen, danach auch Rostfront
 - Reihenfolge: Einsätze 2–5 (eigene Böden/Felsen/Kulissen), fehlende Gegner (Schwarmflieger, Behemoth, Riss), Trupps, Arena mit 4 Fraktionen, dann RTS. Nach jedem Schritt online stellen.
 - Neue Texturen `art/biomes.py` (g_/r_ + acid|lava|ruin|ice), Kulissen `art/props2.py` (p_…).
+
+## Welten 2–5 und alle Einheiten im neuen Stil (Nachtauftrag, Teil 1–2)
+- **Welten:** `hd/themes.js` beschreibt je Einsatz Licht, Nebel, Farbstimmung, Wetter, Kulisse (`p`) und Lichter (`L`). Boden/Fels `hd/g_*`/`r_*` aus `art/biomes.py`, Kulisse `hd/p_*` aus `art/props2.py`. `HDX.prep(i)` lädt eine Welt erst, wenn sie gebraucht wird.
+- **Seen:** `LV[i].lk=[art,anzahl]` (acid, lava, water, cryo) – ins Gelände gegraben, ein Held ohne Schwebefahrzeug nimmt in Lava/Säure/Kryo Schaden (Codex-Eintrag `lake`).
+- **Einheiten:** `art/fly.py`, `art/jugg.py`, `art/troops.py inf|hvy|air|tnk` → `hd/fly`, `hd/jugg`, `hd/t_*`. Laden nach dem Start im Hintergrund (`HDX.crew`), `unitSwap()` tauscht laufende Einheiten. Truppen: Klasse `Trooper` in `hd/actor.js`, Oberkörper folgt `userData.top`, Mündungen werden je Bild berechnet.
+- **Risse/Portale:** `HDX.portal()` (Shader) für Gegnertore und Risse; `riftHD()` hängt sie an.
+- Offen: Arena (`arena.html`) nutzt `hd/` noch nicht; danach Rostfront.
