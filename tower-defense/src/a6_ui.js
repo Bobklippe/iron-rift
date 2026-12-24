@@ -95,31 +95,39 @@ $('skX').onclick=()=>{hideAll();G.pause=false;$('bPau').textContent='❚❚'};$(
 $('tele').onclick=()=>{const p=G&&G.pl[G.me];if(p&&has3(p,'m',0)&&p.tpCd<=0){G.tpMode=!G.tpMode;G.orbMode=false;if(G.tpMode)toast('Ziel für den Sprung antippen (sichtbarer Ort)')}}
 // ---------- input ----------
 const ptrs=new Map();let gest=null,down=null,lp=null;const sticks={};const keys={};let mouseW=null;
+/* Gedrückt halten: gilt überall, auch in den Zonen der Steuerknüppel. Gemerkt wird der Sehstrahl beim Aufsetzen, damit das Ziel stimmt, auch wenn die Kamera nachläuft */
+let hd=null;const HTOL=14;
+function holdOn(ev,st){clearTimeout(lp);ray.setFromCamera({x:ev.clientX/innerWidth*2-1,y:-(ev.clientY/innerHeight)*2+1},camera);hd={id:ev.pointerId,x:ev.clientX,y:ev.clientY,t:performance.now(),r:ray.ray.clone()};
+ lp=setTimeout(()=>{const q=hd;hd=null;if(!q||!G||G.over)return;if(st){const o=sticks[st==='L'?'R':'L'];if(o&&o.mv)return;delete sticks[st];ptrs.delete(q.id)}down=null;ray.ray.copy(q.r);const h=ray.intersectObject(L.terr)[0];ctxMenu(q.x,q.y,h&&[h.point.x*SC+W/2,h.point.z*SC+H/2]);if($('ctx').style.display==='flex')try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}},420)}
+function holdOff(id){if(hd&&(id==null||hd.id===id)){clearTimeout(lp);hd=null}}
+function ptrReset(){ptrs.clear();delete sticks.L;delete sticks.R;gest=down=null;holdOff()}
+addEventListener('blur',ptrReset);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 const stickZone=(x,y,pt)=>pt==='touch'&&G&&!G.over&&y>innerHeight*.42?(x<innerWidth*.38?'L':x>innerWidth*.62?'R':null):null;
 function worldAt(cx,cy){ray.setFromCamera({x:cx/innerWidth*2-1,y:-(cy/innerHeight)*2+1},camera);const hit=ray.intersectObject(L.terr)[0];return hit?[hit.point.x*SC+W/2,hit.point.z*SC+H/2]:null}
 cv.addEventListener('pointerdown',ev=>{cv.setPointerCapture(ev.pointerId);const now=performance.now();
+ if(ev.pointerType==='touch'&&ev.isPrimary&&ptrs.size)ptrReset();
  if(ev.button===2){if(G&&!G.over)ctxMenu(ev.clientX,ev.clientY);return}
  const z=stickZone(ev.clientX,ev.clientY,ev.pointerType);
  ptrs.set(ev.pointerId,{x:ev.clientX,y:ev.clientY,sx:ev.clientX,sy:ev.clientY,t:now,stick:z&&!sticks[z]?z:null});const pr=ptrs.get(ev.pointerId);
- if(pr.stick){sticks[pr.stick]={id:ev.pointerId,ox:ev.clientX,oy:ev.clientY,x:ev.clientX,y:ev.clientY,t:now};return}
+ if(pr.stick){sticks[pr.stick]={id:ev.pointerId,ox:ev.clientX,oy:ev.clientY,x:ev.clientX,y:ev.clientY,t:now};holdOn(ev,pr.stick);return}
  const free=[...ptrs.values()].filter(p=>!p.stick);
- if(free.length===1){down={x:ev.clientX,y:ev.clientY,moved:false,btn:ev.button,ox:cam.ox,oz:cam.oz,t:now,id:ev.pointerId};clearTimeout(lp);if(ev.pointerType!=='mouse')lp=setTimeout(()=>{if(down&&!down.moved&&G&&!G.over){ctxMenu(down.x,down.y);down=null}},450);
+ if(free.length===1){down={x:ev.clientX,y:ev.clientY,moved:false,btn:ev.button,ox:cam.ox,oz:cam.oz,t:now,id:ev.pointerId};if(ev.pointerType!=='mouse'||ev.button===0&&G&&!G.kb)holdOn(ev);else holdOff();
   if(G&&G.kb&&ev.pointerType==='mouse'&&ev.button===0){G.ctl.fire=true;G.ctl.aim=true}}
- if(free.length===2){const[a,b]=free;gest={d:hyp(a.x-b.x,a.y-b.y),z:cam.z,t:now,t0:Math.min(a.t,b.t),mv:0};down=null;clearTimeout(lp)}});
+ if(free.length===2){const[a,b]=free;gest={d:hyp(a.x-b.x,a.y-b.y),z:cam.z,t:now,t0:Math.min(a.t,b.t),mv:0};down=null;holdOff()}});
 const wpp=()=>2*cam.fit*cam.z*Math.tan(camera.fov*Math.PI/360)/innerHeight;
 cv.addEventListener('pointermove',ev=>{mouseW=[ev.clientX,ev.clientY];if(!ptrs.has(ev.pointerId))return;const pr=ptrs.get(ev.pointerId);pr.x=ev.clientX;pr.y=ev.clientY;
- if(pr.stick){const s=sticks[pr.stick];if(s){s.x=ev.clientX;s.y=ev.clientY}return}
+ if(pr.stick){const s=sticks[pr.stick];if(s){s.x=ev.clientX;s.y=ev.clientY;if(!s.mv&&hyp(s.x-s.ox,s.y-s.oy)>HTOL){s.mv=1;holdOff(ev.pointerId)}}return}
  const free=[...ptrs.values()].filter(p=>!p.stick);
  if(free.length===2&&gest){const[a,b]=free,d=hyp(a.x-b.x,a.y-b.y);gest.mv=Math.max(gest.mv,Math.abs(d-gest.d));if(gest.mv>12){cam.z=clamp(gest.z*gest.d/Math.max(d,1),.55,4.2);closePop();if(cam.z>1.3)tip('a_zoom')}}
- else if(down&&down.id===ev.pointerId){const dx=ev.clientX-down.x,dy=ev.clientY-down.y;if(hyp(dx,dy)>9){down.moved=true;clearTimeout(lp)}if(down.moved&&!(G&&G.kb&&G.ctl.fire)){const k=wpp();cam.ox=down.ox-dx*k;cam.oz=down.oz-dy*k*1.25;cam.peekT=1.5}}});
-function pUp(ev){const pr=ptrs.get(ev.pointerId),now=performance.now();clearTimeout(lp);
+ else if(down&&down.id===ev.pointerId){const dx=ev.clientX-down.x,dy=ev.clientY-down.y;if(hyp(dx,dy)>(ev.pointerType==='mouse'?9:HTOL)){down.moved=true;holdOff(ev.pointerId)}if(down.moved&&!(G&&G.kb&&G.ctl.fire)){const k=wpp();cam.ox=down.ox-dx*k;cam.oz=down.oz-dy*k*1.25;cam.peekT=1.5}}});
+function pUp(ev){const pr=ptrs.get(ev.pointerId),now=performance.now();holdOff(ev.pointerId);
  if(pr&&pr.stick){const s=sticks[pr.stick];if(s&&now-s.t<250&&hyp(s.x-s.ox,s.y-s.oy)<12)tap(s.ox,s.oy);delete sticks[pr.stick];ptrs.delete(ev.pointerId);return}
  if(gest){const free=[...ptrs.values()].filter(p=>!p.stick);if(free.length===2&&now-gest.t<320&&gest.mv<14&&Math.abs(gest.t-gest.t0)<200){resetZoom()}}
  if(down&&down.id===ev.pointerId&&!down.moved&&down.btn===0)tap(ev.clientX,ev.clientY,G&&G.kb&&ev.pointerType==='mouse');
  if(G&&G.kb&&ev.pointerType==='mouse'){G.ctl.fire=false;G.ctl.aim=false}
  ptrs.delete(ev.pointerId);const free=[...ptrs.values()].filter(p=>!p.stick);if(free.length<2)gest=null;if(!free.length)down=null}
-cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',ev=>{const pr=ptrs.get(ev.pointerId);if(pr&&pr.stick)delete sticks[pr.stick];ptrs.delete(ev.pointerId);gest=null;down=null;clearTimeout(lp)});
+cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',ev=>{const pr=ptrs.get(ev.pointerId);if(pr&&pr.stick)delete sticks[pr.stick];ptrs.delete(ev.pointerId);gest=null;down=null;holdOff(ev.pointerId)});
 cv.addEventListener('wheel',ev=>{ev.preventDefault();cam.z=clamp(cam.z*(1+Math.sign(ev.deltaY)*.1),.55,4.2);closePop();if(cam.z>1.3)tip('a_zoom')},{passive:false});
 function resetZoom(){cam.z=1;cam.ox=cam.oz=0;toast('Standard-Zoom',1000)}
 addEventListener('keydown',e=>{if(!G)return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys[k]=1;if(!G.kb){G.kb=1;tip('a_stick')}e.preventDefault()}
@@ -128,7 +136,7 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 function keysToCtl(){const c=G.ctl;let mx=0,my=0,ax=0,ay=0,aim=false,fire=false;
  const kx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),ky=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);if(kx||ky){mx=kx;my=ky}
  if(G.kb&&mouseW){const h=G.pl[G.me].hero,wp=worldAt(mouseW[0],mouseW[1]);if(wp&&c.fire){ax=wp[0]-h.x;ay=wp[1]-h.y;aim=true;fire=true}}
- const L2=sticks.L,R2=sticks.R;if(L2){const dx=L2.x-L2.ox,dy=L2.y-L2.oy,d=hyp(dx,dy);if(d>8){mx=dx/Math.max(55,d);my=dy/Math.max(55,d)}}
+ const L2=sticks.L,R2=sticks.R;if(L2){const dx=L2.x-L2.ox,dy=L2.y-L2.oy,d=hyp(dx,dy);if(L2.mv&&d>8){mx=dx/Math.max(55,d);my=dy/Math.max(55,d)}}
  if(R2){const dx=R2.x-R2.ox,dy=R2.y-R2.oy,d=hyp(dx,dy);if(d>14){ax=dx;ay=dy;aim=true;fire=true}}
  if(pad){if(Math.abs(pad.mx)+Math.abs(pad.my)>.25){mx=pad.mx;my=pad.my}if(hyp(pad.ax,pad.ay)>.3||pad.fire){ax=pad.ax||Math.cos(G.pl[G.me].hero.a);ay=pad.ay||Math.sin(G.pl[G.me].hero.a);aim=true;fire=pad.fire||hyp(pad.ax,pad.ay)>.6}}
  c.mx=mx;c.my=my;c.ax=ax;c.ay=ay;c.aim=aim;if(!G.kb||!c.fire||aim)c.fire=fire||(G.kb&&c.fire&&aim);if(R2||L2)tip('a_stick')}
@@ -138,7 +146,7 @@ function pollPad(){const gp=navigator.getGamepads?[...navigator.getGamepads()].f
  pad={mx:ax(0),my:ax(1),ax:ax(2),ay:ax(3),fire:bt(7)||bt(5)};if(!G.padSeen){G.padSeen=1;toast('Gamepad erkannt: linker Stick laufen, rechter Stick zielen, Trigger feuern');tip('a_stick')}
  if(edge(0))act('ab');if(edge(1)){const h=G.pl[G.me].hero;act('or',[h.x+Math.cos(h.a)*200,h.y+Math.sin(h.a)*200])}if(edge(3))resetZoom();if(edge(2))troopPanel();
  if(bt(4))cam.z=clamp(cam.z*1.02,.55,4.2);if(bt(6))cam.z=clamp(cam.z/1.02,.55,4.2);padPrev=gp.buttons.map(b=>b.pressed)}
-function drawSticks(){for(const k of['L','R']){const s=sticks[k];if(!s)continue;ox.globalAlpha=.55;ox.strokeStyle=k==='L'?'#5ae0ff':'#ff4a3a';ox.lineWidth=3;ox.beginPath();ox.arc(s.ox,s.oy,55,0,7);ox.stroke();
+function drawSticks(){if(hd){const k=clamp((performance.now()-hd.t-130)/290,0,1);if(k>0){ox.globalAlpha=.8;ox.strokeStyle='#ffc15a';ox.lineWidth=4;ox.beginPath();ox.arc(hd.x,hd.y,38,-Math.PI/2,-Math.PI/2+k*Math.PI*2);ox.stroke();ox.globalAlpha=1}}for(const k of['L','R']){const s=sticks[k];if(!s)continue;ox.globalAlpha=.55;ox.strokeStyle=k==='L'?'#5ae0ff':'#ff4a3a';ox.lineWidth=3;ox.beginPath();ox.arc(s.ox,s.oy,55,0,7);ox.stroke();
  const dx=s.x-s.ox,dy=s.y-s.oy,d=hyp(dx,dy),m=Math.min(55,d);ox.fillStyle=ox.strokeStyle;ox.beginPath();ox.arc(s.ox+(d?dx/d*m:0),s.oy+(d?dy/d*m:0),22,0,7);ox.fill();ox.globalAlpha=1}
  if(mobile&&G&&!G.over&&!sticks.L&&!sticks.R&&G.t<40){ox.globalAlpha=.25;ox.strokeStyle='#fff';ox.lineWidth=2;for(const[x,y]of[[innerWidth*.14,innerHeight*.78],[innerWidth*.86,innerHeight*.78]]){ox.beginPath();ox.arc(x,y,46,0,7);ox.stroke()}ox.globalAlpha=1}}
 $('mini').addEventListener('pointerdown',ev=>{ev.stopPropagation();ev.preventDefault();if(!G||G.over)return;const r=$('mini').getBoundingClientRect();moveHero((ev.clientX-r.left)/r.width*W,(ev.clientY-r.top)/r.height*H);closePop()});
@@ -155,7 +163,7 @@ function tap(cx,cy,noMove){if(!G||G.over)return;closeCtx();
  if(!noMove)moveHero(x,y)}
 // ---------- context menu ----------
 function closeCtx(){$('ctx').style.display='none'}
-function ctxMenu(cx,cy){if(!G||G.over||!G.pl[G.me].alive)return;closePop();const wp=worldAt(cx,cy);if(!wp)return;const[x,y]=wp,me=G.pl[G.me],items=[];tip('a_ctx');
+function ctxMenu(cx,cy,wq){if(!G||G.over||!G.pl[G.me].alive)return;closePop();const wp=wq||worldAt(cx,cy);if(!wp)return;const[x,y]=wp,me=G.pl[G.me],items=[];tip('a_ctx');
  let node=-1,nd=90;NODES.forEach((q,i)=>{const d=hyp(q[0]-x,q[1]-y);if(d<nd&&!(i<4&&hostile(i,G.me)&&G.pl[i].alive)){nd=d;node=i}});
  if(node>=0)items.push([`⑂ Abzweigung einstellen – ${node<4?(node===G.me?'deine Basis':'Basis '+G.pl[node].name):NN[node]}`,()=>openPop({k:'node',n:node,x:NODES[node][0],y:NODES[node][1]})]);
  let hs=null;for(const s of structs()){if(!hostile(G.me,s.own)||!visible(s.x,s.y))continue;if(hyp(s.x-x,s.y-y)<s.r+30)hs=s}

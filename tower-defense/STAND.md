@@ -151,3 +151,8 @@
 - **Testphase:** `TESTALL=true` gibt Menschen alle 5 Fahrzeuge (KI in der Arena kauft weiter). Vor dem Start auf false.
 - **Rollen:** Bike am schnellsten, empfindlich, kein Schild · Quad leichter Schild (lädt 5 s nach letztem Treffer, nach Bruch ebenfalls nach 5 s) · Jeep · Mechpanzer · schwerer Mechpanzer am trägsten, zäher Schild (nach Bruch 12 s). Kampagne Tempo 1,95/1,7/1,5/1,3/1,12, Hülle 160/270/450/720/1050, Schild 0/110/0/0/480. `VTA` 0,24–0,9 s. Andere Völker gleiches Muster (`VEHF`).
 - **Schildblase:** `vehShield` (eigener Shader `VSV/VSF`): schillert, Blitze, Wellen, Treffer stauchen/dehnen, unter 35 % rot, zerplatzt beim Bruch. Farbe je Volk `SHC`. Treffer werden aus dem Sinken von `v.sh` erkannt, funktioniert daher auch beim Mitspieler. Töne `shh/shb/shu` in `hd/audio.js`.
+
+## Gedrückt halten (24.12.)
+- Kontextmenü ging oft nicht auf: Zonen der Steuerknüppel (untere 58 %, links/rechts je 38 %) kannten kein Halten, jeder losgelassene Finger brach das Halten ab, 9 px Zittern genügten zum Abbruch, verlorene Berührungen blockierten. Jetzt `holdOn/holdOff/ptrReset` (Kampagne `index.html`, Arena `src/a6_ui.js`): überall 0,42 s halten, Toleranz 14 px, gelber Ring zeigt den Fortschritt, Ziel ist der Punkt beim Aufsetzen. Ist der andere Steuerknüppel ausgelenkt, kommt in den Knüppelzonen kein Menü. Am PC auch mit linker Maustaste, solange nicht mit Tastatur gesteuert wird.
+- Schildblase 20 % durchsichtiger.
+- **Offen (Vorschlag an den Nutzer):** mehr Druck auf Außenposten – Versorgungslimit in allen Einsätzen (bisher nur Einsatz 1), freie Posten werden mit der Zeit zu Feindnestern, eigener Bonus je Posten.
