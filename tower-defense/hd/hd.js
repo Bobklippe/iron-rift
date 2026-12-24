@@ -5,6 +5,7 @@ import {loadModel,actorMat,Actor,Ares,droneClips,aresClips,hunterClips,brecherCl
 import {makeWorld,placeProps} from './world.js';
 import {makeAudio} from './audio.js';
 import {makeBuild} from './build.js';
+import {makeVehicles} from './vehicles.js';
 const V=THREE.Vector3,_v=new V(),_n=new V();
 const LT={zen:'#2c4270',hor:'#d8a07a',gnd:'#4a3022',sunC:'#ffdcb4',sunI:4.4,dir:[-78,62,-52]};
 export async function initHD(c){
@@ -18,9 +19,9 @@ export async function initHD(c){
  /* Psi-Schild: Seifenblase mit Wabenmuster, leuchtet bei Treffern auf */
  const shG=new THREE.SphereGeometry(2,mobile?20:32,mobile?14:22),shT={value:0},shM=(c0,c1,a)=>new THREE.ShaderMaterial({uniforms:{t:shT,h:{value:0},a:{value:a},c0:{value:new THREE.Color(c0)},c1:{value:new THREE.Color(c1)}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'varying vec3 n,e,o;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;e=-m.xyz;o=position;gl_Position=projectionMatrix*m;}',
   fragmentShader:'uniform float t,h,a;uniform vec3 c0,c1;varying vec3 n,e,o;void main(){float f=1.-clamp(abs(dot(normalize(n+1e-5),normalize(e+1e-5))),0.,1.);float r=f*f*f;vec2 q=vec2(atan(o.z,o.x+1e-4)*3.8,o.y*2.4);q.x+=mod(floor(q.y),2.)*.5;vec2 k=abs(fract(q)-.5);float w=smoothstep(.4,.5,max(k.x,k.y));float s=.5+.5*sin(o.y*3.-t*2.6);vec3 c=mix(c0,c1,h);gl_FragColor=vec4(clamp(c*(r*1.5*a+w*a*(.06+.16*s+h*.9)+h*.22),0.,6.),1.);}'});const RG=new Map();
- const cA=aresClips(MA),dead=[],H={on:false,ctx:c,q:c.q,audio:AU,W,dead};
+ const cA=aresClips(MA),dead=[],H={on:false,ctx:c,q:c.q,audio:AU,W,dead,LT};
  H.active=i=>i===0&&H.q!=='alt';
- H.patch=(sh,m)=>W.patch(sh,m,H.on);H.key=m=>H.on?W.keyOf(m):'';
+ H.patch=(sh,m)=>W.patch(sh,m,H.on);H.key=m=>H.on?W.keyOf(m):m.userData.ext?'ext-'+m.userData.ext.key:'';
  const dirty=()=>{const s=new Set();const f=o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>s.add(x))};scene.traverse(f);Object.values(c.MT).forEach(m=>s.add(m));for(const m of s)if(m.isMeshStandardMaterial)m.needsUpdate=true};
  const BD=makeBuild(c,M1,M2,MB,mR,(a,b,k)=>{const o=new THREE.Mesh(shG,shM(a,b,k));o.renderOrder=5;return o});H.BD=BD;
  /* Kulisse fuer die Rostschlucht */
@@ -40,6 +41,9 @@ export async function initHD(c){
  H.enemy=k=>{const D=KD[k];if(!H.on||!D)return null;const o=new THREE.Group(),a=new Actor(D.M,D.m,D.c,true);a.D=D;o.add(a.obj);o.userData={legs:[],hda:a};if(D.sh){const b=new THREE.Mesh(shG,shM('#ff9a1c','#fff0b0',.5));b.position.y=2;b.renderOrder=5;o.add(b);a.sh=b}return o};
  H.tower=(tw,y0)=>H.on?BD.tower(tw,y0):(BD.old(tw),false);H.syncTower=BD.sync;H.rocket=m=>BD.rocket(m,H.on);
  H.hero=(w,paint)=>{if(!H.on)return null;const U=mA.userData.ext.U;U.uPaintOn.value=paint?1:0;if(paint)U.uPaint.value.set(paint);const a=new Ares(MA,mA,cA,w);a.obj.userData.legs=[];a.obj.userData.hda=a;return a.obj};
+ /* Fahrzeuge kommen nach dem Start im Hintergrund nach, damit der Spielstart nicht laenger dauert */
+ let VH=null;H.vehReady=()=>!!VH;H.vehicle=l=>VH&&H.q!=='alt'?VH.make(l):null;H.syncVeh=(o,h,v,G,dt,t)=>VH.sync(o,h,v,G,dt,t);
+ setTimeout(()=>Promise.all(['veha','vehb'].map(n=>loadModel(base,n,mobile?2:8,mobile?1024:0))).then(M=>{VH=makeVehicles(c,H,M,mA.userData.ext.U);c.vehSwap()}).catch(e=>console.warn('Neue Fahrzeuge nicht geladen:',e)),mobile?1500:300);
  H.syncEnemy=(e,dt)=>{const a=e.obj.userData.hda;if(!a)return;const near=c.cam.z<.62;if(near!==a.near){a.near=near;a.mesh.geometry=near?a.M.geo.body:a.M.geo.body_lod}const px=a.px??e.x,py=a.py??e.y,d=Math.hypot(e.x-px,e.y-py);a.px=e.x;a.py=e.y;const fight=e.blk&&Math.hypot(e.x-e.blk.x,e.y-e.blk.y)<34+e.t.r*.4;
   if(fight){a.play('attack',.15);a.act.attack.timeScale=e.stun>0?.05:a.D.at}else if(d>.01){a.play('run',.18);a.stride(d/10/1.45,a.D.st);if(a.D.big&&e.vis&&Math.floor(a.ph*2)!==a.fs){a.fs=Math.floor(a.ph*2);c.V3(e.x,e.y,.2,_v);for(let i=0;i<3;i++)c.PSN.add(_v.x+R(-1,1),_v.y,_v.z+R(-1,1),R(-1.5,1.5),R(.4,1.2),R(-1.5,1.5),.8,.9,'#8a5636',1,.6,1.6)}}else if(e.stun>0||d<.01&&dt>0){if(a.cur!=='run')a.play('idle',.2)}
   a.mix.update(dt);if(a.sh){const u=a.sh.material.uniforms.h;u.value=Math.max(0,u.value-dt*4)}if(a.hitT>0){a.hitT-=dt;const k=Math.max(0,a.hitT/.18)*(a.D.hs||1);a.b.chest.rotation.z+=.45*k;a.b.chest.rotation.y+=a.hitS*.5*k;a.b.head.rotation.z+=.4*k}};
@@ -56,7 +60,7 @@ export async function initHD(c){
  let hp0=null;
  H.heroPv=b=>{const a=b.obj.userData.hda;if(!a||a.w==='blade'||!a.b.weapon)return null;a.b.weapon.userData.tips=WT[a.w]||WT.rifle;return a.b.weapon};
  const WT={rifle:[[2.95,.12,0,.13,1.1]],gat:[[2.8,.12,0,.24,1.3]]};
- H.syncHero=(b,dt)=>{const a=b.obj.userData.hda;if(!a)return;const px=a.px??b.x,py=a.py??b.y,d=Math.hypot(b.x-px,b.y-py);a.px=b.x;a.py=b.y;const veh=c.vehOn(),ph=a.ph,mv=b.moving&&!veh&&d<60;if(dt>0)a.update(dt,{moving:mv,a:b.a,ma:mv&&b.ma!=null?b.ma:b.a,dist:mv?d/10:0,seat:veh});
+ H.syncHero=(b,dt)=>{const a=b.obj.userData.hda;if(!a)return;const px=a.px??b.x,py=a.py??b.y,d=Math.hypot(b.x-px,b.y-py);a.px=b.x;a.py=b.y;const veh=c.vehOn(),ph=a.ph,mv=b.moving&&!veh&&d<60;if(dt>0)a.update(dt,{moving:mv,a:b.a,ma:mv&&b.ma!=null?b.ma:b.a,dist:mv?d/10:0,seat:veh,ride:veh&&b.obj.userData.ride});
   if(mv&&(Math.floor(ph*2)!==Math.floor(a.ph*2))){AU.sfx('step',1);const sd=a.ph<.5?1:-1;c.V3(b.x-Math.sin(b.ma)*6*sd,b.y+Math.cos(b.ma)*6*sd,.2,_v);for(let i=0;i<(mobile?3:7);i++)c.PSN.add(_v.x+R(-.4,.4),_v.y,_v.z+R(-.4,.4),R(-1.6,1.6),R(.4,1.6),R(-1.6,1.6),R(.5,1),R(.5,.9),'#8a5636',1,.6,1.6);c.scuff(b.x-Math.sin(b.ma)*6*sd,b.y+Math.cos(b.ma)*6*sd,b.ma)}
   if(hp0!=null&&b.hp<hp0-1){const u=W.grade.uniforms.hurt;u.value=Math.min(1,u.value+(hp0-b.hp)/b.max*2.2)}hp0=b.hp;b.deadT=0};
  H.heroDown=(b,dt)=>{const a=b.obj.userData.hda;if(!a)return;b.deadT=(b.deadT||0)+dt;b.obj.visible=b.deadT<6;a.update(dt,{dead:true})};

@@ -114,4 +114,12 @@
 - **Läufe: echte Mündung, Glut, Rauch** (Nutzerwunsch): Abschnitt „Läufe“ in index.html (gilt für Arena mit). `brlTips` misst die Mündung am Modell, `towerAim`/`aimUnit`/`vehTip` drehen Waffe bzw. Oberkörper zum Ziel; Türme schießen erst, wenn sie ausgerichtet sind. `hot()` = Hitze je Schuss (`gh`), `brlStep` zeichnet Glut (dunkelrot → orange → gelbweiß, Fraktionsfarben) und Rauch.
   - `VTUR`/`vehSplit`: Geschütz (bei Kreaturen der Kopf) je Fahrzeugstufe 3–5 vom Rumpf getrennt, mit festen Mündungen. `lim` = größter Kopfschwenk, danach dreht der Körper mit (`vehBody`).
   - Mitspieler sehen Glut und Schüsse aus dem Rohr ebenfalls (Netzereignisse `t`/`v` mit Schütze).
-- **Offen:** Fahrzeugmodelle sind noch im alten Stil; Nutzer hat am 24.12. nach besserer Fahrzeuggrafik gefragt. Beim Umbau Drehpunkt/Mündungen aus `VTUR` weiterverwenden.
+
+## Neue ARES-Fahrzeuge (24.12.)
+- Blender: `art/shapes.py` (geformte Rümpfe `Hull`, Klingen `fin`, Schädel, Turbinen, Vorschau `preview`), `art/veha.py` (Bike, Quad, Jeep), `art/vehb.py` (zwei Mechpanzer). Vorschau: `python veha.py 1 bild.png a|t|f`, Backen: `python veha.py back`.
+- Spiel: `hd/vehicles.js` (`SPEC` = Maße, Drehpunkte, Mündungen, Beine). Bike/Quad/Jeep schweben mit Kurvenlage, Stufe 4/5 laufen auf vier Beinen mit echter Fußsetzung (2-Knochen-IK). Läufe federn einzeln zurück. Werden nach dem Start nachgeladen (`vehSwap`), gelten in allen Einsätzen außer bei Grafik „alt“. Arena nutzt noch die alten Fahrzeuge.
+- `kit.GLP=('gl',)`: Leuchtflächen bekommen ein gemeinsames Texturfeld (kein Ausbluten).
+
+## Nachtauftrag des Nutzers (24.12., schläft): Rest des TD komplett in diesem Stil umbauen, danach auch Rostfront
+- Reihenfolge: Einsätze 2–5 (eigene Böden/Felsen/Kulissen), fehlende Gegner (Schwarmflieger, Behemoth, Riss), Trupps, Arena mit 4 Fraktionen, dann RTS. Nach jedem Schritt online stellen.
+- Neue Texturen `art/biomes.py` (g_/r_ + acid|lava|ruin|ice), Kulissen `art/props2.py` (p_…).

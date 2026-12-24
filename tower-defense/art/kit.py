@@ -176,6 +176,7 @@ def bolts(pts,r,mat,bone,axis='x'):
 
 # ---------- Zusammenfuegen, UV, Backen ----------
 BEV=.03; AOD=.6
+GLP=()
 def finish(name,bones,size=1024,samples=12,margin=.004,groups=None,lod=0):
     """bones: {name:(parent,(x,y,z))}. groups: Knochen -> eigenes Teilnetz (z. B. Waffen)"""
     t0=time.time(); bn=list(bones)
@@ -196,8 +197,20 @@ def finish(name,bones,size=1024,samples=12,margin=.004,groups=None,lod=0):
     bpy.ops.object.select_all(action='DESELECT')
     for o,_,_ in parts: o.select_set(True)
     bpy.context.view_layer.objects.active=parts[0][0]; bpy.ops.object.join(); o=bpy.context.object
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60),island_margin=margin,area_weight=0,scale_to_bounds=False)
+    gs=[i for i,x in enumerate(o.material_slots) if x.material and x.material.name in GLP] # reine Leuchtflaechen teilen sich ein Texturfeld: spart Platz, kein Ausbluten auf Nachbarn
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    if gs:
+        bpy.ops.mesh.select_all(action='DESELECT'); bpy.ops.object.mode_set(mode='OBJECT')
+        for p in o.data.polygons: p.select=p.material_index not in gs
+        bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60),island_margin=margin,area_weight=0,scale_to_bounds=False)
     bpy.ops.object.mode_set(mode='OBJECT'); me=o.data
+    if gs:
+        uv=me.uv_layers.active.data
+        for p in me.polygons:
+            for k,l in enumerate(p.loop_indices):
+                if p.material_index in gs: a=k/len(p.loop_indices)*2*math.pi; uv[l].uv=(.98+.009*math.cos(a),.98+.009*math.sin(a))
+                else: q=uv[l].uv; uv[l].uv=(q[0]*.955,q[1]*.955)
     used=[m for m in MATS.values() if m[0].name in [s.material.name for s in o.material_slots]]
     s=bpy.context.scene; s.render.bake.margin=max(4,size//128); s.cycles.samples=samples
     nodes=[]

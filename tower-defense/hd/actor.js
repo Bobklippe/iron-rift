@@ -117,6 +117,7 @@ export class Actor{
   _x.copy(_a).multiplyScalar(D).addScaledVector(_b,-L1).normalize();/* Unterarm */_h.crossVectors(_b,_x).normalize();const f=(d,q)=>{_v.copy(d).negate();const X=new V().crossVectors(_v,_h);_m.makeBasis(X,_v,_h);return q.setFromRotationMatrix(_m)};f(_b,U.quaternion);f(_x,_q);F.quaternion.copy(U.quaternion).invert().multiply(_q)}
 }
 /* ARES-7: Unterkoerper folgt der Laufrichtung, Oberkoerper zielt */
+const EU=new THREE.Euler();
 const HOLD={rifle:{tw:-.72,p:[.35,-.36,.52],g:[.72,-.18,0],rec:.22,mz:[2.95,.12,0]},gat:{tw:-.62,p:[.3,-.42,.62],g:[.62,.0,-.2],rec:.1,mz:[2.8,.12,0]},blade:{tw:-.1,p:[.75,-.35,1.15],g:null,rec:0,mz:[3,0,0]}};
 const PR=new V(-.55,-.6,.75),PL=new V(-.2,-.75,-.75),T1=new V(),T2=new V();
 export class Ares extends Actor{
@@ -124,7 +125,7 @@ export class Ares extends Actor{
  weapon(w){this.w=HOLD[w]?w:'rifle';for(const k in this.wm)this.wm[k].visible=k===this.w}
  fire(){this.rec=1;if(this.w==='blade'){this.swing=0;this.side=-(this.side||1)}}
  update(dt,st){const H=HOLD[this.w],b=this.b;if(st.dead){if(!this.dead){this.dead=1;this.play('die0',.12,true)}this.mix.update(dt);return}if(this.dead){this.dead=0;this.play('idle',0,true)}
-  this.play(st.moving?'run':'idle',.18);let rel=0,back=1;if(st.moving){rel=Math.atan2(Math.sin(st.ma-st.a),Math.cos(st.ma-st.a));if(Math.abs(rel)>1.75){rel-=Math.sign(rel)*PI;back=-1}this.stride(st.dist*back,6.2)}
+  this.play(st.moving?'run':'idle',.18);let rel=0,back=1;const rd=st.ride;if(rd&&!rd.S.tur)rel=Math.atan2(Math.sin(rd.yaw-st.a),Math.cos(rd.yaw-st.a));if(st.moving){rel=Math.atan2(Math.sin(st.ma-st.a),Math.cos(st.ma-st.a));if(Math.abs(rel)>1.75){rel-=Math.sign(rel)*PI;back=-1}this.stride(st.dist*back,6.2)}
   this.low+=(rel-this.low)*Math.min(1,dt*11);this.mix.update(dt);
   this.rec=Math.max(0,this.rec-dt*(this.w==='gat'?14:6));this.swing+=dt;const k=this.rec*this.rec;
   /* Drehungen: Spielwinkel laeuft im Uhrzeigersinn um Y */
@@ -132,7 +133,7 @@ export class Ares extends Actor{
   _q.setFromAxisAngle(AY,this.low*.5+tw*.4+sw*.3);b.spine.quaternion.premultiply(_q);_q.setFromAxisAngle(AY,this.low*.5+tw*.6+sw*.5);b.chest.quaternion.premultiply(_q);_q2.setFromAxisAngle(AZ,k*.07);b.chest.quaternion.multiply(_q2);_q.setFromAxisAngle(AY,-tw-sw*.7);b.head.quaternion.premultiply(_q);
   const W=b.weapon,c=Math.cos(-tw),s=Math.sin(-tw),px=H.p[0]-k*H.rec+sp,pz=H.p[2]-sw*.35;W.position.set(px*c+pz*s,H.p[1]+k*.03+sr*.9,-px*s+pz*c);W.rotation.set(0,-tw+sw*1.1,k*.05+sr*1.1+(this.w==='blade'&&this.swing>.38?.55:0),'YZX');W.updateMatrix();
   this.arm('R',T1.set(.02,-.12,.02).applyMatrix4(W.matrix),PR);if(H.g)this.arm('L',T2.set(...H.g).applyMatrix4(W.matrix),PL);else this.arm('L',T2.set(.35+(st.moving?Math.sin(this.ph*6.28)*.45:0),-.55,-1.35),PL);
-  /* Umhang: traege nachschwingend */const v=st.moving?back:0,tm=performance.now()/1000;for(let i=0;i<3;i++){const goal=-(.05+v*(.42-.06*i))-Math.sin(tm*(v?9:1.7)-i*.9)*(v?.1:.03);this.cs[i]+=(goal-this.cs[i])*Math.min(1,dt*(8-i*2))}['capeR','capeBR','capeCR'].forEach((n,i)=>b[n].rotation.set(.03,0,this.cs[i]*(i?.55:1)));['capeL','capeBL','capeCL'].forEach((n,i)=>b[n].rotation.set(-.03,0,this.cs[i]*(i?.55:1)-.03));
-  if(st.seat){b.hips.position.y-=.2}}
+  /* Umhang: traege nachschwingend */const v=st.moving?back:rd?Math.min(1.5,rd.sp/11):0,tm=performance.now()/1000;for(let i=0;i<3;i++){const goal=-(.05+v*(.42-.06*i))-Math.sin(tm*(v?9:1.7)-i*.9)*(v?.1:.03);this.cs[i]+=(goal-this.cs[i])*Math.min(1,dt*(8-i*2))}['capeR','capeBR','capeCR'].forEach((n,i)=>b[n].rotation.set(.03,0,this.cs[i]*(i?.55:1)));['capeL','capeBL','capeCL'].forEach((n,i)=>b[n].rotation.set(-.03,0,this.cs[i]*(i?.55:1)-.03));
+  if(rd){/* Reitsitz: Beine um den Rumpf, im Jeep nach vorne */const jp=rd.S.tur?1:0;for(const[n,s]of[['R',1],['L',-1]]){b['thigh'+n].quaternion.setFromEuler(EU.set(jp?-.1*s:-.42*s,0,jp?1.45:1.05,'YZX'));b['shin'+n].quaternion.setFromEuler(EU.set(jp?0:.3*s,0,jp?-1.15:-1.5,'YZX'));b['foot'+n].quaternion.setFromEuler(EU.set(0,0,jp?-.1:.25,'YZX'))}}else if(st.seat){b.hips.position.y-=.2}}
  muzzle(v){const H=HOLD[this.w];this.b.weapon.updateWorldMatrix(true,false);return v.set(...H.mz).applyMatrix4(this.b.weapon.matrixWorld)}
 }

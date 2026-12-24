@@ -44,7 +44,7 @@ export function makeWorld(c,T){
  }
  #endif`]];
  const kind=m=>m.userData.rock?'rock':m.userData.ext?'ext':m.userData.terr?'terr':m.transparent||m.emissiveIntensity>1.9&&m.color.r<.01?'soft':'gen';
- function patch(sh,m,on){const k=kind(m);Object.assign(sh.uniforms,U);if(k==='ext')Object.assign(sh.uniforms,m.userData.ext.U);if(!on)return;sh.vertexShader=HEADV+sh.vertexShader.replace('#include <project_vertex>',VERT);let f=sh.fragmentShader,h=COMMON;
+ function patch(sh,m,on){const k=kind(m);Object.assign(sh.uniforms,U);if(k==='ext')Object.assign(sh.uniforms,m.userData.ext.U);if(!on){/* Fahrzeuge fahren auch in den Einsaetzen mit alter Kulisse: nur Glut und Lack einsetzen */if(k==='ext'){const e=m.userData.ext;let f=sh.fragmentShader;for(const[a,b]of e.rep)f=f.replace(a,b);sh.fragmentShader=e.head+f}return}sh.vertexShader=HEADV+sh.vertexShader.replace('#include <project_vertex>',VERT);let f=sh.fragmentShader,h=COMMON;
   if(k==='ext'){const e=m.userData.ext;Object.assign(sh.uniforms,e.U);h+=e.head;for(const[a,b]of e.rep)f=f.replace(a,b);f=f.replace('#include <opaque_fragment>',END(m.userData.rim??.55))}
   else if(k==='terr'){h+='uniform sampler2D uGC,uGN,uRC,uRN,uAO;uniform vec4 uAOB;\n';for(const[a,b]of TERR)f=f.replace(a,b);f=f.replace('#include <opaque_fragment>',END(0))}
   else if(k==='rock'){h+='uniform sampler2D uGC,uRC,uRN;\n';for(const[a,b]of ROCK)f=f.replace(a,b);f=f.replace('#include <opaque_fragment>',END('.12'))}
@@ -87,7 +87,7 @@ export function makeWorld(c,T){
  function frame(t,dt,list){U.uHT.value=t;const r=composer.renderTarget1;grade.uniforms.px.value.set(1/r.width,1/r.height);grade.uniforms.t.value=t%7;grade.uniforms.hurt.value=Math.max(0,grade.uniforms.hurt.value-dt*1.6);bn=0;for(const[x,y,rr]of list)blob(x,y,rr);blobs.count=bn;blobs.instanceMatrix.needsUpdate=true;
   for(const f of FB){if(!f.o.visible)continue;f.l+=dt/f.d;if(f.l>=1){f.o.visible=false;continue}f.o.position.y+=f.vy*dt*(1-f.l);f.o.quaternion.copy(camera.quaternion);f.o.rotateZ(f.rot);f.o.scale.setScalar(f.r*2.1*(.45+.75*Math.pow(f.l,.35)));f.m.uniforms.l.value=f.l}
   for(const w of RW){if(!w.m.visible)continue;w.l+=dt/w.d;if(w.l>=1){w.m.visible=false;continue}w.m.scale.setScalar(w.r*Math.pow(w.l,.5));w.m.material.uniforms.a.value=(1-w.l)*(1-w.l)}}
- return{U,patch,keyOf,enable,ao,frame,boom,fire,wave,grade}}
+ return{U,patch,keyOf,enable,ao,frame,boom,fire,wave,grade,envMap:lt=>env||(env=mkEnv(lt))}}
 
 /* Kulisse aus Blender-Teilen: in Kacheln zusammengefasst, damit nur Sichtbares gezeichnet wird */
 export function placeProps(M,mat,rock,merge,list,lite){const g=new THREE.Group(),cells=new Map(),m=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new V(),s=new V(),tl=new THREE.Quaternion();
