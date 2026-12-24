@@ -27,7 +27,7 @@ export async function initRF(c){
  const vnM=new THREE.MeshStandardMaterial({color:0x1f8f78,roughness:.08,metalness:.35,emissive:0x0a7a5c,emissiveIntensity:.42,flatShading:true});vnM.userData.rim=1;wf(vnM);
  const shardG=new THREE.OctahedronGeometry(1,1);{const p=shardG.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.28*Math.sin(x*7+y*5)*Math.cos(z*6);p.setXYZ(i,x*k,y*k*2.4,z*k)}shardG.computeVertexNormals()}
  H.patch=(s,m)=>W.patch(s,m,H.on);H.key=m=>H.on?W.keyOf(m):m.userData.ext?'ext-'+m.userData.ext.key:'';
- const dirty=()=>{const s=new Set(c.mats());scene.traverse(o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>s.add(x))});for(const m of s)if(m.isMeshStandardMaterial)m.needsUpdate=true};
+ const dirty=()=>{const s=new Set(c.mats());scene.traverse(o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>s.add(x))});for(const m of s)if(m.isMeshStandardMaterial){m.dispose();m.needsUpdate=true}};/* dispose: sonst nimmt three beim Zurueckschalten das alte Programm mit falschen Uniforms */
  /* Welten: Rost ist sofort da, die anderen werden bei Bedarf geladen */
  const WD=[{gc,gn,rc,rn}],WP=[];
  const prep=i=>WD[i]?Promise.resolve():WP[i]||(WP[i]=(async()=>{const t=TH[i];const[a,b,d,e,M]=await Promise.all([tx('g_'+t.tx+'_c',mxT),tx('g_'+t.tx+'_n'),tx('r_'+t.tx+'_c',mxT),tx('r_'+t.tx+'_n',mxT),loadModel(base,t.tm,mobile?1:4,mxT)]);const m=actorMat(M,{glow:t.glow,glowI:t.gi,lift:1.45,env:1});m.userData.rim=.25;wf(m);WD[i]={gc:a,gn:b,rc:d,rn:e,M,m}})().catch(e=>{WP[i]=null;console.warn('Welt nicht geladen:',e);throw e}));

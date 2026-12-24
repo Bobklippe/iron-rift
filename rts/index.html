@@ -880,7 +880,8 @@ function applyQuality(){quality=CFG.q;const hd=!!HDR&&quality!=='low',pr=Math.mi
   const g=(m,a,v)=>{const f=m.fragmentShader.replace(a,a+SAFE.replaceAll('X',v));if(f===m.fragmentShader)console.warn('Farbsperre fehlt');m.fragmentShader=f};g(bloom.materialHighPassFilter,'vec4 texel = texture2D( tDiffuse, vUv );','texel');g(outP.material,'gl_FragColor = texture2D( tDiffuse, vUv );','gl_FragColor')}
  composer.setPixelRatio(pr);composer.setSize(innerWidth,innerHeight);bloom.enabled=quality!=='low';
  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();scene.traverse(o=>{if(o.material){const m=Array.isArray(o.material)?o.material:[o.material];m.forEach(x=>x.needsUpdate=true)}});resizeOv();
- if(HDR){const w=HDR.on;HDR.setQ(quality);if(w!==HDR.on){swapVM();hdModels()}}}
+ if(HDR){const w=HDR.on;HDR.setQ(quality);if(w!==HDR.on){swapVM();hdModels()}}
+ if(running)composer.render();/* Groessenwechsel leert das Bild: sofort neu zeichnen, sonst blitzt es schwarz */}
 /* alle sichtbaren Modelle neu aufbauen lassen (syncScene legt sie im naechsten Bild passend an) */
 function swapVM(){for(const [,v] of VM)scene.remove(v.root);VM.clear();if(ghost)ghost.k='';if(depVis.length)mkDepVis()}
 function hdFacs(){const l=new Set([CFG.f]);if(running)for(const p of PL)l.add(p.f);else if(!HDMOB&&!window.__nobg)for(const f of ['hum','kt','sk','ar','lu','cyb','ali'])l.add(f);if(running&&PL.some(p=>p.f==='ar'||p.f==='kt'))l.add('ali');return [...l].filter(f=>f&&f!=='rnd')}

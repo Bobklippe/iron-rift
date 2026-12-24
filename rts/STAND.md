@@ -189,6 +189,7 @@ Status je Punkt hier abhaken.
 - Grafikstufen im Menü: „Neu +“ (high, PC-Standard), „Neu“ (mid, Handy-Standard), „Alt (sparsam)“ (low). Bei zu wenig Bildern sinkt erst die Auflösung, dann die Stufe.
 - Welt je Karte: Riss=Rost, Lava=Lava, Delta=Säuresumpf, Inseln=Eis, Canyon=Ruinenstadt, Zufall=Seed % 5.
 - Simulation unberührt: gleiche Partie alt/neu nach 60/120/180 s bitgleich.
+- Geprüft: Wiederholung bitgleich, Kartengröße 4×, Online zu zweit (Scheinraum), Umschalten alt/neu im Spiel. Beim Umschalten Materialien `dispose()`n, sonst nimmt three alte Uniforms (Bild überstrahlt).
 - Lokal testen: Server mit `rts/` und Rückgriff auf `tower-defense/`, oder `bash web/build.sh` und `_site/rts`.
 - Neue/geänderte Einheiten- oder Gebäudeformen: Teile ohne Schmiede-Modell erscheinen in alter Form, bis `parts_r.json` ergänzt und `forge.py <fk> -r` gelaufen ist.
 - Artefakt ist jetzt mehrteilig (`index.html` + `hd/*`): beim Aktualisieren nur geänderte Dateien schicken (patch), sonst fehlt die neue Grafik.
