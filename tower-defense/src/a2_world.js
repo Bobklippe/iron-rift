@@ -3,10 +3,11 @@ const BR=300,HV=280,SRB=470,SRO=420,SRC=520,OPC=120,OPR=80,CPR=220;
 const warC=document.createElement('canvas');warC.width=400;warC.height=225;const wxc=warC.getContext('2d');
 const warTex=new THREE.CanvasTexture(warC);const WAR={value:warTex},WARB={value:new THREE.Vector4(WX(0),WZ(0),W/SC,H/SC)};
 function wf(m){if(!m||!m.isMeshStandardMaterial||m.userData.wf)return m;m.userData.wf=1;
- m.onBeforeCompile=sh=>{sh.uniforms.uWar=WAR;sh.uniforms.uWarB=WARB;
+ m.onBeforeCompile=sh=>{if(window.HDX)HDX.patch(sh,m);sh.uniforms.uWar=WAR;sh.uniforms.uWarB=WARB;
   sh.vertexShader='varying vec2 vWarP;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvWarP=(modelMatrix*vec4(transformed,1.0)).xz;');
-  sh.fragmentShader='uniform sampler2D uWar;uniform vec4 uWarB;varying vec2 vWarP;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','vec2 wu=(vWarP-uWarB.xy)/uWarB.zw;float rv=texture2D(uWar,vec2(wu.x,1.0-wu.y)).r;gl_FragColor.rgb=mix(gl_FragColor.rgb*0.1+vec3(0.014,0.018,0.03),gl_FragColor.rgb,rv);\n#include <dithering_fragment>')};
- m.customProgramCacheKey=()=>'war';m.needsUpdate=true;return m}
+  sh.fragmentShader='uniform sampler2D uWar;uniform vec4 uWarB;varying vec2 vWarP;\n'+sh.fragmentShader.replace('#include <dithering_fragment>','vec2 wu=(vWarP-uWarB.xy)/uWarB.zw;float rv=texture2D(uWar,vec2(wu.x,1.0-wu.y)).r;gl_FragColor.rgb=min(max(gl_FragColor.rgb,vec3(0.0)),vec3(48.0));if(!(gl_FragColor.r<=48.0&&gl_FragColor.g<=48.0&&gl_FragColor.b<=48.0))gl_FragColor.rgb=vec3(0.0);gl_FragColor.rgb=mix(gl_FragColor.rgb*0.1+vec3(0.014,0.018,0.03),gl_FragColor.rgb,rv);\n#include <dithering_fragment>')};
+ m.customProgramCacheKey=()=>'war'+(window.HDX?HDX.key(m):'');m.needsUpdate=true;return m}
+const hdOn=()=>!!(window.HDX&&HDX.on),HDI=()=>({dust:0,spores:1,embers:2,ash:3,snow:4}[(L||AMAPS[0]).w]??2);
 function wfTree(o){o.traverse(c=>{if(c.material)(Array.isArray(c.material)?c.material:[c.material]).forEach(wf)})}
 const ally=(a,b)=>a===b||(a>=0&&b>=0&&G&&G.team[a]===G.team[b]);
 const hostile=(a,b)=>!ally(a,b);
@@ -37,7 +38,7 @@ const emC=document.createElement('canvas');emC.width=TW;emC.height=TH;const ex=e
 const miniBg=document.createElement('canvas');miniBg.width=320;miniBg.height=180;
 const albTex=new THREE.CanvasTexture(alb);albTex.colorSpace=THREE.SRGBColorSpace;albTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
 const emTex=new THREE.CanvasTexture(emC);emTex.colorSpace=THREE.SRGBColorSpace;
-const terrMat=wf(new THREE.MeshStandardMaterial({map:albTex,emissiveMap:emTex,emissive:0xffffff,emissiveIntensity:1.4,roughness:.93,metalness:.04}));
+const terrMat=wf(new THREE.MeshStandardMaterial({map:albTex,emissiveMap:emTex,emissive:0xffffff,emissiveIntensity:1.4,roughness:.93,metalness:.04}));terrMat.userData.terr=1;
 let albDirty=0;
 function blur(a,w,h,r){const t=new Float32Array(a.length);for(let y=0;y<h;y++){let acc=0;for(let x=-r;x<w;x++){if(x+r<w)acc+=a[y*w+x+r];if(x-r-1>=0)acc-=a[y*w+x-r-1];if(x>=0)t[y*w+x]=acc/(2*r+1)}}for(let x=0;x<w;x++){let acc=0;for(let y=-r;y<h;y++){if(y+r<h)acc+=t[(y+r)*w+x];if(y-r-1>=0)acc-=t[(y-r-1)*w+x];if(y>=0)a[y*w+x]=acc/(2*r+1)}}}
 function buildArena(mi){const D=AMAPS[mi];L={...D,i:mi};
@@ -91,14 +92,15 @@ function buildArena(mi){const D=AMAPS[mi];L={...D,i:mi};
   for(let k=0;k<8;k++){const a=k*2.4,d=h.r*.6;c.beginPath();c.ellipse(h.x+Math.cos(a)*d,h.y+Math.sin(a*1.3)*d*.8,h.r*.22,h.r*.13,a,0,7);c.fill()}c.restore()}}
  albTex.needsUpdate=true;emTex.needsUpdate=true;
  {const mb=miniBg.getContext('2d');mb.drawImage(alb,MX*AS,MY*AS,W*AS,H*AS,0,0,320,180);const k=320/W;mb.lineWidth=2;for(const p of L.all){mb.strokeStyle='rgba(255,220,180,.4)';mb.beginPath();p.pts.forEach((q,j)=>j?mb.lineTo(q[0]*k,q[1]*k):mb.moveTo(q[0]*k,q[1]*k));mb.stroke()}mb.setLineDash([])}
- build3D(D,S,nearPath)}
+ L.np=nearPath;L.base=BASES[0];L.keep=[...BASES.map(b=>[b[0],b[1],165]),[HIVE.x,HIVE.y,190]];build3D(D,S,nearPath);if(window.HDX)HDX.level(HDI(),L,D);if(window.HDX)hiveHD();if(window.HDX)for(let i=0;i<4;i++)baseHD(i)}
 function mergeStatic(grp,par){grp.updateMatrixWorld(true);const by=new Map();
  grp.traverse(o=>{if(!o.isMesh)return;const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);for(const k of Object.keys(g.attributes))if(!['position','normal','uv'].includes(k))g.deleteAttribute(k);if(!g.attributes.uv||!g.attributes.normal)return;if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(g)});
- for(const[mat,gs]of by){const mg=mergeGeometries(gs);gs.forEach(g=>g.dispose());if(!mg)continue;const m=new THREE.Mesh(mg,mat);m.castShadow=m.receiveShadow=true;par.add(m)}}
+ for(const[mat,gs]of by){const mg=mergeGeometries(gs);gs.forEach(g=>g.dispose());if(!mg)continue;const m=new THREE.Mesh(mg,mat);m.castShadow=m.receiveShadow=true;m.name='deco';par.add(m)}}
 const beamMat=c=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(1.4),transparent:true,opacity:.3,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
 const beamGeo=new THREE.CylinderGeometry(.5,1.2,34,14,1,true);
 function opColor(o){return o.st==='on'?(o.own>=0?OWNC[o.own]:'#5ae0ff'):o.st==='ruin'?'#ff3030':o.st==='hive'?NPCC:'#ffa040'}
-function setOpVis(o){const p=o.parts;if(o.st==='on')styleOp(o);if(p.site)p.site.visible=o.st==='site';p.bt.visible=o.st==='on';p.ruin.visible=o.st==='ruin';if(p.hive)p.hive.visible=o.st==='hive';p.beam.material.color.copy(col(opColor(o))).multiplyScalar(1.4);if(p.flag)p.flag.material=FMAT(o.own)}
+function setOpVis(o){const p=o.parts,hd=hdOn();if(hd&&p.hd&&p.old&&!o.c){const own=o.st==='on'&&o.own>=0&&G&&G.pl[o.own]?G.pl[o.own].fac:'st',q=own==='st'?p.hd:p.old,z=own==='st'?p.old:p.hd;z.bt.visible=false;p.bt=q.bt;p.tur=q.tur;p.flag=own==='st'?null:p.flag0||(p.flag0=p.flag);p.hdst=own==='st'}else{p.hdst=false;if(p.flag0)p.flag=p.flag0}
+ if(o.st==='on')styleOp(o);p.beam.scale.x=p.beam.scale.z=(o.c?(hd?1.3:3):hd?.4:1);if(p.site)p.site.visible=o.st==='site';p.bt.visible=o.st==='on';p.ruin.visible=o.st==='ruin';if(p.hive)p.hive.visible=o.st==='hive';p.beam.material.color.copy(col(opColor(o))).multiplyScalar(1.4);if(p.flag)p.flag.material=FMAT(o.own)}
 const FMC={};const FMAT=own=>{const k=own<0?'n':own;return FMC[k]||(FMC[k]=emi(own<0?0x806060:new THREE.Color(OWNC[own]).getHex(),3))};
 function mkOpObj(o){const g=piv(lvlG,WX(o.x),gy(o.x,o.y),WZ(o.y));
   P(Cy(5,5.8,1.6,6),MT.conc,0,-.2,0,g);
@@ -167,5 +169,12 @@ function build3D(D,S,nearPath){
 function styleBase(i,fk){const b=L.bobj[i],core=b.getObjectByName('core');if(!core||core.userData.fk===fk)return;const hq=rtsBld(fk,'hq',OWNC[i],7.4);if(!hq)return;core.clear();core.userData.fk=fk;core.add(hq);
  const tur=new THREE.Group();tur.name='tur';core.add(tur);if(hq.userData.tur){tur.add(hq.userData.tur);hq.userData.tur.position.set(0,hq.userData.top,0);hq.userData.tur.scale.setScalar(hq.userData.k)}
  P(Cy(.08,.12,7,5),MT.gun,6.2,hq.userData.h*.35,-6.2,core);P(Bx(.1,1.4,2.2),FMAT(i),6.2,hq.userData.h*.35+3,-5,core).name='flag';wfTree(core)}
-function styleOp(o){if(!o.parts||!o.parts.bt||o.own<0||o.c)return;const fk=G&&G.pl[o.own]&&G.pl[o.own].fac;if(!fk||o.parts.bf===fk+o.own)return;const dp=rtsBld(fk,'depot',OWNC[o.own],4.6);if(!dp)return;o.parts.bf=fk+o.own;
- const bt=o.parts.bt,tur=o.parts.tur,fl=o.parts.flag;bt.clear();bt.add(dp);const ty=dp.userData.h*.75;tur.position.y=ty;bt.add(tur);if(fl){fl.position.set(-3.4,ty+2.4,3.4);bt.add(fl)}P(Cy(.08,.1,6,5),MT.gun,-3.4,ty,3.4,bt);wfTree(bt)}
+function styleOp(o){if(!o.parts||!o.parts.bt||o.own<0||o.parts.hdst)return;const fk=G&&G.pl[o.own]&&G.pl[o.own].fac;if(!fk||o.parts.bf===fk+o.own)return;const dp=o.c?rtsBld(fk,'hq',OWNC[o.own],11):rtsBld(fk,'depot',OWNC[o.own],4.6);if(!dp)return;o.parts.bf=fk+o.own;
+ const bt=o.parts.bt,tur=o.parts.tur,fl=o.parts.flag;bt.clear();bt.add(dp);const ty=dp.userData.h*.75;if(o.c&&dp.userData.tur){tur.clear();const q=dp.userData.tur;tur.add(q);q.position.set(0,0,0);q.scale.setScalar(dp.userData.k)}tur.position.y=ty;bt.add(tur);const fx=o.c?9:3.4;if(fl){fl.position.set(-fx,ty+2.4,fx);bt.add(fl)}P(Cy(.08,.1,6,5),MT.gun,-fx,ty,fx,bt);wfTree(bt)}
+/* neue Grafik: Hauptlager, Fundament der Basen */
+function hiveHD(){const o=L&&L.cen;if(!o||!o.parts)return;const hv=o.parts.hive,k=L.alien?'ali':'cyb',F=window.FORGE;let n=hv.getObjectByName('hdhv');if(n){hv.remove(n);n=null}
+ if(hdOn()&&F&&F.on&&F.has(k)){n=new THREE.Group();n.name='hdhv';n.add(rNode('hive'+k,rJ(HIVED[k]),rMats(k,NPCC)));hv.add(n);wfTree(n)}
+ for(const q of hv.children)if(q!==n)q.visible=!n;const h=hv.getObjectByName('heart');h.visible=true;h.scale.setScalar(n?.72:1);h.position.y=n?12.4:10.5}
+function ringC(m){const h=hdOn();if(m.userData.hd!==h){m.userData.hd=h;m.emissiveIntensity=h?.75:3}return m}
+function baseHD(i){const b=L.bobj[i],on=hdOn(),st=on&&G&&G.pl[i]&&G.pl[i].fac==='st',core=b.getObjectByName('core'),ruin=b.getObjectByName('ruin'),sh=b.getObjectByName('bshield');
+ b.children.forEach((q,j)=>{if(q.isMesh&&q!==sh&&j>0&&q.name!=='hdrk')q.visible=!on});if(window.HDX)HDX.arenaBase(b,on,st,OWNC[i]);core.children.forEach(q=>q.visible=!st||q.name==='tur');b.userData.st=st;b.userData.hd=on}

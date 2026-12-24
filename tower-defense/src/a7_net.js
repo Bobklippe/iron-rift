@@ -122,8 +122,8 @@ function cUnit(id,kind,own){let u;
  if(kind===0){u=G.pl[own].hero;NET.um.delete(u.id);u.id=id;NET.um.set(id,u);return u}
  let t;if(kind>=10){const code=EK[kind-10]||EK[0],T0=ET[code];t={...T0,hp:T0.hp,dmg:T0.atk,b:T0.b,rate:.8,ty:null,m:T0.m||code}}
  else{const p=G.pl[own]||G.pl[0];t=kind===2?jugStats(p.fac,p.tl):uStats(p.fac,p.tl)}
- u=mkUnit(own,t,0,0,kind===3?{mode:'guard'}:{});if(kind>=10)u.code=EK[kind-10];u.id=id;NET.um.set(id,u);u.fresh=1;return u}
-function cTower(id,x,y,pk){const own=pk&3,type=TK[(pk>>2)&7]||'gat',p=G.pl[own];const tw={id,own,fac:p.fac,type,x,y,gh:gy(x,y),lvl:((pk>>5)&3)+1,br:((pk>>7)&3)?((pk>>7)&3)-1:null,ang:-1.57,cd:0,mf:0,heat:0,spin:0,re:0,tg:null,on:!!(pk&512),hit:0};
+ u=mkUnit(own,t,0,0,kind===3?{mode:'guard'}:kind>=10?{code:EK[kind-10]||EK[0]}:{});u.id=id;NET.um.set(id,u);u.fresh=1;return u}
+function cTower(id,x,y,pk){const own=pk&3,type=TK[(pk>>2)&7]||'gat',p=G.pl[own];const tw={id,own,fac:p.fac,type,x,y,gry:gy(x,y),lvl:((pk>>5)&3)+1,br:((pk>>7)&3)?((pk>>7)&3)-1:null,ang:-1.57,cd:0,mf:0,heat:0,spin:0,re:0,tg:null,on:!!(pk&512),hit:0};
  tw.ty=FA[p.fac].ty[type];tw.max=tStats(tw).max;tw.hp=tw.max;const c=AT[type].cost;tw.spent=c+(tw.lvl>=2?Math.round(c*.75):0)+(tw.lvl>=3?Math.round(c*1.1):0)+(tw.br!=null?Math.round(c*1.8):0);if(type==='dri'){const v=L.veins.find(v=>hyp(v.x-x,v.y-y)<8);if(v){tw.vein=v.id;v.dr=tw;tw.max=v.rich?520:420}}makeTower(tw);G.tw.push(tw);NET.tm.set(id,tw);return tw}
 function cElim(p){p.alive=0;const b=L.bobj[p.i];b.getObjectByName('core').visible=false;b.getObjectByName('ruin').visible=true;for(let k=0;k<6;k++)setTimeout(()=>G&&boom(p.base[0]+R(-60,60),p.base[1]+R(-60,60),60,'#ffb040',3),k*150);G.shake=1.2;sfx('big');
  p.hero.alive=0;p.hero.obj.visible=false;if(p.i===G.me&&!G.spec){G.spec=1;setTimeout(()=>{if(G&&!G.over)endScreen(false,true)},1800)}}
@@ -205,4 +205,3 @@ function renderNet(){const el=$('lbN');if(!el)return;
   $('nLeave').onclick=()=>{netLeave();renderLobby()}}
  const ni=$('nkI');if(ni)ni.onchange=()=>{save.nick=ni.value.trim().slice(0,16);persist();if(NET.role==='lobbyclient')NET.room.presence({j:{n:myNick(),f:NET.myFac||LB.slots[0].fac}}).catch(()=>{});else if(NET.role==='lobbyhost'){NET.slots[0].n=myNick();netPushLobby();renderLobby()}}}
 setTimeout(netInit,0);
-}

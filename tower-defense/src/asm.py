@@ -6,7 +6,7 @@ head=re.sub(r'<meta name="claude:search"[^>]*>','<meta name="claude:search" cont
 i0=[i for i,l in enumerate(src) if l.startswith('<script type="importmap">')][0]
 i1=[i for i,l in enumerate(src) if l.startswith('/* ---------- fog of war')][0]
 d=os.path.dirname(os.path.abspath(__file__))+'/'
-js=''.join(open(d+f).read() for f in ['a1_data.js','a2_world.js','a3_models.js','a4_sim.js','a5_render.js','a6_ui.js','a7_net.js'])
+js=''.join(open(d+f).read() for f in ['a0_heads.js','a1_data.js','a2_world.js','a3_models.js','a4_sim.js','a5_render.js','a6_ui.js','a7_net.js','a8_hd.js'])
 out=head+'\n<style>\n'+'\n'.join(css)+'\n'+open(d+'extra.css').read()+'</style>\n</head>\n<body>\n'+open(d+'body.html').read()+'\n'.join(src[i0:i1])+'\n'+js+'</script>\n</body>\n</html>\n'
 out=out.replace("new THREE.PerspectiveCamera(36,1,1,700)","new THREE.PerspectiveCamera(36,1,1,2200)")
 open(os.path.dirname(os.path.abspath(__file__))+'/../arena.html','w').write(out)

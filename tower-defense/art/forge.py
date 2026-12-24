@@ -328,6 +328,36 @@ def thorns(P,S,cnt,col,ln):
         if w.sum()<=0:continue
         for i in P.rng.choice(len(F),min(cnt,len(F)),p=w/w.sum(),replace=False):
             q=(a[i]+b[i]+d[i])/3;y=n[i]+A([-.7,.1,0]);y/=np.linalg.norm(y);x=np.cross(y,[.3,.2,.9]);x/=np.linalg.norm(x);z=np.cross(x,y);l=ln*S*(.6+.8*P.rng.rand());horn(P,(l*.3,l,l*.3),np.stack([x,y,z],1),q+y*l*.36,m,5,3,.1)
+def deck(P,s,R,p,m,S,team=0):
+    """grosse Platte: Planken / Panzerplatten, Randleisten, Luken und Nieten statt einer leeren Flaeche"""
+    s=A(s,float);t=int(np.argmin(s));u,v=[i for i in range(3) if i!=t]
+    if s[u]<s[v]:u,v=v,u
+    rg=P.rng;n=R[:,t];sides=[1 if n[1]>0 else -1] if abs(n[1])>.5 else [1,-1];org=m['k'] in('wood','bone','cloth');k=int(np.clip(round(s[u]/(s[v]*(.17 if org else .42))),4,11) if org else np.clip(round(s[u]/(s[v]*.42)),2,6));hh=min(s[t]*.5,.035*S)
+    dkm=dict(m,c=m['c']*.38)
+    def bx(cu,cv,su,sv,h,mm,sd,y0=0,tm=0,Q=None):
+        z=np.zeros(3);z[u]=cu;z[v]=cv;z[t]=sd*(s[t]/2+y0+h/2-.1*h);q=np.zeros(3);q[u]=su;q[v]=sv;q[t]=h;cbox(P,q,R,p+R@z,mm,tm,mech=0,S=S)
+    for sd in sides:
+        for i in range(k):
+            w=s[u]/k;cu=-s[u]/2+w*(i+.5);cs=[(0,.9)] if org else [(-.23,.42),(.23,.42)] if rg.rand()<.5 else [(rg.choice([-1,1])*.12,.62),]
+            for cv,sv in cs:
+                bx(cu,cv*s[v],w*(.9 if org else .88),sv*s[v]*(1-.05*rg.rand()*org),hh*(.5+.8*rg.rand()),dict(m,c=m['c']*(.72+.55*rg.rand())),sd)
+        for q in(-1,1):bx(0,q*s[v]*.485,s[u]*1.01,s[v]*.055,hh*2.2,m if org else dkm,sd,0,team);bx(q*s[u]*.485,0,s[v]*.055,s[v]*1.0,hh*2.4,m if org else dkm,sd)
+        if not org:
+            for i in range(max(2,k-1)):
+                a,b=(rg.rand()-.5)*.7*s[u],(rg.rand()-.5)*.6*s[v];q=s[v]*(.07+.1*rg.rand());bx(a,b,q*1.5,q,hh*3,dkm if i%2 else m,sd)
+        else:
+            for i in range(k):
+                for q in(-.4,.4):bx(-s[u]/2+s[u]/k*(i+.5),q*s[v],s[v]*.05,s[v]*.05,hh*2.2,matof('sk','#5a5a5a') if m['k']=='wood' else dkm,sd)
+def tdisc(P,s,R,p,m,S):
+    """Teamfarben-Scheibe: dunkles Deck mit leuchtendem Ring und Strahlen"""
+    d=matof('ar','#2e3238') if P.fk!='kt' else matof('kt','#2a2018')
+    if P.fk=='lu':d=matof('lu','#b8ad94')
+    if P.fk=='sk':d=matof('sk','#3a2a1a')
+    r=min(s[0],s[2])/2;h=s[1];a=att(m,0,1);a0,aw,ad=att(d),att(d,.5),att(d,dk=.4);sg=40
+    lathe(P,[(1,-.5,a0),(1.0,.3,aw),(.985,.5,a),(.93,.5,a),(.92,.3,ad),(.9,.42,aw),(.66,.42,a0),(.65,.25,ad),(.62,.25,ad),(.61,.42,aw),(.36,.42,a0),(.35,.3,ad),(.0,.3,ad)],s,R,p,sg,close=False)
+    if LITE:return
+    for i in range(12):
+        Q=R@rotm((0,-i*.5236,0));cbox(P,(r*.22,h*.12+.004*S,r*(.035 if i%3 else .1)),Q,p+Q@A([r*.78,h*.44,0]),m if i%3==0 else d,1 if i%3==0 else 0,mech=0,S=S)
 def build(fk,h,o):
     """ein Bauteil"""
     P=Part(fk,int(h[:7],36));B,T,Gg=[o['def'][k] for k in'btg'];al=B+T+Gg;pts=[]
@@ -360,7 +390,10 @@ def build(fk,h,o):
         if soft and g in('PS','PHM','PCP','PC','PC8','PH6','PTP','PB','PK') and mn>.035*S and not(g=='PK' and mn<.12*S) and not(g in('PC','PC8') and mn<.08*S and m['k']=='chit'):vols.append(D);continue
         if g=='PB':
             if m['k'] in('steel','paint') and sm[0]<.35*sm[1] and sm[0]<.035*S and sm[1]<.12*S and sm[2]>4*sm[1]:cbox(P,s,R,pp,m,mech=0,S=S)
-            else:cbox(P,s,R,pp,m,mech=m['k'] in('steel','paint','stone','gold') or fk=='lu' and cat=='b',S=S)
+            else:
+                big=sm[0]<.42*sm[1] and sm[1]>(.17 if cat!='b' else .22)*S and cat!='u' and not leg
+                cbox(P,s,R,pp,m,mech=(m['k'] in('steel','paint','stone','gold') or fk=='lu' and cat=='b') and not big,S=S)
+                if big and not LITE:deck(P,s,R,pp,m,S)
         elif g in('PC','PC8','PH6','PTP','PHC'):cyl(P,s,R,pp,m,S,sides={'PC8':8,'PH6':6}.get(g,0))
         elif g=='PK':
             if m['k']=='cloth' or(fk=='lu' and m['k']=='bone' and max(s[0],s[2])>.18*S and cat!='b'):robe(P,s,R,pp,m)
@@ -385,7 +418,11 @@ def build(fk,h,o):
     team=dict(c=A([.5]*3),r=.32,m=.35,d=0,k='team')
     for it in T:
         g,c,p,s,r=it;_,_,R,pp=bb(it);a=att(team,0,1)
-        if g=='PB':cbox(P,s,R,pp,team,1,S=S)
+        s1=sorted(abs(x) for x in s)
+        if g=='PB' and s1[0]<.3*s1[1] and s1[1]>.2*S and cat!='u':
+            q=matof(fk,{'hum':'#3a3d42','kt':'#5a4a3a','sk':'#4a3420','ar':'#3a3e46','lu':'#d8ccb0'}.get(fk,'#3a3d42'));cbox(P,s,R,pp,q,mech=0,S=S);deck(P,s,R,pp,q,S,1)
+        elif g in('PC','PC8','PH6','PTP') and abs(s[1])<.35*min(abs(s[0]),abs(s[2])) and min(abs(s[0]),abs(s[2]))>.3*S:tdisc(P,[abs(x) for x in s],R,pp,team,S)
+        elif g=='PB':cbox(P,s,R,pp,team,1,S=S)
         elif g in('PC','PC8','PH6','PTP'):cyl(P,s,R,pp,team,S,1)
         elif g in('PTF','PT'):torus(P,s,R,pp,team,.05 if g=='PTF' else .08,6.2832 if g=='PTF' else math.pi,S,team=1)
         elif g=='PK':horn(P,s,R,pp,team,8,5,0,ga=a)

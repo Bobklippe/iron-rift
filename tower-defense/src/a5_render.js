@@ -1,26 +1,32 @@
 /* ========== ARENA: render ========== */
 const ray=new THREE.Raycaster();const _q=new THREE.Vector3();
 let weatherT=0;
+/* zwei Modellstufen: fein aus der Nähe, sparsam im Getümmel und auf Übersicht */
+function lodSet(o,lo){o.traverse(m=>{const g=m.isMesh&&m.geometry;if(!g)return;const h=g.userData.hi||(g.userData.lo?g:null);if(!h)return;const l=h.userData.lo;l.userData.hi=h;m.geometry=lo?l:h})}
+function lodU(u){const z=cam.z*(mobile?1.35:1),lo=z>(u.hero?1.7:u.t.jug?1.25:.8);if(u.lod!==lo){u.lod=lo;lodSet(u.obj,lo)}}
+function lodT(tw){const lo=cam.z*(mobile?1.3:1)>1.35;if(tw.lod!==lo||tw.lodo!==tw.obj){tw.lod=lo;tw.lodo=tw.obj;lodSet(tw.obj,lo)}}
+function lodB(){const lo=cam.z*(mobile?1.3:1)>1.9;if(L.lodb===lo&&L.lodn===gfxSwap.n)return;L.lodb=lo;L.lodn=gfxSwap.n;for(const b of L.bobj)lodSet(b,lo);for(const o of L.ops)lodSet(o.obj,lo)}
 function sync(t,dt){li=0;updFX(dt);const me=G.me;
  syncVeh(t);
- for(const u of G.un){const o=u.obj;if(!u.alive){o.visible=false;continue}u.vis=visible(u.x,u.y);o.visible=u.vis;if(!u.vis)continue;
+ for(const u of G.un){const o=u.obj;if(!u.alive){if(u.hero&&o.userData.hda){if(visible(u.x,u.y))HDX.heroDown(u,dt);else o.visible=false}else o.visible=false;continue}u.vis=visible(u.x,u.y);o.visible=u.vis;if(!u.vis)continue;
   if(!u.hero&&u.own<0&&u.code&&!(save.seen||{})['en_'+u.code])tip('en_'+u.code);
   if(!u.hero&&u.own>=0&&hostile(u.own,me)&&!(save.seen||{})['a_fac_'+G.pl[u.own].fac])tip('a_fac_'+G.pl[u.own].fac);
-  const fly=u.t.fly,air=u.t.air&&!fly&&!u.hero;V3(u.x,u.y,air?7+Math.sin(t*3+u.off)*.6:fly?.8+Math.sin(t*4+u.off)*.3:0,o.position);if(u.hero){const d=o.userData,dx=u.x-(d.px??u.x),dy=u.y-(d.py??u.y),q=hyp(dx,dy);if(q>.4||d.px==null){d.px=u.x;d.py=u.y}if(q>.4&&q<60)u.ma=Math.atan2(dy,dx);if(!u.moving)u.ma=null;aimUnit(o,u.ma??u.a,u.a,u.moving&&u.ma!=null,dt)}else{o.rotation.y=-u.a;const d=o.userData;d.bd=u.a;if(d.top&&d.tw){d.tw=0;d.top.rotation.y=0}}
-  if(u.gh>0){const v=u.hero&&G.pl[u.own].veh;brlStep(u,v&&v.on&&(VD(G.pl[u.own])||{}).w?null:o.userData.top||(o.userData.wpn??=o.getObjectByName('wpn')||0),dt,u.t.jug?1.3:u.hero?1:.6)}
+  const fly=u.t.fly,air=u.t.air&&!fly&&!u.hero;V3(u.x,u.y,air?7+Math.sin(t*3+u.off)*.6:fly?.8+Math.sin(t*4+u.off)*.3:0,o.position);if(u.hero){const d=o.userData,dx=u.x-(d.px??u.x),dy=u.y-(d.py??u.y),q=hyp(dx,dy);if(q>.4||d.px==null){d.px=u.x;d.py=u.y}if(q>.4&&q<60)u.ma=Math.atan2(dy,dx);if(!u.moving)u.ma=null;if(d.hda)o.rotation.y=-u.a;else aimUnit(o,u.ma??u.a,u.a,u.moving&&u.ma!=null,dt)}else if(o.userData.hdt)aimUnit(o,u.a,u.a,!!u.moving,dt);else{o.rotation.y=-u.a;const d=o.userData;d.bd=u.a;if(d.top&&d.tw){d.tw=0;d.top.rotation.y=0}}
+  if(u.gh>0){const v=u.hero&&G.pl[u.own].veh;brlStep(u,v&&v.on&&(VD(G.pl[u.own])||{}).w?null:o.userData.hda?HDX.heroPv(u):o.userData.top||(o.userData.wpn??=o.getObjectByName('wpn')||0),dt,u.t.jug?1.3:u.hero?1:.6)}
   const L2=o.userData.legs||[];const mv=u.moving||u.tg;for(let i=0;i<L2.length;i++)L2[i].rotation.z=mv?Math.sin(u.walk+i*Math.PI*(L2.length>2?.5:1))*(L2.length>2?.35:.45):0;if(o.userData.rl){animRL(o,u.walk,t,mv,u.off);animPose(o,u.a,dt,u.lf,u.t.rng<=40,u.t.fly||o.userData.hov,mv)}
   if(o.userData.wings)o.userData.wings.forEach((w,i)=>w.rotation.x=(i?-1:1)*Math.sin(t*18+u.off)*.6);
   if(o.userData.shield)o.userData.shield.material.opacity=.14+.08*Math.sin(t*4+u.off);
   if(fly){o.traverse(c=>{if(c.name==='ring0')c.rotation.set(t*2+u.off,t,0);else if(c.name==='ring1')c.rotation.set(0,t*3,t*1.5+u.off);else if(c.name==='core')c.rotation.y=t*4});if(Math.random()<.3){V3(u.x,u.y,2,_v);PSA.add(_v.x,_v.y,_v.z,R(-1,1),R(-1,1),R(-1,1),.3,.5,'#fff070',2)}}
-  if(u.hero){if(G.pl[u.own].fac==='st')o.traverse(c=>{if(c.name==='thr')c.scale.setScalar(u.moving?1.4+Math.random()*.4:.8)});else o.position.y+=Math.abs(Math.sin(u.walk*.5))*.4*(u.moving?1:0)}
-  else o.scale.setScalar(u.code==='ju'?1.25:u.t.jug?3.2:1.45);
+  if(o.userData.hda)u.hero?HDX.syncHero(u,dt):HDX.syncEnemy(u,dt);else if(o.userData.hdt)HDX.syncTroop(u,dt);lodU(u);
+  if(u.hero){if(G.pl[u.own].fac==='st'){if(!o.userData.hda)o.traverse(c=>{if(c.name==='thr')c.scale.setScalar(u.moving?1.4+Math.random()*.4:.8)})}else o.position.y+=Math.abs(Math.sin(u.walk*.5))*.4*(u.moving?1:0)}
+  else if(!o.userData.hdt)o.scale.setScalar(u.code==='ju'?1.25:u.t.jug?3.2:u.code==='gh'&&o.userData.hda?1.12:1.45);
   if(u.buffT>0&&Math.random()<.2)sparks(u.x,u.y,2,1,'#ff9a30',3,.4,.4)}
  placeVeh(t,dt);
  // aim laser for my hero
  const h=G.pl[me].hero;if(h.alive&&G.ctl.aim){const w=h.t.w,a=h.a;V3(h.x+Math.cos(a)*20,h.y+Math.sin(a)*20,3,_v);V3(h.x+Math.cos(a)*w.range,h.y+Math.sin(a)*w.range,2,_w);line(_v,_w,.04,'#ff5a4a',1,.16);flash(_w,.35,'#ff5a4a',.05,.8)}
  for(const o of L.ops)if(o.st==='on'){o.parts.tur.rotation.y=-o.ang;if(visible(o.x,o.y))brlStep(o,o.parts.tur,dt)}
  for(const p of G.pl)if(p.alive&&p.ang!=null){const tu=L.bobj[p.i].getObjectByName('tur');if(tu){tu.rotation.y=-p.ang;if(p.gh>0&&visible(p.base[0],p.base[1]))brlStep(p,tu,dt,1.3)}}
- for(const tw of G.tw){tw.vis=visible(tw.x,tw.y);tw.obj.visible=tw.vis;if(!tw.vis)continue;{const gun=tw.type!=='dri'&&tw.type!=='bar'&&tw.type!=='cry';if(gun){towerAim(tw,dt);if(tw.type==='las'){tw.gh=tw.heat;tw.gc=DT[tw.ty].c;tw.gq=1}brlStep(tw,towerTips(tw),dt,1.2)}else tw.tur.rotation.y=-tw.ang}if(tw.type!=='dri')towerKick(tw);if(tw.spinO)tw.spinO.rotation[tw.type==='cry'||tw.fac==='lu'?'y':'x']=tw.spin*(tw.type==='gat'&&tw.mf>0?6:1);
+ for(const tw of G.tw){tw.vis=visible(tw.x,tw.y);tw.obj.visible=tw.vis;if(!tw.vis)continue;{const gun=tw.type!=='dri'&&tw.type!=='bar'&&tw.type!=='cry';if(gun){towerAim(tw,dt);if(tw.type==='las'){tw.gh=tw.heat;tw.gc=DT[tw.ty].c;tw.gq=1}brlStep(tw,towerTips(tw),dt,1.2)}else tw.tur.rotation.y=-tw.ang}if(tw.type!=='dri'){if(tw.hdH)HDX.syncTower(tw,dt);else towerKick(tw)}lodT(tw);{const k=tw.type==='cry'&&!tw.hdH&&tw.tur.children[0];if(k&&k.name==='spinK')k.rotation.y=t*.5}if(tw.spinO)tw.spinO.rotation[tw.type==='cry'||tw.fac==='lu'?'y':'x']=tw.spin*(tw.type==='gat'&&tw.mf>0?6:1);
   if(tw.mf>0){_v.copy(brlTip(towerTips(tw),tw.gi||0));flash(_v,1.4,DT[tw.ty].c,.06,3)}
   if(tw.beam){const c=DT[tw.ty].c,w=.12+tw.heat*.25+(tw.br===1?.12:0);_v.copy(brlTip(towerTips(tw),0));let a=_v.clone();for(const b of tw.beam){V3(b.x,b.y,eh(b),_w);line(a,_w,w,c,3,.9);line(a,_w,w*.35,'#ffffff',2,1);a=_w.clone()}
    if(Math.random()<.5)flash(_w,1.2+tw.heat,c,.08,3)}}
@@ -31,13 +37,14 @@ function sync(t,dt){li=0;updFX(dt);const me=G.me;
  for(const f of flashes)if(f.s.visible){f.l-=dt;if(f.l<=0){f.s.visible=false;continue}const a=f.l/f.m;f.s.scale.setScalar(f.z*(1.6-a*.6));f.s.material.opacity=a}
  for(const p of PL){p.t-=dt;p.l.intensity=p.t>0?p.i*p.t/p.m:0}
  for(let i=li;i<lines.length;i++)lines[i].visible=false}
-function syncLevel(t,dt){
+function syncLevel(t,dt){lodB();
  terrMat.emissiveIntensity=1.3+Math.sin(t*2)*.3;
- L.hz.forEach((h,i)=>{L.hzL[i].intensity=(h.k==='lava'?220:160)*(1+Math.sin(t*3+i)*.2);if(Math.random()<.2){V3(h.x+R(-h.r,h.r)*.6,h.y+R(-h.r,h.r)*.6,.4,_v);PSA.add(_v.x,_v.y,_v.z,0,R(1,3),0,.9,R(.3,.6),h.k==='lava'?'#ffa040':'#b0ff60',2)}});
+ L.hz.forEach((h,i)=>{L.hzL[i].intensity=(hdOn()?.16:1)*(h.k==='lava'?220:160)*(1+Math.sin(t*3+i)*.2);if(Math.random()<.2){V3(h.x+R(-h.r,h.r)*.6,h.y+R(-h.r,h.r)*.6,.4,_v);PSA.add(_v.x,_v.y,_v.z,0,R(1,3),0,.9,R(.3,.6),h.k==='lava'?'#ffa040':'#b0ff60',2)}});
  const c=L.cen;if(c.st==='hive'){const hv=c.parts.hive,s=1+Math.sin(t*2.2)*.04*(1+(1-c.hp/c.max)*2);hv.scale.set(s,1/s,s);hv.getObjectByName('heart').rotation.y=t;c.parts.light.intensity=260+Math.sin(t*4)*80;if(Math.random()<.4){V3(c.x+R(-60,60),c.y+R(-60,60),R(2,10),_v);PSA.add(_v.x,_v.y,_v.z,0,R(1,4),0,1.2,R(.4,.9),L.alien?'#c060ff':'#ff4020',2)}}
  else c.parts.light.intensity=c.st==='on'?120:0;
- for(const o of L.ops)o.parts.beam.material.opacity=(o.st==='site'?.2:.3)+Math.sin(t*2+o.id)*.07;
- if(G)for(const p of G.pl){const bs=L.bobj[p.i].getObjectByName('bshield');bs.visible=p.alive;bs.material.opacity=.04+.14*p.hp/p.max}
+ for(const o of L.ops)o.parts.beam.material.opacity=(hdOn()?.35:1)*(o.st==='site'?.2:.3)+Math.sin(t*2+o.id)*.07;
+ if(G)for(const p of G.pl){const bs=L.bobj[p.i].getObjectByName('bshield');bs.visible=p.alive&&!L.bobj[p.i].userData.hd;if(!p.alive&&L.bobj[p.i].userData.hd)for(const n of['hdsh','hdbase']){const q=L.bobj[p.i].getObjectByName(n);if(q)q.visible=false}bs.material.opacity=.04+.14*p.hp/p.max}
+ if(hdOn()){if(albDirty&&t-(syncLevel.lt||0)>.3){albTex.needsUpdate=true;albDirty=0;syncLevel.lt=t}return}
  weatherT+=dt;const wc={dust:'#c09070',spores:'#a0ff60',embers:'#ff7020',ash:'#b0a8a0',snow:'#e0f4ff'}[L.w];const n=mobile?2:4;
  for(let k=0;k<n;k++){const vy=L.w==='snow'?-3:L.w==='embers'?2.5:-.4;PSA.add(cam.tx+R(-85,85)*cam.z,R(2,22),cam.tz+R(-50,50)*cam.z,R(-1,1)+(L.w==='snow'?-1.5:1),vy,R(-1,1),5,R(.15,.35),wc,L.w==='embers'?1.6:.6)}
  if(albDirty&&t-(syncLevel.lt||0)>.3){albTex.needsUpdate=true;albDirty=0;syncLevel.lt=t}}
@@ -96,6 +103,6 @@ function drawMini(){const c=$('mini'),w=c.clientWidth,h=c.clientHeight;if(!w)ret
 function syncVeh(t){for(const p of G.pl){const v=p.veh,h=p.hero;if(!v||!h)continue;const vis=visible(h.x,h.y),want=v.on&&v.lvl&&h.alive,key=want?p.fac+v.lvl:'';
  if(p.vk!==key){if(p.vo){entG.remove(p.vo);p.vo=null}if(key){p.vo=vehModelF(p.fac,v.lvl,OWNC[p.i]);entG.add(p.vo)}p.vk=key}
  if(!p.vo)continue;p.vo.visible=vis;p.vo.userData.h=h}}
-function placeVeh(t,dt){for(const p of G.pl){const o=p.vo,h=p.hero;if(!o||!o.visible)continue;V3(h.x,h.y,0,o.position);o.position.y+=(o.userData.rtsv?0:(p.fac==='lu'?2:p.fac==='st'?1:0))+Math.sin(t*3)*.2;{const u=o.userData,dx=h.x-(u.px??h.x),dy=h.y-(u.py??h.y),d=hyp(dx,dy);if(u.ma==null)u.ma=h.a;if(d>.4&&d<60){const want=Math.atan2(dy,dx),da=((want-u.ma+Math.PI*3)%TAU)-Math.PI;u.ma+=da*.25}if(d>.4||u.px==null){u.px=h.x;u.py=h.y}const tu=o.getObjectByName('tur');if(tu&&tu.children.length&&(VD(p)||{}).w){const bd=vehBody(o,u.ma,h.a);o.rotation.y=-bd;tu.rotation.y=-(h.a-bd)}else{o.rotation.y=-h.a;u.ma=h.a}}if(o.userData.rtsv)animVeh(o,t,h.moving);if(p.veh.gh>0&&(VD(p)||{}).w)brlStep(p.veh,o.getObjectByName('tur'),dt,1.3);
+function placeVeh(t,dt){for(const p of G.pl){const o=p.vo,h=p.hero;if(!o||!o.visible)continue;if(o.userData.hdv){HDX.syncVeh(o,h,p.veh,G,dt,t);if(o.userData.tur&&p.veh.gh>0)brlStep(p.veh,o.userData.tur,dt,1.3);continue}V3(h.x,h.y,0,o.position);o.position.y+=(o.userData.rtsv?0:(p.fac==='lu'?2:p.fac==='st'?1:0))+Math.sin(t*3)*.2;{const u=o.userData,dx=h.x-(u.px??h.x),dy=h.y-(u.py??h.y),d=hyp(dx,dy);if(u.ma==null)u.ma=h.a;if(d>.4&&d<60){const want=Math.atan2(dy,dx),da=((want-u.ma+Math.PI*3)%TAU)-Math.PI;u.ma+=da*.25}if(d>.4||u.px==null){u.px=h.x;u.py=h.y}const tu=o.getObjectByName('tur');if(tu&&tu.children.length&&(VD(p)||{}).w){const bd=vehBody(o,u.ma,h.a);o.rotation.y=-bd;tu.rotation.y=-(h.a-bd)}else{o.rotation.y=-h.a;u.ma=h.a}}if(o.userData.rtsv)animVeh(o,t,h.moving);if(p.veh.gh>0&&(VD(p)||{}).w)brlStep(p.veh,o.getObjectByName('tur'),dt,1.3);
  const st=o.userData.seat;if(st&&h.obj.visible)h.obj.position.y=o.position.y+st;else h.obj.visible=false;
  o.traverse(c=>{if(c.name&&c.name[0]==='v'&&c.name[1]==='l'){const i=+c.name.slice(2);c.rotation.z=h.moving?Math.sin(t*12+i*1.7)*.35:0}else if(c.name==='spin')c.rotation.y=t*2})}}

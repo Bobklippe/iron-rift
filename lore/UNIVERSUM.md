@@ -60,8 +60,8 @@ Jeder Held kann ein Fahrzeug materialisieren (Knopf „FZG“, nochmal drücken 
 | 1 | Hover-Bike „Sense“ – leichter Schild | Aasfliege – Chitinschild | Sumpfraptor – Sprint | Springspinne – Netzsprung | Knochengleiter – Phasenschild |
 | 2 | Hover-Quad „Keiler“ – stärkerer Schild | Sprungkäfer – dickerer Panzer | Panzerkroko – Schwanzkeule (Nahkampf-AoE) | Rennspinne – verlangsamende Netze | Rippenschlitten – reflektiert Projektile |
 | 3 | Hover-Jeep „Henker“ – Bordschütze mit Gatling | Säureraupe – Säurespucke (Gift, kleine Fläche) | Kriegswaran mit Hakenwerfer (Kinetik) | Giftläufer – Giftbolzen | Gebeinläufer – Blitzbogen (Energie) |
-| 4 | Flak-Hoverpanzer „Grabstein“ – Zwillingskanone, Durchschlag | Stachelpanzer-Käfer – Gift-Stachel-MG | Dornenrücken mit Voodoo-Turm – Stachelsalven, Durchschlag | Netzfestung – Netzkanone (Kryo-Verlangsamung) | Grabkoloss – Kettenblitz |
-| 5 | Hover-Kampfpanzer „Totenkönig“ – Zwillingskanone + Granatwerfer (AoE) | Schwarmmutter – Gift-Stachel-MG + Säureball (AoE) | Gor'Moth mit Kampfturm – Feueratem (AoE) | Brutwagen-Koloss – Giftwolken-Mörser | Totenschiff – Orbitalstrahl (AoE) |
+| 4 | Mechpanzer „Grabstein“ – Zwillingskanone, Durchschlag | Stachelpanzer-Käfer – Gift-Stachel-MG | Dornenrücken mit Voodoo-Turm – Stachelsalven, Durchschlag | Netzfestung – Netzkanone (Kryo-Verlangsamung) | Grabkoloss – Kettenblitz |
+| 5 | Schwerer Mechpanzer „Totenkönig“ – Zwillingskanone + Granatwerfer (AoE) | Schwarmmutter – Gift-Stachel-MG + Säureball (AoE) | Gor'Moth mit Kampfturm – Feueratem (AoE) | Brutwagen-Koloss – Giftwolken-Mörser | Totenschiff – Orbitalstrahl (AoE) |
 
 ## Trupps aus Basis & Kasernen (beide Spiele)
 Basis/HQ und Kasernen schicken regelmäßig Trupps die Lanes entlang. Bei Feindkontakt bleiben sie stehen und kämpfen bis zum Tod. Befehl „Durchbrechen“ (gedrückt halten auf den Trupp): 100 m weiterrennen ohne zu feuern, dann wieder kämpfen. An Abzweigungen (⑂) stellt man ein, wie viel Prozent welche Lane nehmen. Stahlbund-Linie: Fußtrupp → Sturm-Exos + Gleiter-Drohnen → Läufer-Panzer.
