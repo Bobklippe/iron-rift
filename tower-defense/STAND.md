@@ -130,3 +130,10 @@
 - **Einheiten:** `art/fly.py`, `art/jugg.py`, `art/troops.py inf|hvy|air|tnk` → `hd/fly`, `hd/jugg`, `hd/t_*`. Laden nach dem Start im Hintergrund (`HDX.crew`), `unitSwap()` tauscht laufende Einheiten. Truppen: Klasse `Trooper` in `hd/actor.js`, Oberkörper folgt `userData.top`, Mündungen werden je Bild berechnet.
 - **Risse/Portale:** `HDX.portal()` (Shader) für Gegnertore und Risse; `riftHD()` hängt sie an.
 - Offen: Arena (`arena.html`) nutzt `hd/` noch nicht; danach Rostfront.
+
+## Arena im neuen Stil + Rostfront (Nachtauftrag, Teil 3–4)
+- Arena: alle Fraktionen, Basen, Türme und Karten im neuen Stil (Glue `src/a8_hd.js`, danach `python3 src/asm.py`). Feldname `gry` statt `gh` bei Türmen (Namenskonflikt).
+- Schmiede: `art/parts.json` → `art/forge.py <fk> [Filter]` → `hd/f_<fk>.json`. ACHTUNG: ein gefilterter Lauf überschreibt das ganze Paket, danach ohne Filter neu laufen lassen. `forge.py <fk> -r` baut aus `parts_r.json` die Zusatzpakete `f_<fk>_r.json` nur für Rostfront.
+- Balance: Einsatz 4 Gegner-HP 2.7, Einsatz 5 HP 2.0.
+- Rostfront nutzt `world.js, forge.js, actor.js, audio.js, themes.js` und die Daten aus `hd/` mit. Änderungen dort immer in beiden Spielen testen. `web/build.sh` kopiert sie nach `rts/hd`.
+- Offen (nur am Gerät prüfbar): flüssig auf dem Handy, Ton. Später `TESTALL` auf false.

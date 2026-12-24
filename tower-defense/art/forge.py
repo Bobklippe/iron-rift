@@ -1,5 +1,6 @@
 """Schmiede: macht aus den Baukasten-Entwuerfen (parts.json, aus beiden Spielen gesammelt) feine Modelle.
 python forge.py <fraktion> [suchwort]   -> hd/f_<fraktion>.json   (Fraktionen: hum kt sk ar lu cyb ali)
+python forge.py <fraktion> -r           -> hd/f_<fraktion>_r.json (nur Rostfront: Gebaeude-Aufbauten, aus parts_r.json)
 Organisches wird als weiches Volumen verschmolzen (Marching Cubes), Mechanisches bekommt Fasen, Platten, Nieten."""
 import sys,os,json,math,zlib,base64,gzip,time
 import numpy as np
@@ -474,7 +475,7 @@ def finish(P,S,cat,leg):
     return V,N,(a*255+.5).astype(np.uint8),(b*255+.5).astype(np.uint8),T[:,7].astype(np.int8),F
 def main():
     global LITE;tl=0
-    fk=sys.argv[1];pat=sys.argv[2] if len(sys.argv)>2 else '';J=json.load(open(os.path.join(HERE,'parts.json')));H={};buf=[];off=0;t0=time.time();tv=tt=0
+    fk=sys.argv[1];pat=sys.argv[2] if len(sys.argv)>2 else '';PF,SF=('parts_r.json','_r')if '-r' in sys.argv else('parts.json','');pat=''if pat=='-r' else pat;J=json.load(open(os.path.join(HERE,PF)));H={};buf=[];off=0;t0=time.time();tv=tt=0
     for h,o in J.items():
         if o['fk']!=fk or(pat and not any(pat in k for k in o['keys'])):continue
         for LITE in(0,1):
@@ -486,5 +487,5 @@ def main():
             if LITE:tl+=len(F)
             else:tv+=len(V);tt+=len(F)
         if pat:print(o['keys'][0],len(V),len(F),round(time.time()-t0,1))
-    z=gzip.compress(b''.join(buf),9);out=os.path.join(OUT,f'f_{fk}.json');json.dump({'h':H,'d':base64.b64encode(z).decode()},open(out,'w'),separators=(',',':'));print(fk,len(H),'Teile',tv,'Ecken',tt,'Dreiecke, sparsam',tl,round(len(z)/1e6,2),'MB',round(time.time()-t0),'s')
+    z=gzip.compress(b''.join(buf),9);out=os.path.join(OUT,f'f_{fk}{SF}.json');json.dump({'h':H,'d':base64.b64encode(z).decode()},open(out,'w'),separators=(',',':'));print(fk,len(H),'Teile',tv,'Ecken',tt,'Dreiecke, sparsam',tl,round(len(z)/1e6,2),'MB',round(time.time()-t0),'s')
 main()

@@ -4,10 +4,10 @@ import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 const V=THREE.Vector3;
 export function makeWorld(c,T){
  const{renderer,scene,camera,composer,bloom,hemi,sun,mobile}=c;
- const U={uHT:{value:0},uNoise:{value:T.noise},uMetal:{value:T.metal},uGC:{value:T.gc},uGN:{value:T.gn},uRC:{value:T.rc},uRN:{value:T.rn},uAO:{value:null},uAOB:{value:new THREE.Vector4()},uMist:{value:new THREE.Color('#c07a4a')},uMistA:{value:.5},uRimC:{value:new THREE.Color('#ffb884')},uLM:{value:null},uLMI:{value:2.3},uLT:{value:new V(1.22,1,.8)},uKeep:{value:.36},uGain:{value:1.32},uRT:{value:new V(.62,.5,.42)},uDT:{value:new V(.6,.42,.3)},uDW:{value:0},uPud:{value:new THREE.Vector2(-1,-1)},uGlowC:{value:new THREE.Color(0)},uWetR:{value:new THREE.Vector2(2.2,5)},uCl:{value:new V(1.1,1.1,1.1)}};
+ const U={uHT:{value:0},uNoise:{value:T.noise},uMetal:{value:T.metal},uGC:{value:T.gc},uGN:{value:T.gn},uRC:{value:T.rc},uRN:{value:T.rn},uAO:{value:null},uAOB:{value:new THREE.Vector4()},uMist:{value:new THREE.Color('#c07a4a')},uMistA:{value:.5},uRimC:{value:new THREE.Color('#ffb884')},uLM:{value:null},uLMI:{value:2.3},uLT:{value:new V(1.22,1,.8)},uKeep:{value:.36},uGain:{value:1.32},uLC:{value:0},uRT:{value:new V(.62,.5,.42)},uDT:{value:new V(.6,.42,.3)},uDW:{value:0},uPud:{value:new THREE.Vector2(-1,-1)},uGlowC:{value:new THREE.Color(0)},uWetR:{value:new THREE.Vector2(2.2,5)},uCl:{value:new V(1.1,1.1,1.1)}};
  const lmC=document.createElement('canvas');lmC.width=400;lmC.height=Math.round(400*c.TH/c.TW);const lmX=lmC.getContext('2d'),lmT=new THREE.CanvasTexture(lmC);lmT.flipY=false;lmT.generateMipmaps=false;lmT.minFilter=THREE.LinearFilter;U.uLM.value=lmT;
  const HEADV='varying vec3 vHP;varying vec3 vHN;varying vec3 vHO;varying vec3 vHOn;\n';
- const VERT='#include <project_vertex>\nvHP=(modelMatrix*vec4(transformed,1.0)).xyz;vHN=mat3(modelMatrix)*objectNormal;vHO=position*length(modelMatrix[0].xyz);vHOn=normal;';
+ const VERT='#include <project_vertex>\nvec4 hp0=vec4(transformed,1.);vec3 hn0=objectNormal;\n#ifdef USE_INSTANCING\nhp0=instanceMatrix*hp0;hn0=mat3(instanceMatrix)*hn0;\n#endif\nvHP=(modelMatrix*hp0).xyz;vHN=mat3(modelMatrix)*hn0;vHO=position*length(modelMatrix[0].xyz);vHOn=normal;';
  const COMMON=HEADV+'uniform float uHT;uniform sampler2D uNoise;uniform vec3 uMist;uniform float uMistA;uniform vec3 uRimC,uCl;uniform sampler2D uLM;uniform vec4 uAOB;uniform float uLMI;\n';
  /* Wolkenschatten + Bodendunst, danach erst Kriegsnebel */
  const END=(rim)=>`#include <opaque_fragment>
@@ -23,7 +23,7 @@ export function makeWorld(c,T){
  vec2 wS=pow(abs(hN.xz),vec2(3.));wS/=(wS.x+wS.y+1e-4);vec4 rX=texture2D(uRN,vHP.zy*vec2(.05,.066)),rZ=texture2D(uRN,vHP.xy*vec2(.05,.066));vec3 rC=texture2D(uRC,vHP.zy*vec2(.05,.066)).rgb*wS.x+texture2D(uRC,vHP.xy*vec2(.05,.066)).rgb*wS.y;float rH=rX.b*wS.x+rZ.b*wS.y;
  float rk=smoothstep(.07,.24,(1.-hN.y)+(rH-gN.b)*.22);vec3 hc=mix(gC*1.75,rC*1.9,rk);vec3 mc=diffuseColor.rgb;
  float wet=smoothstep(uWetR.x,uWetR.y,mc.r/(mc.g+.004))*smoothstep(.035,.1,mc.r);wet=max(wet,smoothstep(1.7,3.,mc.g/(mc.r+.004))*smoothstep(.03,.1,mc.g)*step(uWetR.x,5.));float pud=uPud.x<0.?0.:smoothstep(uPud.x,uPud.y,gN.b)*(1.-rk);
- vec3 lum=vec3(dot(mc,vec3(.35,.5,.15)));mc=mix(mc,mix(lum*uLT,mc,uKeep),1.-wet);diffuseColor.rgb=mc*mix(hc,vec3(.9),wet*.7)*uGain;
+ mc/=1.+uLC*dot(mc,vec3(.35,.5,.15));vec3 lum=vec3(dot(mc,vec3(.35,.5,.15)));mc=mix(mc,mix(lum*uLT,mc,uKeep),1.-wet);diffuseColor.rgb=mc*mix(hc,vec3(.9),wet*.7)*uGain;
  vec2 au=(vHP.xz-uAOB.xy)/uAOB.zw;float tAO=texture2D(uAO,au).r;diffuseColor.rgb*=mix(.36,1.08,tAO);`],
  ['#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(.98,.7,smoothstep(.5,.85,gN.b)),mix(.95,.62,rH),rk);roughnessFactor=mix(roughnessFactor,.16,wet);roughnessFactor=mix(roughnessFactor,.07,pud);'],
  ['#include <emissivemap_fragment>',`#include <emissivemap_fragment>
@@ -60,7 +60,7 @@ export function makeWorld(c,T){
  const kind=m=>m.userData.rock?'rock':m.userData.ext?'ext':m.userData.terr?'terr':m.userData.liq?'liq':m.transparent||m.emissiveIntensity>1.9&&m.color.r<.01?'soft':'gen';
  function patch(sh,m,on){const k=kind(m);Object.assign(sh.uniforms,U);if(k==='ext'&&m.userData.ext.vh){const e=m.userData.ext;sh.vertexShader=e.vh+sh.vertexShader.replace('#include <project_vertex>',e.vb)}if(k==='ext')Object.assign(sh.uniforms,m.userData.ext.U);if(!on){/* Fahrzeuge fahren auch in den Einsaetzen mit alter Kulisse: nur Glut und Lack einsetzen */if(k==='ext'){const e=m.userData.ext;let f=sh.fragmentShader;for(const[a,b]of e.rep)f=f.replace(a,b);sh.fragmentShader=e.head+f}return}sh.vertexShader=HEADV+sh.vertexShader.replace('#include <project_vertex>',VERT);let f=sh.fragmentShader,h=COMMON;
   if(k==='ext'){const e=m.userData.ext;Object.assign(sh.uniforms,e.U);h+=e.head;for(const[a,b]of e.rep)f=f.replace(a,b);f=f.replace('#include <opaque_fragment>',END(m.userData.rim??.55))}
-  else if(k==='terr'){h+='uniform sampler2D uGC,uGN,uRC,uRN,uAO;uniform vec3 uLT,uGlowC;uniform vec2 uPud,uWetR;uniform float uKeep,uGain;\n';for(const[a,b]of TERR)f=f.replace(a,b);f=f.replace('#include <opaque_fragment>',END(0))}
+  else if(k==='terr'){h+='uniform sampler2D uGC,uGN,uRC,uRN,uAO;uniform vec3 uLT,uGlowC;uniform vec2 uPud,uWetR;uniform float uKeep,uGain,uLC;\n';for(const[a,b]of TERR)f=f.replace(a,b);f=f.replace('#include <opaque_fragment>',END(0))}
   else if(k==='rock'){h+='uniform sampler2D uGC,uRC,uRN;uniform vec3 uRT,uDT;uniform float uDW;\n';for(const[a,b]of ROCK)f=f.replace(a,b);f=f.replace('#include <opaque_fragment>',END('.12'))}
   else if(k==='liq'){h+='uniform float uK;\n';sh.uniforms.uK=m.userData.liq;for(const[a,b]of LIQ)f=f.replace(a,b);f=f.replace('#include <opaque_fragment>',END(0))}
   else if(k==='gen'){h+='uniform sampler2D uMetal;uniform mat3 normalMatrix;\n#define nMat normalMatrix\n';for(const[a,b]of GEN)f=f.replace(a,b);f=f.replace('#include <opaque_fragment>',END('.3'))}

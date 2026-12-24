@@ -20,3 +20,4 @@ Gemeinsame Regeln: `../CLAUDE.md`. Stand und offene Punkte: `STAND.md` (bei Meil
 - Artefakt neu veröffentlichen mit gleicher URL und Capability `room`.
 - Balance: `tools/balance-sim.js` (Playwright, `node balance-sim.js <N>`), Ziel je Fraktion ~50 %.
   Bei Statänderungen per Skript prüfen, dass die Änderung wirklich in der Datei gelandet ist.
+- Neue Grafik: `hd/rf.js` (nur Darstellung, siehe STAND.md „Neue Grafik“). Die Module `world/forge/actor/audio/themes.js` und Modelldaten liegen in `tower-defense/hd` und werden von beiden Spielen genutzt.

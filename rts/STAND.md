@@ -1,6 +1,6 @@
 # RTS „Rostfront“ – aktueller Stand & offene Punkte
 
-_Zuletzt aktualisiert: 2026-12-17_
+_Zuletzt aktualisiert: 2026-12-24_
 
 ## Stand
 - 3D-Prototyp, spielbar unter https://claude.ai/artifact/V5HmWZCHqfr4g42Uvcpnxq
@@ -183,3 +183,13 @@ Status je Punkt hier abhaken.
 
 ## Bekannte Bugs
 - keine bekannten offenen Fehler (Tests: Laden, Bau/Extraktor aller 5 Fraktionen, Online-Mock mit 2 Tabs).
+
+## Neue Grafik (2026-12-24, Nachtauftrag des Nutzers, umgesetzt vom TD-Chat)
+- `rts/hd/rf.js` verbindet das Spiel mit den gemeinsamen Modulen aus `tower-defense/hd` (Welten, Schmiede-Modelle, Kulissen, Explosionen, Klänge). Lädt im Hintergrund; schlägt es fehl, bleibt die alte Optik.
+- Grafikstufen im Menü: „Neu +“ (high, PC-Standard), „Neu“ (mid, Handy-Standard), „Alt (sparsam)“ (low). Bei zu wenig Bildern sinkt erst die Auflösung, dann die Stufe.
+- Welt je Karte: Riss=Rost, Lava=Lava, Delta=Säuresumpf, Inseln=Eis, Canyon=Ruinenstadt, Zufall=Seed % 5.
+- Simulation unberührt: gleiche Partie alt/neu nach 60/120/180 s bitgleich.
+- Lokal testen: Server mit `rts/` und Rückgriff auf `tower-defense/`, oder `bash web/build.sh` und `_site/rts`.
+- Neue/geänderte Einheiten- oder Gebäudeformen: Teile ohne Schmiede-Modell erscheinen in alter Form, bis `parts_r.json` ergänzt und `forge.py <fk> -r` gelaufen ist.
+- Artefakt ist jetzt mehrteilig (`index.html` + `hd/*`): beim Aktualisieren nur geänderte Dateien schicken (patch), sonst fehlt die neue Grafik.
+- Offen: flüssig auf dem Handy und Ton am Gerät prüfen; glühende Mündungen und Mechpanzer-Modelle (Stufe 4/5) aus dem TD übernehmen.
