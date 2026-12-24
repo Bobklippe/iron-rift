@@ -276,7 +276,7 @@ const LV=[
   hz:[{p:0,t:.3,r:44,k:'lava'},{p:1,t:.35,r:44,k:'lava'},{p:2,t:.6,r:40,k:'lava'},{p:0,t:.8,r:36,k:'lava'}],
   waves:['sc10:0 sc10:1','ru12:2 sc8:0','br3:1 sh4:0','ru14:3 sc12:1','sh6:0 br4:2','br5:1 ru16:3','sc20:0 sh8:1','br6:2 ru18:0','sh10:3 sc18:1 br4:0','br8:0 br6:1 ru16:2','sh12:2 br6:3 sc20:0','br10:0 br8:1 sh10:2 ru20:3']},
  {n:'Ruinen von Ashgrad',d:'Die tote Metropole. Zwei Bodenströme winden sich durch die Häuserschluchten, Schwarmflieger kommen auf direktem Weg über die Dächer – Raketen erreichen sie nicht.',
-  pal:{lo:'#1c1e22',hi:'#6a6a68',cl:'#2a2a2e',fl:'#38383a'},seed:41,hp:3.4,start:500,w:'ash',lk:['water',5],lt:{sky:0xb0b8c8,gr:0x202024,sun:0xffe0c0,si:2.4,fog:0x18181c},ruins:1,
+  pal:{lo:'#1c1e22',hi:'#6a6a68',cl:'#2a2a2e',fl:'#38383a'},seed:41,hp:2.7,start:500,w:'ash',lk:['water',5],lt:{sky:0xb0b8c8,gr:0x202024,sun:0xffe0c0,si:2.4,fog:0x18181c},ruins:1,
   paths:[[[-40,500],[450,450],[800,800],[1300,750],[1650,400],[2100,500],[2250,900],[1900,1250],[2200,1550],[2650,1450],[2850,1100]],
    [[-40,1500],[450,1550],[900,1300],[1400,1450],[1900,1250],[2200,1550],[2650,1450],[2850,1100]],
    [[-40,180],[1500,450],[2850,1100]],[[1500,1840],[2300,1650],[2850,1100]]],ap:[2,3],
@@ -284,7 +284,7 @@ const LV=[
   hz:[{p:0,t:.45,r:36,k:'lava'},{p:1,t:.35,r:36,k:'acid'}],
   waves:['sc12:0','fl6:2','sc12:1 fl6:2','br4:0 fl8:3','sh8:1 ru12:0','fl14:2 fl6:3','br6:0 sc16:1','sh10:0 fl12:3','ru22:1 br6:0 fl8:2','fl16:2 sh10:1 fl10:3','br10:0 sc20:1 sh8:0','fl16:2 fl12:3 br10:1 sh12:0']},
  {n:'Kryo-Abgrund',d:'Der Eismond Veyra. Deine Basis steht mitten im Abgrund – Angriffe aus Westen, Osten, Süden und aus der Luft. Am Ende erwacht ein Behemoth der Vael-Brut.',
-  pal:{lo:'#0c1a26',hi:'#8ab6c8',cl:'#1a3040',fl:'#243a48'},seed:53,hp:2.6,start:650,w:'snow',lk:['cryo',5],lt:{sky:0xa0d8ff,gr:0x0a1a2a,sun:0xd0f0ff,si:2.4,fog:0x08141e},alien:1,
+  pal:{lo:'#0c1a26',hi:'#8ab6c8',cl:'#1a3040',fl:'#243a48'},seed:53,hp:2.0,start:650,w:'snow',lk:['cryo',5],lt:{sky:0xa0d8ff,gr:0x0a1a2a,sun:0xd0f0ff,si:2.4,fog:0x08141e},alien:1,
   paths:[[[-40,300],[450,450],[800,750],[1200,700],[1600,900]],
    [[3240,450],[2750,300],[2400,700],[2000,800],[1600,900]],
    [[1750,1840],[1500,1550],[1900,1300],[1650,1100],[1600,900]],
@@ -1133,7 +1133,7 @@ function update(dt){G.t+=dt;updDrills(dt);
  for(const t of G.tx){t.l-=dt;t.h+=dt*4}G.tx=G.tx.filter(t=>t.l>0);
  G.shake=Math.max(0,G.shake-dt*2);
  if(G.riftPh&&!G.over){for(const r of G.en)if(r.alive&&r.t.rift){r.sT=(r.sT??6)-dt;if(r.sT<=0){r.sT=r.hp<r.max*.5?8:12;r.q=(r.q||[]).concat(r.grp[(G.rg=(G.rg||0)+1)%r.grp.length])}if(r.q&&r.q.length){r.qT=(r.qT||0)-dt;if(r.qT<=0){r.qT=.45;spawn(r.q.shift(),r.pi);const e=G.en[G.en.length-1];e.d=r.d+8}}}if(!G.en.some(e=>e.alive&&e.t.rift))end(true)}
- if(G.wave>=L.waves.length&&!G.ev.length&&!G.en.length&&!G.over){if(L.rifts&&!G.riftPh)startRifts();else if(!G.riftPh)end(true)}}
+ if(G.wave>=L.waves.length&&!G.ev.length&&!G.en.length&&!G.over){if(LV[L.i].rifts&&!G.riftPh)startRifts();else if(!G.riftPh)end(true)}}
 
 function updOps(dt){for(const o of L.ops){if(o.st!=='on')continue;o.hit-=dt;let tg=null,bd=210;
  for(const e of G.en){if(!e.alive)continue;const d=hyp(e.x-o.x,e.y-o.y);if(d<120){o.hp-=e.t.atk*.5*dt;o.hit=2}if(d<bd){bd=d;tg=e}}
