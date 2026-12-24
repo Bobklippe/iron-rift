@@ -49,8 +49,8 @@ function buildArena(mi){const D=AMAPS[mi];L={...D,i:mi};
  L.ops=[];const side=(p,t,dd,s)=>{const[x,y,a]=posOn(p,t*p.total);return[x-Math.sin(a)*dd*s,y+Math.cos(a)*dd*s]};
  const addOp=(x,y,nm,ex={})=>L.ops.push({id:L.ops.length,x,y,st:'site',own:-1,hp:0,max:900,hit:0,cd:0,ang:0,name:nm,...ex});
  const best=(x0,y0)=>{let b=null,bs=-1e9;for(let r=95;r<=150;r+=11)for(let k=0;k<24;k++){const a=k/24*6.28,x=x0+Math.cos(a)*r,y=y0+Math.sin(a)*r;if(x<90||x>W-90||y<90||y>H-90)continue;const sc=Math.min(nearPath(x,y),75)-r*.05-hyp(x-HIVE.x,y-HIVE.y)*.001;if(sc>bs){bs=sc;b=[x,y]}}return b};
- [0,1,2,3].forEach(i=>{const[x1,y1]=best(...NODES[5+i]);addOp(x1,y1,'Gabelposten');const e2=L.edges[i*6+1],[mx,my]=posOn(e2.p,e2.p.total*.5);const[x2,y2]=best(mx,my);addOp(x2,y2,'Vorposten')});
- for(const n of[9,10,11,12]){const[x,y]=best(...NODES[n]);addOp(x,y,NN[n],{fl:1})}
+ [0,1,2,3].forEach(i=>{const[x1,y1]=best(...NODES[5+i]);addOp(x1,y1,'Gabelposten',{bo:'scr'});const e2=L.edges[i*6+1],[mx,my]=posOn(e2.p,e2.p.total*.5);const[x2,y2]=best(mx,my);addOp(x2,y2,'Vorposten',{bo:'trp'})});
+ for(const n of[9,10,11,12]){const[x,y]=best(...NODES[n]);addOp(x,y,NN[n],{fl:1,bo:n%2?'rep':'rad'})}
  L.cen={id:L.ops.length,c:1,x:HIVE.x,y:HIVE.y,st:'hive',own:-1,hp:0,max:3200,hit:0,cd:0,ang:0,name:'Zentrum'};L.ops.push(L.cen);
  L.ops.forEach((o,k)=>{if(!o.c)o.name+=' '+'ABCDEFGHIJKL'[k]});
  // Xenit veins: one in each base zone, one beside each Vorposten, a rich one beside each canyon post (contested)

@@ -9,7 +9,7 @@ const HWF={st:{n:'Strahlgewehr',ty:'E',dmg:44,rate:.7,range:175},kt:{n:'Sensenkl
 const ABL={st:{n:'Raketensalve',d:'8 Raketen auf Ziele in der Nähe.'},kt:{n:'Schwarmruf',d:'Ruft 6 Schwarmkrieger an die Seite der Königin.'},sk:{n:'Kriegsschrei',d:'Eigene Einheiten in der Nähe heilen sich und machen 8 s lang +50 % Schaden.'},
  ar:{n:'Großes Netz',d:'Alle Feinde im Umkreis werden 4 s lang um 70 % verlangsamt und vergiftet.'},lu:{n:'Blitzsturm',d:'Blitze springen auf bis zu 10 Feinde.'}};
 const tStats=tw=>{const A=AT[tw.type],F=FA[tw.fac],s={ty:F.ty[tw.type]||'K',dmg:A.dmg,range:A.range,rate:A.rate,splash:A.splash||0,slow:A.slow||0,air:A.air||0,ramp:A.ramp||0,chain:0};
- s.dmg*=Math.pow(1.45,tw.lvl-1)*F.td;s.range*=(1+.08*(tw.lvl-1))*F.tr;if(tw.br===0)s.dmg*=1.7;if(tw.br===1){s.range*=1.2;s.rate*=.72;s.ramp*=1.4;if(tw.type==='las')s.chain=2}s.max=420*Math.pow(1.4,tw.lvl-1)*(tw.br!=null?1.3:1);s.fs=F.slow||0;return s};
+ s.dmg*=Math.pow(1.45,tw.lvl-1)*F.td;s.range*=(1+.08*(tw.lvl-1))*F.tr;if(tw.br===0)s.dmg*=1.7;if(tw.br===1){s.range*=1.2;s.rate*=.72;s.ramp*=1.4;if(tw.type==='las')s.chain=2}if(tw.rad)s.range*=1.15;s.max=420*Math.pow(1.4,tw.lvl-1)*(tw.br!=null?1.3:1);s.fs=F.slow||0;return s};
 const uStats=(fk,tl)=>{const U=FA[fk].u,F=FA[fk];return{n:U.n,m:U.m,hp:U.hp*Math.pow(1.22,tl)*F.uhp,dmg:U.dmg*Math.pow(1.2,tl),rate:U.rate,rng:U.rng,sp:U.sp,ty:U.ty,wk:U.wk,air:U.air||0,r:11,b:6+2*tl,slow:(U.slow||0)+(F.slow||0),bio:fk==='lu'?null:fk==='st'?'r':'g',g:fk==='kt'?'t':fk==='sk'?'s':fk==='ar'?'h':fk==='lu'?'w':'o',fly:fk==='lu'}};
 const JN={st:'Belagerungs-Mech',kt:'Brutkoloss',sk:'Kriegsechse',ar:'Brutmutter',lu:'Sternenkern'};
 const jugStats=(fk,tl)=>{const s=uStats(fk,tl);return{...s,n:JN[fk],hp:s.hp*7,dmg:s.dmg*2.4,rate:s.rate*1.3,rng:Math.max(60,s.rng),sp:s.sp*.62,r:24,b:40+8*tl,jug:1}};
@@ -116,9 +116,12 @@ function checkEnd(){if(G.over)return;const me=G.pl[G.me];
 function victory(win){if(G.over)return;G.over=true;closePop();setTimeout(()=>endScreen(win,false),1200)}
 function tName(tw){return tw.type==='dri'?'Xenit-Bohrturm':FA[tw.fac].tn[tw.type]}
 // economy + squads + hive waves
-function econ(dt){for(const p of G.pl){if(!p.alive)continue;let inc=3;for(const o of L.ops)if(o.st==='on'&&o.own===p.i)inc+=o.c?3:1.2;p.buf+=inc*dt;if(p.buf>=1){const n=Math.floor(p.buf);p.scrap+=n;p.buf-=n}
+const opN=(i,k)=>L.ops.reduce((a,o)=>a+(o.st==='on'&&o.own===i&&o.bo===k?1:0),0),radOn=(x,y,i)=>L.ops.some(o=>o.st==='on'&&o.own===i&&o.bo==='rad'&&hyp(o.x-x,o.y-y)<SRO);
+function opHeal(o,p,dt){const h=p.hero,v=p.veh;if(h&&h.alive&&hyp(h.x-o.x,h.y-o.y)<SRO*.6){if(v&&v.on)v.hp=Math.min(VEHF[p.fac][v.lvl].hull,v.hp+VEHF[p.fac][v.lvl].hull*.03*dt);else h.hp=Math.min(h.max,h.hp+h.max*.03*dt)}
+ for(const t of G.tw)if(t.own===p.i&&t.hp<t.max&&hyp(t.x-o.x,t.y-o.y)<SRO)t.hp=Math.min(t.max,t.hp+t.max*.015*dt)}
+function econ(dt){for(const p of G.pl){if(!p.alive)continue;let inc=3;for(const o of L.ops)if(o.st==='on'&&o.own===p.i){inc+=o.c?3:o.bo==='scr'?2.7:1.2;if(o.bo==='rep')opHeal(o,p,dt)}p.buf+=inc*dt;if(p.buf>=1){const n=Math.floor(p.buf);p.scrap+=n;p.buf-=n}
   p.orbCd=Math.max(0,p.orbCd-dt);p.tpCd=Math.max(0,(p.tpCd||0)-dt);p.nsCd=Math.max(0,(p.nsCd||0)-dt);p.abCd=Math.max(0,p.abCd-dt);
-  p.sqT-=dt;if(p.sqT<=0){p.sqT=16;const st=uStats(p.fac,p.tl),esc=1+Math.max(0,G.t-240)/220;st.hp*=esc;st.dmg*=Math.sqrt(esc);const n=FA[p.fac].u.n0+Math.min(4,Math.floor(G.t/180));p.sqN=(p.sqN||0)+1;
+  p.sqT-=dt;if(p.sqT<=0){p.sqT=16;const st=uStats(p.fac,p.tl),esc=1+Math.max(0,G.t-240)/220;st.hp*=esc;st.dmg*=Math.sqrt(esc);const n=FA[p.fac].u.n0+Math.min(4,Math.floor(G.t/180))+Math.min(2,opN(p.i,'trp'));p.sqN=(p.sqN||0)+1;
    if(G.t>200&&p.sqN%3===0){const e0=chooseEdge(p.i,p.i,-1);if(e0>=0){const J=jugStats(p.fac,p.tl);J.hp*=esc;const u=mkUnit(p.i,J,p.base[0],p.base[1],{jug:1});u.e=e0;u.dir=EDGES[e0].a===p.i?1:-1;u.d=-n*16-20;u.from=p.i;hint(p.i,'a_jug')}}
    for(let k=0;k<n;k++){const e0=chooseEdge(p.i,p.i,-1);if(e0<0)break;const u=mkUnit(p.i,{...st},p.base[0],p.base[1]);u.e=e0;u.dir=EDGES[e0].a===p.i?1:-1;u.d=-k*16;u.from=p.i}}}}
 function hiveWaves(dt){if(L.cen.st!=='hive')return;G.hiveT-=dt;if(G.hiveT>0)return;G.hiveT=G.mode==='coop'?20:24;const n=G.hiveW++,W0=L.waves,c=W0[Math.min(n,W0.length-1)],extra=Math.min(6,Math.floor(Math.max(0,n-W0.length+1)/2));
@@ -253,7 +256,7 @@ function aiStep(p){if(!p.alive)return;const h=p.hero,F=FA[p.fac];{const v=p.veh,
  if(h.alive){const danger=near.filter(u=>hyp(u.x-p.base[0],u.y-p.base[1])<380).length;
   if(p.claim&&!(p.claim.st==='site'||p.claim.st==='ruin'))p.claim=null;
   if(danger>3||p.hp<p.max*.5){p.claim=null;h.hx=p.base[0]+R(-60,60);h.hy=p.base[1]+R(-60,60);h.order=0}
-  else if(p.claim){const o=p.claim;if(hyp(h.x-o.x,h.y-o.y)<120){if(!claimOp(o,p.i)&&p.scrap<(o.c?CPR:OPC))p.claim=null;else p.claim=null}else{h.hx=o.x;h.hy=o.y;h.order=1}}
+  else if(p.claim){const o=p.claim;if(hyp(h.x-o.x,h.y-o.y)<120){if(p.veh&&p.veh.on)vehToggle(p);if(!claimOp(o,p.i)&&p.scrap<(o.c?CPR:OPC))p.claim=null;else p.claim=null}else{h.hx=o.x;h.hy=o.y;h.order=1}}
   else{const cands=L.ops.filter(o=>(o.st==='site'||o.st==='ruin')&&hyp(o.x-p.base[0],o.y-p.base[1])<(o.c?1600:1150)).sort((a,b)=>hyp(a.x-p.base[0],a.y-p.base[1])-hyp(b.x-p.base[0],b.y-p.base[1]));
    const c=cands[0];if(c&&p.scrap>=(c.c?CPR:OPC)+30&&myTw.length>=3+2*myOps.length)p.claim=c;
    else if((G.t>720||G.pl.filter(q=>q.alive).length<=2)&&h.hp>h.max*.5){const ar=G.un.filter(u=>u.alive&&u.own===p.i&&u.mode==='path'&&!u.hero);let best=null,bd=-1;for(const u of ar){if(u.t.jug){best=u;break}const d=hyp(u.x-p.base[0],u.y-p.base[1]);if(d>bd){bd=d;best=u}}if(best){h.hx=best.x;h.hy=best.y;h.order=hyp(h.x-best.x,h.y-best.y)>200?1:0}
@@ -261,6 +264,9 @@ function aiStep(p){if(!p.alive)return;const h=p.hero,F=FA[p.fac];{const v=p.veh,
    else{const ho=myOps.filter(o=>!o.c).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];const zs=[{x:p.base[0],y:p.base[1]},...myOps];const g=ho&&ho.hp<ho.max*.7?ho:zs[Math.floor(G.t/25+p.i)%zs.length];if(hyp(h.hx-g.x,h.hy-g.y)>80){h.hx=g.x+R(-40,40);h.hy=g.y+R(-40,40)}}}
   if(p.abCd<=0&&G.un.filter(v=>v.alive&&hostile(p.i,v.own)&&hyp(v.x-h.x,v.y-h.y)<230).length>=4)ability(p)}
  if(p.orbCd<=0&&near.length>=6){let cx=0,cy=0;for(const u of near){cx+=u.x;cy+=u.y}orbital(p,cx/near.length,cy/near.length)}
+ // auf den nächsten Posten sparen, solange die Basis nicht bedrängt wird
+ if(h.alive&&!p.claim&&near.length<9&&p.hp>p.max*.6&&myOps.length<5&&myTw.length>=3+2*myOps.length&&p.scrap<OPC+30&&L.ops.some(o=>!o.c&&(o.st==='site'||o.st==='ruin')&&hyp(o.x-p.base[0],o.y-p.base[1])<1150))return
+ if(p.claim&&p.scrap<OPC+60)return;
  // Xenit: drill free veins inside my supply once a few towers stand
  if(h.alive&&p.scrap>=DRC+40&&myTw.length>=3){const v=L.veins.find(v=>!(v.dr&&G.tw.includes(v.dr))&&supplied(v.x,v.y,p.i));if(v){if(hyp(h.x-v.x,h.y-v.y)<=BR-20){if(buildDrill(p.i,v.id))return}else if(!p.claim&&Math.random()<.35){h.hx=v.x+R(-40,40);h.hy=v.y+R(-40,40);h.order=1}}}
  // choose tower type by weaknesses seen
@@ -289,7 +295,7 @@ function update(dt){if(G.over&&G.ended&&!G.net)return;G.t+=dt;
  for(const p of G.pl)if(p.pend){const h=p.hero,o=p.pend;if(!h.alive||o.st==='on')p.pend=null;else if(hyp(h.x-o.x,h.y-o.y)<130){p.pend=null;if(!claimOp(o,p.i))say(p.i,'Nicht genug Schrott.')}}
  econ(dt);hiveWaves(dt);veinVis(dt);for(const p of G.pl)updVeh(p,dt);
  const S=structs();G.S=S;
- G.offT-=dt;if(G.offT<=0){G.offT=.5;for(const tw of G.tw)tw.on=supplied(tw.x,tw.y,tw.own)}
+ G.offT-=dt;if(G.offT<=0){G.offT=.5;for(const tw of G.tw){tw.on=supplied(tw.x,tw.y,tw.own);tw.rad=radOn(tw.x,tw.y,tw.own)}}
  for(const u of G.un){const x0=u.x,y0=u.y,al=u.alive;updUnit(u,dt,S);if(u.hero&&u.own>=0&&al&&u.alive)heroInert(u,x0,y0,dt);if(u.sum!=null&&u.alive){u.sum-=dt;if(u.sum<=0)killU(u,-1)}}
  for(const u of G.un){if(!u.alive||u.t.fly||(u.t.air&&!u.hero))continue;for(const h of L.hz)if(hyp(u.x-h.x,u.y-h.y)<h.r){if(h.k==='lava')hurtU(u,16*dt,null,-1);else{hurtU(u,9*dt,null,-1);u.cor=2}if(u.own>=0&&u.hero&&!u.hzT){u.hzT=1;hint(u.own,'a_hazard')}}}
  for(const tw of G.tw)updTower(tw,dt);

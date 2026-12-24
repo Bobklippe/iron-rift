@@ -155,4 +155,14 @@
 ## Gedrückt halten (24.12.)
 - Kontextmenü ging oft nicht auf: Zonen der Steuerknüppel (untere 58 %, links/rechts je 38 %) kannten kein Halten, jeder losgelassene Finger brach das Halten ab, 9 px Zittern genügten zum Abbruch, verlorene Berührungen blockierten. Jetzt `holdOn/holdOff/ptrReset` (Kampagne `index.html`, Arena `src/a6_ui.js`): überall 0,42 s halten, Toleranz 14 px, gelber Ring zeigt den Fortschritt, Ziel ist der Punkt beim Aufsetzen. Ist der andere Steuerknüppel ausgelenkt, kommt in den Knüppelzonen kein Menü. Am PC auch mit linker Maustaste, solange nicht mit Tastatur gesteuert wird.
 - Schildblase 20 % durchsichtiger.
-- **Offen (Vorschlag an den Nutzer):** mehr Druck auf Außenposten – Versorgungslimit in allen Einsätzen (bisher nur Einsatz 1), freie Posten werden mit der Zeit zu Feindnestern, eigener Bonus je Posten.
+- Vorschlag „mehr Druck auf Außenposten“ angenommen, siehe nächster Abschnitt.
+
+## Außenposten: Turmlimit, Brutnester, Boni (24.12.)
+- **Turmlimit in allen Einsätzen** (`cap:{b,o}`): Basis 4/5/5/6/6, je Posten +3.
+- **Brutnester** (nur Kampagne, `updNests/nestUp/nestDown`, Gegnertyp `ns`, `o.st==='nest'`): Ab Welle 1 zählt immer ein freier Posten herunter (gefallene zuerst, dann die fernsten), 55 s, danach 45 s; ARES-7 daneben hält an. Höchstens 3 Nester. Nest schickt alle 18–22 s Brut (`e.nb`), die mit jedem Trupp stärker wird; jedes stehende Nest macht alle neuen Gegner 20 % zäher. Nach dem Zerstören kostet der Posten 70 statt 120 (`opCost`). Sieg erst, wenn alle Nester weg sind.
+- **Boni** (`OPB`, `LV[i].bo`): scr Schrottwerk, rep Werkstatt, trp Feldkaserne, rad Zielradar. Arena: Gabelposten scr, Vorposten trp (max. +2 je Trupp), Schluchten abwechselnd rep/rad.
+- **Wellen steiler:** Gegner-HP +13 % je Welle statt 9 % (`hpW`, `LV[i].gr`).
+- **Sim** (Bot läuft wirklich zu den Posten): gutes Spiel gewinnt 5/5 mit 16–20 Leben; nur Gatlings: Einsatz 1 knapp, ab 3 verloren; Einigeln: Einsatz 1 mit 8 Leben, 2–5 verloren.
+- **Arena-KI** spart jetzt auf Posten und steigt zum Bauen aus dem Fahrzeug (vorher kaum Übernahmen).
+- **Bastion in der Testphase kostenlos** (`cores()/rels()/payB`, `TESTALL`): echter Vorrat bleibt, `save.pre` = Stand vor den Testkäufen, Knopf „Testkäufe zurücksetzen“. HQ-Preise im Einsatz unverändert.
+- **Offen:** Fahrzeuge der vier anderen Völker sind noch die klotzigen Rostfront-Formen (nur Oberflächen verfeinert), neu modelliert sind nur die von ARES.

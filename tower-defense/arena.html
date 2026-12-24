@@ -236,6 +236,7 @@ const ET={
  sh:{n:'Psi-Wächter',d:'Sein Psi-Schild lenkt Energie ab, Projektile schlagen durch.',hp:150,sp:46,b:11,r:13,dmg:1,iv:1.1,atk:9,bio:'g',wk:'K',rs:'E',g:'h'},
  fl:{n:'Schwarmflieger',d:'Fliegt über alles hinweg, nur Luftabwehr trifft. Feuer verpufft.',hp:64,sp:72,b:8,r:13,dmg:1,iv:.85,atk:5,air:1,bio:'g',wk:'K',rs:'F',g:'w'},
  rf:{n:'Riss',d:'Ein Spalt im Raum, aus dem die Gegner strömen. Zerstöre ihn mit ARES-7, Trupps und Türmen.',hp:850,sp:0,b:150,r:30,dmg:0,iv:1,atk:0,rift:1,g:'o'},
+ ns:{n:'Brutnest',d:'Wächst auf Außenposten, die niemand hält, und schickt eigene Trupps los. Zerstöre es, dann ist der Platz wieder frei.',hp:420,sp:0,b:60,r:26,dmg:0,iv:1,atk:0,rift:1,nest:1,bio:'g',g:'o'},
  ju:{n:'Behemoth',d:'Riesiger Brutkoloss. Nur Energie dringt durch seinen Panzer.',hp:3400,sp:20,b:220,r:36,dmg:12,iv:1,boss:1,atk:110,bio:'g',wk:'E',rs:'K',g:'b'}
 };
 const TT={
@@ -270,19 +271,19 @@ const UPS=[
 /* Testphase: alle Einsätze und alle Fahrzeuge offen (später auf false setzen) */
 const TESTALL=true;
 const LV=[
- {n:'Rostschlucht',d:'Ein ausgetrocknetes Flussbett voller Schrott. Hinter der Basis liegt Nebel. Baue Türme, um die Gegend aufzudecken, und errichte Außenposten, um weiter vorne bauen zu können. Der Weg gabelt sich – und später kommt ein zweiter Riss dazu. Deine Basis versorgt nur 4 Türme, jeder Außenposten 3 weitere. Nach der letzten Welle ziehst du los und schließt die Risse.',
+ {n:'Rostschlucht',d:'Ein ausgetrocknetes Flussbett voller Schrott. Hinter der Basis liegt Nebel. Baue Türme, um die Gegend aufzudecken, und errichte Außenposten, um weiter vorne bauen zu können. Der Weg gabelt sich – und später kommt ein zweiter Riss dazu. Deine Basis versorgt nur 4 Türme, jeder Außenposten 3 weitere. Lass freie Posten nicht liegen: Dort nistet sich die Brut ein. Nach der letzten Welle ziehst du los und schließt die Risse.',
   pal:{lo:'#3b2418',hi:'#b5683c',cl:'#4a2a1c',fl:'#6e4b32'},seed:11,hp:3.3,start:260,cap:{b:4,o:3},rifts:1,w:'dust',lt:{sky:0xffc9a0,gr:0x3a2010,sun:0xffd8b0,si:2.8,fog:0x24140c},
   paths:[[[-40,400],[350,380],[700,550],[900,850],[1250,700],[1600,600],[1950,750],[2150,950],[2450,1050],[2750,1000]],
    [[-40,400],[350,380],[700,550],[900,850],[1100,1200],[1500,1350],[1900,1150],[2150,950],[2450,1050],[2750,1000]],
    [[1350,1840],[1400,1600],[1500,1350],[1900,1150],[2150,950],[2450,1050],[2750,1000]]],
-  ops:[[2150,950],[1600,600],[1500,1350],[900,850]],hz:[{p:1,t:.6,r:34,k:'lava'}],
+  bo:['scr','rad','rep','trp'],ops:[[2150,950],[1600,600],[1500,1350],[900,850]],hz:[{p:1,t:.6,r:34,k:'lava'}],
   waves:['sc10:0','sc8:0 sc8:1','sc12:0 ru8:1','ru12:1 sc14:0','br3:0 sc16:1','sc18:2 ru12:0','br4:1 ru16:0 sc14:2','sh6:0 sc18:1 ru10:2','br6:2 ru18:0 sc16:1 sh4:0','br8:0 br6:2 sh8:1 sc20:0 ru16:2']},
  {n:'Säurefelder',d:'Die Chemiewerke von Kordaz sind geborsten, die Vael-Brut nistet in den Ruinen. Säure macht Gegner verwundbar. Aus dem Nordosten teilt sich der Strom, später greift ein zweiter Riss von Osten an.',
   pal:{lo:'#1d2418',hi:'#6e7a48',cl:'#2a2f1e',fl:'#3d4430'},seed:23,hp:3.8,start:300,w:'spores',lk:['acid',5],lt:{sky:0xc8e0a0,gr:0x1a2410,sun:0xe0f0c0,si:2.4,fog:0x141a10},alien:1,
   paths:[[[3240,350],[2850,420],[2550,300],[2200,450],[2250,800],[1850,1000],[1450,850],[1050,1000],[800,1300],[450,1350]],
    [[3240,350],[2850,420],[2550,300],[2200,450],[2500,800],[2400,1250],[1900,1450],[1450,1300],[1050,1000],[800,1300],[450,1350]],
    [[3240,1550],[2850,1500],[2400,1250],[1900,1450],[1450,1300],[1050,1000],[800,1300],[450,1350]]],
-  ops:[[1050,1000],[1850,1000],[1900,1450],[2200,450]],
+  cap:{b:5,o:3},bo:['rep','scr','rad','trp'],ops:[[1050,1000],[1850,1000],[1900,1450],[2200,450]],
   hz:[{p:0,t:.35,r:44,k:'acid'},{p:1,t:.55,r:42,k:'acid'},{p:2,t:.3,r:40,k:'acid'},{p:0,t:.85,r:38,k:'acid'}],
   waves:['sc10:0 sc6:1','ru10:1 sc8:0','sh4:0 sc10:1','sc14:2 ru10:0','sh6:1 br3:0','br4:2 sh5:0 ru10:1','sc18:0 ru16:2','br6:1 sh8:0 sc12:2','sh10:2 ru14:0 br4:1','br8:0 sh8:1 sc16:2','br8:0 br6:2 sh10:1 ru16:0 sc20:1']},
  {n:'Schmelzgrat',d:'Drei Risse: Westen, Osten und Norden – und der Nordstrom gabelt sich. Alles läuft am Lavakessel vor deiner Basis zusammen. Halte die Außenposten, sonst bricht die Front.',
@@ -291,7 +292,7 @@ const LV=[
    [[3240,250],[2700,300],[2400,650],[2000,700],[1800,1000],[1600,1250],[1600,1550]],
    [[1600,-40],[1550,300],[1700,550],[1500,800],[1400,1000],[1600,1250],[1600,1550]],
    [[1600,-40],[1550,300],[1700,550],[2000,700],[1800,1000],[1600,1250],[1600,1550]]],
-  ops:[[1200,700],[2000,700],[1600,420],[600,300]],
+  cap:{b:5,o:3},bo:['rad','scr','trp','rep'],ops:[[1200,700],[2000,700],[1600,420],[600,300]],
   hz:[{p:0,t:.3,r:44,k:'lava'},{p:1,t:.35,r:44,k:'lava'},{p:2,t:.6,r:40,k:'lava'},{p:0,t:.8,r:36,k:'lava'}],
   waves:['sc10:0 sc10:1','ru12:2 sc8:0','br3:1 sh4:0','ru14:3 sc12:1','sh6:0 br4:2','br5:1 ru16:3','sc20:0 sh8:1','br6:2 ru18:0','sh10:3 sc18:1 br4:0','br8:0 br6:1 ru16:2','sh12:2 br6:3 sc20:0','br10:0 br8:1 sh10:2 ru20:3']},
  {n:'Ruinen von Ashgrad',d:'Die tote Metropole. Zwei Bodenströme winden sich durch die Häuserschluchten, Schwarmflieger kommen auf direktem Weg über die Dächer – Raketen erreichen sie nicht.',
@@ -299,7 +300,7 @@ const LV=[
   paths:[[[-40,500],[450,450],[800,800],[1300,750],[1650,400],[2100,500],[2250,900],[1900,1250],[2200,1550],[2650,1450],[2850,1100]],
    [[-40,1500],[450,1550],[900,1300],[1400,1450],[1900,1250],[2200,1550],[2650,1450],[2850,1100]],
    [[-40,180],[1500,450],[2850,1100]],[[1500,1840],[2300,1650],[2850,1100]]],ap:[2,3],
-  ops:[[2200,1550],[2250,900],[1300,750],[900,1300]],
+  cap:{b:6,o:3},bo:['rep','rad','trp','scr'],ops:[[2200,1550],[2250,900],[1300,750],[900,1300]],
   hz:[{p:0,t:.45,r:36,k:'lava'},{p:1,t:.35,r:36,k:'acid'}],
   waves:['sc12:0','fl6:2','sc12:1 fl6:2','br4:0 fl8:3','sh8:1 ru12:0','fl14:2 fl6:3','br6:0 sc16:1','sh10:0 fl12:3','ru22:1 br6:0 fl8:2','fl16:2 sh10:1 fl10:3','br10:0 sc20:1 sh8:0','fl16:2 fl12:3 br10:1 sh12:0']},
  {n:'Kryo-Abgrund',d:'Der Eismond Veyra. Deine Basis steht mitten im Abgrund – Angriffe aus Westen, Osten, Süden und aus der Luft. Am Ende erwacht ein Behemoth der Vael-Brut.',
@@ -308,7 +309,7 @@ const LV=[
    [[3240,450],[2750,300],[2400,700],[2000,800],[1600,900]],
    [[1750,1840],[1500,1550],[1900,1300],[1650,1100],[1600,900]],
    [[1600,-40],[1750,400],[1600,900]]],ap:[3],
-  ops:[[800,750],[2400,700],[1500,1550],[450,450]],
+  cap:{b:6,o:3},bo:['scr','trp','rad','rep'],ops:[[800,750],[2400,700],[1500,1550],[450,450]],
   hz:[{p:2,t:.4,r:40,k:'acid'},{p:0,t:.5,r:36,k:'lava'}],
   waves:['sc10:0 sc10:1','fl8:3 sh5:0','br4:1 ru14:2','sh8:0 fl10:3','br5:2 br5:0','sc18:1 fl12:3','sh12:0 br6:1','fl16:3 ru20:2','br8:1 sh10:2','sc20:0 sc20:1 fl14:3','br10:0 sh12:1 fl12:3','ru24:2 br10:1 sh10:0','ju1:0 br8:1 sh10:2 fl14:3']}
 ];
@@ -710,6 +711,11 @@ function vehShield(v,V,o,c,dt,near){let s=v._s;const on=!!(o&&o.visible&&V&&V.sh
  if(up){if(s.bk){s.bk=0;s.fm=0}if(!s.fm&&s.wb){sfx('shu');s.wb=0}s.fm=Math.min(1,s.fm+dt/.7)}else if(s.fm>0){if(!s.bk){sfx('shb');s.wb=1;const p=s.m.position,r=s.r;for(let i=0;i<(mobile?26:60);i++){const a=Math.random()*6.28,y=R(-.3,1),w=Math.sqrt(1-Math.min(1,y*y));PSA.add(p.x+Math.cos(a)*w*r,p.y+y*r,p.z+Math.sin(a)*w*r,Math.cos(a)*w*R(3,9),y*R(2,7),Math.sin(a)*w*R(3,9),R(.4,.9),R(.35,.8),c,2)}}s.bk=Math.min(1,s.bk+dt/.5);if(s.bk>=1){s.fm=0;s.bk=0}}
  s.m.visible=s.fm>0;if(!s.m.visible)return;const f=shFit(o);s.r=f[1];s.m.position.set(o.position.x,o.position.y+f[0],o.position.z);s.m.scale.setScalar(s.r);U.t.value=s.t;U.fm.value=s.bk?1:s.fm;U.bk.value=s.bk;U.pw.value=clamp(v.sh/V.sh,0,1)}
 
+/* ---------- Außenposten-Boni ---------- */
+const OPB={scr:{n:'Schrottwerk',i:'⚙',c:'#ffc15a',d:'+50 Schrott extra pro Welle',a:'+1,5 Schrott/s extra'},
+ rep:{n:'Werkstatt',i:'✚',c:'#5aff8a',d:'heilt ARES-7 und sein Fahrzeug im Umkreis, zerstörte Fahrzeuge sind doppelt so schnell repariert',a:'heilt Held, Fahrzeug und Türme im Umkreis'},
+ trp:{n:'Feldkaserne',i:'⚑',c:'#5ae0ff',d:'schickt alle 20 s einen eigenen Fußtrupp los',a:'dein Truppenstrom bekommt 1 Kämpfer mehr pro Trupp'},
+ rad:{n:'Zielradar',i:'◎',c:'#ff8af0',d:'Türme im Umkreis schießen 20 % weiter',a:'Türme im Umkreis schießen 15 % weiter'}};
 /* ========== ARENA: Turmkoepfe je Fraktion und Hauptlager der Einheimischen (Baukasten-Format, die Schmiede macht feine Modelle daraus) ========== */
 const THD=(()=>{const P2=Math.PI/2,X=-P2,ring=(n,f)=>[].concat(...[...Array(n)].map((_,k)=>f(k/n*6.2832,k))),
  T=[1.2,3.4,.3],F=[3.4,1.1,.2],C=[.5,2.4,3.4],E=[3.2,.7,2.6],K=[3.4,2.2,.5],L=[.6,1.8,3.4],
@@ -855,8 +861,8 @@ function buildArena(mi){const D=AMAPS[mi];L={...D,i:mi};
  L.ops=[];const side=(p,t,dd,s)=>{const[x,y,a]=posOn(p,t*p.total);return[x-Math.sin(a)*dd*s,y+Math.cos(a)*dd*s]};
  const addOp=(x,y,nm,ex={})=>L.ops.push({id:L.ops.length,x,y,st:'site',own:-1,hp:0,max:900,hit:0,cd:0,ang:0,name:nm,...ex});
  const best=(x0,y0)=>{let b=null,bs=-1e9;for(let r=95;r<=150;r+=11)for(let k=0;k<24;k++){const a=k/24*6.28,x=x0+Math.cos(a)*r,y=y0+Math.sin(a)*r;if(x<90||x>W-90||y<90||y>H-90)continue;const sc=Math.min(nearPath(x,y),75)-r*.05-hyp(x-HIVE.x,y-HIVE.y)*.001;if(sc>bs){bs=sc;b=[x,y]}}return b};
- [0,1,2,3].forEach(i=>{const[x1,y1]=best(...NODES[5+i]);addOp(x1,y1,'Gabelposten');const e2=L.edges[i*6+1],[mx,my]=posOn(e2.p,e2.p.total*.5);const[x2,y2]=best(mx,my);addOp(x2,y2,'Vorposten')});
- for(const n of[9,10,11,12]){const[x,y]=best(...NODES[n]);addOp(x,y,NN[n],{fl:1})}
+ [0,1,2,3].forEach(i=>{const[x1,y1]=best(...NODES[5+i]);addOp(x1,y1,'Gabelposten',{bo:'scr'});const e2=L.edges[i*6+1],[mx,my]=posOn(e2.p,e2.p.total*.5);const[x2,y2]=best(mx,my);addOp(x2,y2,'Vorposten',{bo:'trp'})});
+ for(const n of[9,10,11,12]){const[x,y]=best(...NODES[n]);addOp(x,y,NN[n],{fl:1,bo:n%2?'rep':'rad'})}
  L.cen={id:L.ops.length,c:1,x:HIVE.x,y:HIVE.y,st:'hive',own:-1,hp:0,max:3200,hit:0,cd:0,ang:0,name:'Zentrum'};L.ops.push(L.cen);
  L.ops.forEach((o,k)=>{if(!o.c)o.name+=' '+'ABCDEFGHIJKL'[k]});
  // Xenit veins: one in each base zone, one beside each Vorposten, a rich one beside each canyon post (contested)
@@ -1079,7 +1085,7 @@ const HWF={st:{n:'Strahlgewehr',ty:'E',dmg:44,rate:.7,range:175},kt:{n:'Sensenkl
 const ABL={st:{n:'Raketensalve',d:'8 Raketen auf Ziele in der Nähe.'},kt:{n:'Schwarmruf',d:'Ruft 6 Schwarmkrieger an die Seite der Königin.'},sk:{n:'Kriegsschrei',d:'Eigene Einheiten in der Nähe heilen sich und machen 8 s lang +50 % Schaden.'},
  ar:{n:'Großes Netz',d:'Alle Feinde im Umkreis werden 4 s lang um 70 % verlangsamt und vergiftet.'},lu:{n:'Blitzsturm',d:'Blitze springen auf bis zu 10 Feinde.'}};
 const tStats=tw=>{const A=AT[tw.type],F=FA[tw.fac],s={ty:F.ty[tw.type]||'K',dmg:A.dmg,range:A.range,rate:A.rate,splash:A.splash||0,slow:A.slow||0,air:A.air||0,ramp:A.ramp||0,chain:0};
- s.dmg*=Math.pow(1.45,tw.lvl-1)*F.td;s.range*=(1+.08*(tw.lvl-1))*F.tr;if(tw.br===0)s.dmg*=1.7;if(tw.br===1){s.range*=1.2;s.rate*=.72;s.ramp*=1.4;if(tw.type==='las')s.chain=2}s.max=420*Math.pow(1.4,tw.lvl-1)*(tw.br!=null?1.3:1);s.fs=F.slow||0;return s};
+ s.dmg*=Math.pow(1.45,tw.lvl-1)*F.td;s.range*=(1+.08*(tw.lvl-1))*F.tr;if(tw.br===0)s.dmg*=1.7;if(tw.br===1){s.range*=1.2;s.rate*=.72;s.ramp*=1.4;if(tw.type==='las')s.chain=2}if(tw.rad)s.range*=1.15;s.max=420*Math.pow(1.4,tw.lvl-1)*(tw.br!=null?1.3:1);s.fs=F.slow||0;return s};
 const uStats=(fk,tl)=>{const U=FA[fk].u,F=FA[fk];return{n:U.n,m:U.m,hp:U.hp*Math.pow(1.22,tl)*F.uhp,dmg:U.dmg*Math.pow(1.2,tl),rate:U.rate,rng:U.rng,sp:U.sp,ty:U.ty,wk:U.wk,air:U.air||0,r:11,b:6+2*tl,slow:(U.slow||0)+(F.slow||0),bio:fk==='lu'?null:fk==='st'?'r':'g',g:fk==='kt'?'t':fk==='sk'?'s':fk==='ar'?'h':fk==='lu'?'w':'o',fly:fk==='lu'}};
 const JN={st:'Belagerungs-Mech',kt:'Brutkoloss',sk:'Kriegsechse',ar:'Brutmutter',lu:'Sternenkern'};
 const jugStats=(fk,tl)=>{const s=uStats(fk,tl);return{...s,n:JN[fk],hp:s.hp*7,dmg:s.dmg*2.4,rate:s.rate*1.3,rng:Math.max(60,s.rng),sp:s.sp*.62,r:24,b:40+8*tl,jug:1}};
@@ -1186,9 +1192,12 @@ function checkEnd(){if(G.over)return;const me=G.pl[G.me];
 function victory(win){if(G.over)return;G.over=true;closePop();setTimeout(()=>endScreen(win,false),1200)}
 function tName(tw){return tw.type==='dri'?'Xenit-Bohrturm':FA[tw.fac].tn[tw.type]}
 // economy + squads + hive waves
-function econ(dt){for(const p of G.pl){if(!p.alive)continue;let inc=3;for(const o of L.ops)if(o.st==='on'&&o.own===p.i)inc+=o.c?3:1.2;p.buf+=inc*dt;if(p.buf>=1){const n=Math.floor(p.buf);p.scrap+=n;p.buf-=n}
+const opN=(i,k)=>L.ops.reduce((a,o)=>a+(o.st==='on'&&o.own===i&&o.bo===k?1:0),0),radOn=(x,y,i)=>L.ops.some(o=>o.st==='on'&&o.own===i&&o.bo==='rad'&&hyp(o.x-x,o.y-y)<SRO);
+function opHeal(o,p,dt){const h=p.hero,v=p.veh;if(h&&h.alive&&hyp(h.x-o.x,h.y-o.y)<SRO*.6){if(v&&v.on)v.hp=Math.min(VEHF[p.fac][v.lvl].hull,v.hp+VEHF[p.fac][v.lvl].hull*.03*dt);else h.hp=Math.min(h.max,h.hp+h.max*.03*dt)}
+ for(const t of G.tw)if(t.own===p.i&&t.hp<t.max&&hyp(t.x-o.x,t.y-o.y)<SRO)t.hp=Math.min(t.max,t.hp+t.max*.015*dt)}
+function econ(dt){for(const p of G.pl){if(!p.alive)continue;let inc=3;for(const o of L.ops)if(o.st==='on'&&o.own===p.i){inc+=o.c?3:o.bo==='scr'?2.7:1.2;if(o.bo==='rep')opHeal(o,p,dt)}p.buf+=inc*dt;if(p.buf>=1){const n=Math.floor(p.buf);p.scrap+=n;p.buf-=n}
   p.orbCd=Math.max(0,p.orbCd-dt);p.tpCd=Math.max(0,(p.tpCd||0)-dt);p.nsCd=Math.max(0,(p.nsCd||0)-dt);p.abCd=Math.max(0,p.abCd-dt);
-  p.sqT-=dt;if(p.sqT<=0){p.sqT=16;const st=uStats(p.fac,p.tl),esc=1+Math.max(0,G.t-240)/220;st.hp*=esc;st.dmg*=Math.sqrt(esc);const n=FA[p.fac].u.n0+Math.min(4,Math.floor(G.t/180));p.sqN=(p.sqN||0)+1;
+  p.sqT-=dt;if(p.sqT<=0){p.sqT=16;const st=uStats(p.fac,p.tl),esc=1+Math.max(0,G.t-240)/220;st.hp*=esc;st.dmg*=Math.sqrt(esc);const n=FA[p.fac].u.n0+Math.min(4,Math.floor(G.t/180))+Math.min(2,opN(p.i,'trp'));p.sqN=(p.sqN||0)+1;
    if(G.t>200&&p.sqN%3===0){const e0=chooseEdge(p.i,p.i,-1);if(e0>=0){const J=jugStats(p.fac,p.tl);J.hp*=esc;const u=mkUnit(p.i,J,p.base[0],p.base[1],{jug:1});u.e=e0;u.dir=EDGES[e0].a===p.i?1:-1;u.d=-n*16-20;u.from=p.i;hint(p.i,'a_jug')}}
    for(let k=0;k<n;k++){const e0=chooseEdge(p.i,p.i,-1);if(e0<0)break;const u=mkUnit(p.i,{...st},p.base[0],p.base[1]);u.e=e0;u.dir=EDGES[e0].a===p.i?1:-1;u.d=-k*16;u.from=p.i}}}}
 function hiveWaves(dt){if(L.cen.st!=='hive')return;G.hiveT-=dt;if(G.hiveT>0)return;G.hiveT=G.mode==='coop'?20:24;const n=G.hiveW++,W0=L.waves,c=W0[Math.min(n,W0.length-1)],extra=Math.min(6,Math.floor(Math.max(0,n-W0.length+1)/2));
@@ -1323,7 +1332,7 @@ function aiStep(p){if(!p.alive)return;const h=p.hero,F=FA[p.fac];{const v=p.veh,
  if(h.alive){const danger=near.filter(u=>hyp(u.x-p.base[0],u.y-p.base[1])<380).length;
   if(p.claim&&!(p.claim.st==='site'||p.claim.st==='ruin'))p.claim=null;
   if(danger>3||p.hp<p.max*.5){p.claim=null;h.hx=p.base[0]+R(-60,60);h.hy=p.base[1]+R(-60,60);h.order=0}
-  else if(p.claim){const o=p.claim;if(hyp(h.x-o.x,h.y-o.y)<120){if(!claimOp(o,p.i)&&p.scrap<(o.c?CPR:OPC))p.claim=null;else p.claim=null}else{h.hx=o.x;h.hy=o.y;h.order=1}}
+  else if(p.claim){const o=p.claim;if(hyp(h.x-o.x,h.y-o.y)<120){if(p.veh&&p.veh.on)vehToggle(p);if(!claimOp(o,p.i)&&p.scrap<(o.c?CPR:OPC))p.claim=null;else p.claim=null}else{h.hx=o.x;h.hy=o.y;h.order=1}}
   else{const cands=L.ops.filter(o=>(o.st==='site'||o.st==='ruin')&&hyp(o.x-p.base[0],o.y-p.base[1])<(o.c?1600:1150)).sort((a,b)=>hyp(a.x-p.base[0],a.y-p.base[1])-hyp(b.x-p.base[0],b.y-p.base[1]));
    const c=cands[0];if(c&&p.scrap>=(c.c?CPR:OPC)+30&&myTw.length>=3+2*myOps.length)p.claim=c;
    else if((G.t>720||G.pl.filter(q=>q.alive).length<=2)&&h.hp>h.max*.5){const ar=G.un.filter(u=>u.alive&&u.own===p.i&&u.mode==='path'&&!u.hero);let best=null,bd=-1;for(const u of ar){if(u.t.jug){best=u;break}const d=hyp(u.x-p.base[0],u.y-p.base[1]);if(d>bd){bd=d;best=u}}if(best){h.hx=best.x;h.hy=best.y;h.order=hyp(h.x-best.x,h.y-best.y)>200?1:0}
@@ -1331,6 +1340,9 @@ function aiStep(p){if(!p.alive)return;const h=p.hero,F=FA[p.fac];{const v=p.veh,
    else{const ho=myOps.filter(o=>!o.c).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];const zs=[{x:p.base[0],y:p.base[1]},...myOps];const g=ho&&ho.hp<ho.max*.7?ho:zs[Math.floor(G.t/25+p.i)%zs.length];if(hyp(h.hx-g.x,h.hy-g.y)>80){h.hx=g.x+R(-40,40);h.hy=g.y+R(-40,40)}}}
   if(p.abCd<=0&&G.un.filter(v=>v.alive&&hostile(p.i,v.own)&&hyp(v.x-h.x,v.y-h.y)<230).length>=4)ability(p)}
  if(p.orbCd<=0&&near.length>=6){let cx=0,cy=0;for(const u of near){cx+=u.x;cy+=u.y}orbital(p,cx/near.length,cy/near.length)}
+ // auf den nächsten Posten sparen, solange die Basis nicht bedrängt wird
+ if(h.alive&&!p.claim&&near.length<9&&p.hp>p.max*.6&&myOps.length<5&&myTw.length>=3+2*myOps.length&&p.scrap<OPC+30&&L.ops.some(o=>!o.c&&(o.st==='site'||o.st==='ruin')&&hyp(o.x-p.base[0],o.y-p.base[1])<1150))return
+ if(p.claim&&p.scrap<OPC+60)return;
  // Xenit: drill free veins inside my supply once a few towers stand
  if(h.alive&&p.scrap>=DRC+40&&myTw.length>=3){const v=L.veins.find(v=>!(v.dr&&G.tw.includes(v.dr))&&supplied(v.x,v.y,p.i));if(v){if(hyp(h.x-v.x,h.y-v.y)<=BR-20){if(buildDrill(p.i,v.id))return}else if(!p.claim&&Math.random()<.35){h.hx=v.x+R(-40,40);h.hy=v.y+R(-40,40);h.order=1}}}
  // choose tower type by weaknesses seen
@@ -1359,7 +1371,7 @@ function update(dt){if(G.over&&G.ended&&!G.net)return;G.t+=dt;
  for(const p of G.pl)if(p.pend){const h=p.hero,o=p.pend;if(!h.alive||o.st==='on')p.pend=null;else if(hyp(h.x-o.x,h.y-o.y)<130){p.pend=null;if(!claimOp(o,p.i))say(p.i,'Nicht genug Schrott.')}}
  econ(dt);hiveWaves(dt);veinVis(dt);for(const p of G.pl)updVeh(p,dt);
  const S=structs();G.S=S;
- G.offT-=dt;if(G.offT<=0){G.offT=.5;for(const tw of G.tw)tw.on=supplied(tw.x,tw.y,tw.own)}
+ G.offT-=dt;if(G.offT<=0){G.offT=.5;for(const tw of G.tw){tw.on=supplied(tw.x,tw.y,tw.own);tw.rad=radOn(tw.x,tw.y,tw.own)}}
  for(const u of G.un){const x0=u.x,y0=u.y,al=u.alive;updUnit(u,dt,S);if(u.hero&&u.own>=0&&al&&u.alive)heroInert(u,x0,y0,dt);if(u.sum!=null&&u.alive){u.sum-=dt;if(u.sum<=0)killU(u,-1)}}
  for(const u of G.un){if(!u.alive||u.t.fly||(u.t.air&&!u.hero))continue;for(const h of L.hz)if(hyp(u.x-h.x,u.y-h.y)<h.r){if(h.k==='lava')hurtU(u,16*dt,null,-1);else{hurtU(u,9*dt,null,-1);u.cor=2}if(u.own>=0&&u.hero&&!u.hzT){u.hzT=1;hint(u.own,'a_hazard')}}}
  for(const tw of G.tw)updTower(tw,dt);
@@ -1520,7 +1532,7 @@ function drawOv(){const d=devicePixelRatio;ox.setTransform(d,0,0,d,0,0);ox.clear
  for(const u of G.un)if(u.hero&&u.alive&&u.vis){const[x,y,z]=toScr(u.x,u.y,far?2:11);if(!on(x,y,z))continue;ox.font='700 12px Chakra Petch,sans-serif';ox.fillStyle=OWNC[u.own];ox.fillText((u.own===G.me?'▼ ':'')+FA[G.pl[u.own].fac].hero,x,y-(far?8:4))}
  for(const o of L.ops){const[x,y,z]=toScr(o.x,o.y,o.c?16:9);if(!on(x,y,z))continue;
   if(o.st==='on'||o.st==='hive'){if(o.hp<o.max||o.st==='hive')bar(x,y,(o.c?110:54)*k,o.hp/o.max,o.st==='hive'?NPCC:OWNC[o.own]);if(o.st==='hive'&&!far){ox.font='700 13px Chakra Petch,sans-serif';ox.fillStyle='#e0c0ff';ox.fillText('Hauptlager: '+L.nat,x,y-8)}}
-  else if(!far||o.c){ox.font=`700 ${Math.round(13*Math.min(1.15,k))}px Chakra Petch,sans-serif`;const c=o.c?CPR:o.st==='site'?OPC:OPR,s=o.st==='site'?`⬢ ${o.name} · ${c}`:`✖ ${o.name} zerstört · ${c}`,w=ox.measureText(s).width+14;ox.fillStyle='rgba(0,0,0,.72)';ox.fillRect(x-w/2,y-17,w,22);ox.fillStyle=o.st==='site'?'#ffc15a':'#ff6a5a';ox.fillText(s,x,y-1)}}
+  else if(!far||o.c){ox.font=`700 ${Math.round(13*Math.min(1.15,k))}px Chakra Petch,sans-serif`;const c=o.c?CPR:o.st==='site'?OPC:OPR,s=o.st==='site'?`${OPB[o.bo]?OPB[o.bo].i:'⬢'} ${o.name} · ${c}`:`✖ ${o.name} zerstört · ${c}`,w=ox.measureText(s).width+14;ox.fillStyle='rgba(0,0,0,.72)';ox.fillRect(x-w/2,y-17,w,22);ox.fillStyle=o.st==='site'?'#ffc15a':'#ff6a5a';ox.fillText(s,x,y-1)}}
  for(const p of G.pl){if(!p.alive)continue;const[x,y,z]=toScr(p.base[0],p.base[1],14);if(!on(x,y,z))continue;bar(x,y,90*k,p.hp/p.max,OWNC[p.i]);ox.font='700 13px Chakra Petch,sans-serif';ox.fillStyle=OWNC[p.i];ox.fillText((p.i===G.me?'Du':p.name)+' · '+FA[p.fac].n,x,y-6)}
  if(!far)for(const tw of G.tw){if(!tw.vis)continue;const[x,y,z]=toScr(tw.x,tw.y,10);if(!on(x,y,z))continue;if(tw.hp<tw.max)bar(x,y+8,30*k,tw.hp/tw.max,OWNC[tw.own]);if(!tw.on){ox.fillStyle='rgba(150,10,10,.9)';ox.beginPath();ox.arc(x,y,11,0,7);ox.fill();ox.fillStyle='#fff';ox.font='700 13px sans-serif';ox.fillText('⚡',x,y+5)}}
  // focus marker + junction split markers of my network
@@ -1566,7 +1578,7 @@ const CX=[
  {id:'a_focus',c:'Arena',t:'Angriffsziel',w:'Kommandantin Vahn',x:'Markierst du ein feindliches Gebäude als Angriffsziel, lassen alle deine laufenden Truppen in der Nähe alles stehen und liegen und reißen es ein. Das Ziel wird rot markiert. Danach laufen sie ihren Weg weiter.'},
  {id:'a_hive',c:'Arena',t:'Das Hauptlager',w:'KORA',x:'Das Lager der Einheimischen in der Mitte ist schwer gepanzert und schießt zurück. Solange es steht, schickt es alle 24 Sekunden eine Welle auf jede Basis. Wer ihm den letzten Treffer verpasst, übernimmt das Zentrum: großes Versorgungsnetz, viel Einkommen – und alle anderen haben nun ein neues Ziel.'},
  {id:'a_centre',c:'Arena',t:'Das Zentrum halten',w:'Kommandantin Vahn',x:'Das Zentrum bringt +3 Schrott pro Sekunde und ein großes Baugebiet. Aber es kann fallen: Schaffen es die anderen, es einzureißen, wird es zur Ruine – und wer als Erster mit seinem Helden dort ist, baut es für sich wieder auf.'},
- {id:'a_op',c:'Arena',t:'Außenposten',w:'Kommandantin Vahn',x:'Außenposten erweitern dein Versorgungsnetz (nur dort kannst du Türme bauen), decken den Nebel auf und bringen +1,2 Schrott pro Sekunde. Dein Held muss dafür vor Ort sein. Die Schluchtposten liegen zwischen zwei Basen – die Nachbarn werden sie dir streitig machen. Steht dein Held daneben, repariert er sie.'},
+ {id:'a_op',c:'Arena',t:'Außenposten',w:'Kommandantin Vahn',x:'Außenposten erweitern dein Versorgungsnetz (nur dort kannst du Türme bauen), decken den Nebel auf und bringen +1,2 Schrott pro Sekunde. Dein Held muss dafür vor Ort sein. Die Schluchtposten liegen zwischen zwei Basen – die Nachbarn werden sie dir streitig machen. Steht dein Held daneben, repariert er sie. Jeder Typ hat einen eigenen Bonus: '+Object.values(OPB).map(b=>b.i+' '+b.n+' – '+b.a).join('. ')+'.'},
  {id:'a_def',c:'Arena',t:'Basis unter Beschuss',w:'KORA',x:'Fällt deine Basis, bist du raus – deine Türme und Truppen verschwinden. Die Basis schießt selbst und heilt sich langsam. Hol deinen Helden zurück, setz einen Orbitalschlag und stell die passenden Türme an die Zufahrten.'},
  {id:'a_waves',c:'Arena',t:'Wellen & Schadensarten',w:'KORA',x:'Jede Einheit trägt einen farbigen Ring für ihre Schwäche (×1,8 Schaden) und einen äußeren Ring in der Farbe ihres Besitzers. GELB Kinetik · ROT Feuer · MAGENTA Energie · EISBLAU Kryo · GRÜN Toxin. Toxin macht das Ziel kurz verwundbar (+30 %). Jede Fraktion hat andere Schadensarten – bau, was gegen die Gegner hilft, die gerade kommen.'},
  {id:'a_jug',c:'Arena',t:'Juggernauts',w:'Kommandantin Vahn',x:'Ab der vierten Minute schickt jede Fraktion mit jedem dritten Trupp einen Juggernaut los: Belagerungs-Mech, Brutkoloss, Kriegsechse, Brutmutter oder Sternenkern. Langsam, riesig, und er geht gezielt auf Türme und Basen los – vierfacher Gebäudeschaden. Fang ihn früh ab!'},
@@ -1738,6 +1750,7 @@ function sendClaim(o){const me=G.pl[G.me],h=me.hero,c=o.c?CPR:o.st==='site'?OPC:
 function garPanel(){const me=G.pl[G.me],h=me.hero;if(!h.alive||!me.alive)return;if(hyp(h.x-me.base[0],h.y-me.base[1])>290){G.garPend=1;moveHero(me.base[0]+(h.x>me.base[0]?70:-70),me.base[1]+20);toast(FA[me.fac].hero+' kehrt zur Garage zurück …');return}tip('a_garage');openPop({k:'gar',x:me.base[0],y:me.base[1]})}
 function closePop(){$('pop').style.display='none';if(G){G.sel=null;G.pick=null}if(L&&L.ring)L.ring.visible=false}
 function showRing(s,r){if(!r){L.ring.visible=false;return}V3(s.x,s.y,.6,L.ring.position);L.ring.scale.setScalar(r/SC);L.ring.visible=true}
+const opbT=o=>{const B=OPB[o.bo];return B?`<div class="hg" style="color:${B.c}">${B.i} ${B.n}: ${B.a}</div>`:''};
 function openPop(s){$('toast').style.opacity=0;G.sel=s;G.pick=null;refreshPop();const p=$('pop');p.style.display='block';const[sx,sy]=toScr(s.x,s.y,2),r=p.getBoundingClientRect();
  let left=sx+34,top=sy-r.height/2;if(left+r.width>innerWidth-8)left=sx-34-r.width;left=clamp(left,8,innerWidth-r.width-8);top=clamp(top,60,innerHeight-r.height-8);p.style.left=left+'px';p.style.top=top+'px'}
 const vsT=ty=>`<b style="color:${DT[ty].c}">■ ${DT[ty].n}</b>`;
@@ -1751,9 +1764,9 @@ function refreshPop(){const s=G.sel;if(!s)return;const p=$('pop'),me=G.pl[G.me],
   p.querySelectorAll('[data-gv]').forEach(b=>b.onclick=()=>{const l=+b.dataset.gv;if(l===v.lvl)act('vt');else act('vg',[l]);tip('a_veh');if(T[l].sh)tip('a_shield');closePop()});p.querySelectorAll('[data-gb]').forEach(b=>b.onclick=()=>{act('vb');sfx('build');b.disabled=true;setTimeout(updHud,G.client?400:30)});return}
  if(s.k==='op'){const o=s.ref,c=o.c?CPR:o.st==='site'?OPC:OPR;showRing(o,o.c?SRC:SRO);
   if(o.st==='hive'){p.innerHTML=`<h3>Hauptlager: ${L.nat}</h3><div class="stats"><span>Panzerung: ${Math.ceil(o.hp)}/${o.max}</span><span>Welle alle 24 s</span></div><p class="d">Gelenkt von ${L.natL}. Wer den letzten Treffer landet, übernimmt das Zentrum. Halte gedrückt (Rechtsklick), um es als Angriffsziel zu markieren.</p>`;return}
-  if(o.st==='on'){p.innerHTML=`<h3>${o.name}</h3><div class="stats"><span style="color:${OWNC[o.own]}">Besitzer: ${o.own===G.me?'Du':G.pl[o.own].name}</span><span>Integrität: ${Math.ceil(o.hp)}/${o.max}</span><span>+${o.c?3:1.2} Schrott/s</span></div><p class="d">${o.own===G.me?'Versorgt Türme im Umkreis. Steht dein Held daneben, repariert er ihn.':'Feindlich! Gedrückt halten → als Angriffsziel markieren.'}</p>`;return}
+  if(o.st==='on'){p.innerHTML=`<h3>${o.name}</h3><div class="stats"><span style="color:${OWNC[o.own]}">Besitzer: ${o.own===G.me?'Du':G.pl[o.own].name}</span><span>Integrität: ${Math.ceil(o.hp)}/${o.max}</span><span>+${o.c?3:o.bo==='scr'?2.7:1.2} Schrott/s</span></div>${opbT(o)}<p class="d">${o.own===G.me?'Versorgt Türme im Umkreis. Steht dein Held daneben, repariert er ihn.':'Feindlich! Gedrückt halten → als Angriffsziel markieren.'}</p>`;return}
   const h=me.hero,near=h.alive&&hyp(h.x-o.x,h.y-o.y)<130;
-  p.innerHTML=`<h3>${o.st==='site'?o.name+' errichten':o.name+' – zerstört'}</h3><p class="d">${o.c?'Das Zentrum! Riesiges Versorgungsnetz und +3 Schrott/s – aber jeder will es haben.':'Erweitert dein Versorgungsnetz (dort kannst du Türme bauen), lichtet den Nebel, +1,2 Schrott/s.'} Dein Held muss dafür vor Ort sein.</p><button id="pO" style="width:100%;margin-top:8px" ${me.scrap<c?'disabled':''}>${near?'Errichten':'Held hinschicken & errichten'} – <span class="cost">${c}</span></button>`;
+  p.innerHTML=`<h3>${o.st==='site'?o.name+' errichten':o.name+' – zerstört'}</h3>${opbT(o)}<p class="d">${o.c?'Das Zentrum! Riesiges Versorgungsnetz und +3 Schrott/s – aber jeder will es haben.':'Erweitert dein Versorgungsnetz (dort kannst du Türme bauen), lichtet den Nebel, +1,2 Schrott/s.'} Dein Held muss dafür vor Ort sein.</p><button id="pO" style="width:100%;margin-top:8px" ${me.scrap<c?'disabled':''}>${near?'Errichten':'Held hinschicken & errichten'} – <span class="cost">${c}</span></button>`;
   p.querySelector('#pO').onclick=()=>{sendClaim(o);closePop()};return}
  if(s.k==='site'){const err=siteErr(s.x,s.y,G.me),pk=G.pick;showRing(s,pk?AT[pk].range*F.tr:0);
   p.innerHTML=`<h3>Turm bauen</h3>${err?`<div class="hg" style="color:#ff6a5a">${err}</div>`:''}<div class="g">${AK.map(k=>`<button class="tb ${pk===k?'sel':''}" data-k="${k}" ${me.scrap<AT[k].cost||err?'disabled':''}><i style="--c:${DT[F.ty[k]].c}"></i><span>${F.tn[k]}</span><span class="cost">${AT[k].cost}</span></button>`).join('')}</div><p class="d">${pk?AKD[pk]+'<br>'+vsT(F.ty[pk])+(AT[pk].air?' · trifft Flieger':'')+'<br><b>Nochmal tippen zum Bauen.</b>':'Turm wählen, dann nochmal tippen. Die Farbe zeigt die Schadensart.'}</p>`;
