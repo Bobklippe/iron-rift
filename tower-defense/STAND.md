@@ -166,3 +166,10 @@
 - **Arena-KI** spart jetzt auf Posten und steigt zum Bauen aus dem Fahrzeug (vorher kaum Übernahmen).
 - **Bastion in der Testphase kostenlos** (`cores()/rels()/payB`, `TESTALL`): echter Vorrat bleibt, `save.pre` = Stand vor den Testkäufen, Knopf „Testkäufe zurücksetzen“. HQ-Preise im Einsatz unverändert.
 - **Offen:** Fahrzeuge der vier anderen Völker sind noch die klotzigen Rostfront-Formen (nur Oberflächen verfeinert), neu modelliert sind nur die von ARES.
+
+## Großer Grafikumbau: Einheiten, Fahrzeuge, Gebäude, Terrain (24.12., läuft)
+- **Wunsch des Nutzers:** alle Einheiten viel besser (auch Animationen, Effekte, Licht), dann Fahrzeuge der anderen Völker neu, Kh'tar zuerst, jeweils mit eigenem Schild-Gegenstück (Wolke, Kuppel, Nebel …) und ähnlicher Staffelung wie ARES. Danach auch Gebäude, Türme und Terrain. Vorher ausgiebig im Web recherchieren. Den Nutzer auswählen lassen, wo es sinnvoll ist (auch künftig).
+- **Fertig:** Fahrzeugschild schützt Fußtruppen in der Blase und heilt sie langsam (`covIn/garCover/garHeal`, `br` = Radius 74/112, `hl` = 2,5 / 3,5 % je s; Treffer zehren am selben Schild; Arena auch für Verbündete, nicht für Titanen, Drohnen, Läufer-Panzer).
+- **In Arbeit, noch nicht im Spiel:** Kh'tar-Fahrzeuge 1–5 (`art/kt.py` Formen und Material, `art/ktveh.py` Modelle). Vorschau: `python art/ktveh.py 1..5 bild.png a|t|f`. Stil: schillerndes Chitin, Leuchtsäcke, Knochenkanten, wie gewachsen. Es fehlen: Backen, Einbau in `hd/vehicles.js` (sechs Beine, Flügel, Sporenwolke als Schild).
+- **Danach:** Helden und Truppen von Kh'tar, Skarr, Arachnae, Lumen (wirken im Vergleich zu ARES dünn und zerfallen optisch in Einzelteile).
+

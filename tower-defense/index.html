@@ -657,6 +657,11 @@ function garTick(v,T,dt){for(let l=1;l<=v.own;l++)if(l!==v.lvl){garFix(v.g[l],T[
  if(!V.sh)return;v.shT-=dt;if(v.shT>0||v.sh>=V.sh)return;if(v.shB){v.shB=0;v.sh=V.sh*.4}v.sh=Math.min(V.sh,v.sh+V.sh*dt/(V.rs||1))}
 /* Schaden: erst der Schild, der Rest geht auf die Panzerung. Ein gefallener Schild kommt nach rb Sekunden zurück, auch unter Beschuss */
 function garHit(v,V,x){if(v.sh>0){const a=Math.min(v.sh,x);v.sh-=a;x-=a;v.shT=V.rt;if(v.sh<=0){v.sh=0;v.shB=1;v.shT=V.rb}}v.hp-=x;return v.hp<=0}
+/* Fußtruppen in der Blase: der Schild fängt auch ihre Treffer ab (Rückgabe: Rest, den der Soldat selbst einsteckt) und heilt sie langsam */
+const covIn=(v,V,h,b)=>!!(v&&v.on&&V&&V.br&&v.sh>0&&h.alive&&hyp(h.x-b.x,h.y-b.y)<V.br);
+function garCover(v,V,x){const a=Math.min(v.sh,x);v.sh-=a;v.shT=V.rt;if(v.sh<=0){v.sh=0;v.shB=1;v.shT=V.rb}return x-a}
+function garHeal(v,V,h,l,dt,vis){for(const b of l)if(b.alive&&b.hp<b.max&&covIn(v,V,h,b)){b.hp=Math.min(b.max,b.hp+b.max*V.hl*dt);if(vis&&vis(b)&&Math.random()<dt*2.2){V3(b.x+R(-7,7),b.y+R(-7,7),R(.6,2),_v);PSA.add(_v.x,_v.y,_v.z,0,R(1.2,2.2),0,R(.6,1),.42,'#6dffa0',1.6)}}}
+const footLt=b=>b.kind==='sol'||b.kind==='lt'&&(b.u==='inf'||b.u==='hvy');
 function garHTML(T,v,wn,cost,ok){const mx=(f)=>Math.max(...T.slice(1).map(f)),S=[['Tempo',V=>V.sp-.85],['Wendig',(V,l)=>.3/VTA[l]],['Panzer',V=>V.hull],['Schild',V=>V.sh]];
  return`<h3>⛟ Garage</h3><div class="gar">${T.slice(1).map((V,i)=>{const l=i+1,own=l<=v.own,sel=l===v.lvl,q=sel?v:v.g[l],c=cost(l),nx=l===v.own+1;return`<div class="gv ${sel?'sel':''} ${own?'':'lk'}"><div class="gt"><b>${V.n}</b><small>${GTR[l]}</small><small class="gw">⌖ ${wn(V)}</small></div><div class="gs">${S.map(([n,f])=>`<span>${n}</span><i><u style="width:${clamp(f(V,l)/(n==='Wendig'?.3/VTA[1]:mx(f)),0,1)*100}%"></u></i>`).join('')}</div>${own?`<button data-gv="${l}" ${sel&&v.on||q.cd>0?'disabled':''}>${q.cd>0?'Reparatur '+Math.ceil(q.cd)+' s':sel?v.on?'Im Einsatz':'Einsteigen':'Wechseln'}</button>`:`<button data-gb="${l}" ${nx&&ok(l)?'':'disabled'}>${nx?`Freischalten <span class="cost">${c[0]}</span>${c[1]?` <span style="color:#3fffc8">✦${c[1]}</span>`:''}`:'🔒 erst Stufe '+(l-1)}</button>`}</div>`}).join('')}</div>`}
 
@@ -691,7 +696,7 @@ function vehShield(v,V,o,c,dt,near){let s=v._s;const on=!!(o&&o.visible&&V&&V.sh
  if(s.ac>0&&s.ht<=0){const k=clamp(s.ac/(V.sh*.05),.35,1.15),a=near()??Math.random()*6.28;s.ac=0;s.ht=.13;s.i=(s.i+1)%SHN;const h=U.H.value[s.i];_sV.set(Math.cos(a)+R(-.25,.25),R(-.05,.5),Math.sin(a)+R(-.25,.25)).normalize();h.set(_sV.x,_sV.y,_sV.z,0);U.K.value[s.i]=k;U.q.value.set(_sV.x,_sV.y,_sV.z,0);s.qv-=k*2.6;if(up)sfx('shh')}
  for(const h of U.H.value)h.w=Math.min(9,h.w+dt);const st=Math.min(dt,.05);s.qv+=(-s.q*210-s.qv*5.2)*st;s.q=clamp(s.q+s.qv*st,-.24,.2);U.q.value.w=s.q;
  if(up){if(s.bk){s.bk=0;s.fm=0}if(!s.fm&&s.wb){sfx('shu');s.wb=0}s.fm=Math.min(1,s.fm+dt/.7)}else if(s.fm>0){if(!s.bk){sfx('shb');s.wb=1;const p=s.m.position,r=s.r;for(let i=0;i<(mobile?26:60);i++){const a=Math.random()*6.28,y=R(-.3,1),w=Math.sqrt(1-Math.min(1,y*y));PSA.add(p.x+Math.cos(a)*w*r,p.y+y*r,p.z+Math.sin(a)*w*r,Math.cos(a)*w*R(3,9),y*R(2,7),Math.sin(a)*w*R(3,9),R(.4,.9),R(.35,.8),c,2)}}s.bk=Math.min(1,s.bk+dt/.5);if(s.bk>=1){s.fm=0;s.bk=0}}
- s.m.visible=s.fm>0;if(!s.m.visible)return;const f=shFit(o);s.r=f[1];s.m.position.set(o.position.x,o.position.y+f[0],o.position.z);s.m.scale.setScalar(s.r);U.t.value=s.t;U.fm.value=s.bk?1:s.fm;U.bk.value=s.bk;U.pw.value=clamp(v.sh/V.sh,0,1)}
+ s.m.visible=s.fm>0;if(!s.m.visible)return;const f=shFit(o);s.r=V.br?Math.max(V.br/10,f[1]):f[1];s.m.position.set(o.position.x,o.position.y+f[0],o.position.z);s.m.scale.setScalar(s.r);U.t.value=s.t;U.fm.value=s.bk?1:s.fm;U.bk.value=s.bk;U.pw.value=clamp(v.sh/V.sh,0,1)}
 
 /* ---------- Außenposten-Boni ---------- */
 const OPB={scr:{n:'Schrottwerk',i:'⚙',c:'#ffc15a',d:'+50 Schrott extra pro Welle',a:'+1,5 Schrott/s extra'},
@@ -1031,10 +1036,10 @@ const HQL=[null,{c:100,x:0,u:['inf'],d:'Kaserne im HQ: Fußtrupps marschieren au
 const TRC=[0,0,90,170,280];
 const VEH=[null,
  {n:'Hover-Bike „Sense“',hull:160,sh:0,sp:1.95,gun:0,w:'Handwaffe',c:140,x:0},
- {n:'Hover-Quad „Keiler“',hull:270,sh:110,rt:5,rb:5,rs:1.2,sk:.8,sp:1.7,gun:0,w:'Handwaffe',c:200,x:3},
+ {n:'Hover-Quad „Keiler“',hull:270,sh:110,rt:5,rb:5,rs:1.2,sk:.8,br:74,hl:.025,sp:1.7,gun:0,w:'Handwaffe',c:200,x:3},
  {n:'Hover-Jeep „Henker“',hull:450,sh:0,sp:1.5,gun:'vg',w:'Bord-Gatling',c:300,x:6},
  {n:'Mechpanzer „Grabstein“',hull:720,sh:0,sp:1.3,gun:'vc',w:'Zwillingskanone, durchschlägt 3 Ziele',c:420,x:10},
- {n:'Schwerer Mechpanzer „Totenkönig“',hull:1050,sh:480,rt:5,rb:12,rs:4,sk:1.15,sp:1.12,gun:'vt',w:'Zwei Railguns und Granatwerfer',c:560,x:14}];
+ {n:'Schwerer Mechpanzer „Totenkönig“',hull:1050,sh:480,rt:5,rb:12,rs:4,sk:1.15,br:112,hl:.035,sp:1.12,gun:'vt',w:'Zwei Railguns und Granatwerfer',c:560,x:14}];
 const VW={vg:{ty:'K',dmg:12,rate:.09,range:175,air:1},vc:{ty:'K',dmg:50,rate:.42,range:230,air:1,pierce:3},vt:{ty:'K',dmg:58,rate:.42,range:240,air:1,pierce:3,main:1}};
 const ltCap=()=>16+(G.hq.lvl>=3?4:0)+(hasB('trp')?4:0);
 const ltCount=()=>G.bl.filter(b=>b.kind==='lt'&&b.alive).length;
@@ -1140,8 +1145,9 @@ const vehSp=()=>G.veh&&G.veh.on?VEH[G.veh.lvl].sp:1;
 function dmgB(bb,x){bb.calm=0;if(bb.kind==='hero'&&G.veh.on){const v=G.veh;
   if(garHit(v,VEH[v.lvl],x)){v.hp=0;v.cd=25;boom(bb.x,bb.y,40,'#ff9a40',2);toast('Fahrzeug zerstört – Reparatur 25 s');vehOff(true)}return}
  if(bb.kind==='hero'&&hs3('p',1)){if((bb.nsT||0)<=0&&(G.nsCd||0)<=0&&bb.hp-x<bb.max*.3){bb.nsT=4;G.nsCd=40;G.fx.push({k:'ring',x:bb.x,y:bb.y,r:50,l:.5,m:.5,c:'#5aff8a'});toast('Notschild aktiv!',1200)}if(bb.nsT>0)x*=.4}
+ if(footLt(bb)&&covIn(G.veh,VEH[G.veh.lvl],G.hero,bb)){x=garCover(G.veh,VEH[G.veh.lvl],x);if(x<=0)return}
  bb.hp-=x;if(bb.hp<=0){if(bb.kind==='lt')ltDie(bb);else blockerDie(bb)}}
-function updVeh(dt){const v=G.veh;if(!v.lvl)return;garTick(v,VEH,dt);if(v.on){v.mcd=(v.mcd||0)-dt;if(!G.hero.alive)vehOff(true)}
+function updVeh(dt){const v=G.veh;if(!v.lvl)return;garTick(v,VEH,dt);if(v.on)garHeal(v,VEH[v.lvl],G.hero,G.bl.filter(footLt),dt,()=>!window.__sim);if(v.on){v.mcd=(v.mcd||0)-dt;if(!G.hero.alive)vehOff(true)}
  if(G.garPend&&G.hero.alive&&hyp(G.hero.x-L.base[0],G.hero.y-L.base[1])<230){G.garPend=0;if(!window.__sim)openGar()}}
 const nearEn=()=>{const h=G.hero;let b=null,d=1e9;for(const e of G.en)if(e.alive){const q=hyp(e.x-h.x,e.y-h.y);if(q<d){d=q;b=e}}return b&&d<420?Math.atan2(b.y-h.y,b.x-h.x):null};
 function vehStats(h,base){const V=VEH[G.veh.lvl],w=VW[V.gun],m=1+.12*(h.lvl-1);return{...base,ty:w.ty,dmg:w.dmg*m*(1+up('lab')*.08)*(hsk('f')>=1?1.2:1),range:w.range,rate:w.rate*(hsk('f')>=2?.8:1),air:1,cleave:0}}
@@ -1395,7 +1401,7 @@ const CX=[
  {id:'jn',c:'Basis',t:'Abzweigungen',w:'KORA',x:'Wo sich Lanes teilen, siehst du ein ⑂ mit Prozentzahlen. Halte dort gedrückt → „Truppen-Verteilung“ und stelle ein, wie viel Prozent der ankommenden Trupps welche Lane nehmen. So drückst du gezielt dort, wo es brennt.'},
  {id:'veh',c:'Held',t:'Fahrzeuge',w:'Waffenmeisterin Okonkwo',x:'Der FZG-Knopf (Taste F) materialisiert dein Fahrzeug und ARES-7 steigt ein – nochmal drücken zum Aussteigen. Das Fahrzeug fängt den Schaden ab. Auf Bike und Quad schießt ARES-7 mit seiner Handwaffe, ab dem Hover-Jeep zielst und feuerst du mit der Bordwaffe: rechter Stick, am PC Maustaste halten. Bauen geht nur zu Fuß. Wird es zerstört, braucht es 25 s Reparatur.'},
  {id:'garage',c:'Basis',t:'Garage',w:'Waffenmeisterin Okonkwo',x:'Halte auf die Basis gedrückt (Rechtsklick) → „Garage“ (Taste G). Hier schaltest du Fahrzeuge frei und wechselst sie. Jedes hat Stärken und Schwächen: Das Hover-Bike ist am schnellsten, aber empfindlich. Das Quad ist etwas träger und hat einen leichten Schild. Jeep und Mechpanzer halten immer mehr aus, reagieren aber träger. Der schwere Mechpanzer ist am trägsten, dafür stark gepanzert und mit zähem Schild. Geparkte Fahrzeuge werden repariert.'},
- {id:'shield',c:'Held',t:'Energieschild',w:'KORA',x:'Quad und schwerer Mechpanzer tragen eine Energieblase. Sie fängt Treffer ab, bevor die Panzerung leidet. Wird sie rot, bricht sie bald zusammen. Fünf Sekunden ohne Treffer, und sie lädt sich wieder auf. Ist sie ganz gefallen, kommt sie beim Quad nach 5 Sekunden zurück, beim schweren Mechpanzer nach 12.'},
+ {id:'shield',c:'Held',t:'Energieschild',w:'KORA',x:'Quad und schwerer Mechpanzer tragen eine Energieblase. Sie fängt Treffer ab, bevor die Panzerung leidet. Auch alle Fußtruppen in der Blase sind geschützt und werden langsam geheilt, ihre Treffer zehren aber am selben Schild. Wird sie rot, bricht sie bald zusammen. Fünf Sekunden ohne Treffer, und sie lädt sich wieder auf. Ist sie ganz gefallen, kommt sie beim Quad nach 5 Sekunden zurück, beim schweren Mechpanzer nach 12.'},
  {id:'supply',c:'Taktik',t:'Versorgungslimit',w:'Kommandantin Vahn',x:'Unsere Energie reicht nicht für eine ganze Batterie an einem Fleck. Die Basis versorgt je nach Einsatz 4 bis 6 Türme, jeder gehaltene Außenposten 3 weitere. Die Anzeige ⌂ oben zeigt, wie viele Türme stehen und wie viele möglich sind. Willst du mehr Feuerkraft, musst du vorrücken und Außenposten halten. Fällt ein Außenposten, sinkt das Limit – bestehende Türme bleiben, aber du kannst erst wieder bauen, wenn du unter dem Limit bist.'},
  {id:'nest',c:'Gegner',t:'Brutnester',w:'KORA',x:'Außenposten, die niemand hält, bleiben nicht lange leer. Ein grüner Countdown zeigt dir, wo sich als Nächstes ein Brutnest bildet. Errichte den Posten vorher, oder stell ARES-7 daneben, dann hält der Countdown an. Ein fertiges Nest schickt immer stärkere Trupps los und macht alle Gegner 20 % zäher, bis du es zerstörst. Danach kostet der Aufbau dort nur '+OPR+' Schrott. Am Ende des Einsatzes müssen alle Nester weg sein.'},
  {id:'opb',c:'Taktik',t:'Boni der Außenposten',w:'Kommandantin Vahn',x:'Jeder Außenposten hat seinen eigenen Nutzen: '+Object.values(OPB).map(b=>b.i+' '+b.n+' – '+b.d).join('. ')+'. Das Symbol steht über dem Bauplatz. Überleg dir, welchen du zuerst brauchst und welchen du halten kannst.'},
@@ -1651,7 +1657,7 @@ function end(win){G.over=true;if(window.HDX)HDX.jingle(win?'win':'lose');closePo
   $('enD').textContent=win?`+${gain} Energiekerne · +${rel} Relikte ⟡ (1 Sieg${G.drills.length?' + '+G.drills.length+' intakte Bohrtürme':''}${st===3?' + 1 für drei Sterne':''}). Kerne investierst du in der Bastion, Relikte in Lackierungen.`:`Welle ${G.wave} von ${L.waves.length}. Tipp: Achte auf die Farbringe der Gegner und baue die passende Schadensart. Halte deine Außenposten – ARES-7 repariert sie.`;
   $('enNx').style.display=win&&L.i<4?'':'none';$('enNx').textContent='Nächster Einsatz ▸'},win?900:600)}
 $('enRe').onclick=()=>newGame(L.i);$('enNx').onclick=()=>brief(L.i+1);$('enMe').onclick=menu;
-window.__game={nestUp,updNests,baseScreen,opCost,mkNest,rtsKeys:()=>Object.keys(RBLD),garPick,openGar,garPanel,dmgHero:x=>dmgB(G.hero,x),gy,rtsUnit,rtsBld,rtsVeh,RTSD,animRL,animVeh,gun:{tip:brlTip,tips:brlTips,tower:towerTips,unit:unitMz,step:brlStep,body:vehBody},spawnSquad,setOpVis,shots,update:dt=>update(dt),get G(){return G},get L(){return L},newGame,startWave,build,TT,ET,save,LV,salvo,cam,tap,claimOp,revealed,supplied,avail,parseWave,moveHero,siteErrC,mkSite,ctxMenu,toScr,drillErr,buildDrill,spawn:(c,p)=>spawn(c,p),startRifts,twCap,capErr,kill,mkSite,THREE,TPL,makeMech,makeTower,openHQ,hqPanel,openJn,vehToggle,breakThrough,squadAt,TRP,VEH,spawnSquad,trMult,vehModel,trpModel,rtsVeh,rtsUnit,PARTS,RIBS,factBoom,goreDie};
+window.__game={nestUp,updNests,baseScreen,opCost,mkNest,rtsKeys:()=>Object.keys(RBLD),garPick,openGar,garPanel,dmgHero:x=>dmgB(G.hero,x),dmgU:(b,x)=>dmgB(b,x),gy,rtsUnit,rtsBld,rtsVeh,RTSD,animRL,animVeh,gun:{tip:brlTip,tips:brlTips,tower:towerTips,unit:unitMz,step:brlStep,body:vehBody},spawnSquad,setOpVis,shots,update:dt=>update(dt),get G(){return G},get L(){return L},newGame,startWave,build,TT,ET,save,LV,salvo,cam,tap,claimOp,revealed,supplied,avail,parseWave,moveHero,siteErrC,mkSite,ctxMenu,toScr,drillErr,buildDrill,spawn:(c,p)=>spawn(c,p),startRifts,twCap,capErr,kill,mkSite,THREE,TPL,makeMech,makeTower,openHQ,hqPanel,openJn,vehToggle,breakThrough,squadAt,TRP,VEH,spawnSquad,trMult,vehModel,trpModel,rtsVeh,rtsUnit,PARTS,RIBS,factBoom,goreDie};
 addEventListener('resize',resize);resize();menu();$('load').remove();requestAnimationFrame(frame);
 }
 </script>

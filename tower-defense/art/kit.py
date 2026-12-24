@@ -18,7 +18,7 @@ def srgb(h):
     h=h.lstrip('#'); c=[int(h[i:i+2],16)/255 for i in (0,2,4)]
     return [x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in c]
 
-def material(name,color,metal,rough,wear='#8a8d92',wearAmt=.5,grime=.5,emis=0,paint=0,panel=0,bump=.25,organic=0,seed=0,vein='#4a0c0a',cell=7,dust='#1a0f09'):
+def material(name,color,metal,rough,wear='#8a8d92',wearAmt=.5,grime=.5,emis=0,paint=0,panel=0,bump=.25,organic=0,seed=0,vein='#4a0c0a',cell=7,dust='#1a0f09',chitin=0,alt='#000000'):
     """Prozedurales Material mit Kantenverschleiss, Schmutz in Ritzen und Laufspuren."""
     m=bpy.data.materials.new(name); m.use_nodes=True; t=m.node_tree; N=t.nodes; L=t.links; N.clear()
     n=lambda ty,**k:[setattr(x:=N.new(ty),a,b) for a,b in k.items()] and x or N.new(ty)
@@ -63,11 +63,17 @@ def material(name,color,metal,rough,wear='#8a8d92',wearAmt=.5,grime=.5,emis=0,pa
     if organic:   # Fleisch: Adern
         vo=node('ShaderNodeTexVoronoi',feature='DISTANCE_TO_EDGE'); L.new(pos,vo.inputs['Vector']); vo.inputs['Scale'].default_value=cell
         col=mix(math_('SUBTRACT',1,ramp(vo.outputs[0],0,.12)),col,srgb(vein))
+    pit=None
+    if chitin: # Chitin: Farbverlauf zwischen zwei Schillertoenen, feine Poren, gewachsene Wuelste
+        vp=node('ShaderNodeTexVoronoi',feature='SMOOTH_F1'); L.new(pos,vp.inputs['Vector']); vp.inputs['Scale'].default_value=cell; pit=ramp(vp.outputs[0],.05,.42)
+        wv=node('ShaderNodeTexWave',wave_type='BANDS'); mp=node('ShaderNodeMapping'); L.new(pos,mp.inputs[0]); mp.inputs[2].default_value=(.3,.25,.2); L.new(mp.outputs[0],wv.inputs['Vector']); wv.inputs['Scale'].default_value=1.1; wv.inputs['Distortion'].default_value=7; wv.inputs['Detail'].default_value=3
+        col=mix(ramp(math_('ADD',math_('MULTIPLY',n1,.75),math_('MULTIPLY',wv.outputs[1],.3)),.4,.72),col,srgb(alt)); col=mix(math_('MULTIPLY',math_('SUBTRACT',1,pit),.55*chitin),col,[.002,.003,.003])
     col=mix(wearM,col,srgb(wear)); col=mix(math_('MULTIPLY',dirt,.85),col,srgb(dust)); col=mix(math_('MULTIPLY',cav,.45),col,[0,0,0])
     rg=math_('ADD',rough,math_('MULTIPLY',math_('SUBTRACT',n2,.5),.35)); rg=math_('ADD',rg,math_('MULTIPLY',dirt,.35)); rg=math_('SUBTRACT',rg,math_('MULTIPLY',wearM,.18),True)
     mt=math_('ADD',math_('MULTIPLY',metal,math_('SUBTRACT',1,math_('MULTIPLY',dirt,.8))),math_('MULTIPLY',wearM,.8 if not organic else 0),True)
     # Hoehe: Kratzer, Dellen, Plattenfugen
     h=math_('ADD',math_('MULTIPLY',n2,.25),math_('MULTIPLY',n1,.35))
+    if pit is not None: h=math_('ADD',h,math_('ADD',math_('MULTIPLY',pit,.8*chitin),math_('MULTIPLY',wv.outputs[1],.5*chitin)))
     if panel:
         br=node('ShaderNodeTexBrick'); mp=node('ShaderNodeMapping'); L.new(pos,mp.inputs[0]); mp.inputs[2].default_value=(math.pi/2,0,.5); L.new(mp.outputs[0],br.inputs['Vector'])
         br.inputs['Scale'].default_value=panel; br.inputs['Mortar Size'].default_value=.012; br.inputs['Mortar Smooth'].default_value=.2
