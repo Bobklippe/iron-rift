@@ -106,12 +106,13 @@ def piston(a,b_,r,bone,k=.55):
     sph(r*1.12,tuple(m),'br',bone,u=10,v=8)
 def cable(pts,r,bone,mat='cb'): tube(pts,r,mat,bone,seg=6,sub=5)
 
+PGLOW=(1,.05,.01,1)
 # ---------- Schnelle Vorschau (Cycles, ohne Backen) ----------
-def preview(fn,inst,cam=(17,17,17),tgt=(0,2.4,0),res=(900,620),spp=24,lens=60):
+def preview(fn,inst,cam=(17,17,17),tgt=(0,2.4,0),res=(900,620),spp=24,lens=60,mood=0):
     """inst: {knochen:[Matrix(Spielkoordinaten),...]}; nicht genannte Teile bleiben weg"""
     for name,(m,src,em,pr,out) in MATS.items():
         t=m.node_tree; p=t.nodes.new('ShaderNodeBsdfPrincipled'); t.links.new(src['alb'],p.inputs['Base Color']); sp=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(src['orm'],sp.inputs[0]); t.links.new(sp.outputs[1],p.inputs['Roughness']); t.links.new(sp.outputs[2],p.inputs['Metallic'])
-        s2=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(src['emi'],s2.inputs[0]); mu=t.nodes.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=7; t.links.new(s2.outputs[0],mu.inputs[0]); p.inputs['Emission Color'].default_value=(1,.05,.01,1); t.links.new(mu.outputs[0],p.inputs['Emission Strength']); t.links.new(pr.inputs['Normal'].links[0].from_socket,p.inputs['Normal']); t.links.new(p.outputs[0],out.inputs[0])
+        s2=t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(src['emi'],s2.inputs[0]); mu=t.nodes.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=2.6 if mood else 7; t.links.new(s2.outputs[0],mu.inputs[0]); p.inputs['Emission Color'].default_value=PGLOW; t.links.new(mu.outputs[0],p.inputs['Emission Strength']); t.links.new(pr.inputs['Normal'].links[0].from_socket,p.inputs['Normal']); t.links.new(p.outputs[0],out.inputs[0])
     s=bpy.context.scene; col=s.collection; Ci=C.inverted()
     for o,sm,w in list(parts):
         me=o.data
@@ -120,9 +121,9 @@ def preview(fn,inst,cam=(17,17,17),tgt=(0,2.4,0),res=(900,620),spp=24,lens=60):
         L=inst.get(o['bone'],[])
         for k,M in enumerate(L): q=bpy.data.objects.new('i',me); q.matrix_world=C@M@Ci; col.objects.link(q)
         o.hide_render=True
-    bm=bmesh.new(); bmesh.ops.create_grid(bm,size=60,x_segments=1,y_segments=1); me=bpy.data.meshes.new('g'); bm.to_mesh(me); g=bpy.data.objects.new('g',me); col.objects.link(g); mt=bpy.data.materials.new('g'); mt.use_nodes=True; mt.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.13,.065,.04,1); mt.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.95; me.materials.append(mt)
-    w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; bg=w.node_tree.nodes['Background']; bg.inputs[0].default_value=(.35,.42,.55,1); bg.inputs[1].default_value=.75
-    for d,e,c_,sz in (((-9,14,-8),4.2,(1,.82,.62),.06),((10,5,-9),1.1,(.5,.7,1),.3)):
+    bm=bmesh.new(); bmesh.ops.create_grid(bm,size=60,x_segments=1,y_segments=1); me=bpy.data.meshes.new('g'); bm.to_mesh(me); g=bpy.data.objects.new('g',me); col.objects.link(g); mt=bpy.data.materials.new('g'); mt.use_nodes=True; mt.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.022,.02,.024,1) if mood else (.13,.065,.04,1); mt.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=.95; me.materials.append(mt)
+    w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; bg=w.node_tree.nodes['Background']; bg.inputs[0].default_value=(.05,.075,.1,1) if mood else (.35,.42,.55,1); bg.inputs[1].default_value=.4 if mood else .75
+    for d,e,c_,sz in ((((9,11,-3),3.4,(1,.86,.7),.1),((-9,7,-7),6.5,(.35,.75,1),.12),((-6,3,11),2.6,(1,.25,.12),.2)) if mood else (((-9,14,-8),4.2,(1,.82,.62),.06),((10,5,-9),1.1,(.5,.7,1),.3))):
         l=bpy.data.lights.new('s','SUN'); l.energy=e; l.color=c_; l.angle=sz; lo=bpy.data.objects.new('s',l); q=(C@Vector((*d,1)).to_3d().to_4d()).to_3d(); lo.rotation_euler=q.to_track_quat('Z','Y').to_euler(); col.objects.link(lo)
     ca=bpy.data.cameras.new('c'); ca.lens=lens; co=bpy.data.objects.new('c',ca); col.objects.link(co); s.camera=co; p=(C@Vector((*cam,1))).to_3d(); t_=(C@Vector((*tgt,1))).to_3d(); co.location=p; co.rotation_euler=(p-t_).to_track_quat('Z','Y').to_euler()
     s.render.resolution_x,s.render.resolution_y=res; s.cycles.samples=spp; s.cycles.max_bounces=3; s.view_settings.view_transform='AgX'; s.view_settings.exposure=.5; s.render.filepath=fn; s.render.image_settings.file_format='PNG'; s.cycles.use_denoising=True

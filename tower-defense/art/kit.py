@@ -60,7 +60,12 @@ def material(name,color,metal,rough,wear='#8a8d92',wearAmt=.5,grime=.5,emis=0,pa
     base=srgb(color)
     v=math_('ADD',.72,math_('MULTIPLY',n1,.56))
     col=node('ShaderNodeVectorMath',operation='SCALE'); col.inputs[0].default_value=base; L.new(v,col.inputs[3]); col=col.outputs[0]
-    if organic:   # Fleisch: Adern
+    skh=None
+    if organic==2: # Haut: feine verzweigte Adern, fleckige Durchblutung, Poren und Falten
+        w1=noise(1.7,3,.5); ds=node('ShaderNodeVectorMath',operation='ADD'); L.new(pos,ds.inputs[0]); cm=node('ShaderNodeCombineXYZ'); [L.new(noise(2.6+.7*i,2,.5),cm.inputs[i]) for i in range(3)]; L.new(cm.outputs[0],ds.inputs[1])
+        a_=node('ShaderNodeTexNoise'); L.new(ds.outputs[0],a_.inputs['Vector']); a_.inputs['Scale'].default_value=cell; a_.inputs['Detail'].default_value=3; rd=math_('ABSOLUTE',math_('SUBTRACT',a_.outputs[0],.5)); vn=math_('MULTIPLY',math_('SUBTRACT',1,ramp(rd,.004,.03)),ramp(w1,.42,.6))
+        col=mix(math_('MULTIPLY',ramp(n1,.45,.75),.45),col,srgb(alt)); col=mix(math_('MULTIPLY',vn,.7),col,srgb(vein)); fo=noise(7,3,.6,(1,1,4.5)); skh=math_('ADD',math_('MULTIPLY',vn,.5),math_('MULTIPLY',fo,.7))
+    elif organic:   # Fleisch: Adern
         vo=node('ShaderNodeTexVoronoi',feature='DISTANCE_TO_EDGE'); L.new(pos,vo.inputs['Vector']); vo.inputs['Scale'].default_value=cell
         col=mix(math_('SUBTRACT',1,ramp(vo.outputs[0],0,.12)),col,srgb(vein))
     pit=None
@@ -73,6 +78,7 @@ def material(name,color,metal,rough,wear='#8a8d92',wearAmt=.5,grime=.5,emis=0,pa
     mt=math_('ADD',math_('MULTIPLY',metal,math_('SUBTRACT',1,math_('MULTIPLY',dirt,.8))),math_('MULTIPLY',wearM,.8 if not organic else 0),True)
     # Hoehe: Kratzer, Dellen, Plattenfugen
     h=math_('ADD',math_('MULTIPLY',n2,.25),math_('MULTIPLY',n1,.35))
+    if skh is not None: h=math_('ADD',h,skh)
     if pit is not None: h=math_('ADD',h,math_('ADD',math_('MULTIPLY',pit,.8*chitin),math_('MULTIPLY',wv.outputs[1],.5*chitin)))
     if panel:
         br=node('ShaderNodeTexBrick'); mp=node('ShaderNodeMapping'); L.new(pos,mp.inputs[0]); mp.inputs[2].default_value=(math.pi/2,0,.5); L.new(mp.outputs[0],br.inputs['Vector'])
@@ -255,6 +261,7 @@ def write(o,D,bn,grp,suf):
     tb=b0[vi[tri.reshape(-1,3)[:,0]]]
     for gname in ['body']+grp:
         sel=~np.isin(tb,[bn.index(x) for x in grp]) if gname=='body' else tb==bn.index(gname)
+        if not sel.any(): continue
         T=tri.reshape(-1,3)[sel].ravel(); _,first,inv=np.unique(key[T],axis=0,return_index=True,return_inverse=True); L_=T[first]; inv=inv.ravel()
         q=np.round((P[L_]-lo)/(hi-lo)*65535).astype(np.uint16); nn=np.round(np.clip(Nn[L_],-1,1)*127).astype(np.int8); u=np.round(np.clip(uv[L_],0,1)*65535).astype(np.uint16)
         w1=np.round(bw[vi[L_]]*255).astype(np.uint8); sk=np.stack([b0[vi[L_]],b1[vi[L_]],255-w1,w1],1).astype(np.uint8)

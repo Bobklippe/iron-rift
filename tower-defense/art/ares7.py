@@ -113,5 +113,5 @@ def W(b):
         bm.faces.new(F); bm.faces.new(Bk[::-1]); [bm.faces.new((F[i],Bk[i],Bk[(i+1)%5],F[(i+1)%5])) for i in range(5)]; bmesh.ops.recalc_face_normals(bm,faces=bm.faces); kit._add(kit._xf(bm,(0,0,0),(0,0,0)),'st',b)
         for s in(1,-1): box((2.1,.05,.02),(1.95,.02,.05*s),'gl',b); 
         for k in range(9): plate([(-.03,-.07),(.03,-.07),(0,.09)],.12,(1.1+k*.2,.31+.01*k,0),'st',b,rot=(0,0,-12))
-for w in('rifle','gat','blade'): W(w)
-if __name__=='__main__': finish('ares7',B,size=1024,samples=10,groups=['rifle','gat','blade'])
+# Die Waffen kommen seit 24.12. aus aresw.py (eigenes Texturblatt)
+if __name__=='__main__': finish('ares7',B,size=1024,samples=10)

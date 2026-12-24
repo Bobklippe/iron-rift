@@ -175,3 +175,13 @@
 - **Test-Hinweis:** `kvs2.js`-Tests müssen über `vehToggle` einsteigen, sonst fehlt die Bordwaffe; im langsamen Testbrowser Spielzeit mit `update()` vorspulen.
 - **Danach:** Helden und Truppen von Kh'tar, Skarr, Arachnae, Lumen (wirken im Vergleich zu ARES dünn und zerfallen optisch in Einzelteile).
 
+
+## Nahkampf, Handwaffen, Salven (24.12.2026)
+- **Regel:** Nur Nahkämpfer schlagen zu, Fernkämpfer schießen auch aus nächster Nähe. Doppelkämpfer (Brecher in der Kampagne, alle Volkstruppen in der Arena) können beides. Schlaganimationen nur für neue Modelle; bei neuen Helden/Truppen/Fahrzeugen der anderen Völker nachziehen (ganzer Körper, wuchtig, je Waffe eigene Art).
+- `hd/melee.js`: Schläge, Schweife, Krater, Risse (`scar`), Druckwellen. `hd/actor.js`: Klinge zweihändig, fünf Schläge (`CUT`), leicht-leicht-schwer; `whirl()` = Tornado-Haltung, auch im Sattel.
+- `art/aresw.py` baut die drei großen Handwaffen auf eigenem Texturbogen (`hd/aresw*`). `art/fixlod.py` nach jedem Backen geskinnter Modelle mit LOD ausführen.
+- **Salven je Handwaffe** (`SVD`, `svNew`, `svTick`, gemeinsamer Teil von index.html; Darstellung `hd/salvo.js`): Klinge = Zerstörungstornado (4x Tempo, lenkbar, auch auf Bike/Quad), Rotationskanone = Kugelhagel, Strahlgewehr = Sonnenlanze, Fahrzeug mit Bordkanone = Raketensturm. Bastion: `sal` (5 Stufen, Dauer/Schaden/Fläche), `orb` (5 Stufen, je ein Folgeeinschlag). Skill-Ast `v` = Dauer/Schaden/Fläche.
+- **Arena:** Stahlbund wechselt die Handwaffe an der Basis (`HWS`, `p.hw`, Befehl `hw`). Salve: Skill-Ast `f` und Heldenstufe (alle 3 Stufen), Orbital: Folgeeinschläge ab Stufe 4/7/10. Netz: Ereignis `S`, Waffe und Salvenstatus im `place`-Byte.
+- **Balance Arena:** `fm`/`nm` = Schaden fern/nah, `ch` = stürmt, `sb` = Gebäudeschaden, `td` = Turmschaden. Stahlbund und Lumen fern, Kh'tar und Skarr nah, Arachnae Allrounder. Behobener Altfehler: Kh'tar/Skarr griffen Soldaten von Stahlbund/Arachnae nicht an (`flies()`).
+- **Offen:** Andere Völker bekommen wechselbare Handwaffen und eigene Salven zusammen mit ihren neuen Modellen. Danach Nah-/Fernkampf-Optik für ihre Truppen. Kampagnen-Bot nutzt keine Salven, Schwierigkeit mit Salven also nur gefühlt prüfbar.
+- **Wartet auf Wahl:** Grusel-Variante der Kh'tar (Auswahl-Betrachter, Frage `td_kt_grusel`), davor Ixa und Krieger nicht modellieren.

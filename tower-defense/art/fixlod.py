@@ -1,0 +1,23 @@
+"""Fernmodelle: Beim Vereinfachen koennen Knochen-Nummern gemittelt werden (Punkt zwischen 1 und 7 landet bei 4).
+Jeder Punkt, dessen Knochenpaar bei den naechsten Punkten des feinen Modells nicht vorkommt, bekommt deren Gewichte.
+Aufruf nach dem Backen: python art/fixlod.py [name ...]   (nur numpy noetig)"""
+import json,base64,sys,glob,os,numpy as np
+H=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','hd')
+names=sys.argv[1:] or [os.path.basename(f)[:-5] for f in glob.glob(H+'/*.json')]
+for nm in sorted(names):
+    f=f'{H}/{nm}.json'; d=json.load(open(f))
+    if not isinstance(d,dict) or 'bones' not in d or not isinstance(d.get('meshes'),dict): continue
+    ms=d['meshes']; ch=0
+    for k in [k for k in ms if k.endswith('_lod') and k[:-4] in ms]:
+        def rd(m): return np.frombuffer(base64.b64decode(m['p']),np.uint16).reshape(-1,3).astype(np.float32),np.frombuffer(base64.b64decode(m['sk']),np.uint8).reshape(-1,4)
+        P,K=rd(ms[k[:-4]]); p,s=rd(ms[k]); s=s.copy(); sc=(np.array(d['hi'])-np.array(d['lo']))/65535; P=P*sc; p=p*sc; bad=0
+        use=lambda r:{int(r[0])} if r[3]<13 else {int(r[1])} if r[2]<13 else {int(r[0]),int(r[1])}
+        for i in range(0,len(p),400):
+            D=((p[i:i+400,None]-P[None])**2).sum(2); N=np.argpartition(D,12,1)[:,:12]
+            for j,nn in enumerate(N):
+                u=use(s[i+j]); al=set()
+                for q in nn: al|=use(K[q])
+                if not u<=al: s[i+j]=K[nn[np.argmin(D[j][nn])]]; bad+=1
+        if bad: ms[k]['sk']=base64.b64encode(s.tobytes()).decode(); ch=1
+        print(nm,k,len(p),'Punkte, korrigiert',bad)
+    if ch: json.dump(d,open(f,'w'),separators=(',',':'))
