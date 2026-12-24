@@ -111,3 +111,7 @@
   - Kampagne (`vehFire`): Jeep = Leuchtspur, Flakpanzer = Laserpulse (Durchschlag 3), Kampfpanzer = Pulse + Granate in den Zielring (Maus: genau zum Zeiger; Stick: erster Gegner in der Bahn, sonst nach Ausschlag). Schaden beim Einschlag. Turm dreht getrennt vom Fahrwerk, auch in der Arena.
   - Arena (`VEHF`: `st` Art, `fc` Farbe, `tw` Zwillingsrohr, `sz` Größe); Netzereignis `v`. Schadenswerte unverändert.
 - Fahrzeugstufen 1–2 haben absichtlich keine Bordwaffe (Handwaffe bleibt aktiv).
+- **Läufe: echte Mündung, Glut, Rauch** (Nutzerwunsch): Abschnitt „Läufe“ in index.html (gilt für Arena mit). `brlTips` misst die Mündung am Modell, `towerAim`/`aimUnit`/`vehTip` drehen Waffe bzw. Oberkörper zum Ziel; Türme schießen erst, wenn sie ausgerichtet sind. `hot()` = Hitze je Schuss (`gh`), `brlStep` zeichnet Glut (dunkelrot → orange → gelbweiß, Fraktionsfarben) und Rauch.
+  - `VTUR`/`vehSplit`: Geschütz (bei Kreaturen der Kopf) je Fahrzeugstufe 3–5 vom Rumpf getrennt, mit festen Mündungen. `lim` = größter Kopfschwenk, danach dreht der Körper mit (`vehBody`).
+  - Mitspieler sehen Glut und Schüsse aus dem Rohr ebenfalls (Netzereignisse `t`/`v` mit Schütze).
+- **Offen:** Fahrzeugmodelle sind noch im alten Stil; Nutzer hat am 24.12. nach besserer Fahrzeuggrafik gefragt. Beim Umbau Drehpunkt/Mündungen aus `VTUR` weiterverwenden.

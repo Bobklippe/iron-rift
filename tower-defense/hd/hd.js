@@ -54,6 +54,8 @@ export async function initHD(c){
  H.heroFire=(b,mz)=>{const a=b.obj.userData.hda;if(!a||c.vehGun())return mz;a.fire();a.obj.position.set(c.WX(b.x),c.gy(b.x,b.y),c.WZ(b.y));a.obj.rotation.y=-b.a;a.obj.updateWorldMatrix(true,true);a.muzzle(_v);const g=c.gToW(_v.x,_v.z);AU.heat=Math.min(1,AU.heat+.008);
   if(a.w!=='blade'){c.flash(_v,a.w==='gat'?1.5:2.4,a.w==='gat'?'#ffb040':'#7ad8ff',.07,3);c.plight(_v,a.w==='gat'?0xffa040:0x50b0ff,a.w==='gat'?70:150,.09);if(a.w==='gat')c.PSN.add(_v.x-Math.cos(b.a)*2,_v.y,_v.z-Math.sin(b.a)*2,R(-1,1)+Math.sin(b.a)*3,R(3,5),R(-1,1)-Math.cos(b.a)*3,.7,.16,'#e8b040',2,24)}return[g[0],g[1],_v.y]};
  let hp0=null;
+ H.heroPv=b=>{const a=b.obj.userData.hda;if(!a||a.w==='blade'||!a.b.weapon)return null;a.b.weapon.userData.tips=WT[a.w]||WT.rifle;return a.b.weapon};
+ const WT={rifle:[[2.95,.12,0,.13,1.1]],gat:[[2.8,.12,0,.24,1.3]]};
  H.syncHero=(b,dt)=>{const a=b.obj.userData.hda;if(!a)return;const px=a.px??b.x,py=a.py??b.y,d=Math.hypot(b.x-px,b.y-py);a.px=b.x;a.py=b.y;const veh=c.vehOn(),ph=a.ph,mv=b.moving&&!veh&&d<60;if(dt>0)a.update(dt,{moving:mv,a:b.a,ma:mv&&b.ma!=null?b.ma:b.a,dist:mv?d/10:0,seat:veh});
   if(mv&&(Math.floor(ph*2)!==Math.floor(a.ph*2))){AU.sfx('step',1);const sd=a.ph<.5?1:-1;c.V3(b.x-Math.sin(b.ma)*6*sd,b.y+Math.cos(b.ma)*6*sd,.2,_v);for(let i=0;i<(mobile?3:7);i++)c.PSN.add(_v.x+R(-.4,.4),_v.y,_v.z+R(-.4,.4),R(-1.6,1.6),R(.4,1.6),R(-1.6,1.6),R(.5,1),R(.5,.9),'#8a5636',1,.6,1.6);c.scuff(b.x-Math.sin(b.ma)*6*sd,b.y+Math.cos(b.ma)*6*sd,b.ma)}
   if(hp0!=null&&b.hp<hp0-1){const u=W.grade.uniforms.hurt;u.value=Math.min(1,u.value+(hp0-b.hp)/b.max*2.2)}hp0=b.hp;b.deadT=0};

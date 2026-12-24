@@ -104,6 +104,10 @@ function encSnap(page,pages){const d=encDV;let o=0;const w8=v=>{d.setUint8(o,cla
  for(const u of U){const kind=u.hero?0:u.own<0?10+EK.indexOf(u.code):u.t.jug?2:u.mode==='guard'?3:1;w16(u.id);w8(kind);w8((u.own+1)|(u.moving?8:0)|(u.buffT>0?16:0)|(u.slow>0?32:0)|(u.mode==='hero'&&!u.hero?64:0));
   w16(u.x*10);w16(u.y*10);w8(u.hp/u.max*255);w8(angB(u.a));w8(u.e<0?255:u.e)}
  return b64(encU8,o)}
+/* Mitspieler: Schuss aus dem Lauf des Schützen zeichnen, den man selbst sieht */
+function cMz(kd,id,x1,y1,x2,y2,c){let m=null;const a=Math.atan2(y2-y1,x2-x1);if(kd===6){const tw=NET.tm.get(id);if(tw&&tw.vis)m=[tw];if(m){tw.pt=clamp(Math.atan2(gy(x2,y2)+1.5-tw.top-1.6,Math.max(3,hyp(x2-x1,y2-y1)/10)),-.26,.42);return towerMz(tw)}return null}
+ if(kd===7){let o=null;for(const q of L.ops)if(q.st==='on'&&hyp(q.x-x1,q.y-y1)<3)o=q;for(const p of G.pl)if(p.alive&&hyp(p.x-x1,p.y-y1)<3)o=o||p;return o?(o.ang=a,fortMz(o,o.parts?o.own:o.i)):null}
+ if(kd!==1&&kd!==2&&kd!==4)return null;const u=kd===4?G.un.find(q=>q.hero&&q.alive&&hyp(q.x-x1,q.y-y1)<45):NET.um.get(id);if(!u||!u.alive||!u.vis)return null;u.a=a;m=unitMz(u,a,u.moving);if(m)unitHot(u,m,c);return m}
 function netHostSend(now){if(!NET.room||!NETFX||now-NET.sendT<80)return;NET.sendT=now;
  NET.rel=NET.rel.filter(e=>now-e[1]<1500);const rel=NET.rel.map(e=>[e[0],...e[2]]);
  let cos=NET.cos;NET.cos=[];if(cos.length>45){const ch=e=>e[0]==='t'||e[0]==='v'&&e[7]!==7,keep=cos.filter(e=>!ch(e)),tr=cos.filter(ch);cos=keep.concat(tr.filter((e,i)=>i%Math.ceil(tr.length/Math.max(1,45-keep.length))===0)).slice(-60)}
@@ -139,7 +143,7 @@ function netApply(pr){let u8;try{u8=unb64(pr.s)}catch(_){return}const d=new Data
  const nt=r8(),seenT=new Set();
  for(let i=0;i<nt;i++){const id=r16(),x=r16()/10,y=r16()/10,pk=r16(),hp=r8()/255,an=r8()/256*TAU,heat=r8()/255,bt=r16();let tw=NET.tm.get(id);
   if(!tw)tw=cTower(id,x,y,pk);else{const lv=((pk>>5)&3)+1,br=((pk>>7)&3)?((pk>>7)&3)-1:null;if(lv!==tw.lvl||br!==tw.br){tw.lvl=lv;tw.br=br;tw.max=tStats(tw).max;const c=AT[tw.type].cost;tw.spent=c+(lv>=2?Math.round(c*.75):0)+(lv>=3?Math.round(c*1.1):0)+(br!=null?Math.round(c*1.8):0);makeTower(tw);if(tw.own===G.me){sfx('build');fxBuild(tw)}}}
-  tw.on=!!(pk&512);if(pk&1024)tw.mf=.06;tw.hp=hp*tw.max;tw.ang=an;tw.heat=heat;const bu=bt?NET.um.get(bt):null;tw.bt=bu&&bu.alive?bu:null;tw.seenT=now;seenT.add(id)}
+  tw.on=!!(pk&512);if(pk&1024){tw.mf=.06;tw.lf=performance.now()/1000;if(tw.vis&&tw.type!=='bar'&&tw.type!=='cry'&&tw.type!=='dri')towerHot(tw,towerMz(tw),tStats(tw).rate)}tw.hp=hp*tw.max;tw.ang=an;tw.heat=heat;const bu=bt?NET.um.get(bt):null;tw.bt=bu&&bu.alive?bu:null;tw.seenT=now;seenT.add(id)}
  const nu=r16();
  for(let i=0;i<nu;i++){const id=r16(),kind=r8(),fb=r8(),x=r16()/10,y=r16()/10,hp=r8()/255,an=r8()/256*TAU,e=r8();const own=(fb&7)-1;let u=NET.um.get(id);
   if(!u||(kind===0&&u!==G.pl[own].hero)){u=cUnit(id,kind,own)}
@@ -161,9 +165,9 @@ function netPlay(e){const k=e[0],n=v=>+v||0,col=c=>'#'+String(c).replace(/[^0-9a
  else if(k==='h'){if(e[1]===G.me&&cxById(String(e[2])))tip(String(e[2]))}
  else if(k==='x'){if(e[1]===G.me)G.tx.push({x:n(e[2]),y:n(e[3]),h:8,s:String(e[4]).slice(0,40),c:col(e[5]),l:1.4})}
  else if(k==='t'){const x1=n(e[1]),y1=n(e[2]),x2=n(e[3]),y2=n(e[4]),c=col(e[5]),kd=n(e[6]);if(!visible(x1,y1)&&!visible(x2,y2))return;if(kd===5&&e[5]==='b8ff30')acidTrail(x1,y1,9,x2,y2);
-  if(kd===0){sparks(x2,y2,1.5,4,c,5,.25,.35);return}const W2=[0,.06,.12,.15,.2,.35,.07,.1][kd]||.08,Lf=[0,.07,.07,.12,.14,.3,.05,.06][kd]||.08,h1=[0,1.8,3,2,3,3,4,6][kd]||2;
-  G.fx.push({k:'tr',a:ab(x1,y1,h1),b:ab(x2,y2,2),l:Lf,m:Lf,c,w:W2});if(e[7]!=null&&e[7]>=0)factFx(FKF[e[7]],V3(x1,y1,h1),V3(x2,y2,2),kd>=5);const nw=performance.now();if(nw-sfxT>60){sfxT=nw;sfx(c==='#ff3bd0'||kd===5?'beam':'gat')}}
- else if(k==='v'){const x1=n(e[1]),y1=n(e[2]),x2=n(e[4]),y2=n(e[5]),kd=SHK[n(e[7])];if(!kd||shots.length>90||!visible(x1,y1)&&!visible(x2,y2))return;const c=col(e[8]);shotFx(kd,x1,y1,clamp(n(e[3]),0,20),x2,y2,clamp(n(e[6]),0,20),c,null,clamp(n(e[9])||1,.3,3));V3(x1,y1,n(e[3]),_v);flash(_v,kd==='sh'?4:1.5,c,.08,3);const nw=performance.now();if(nw-sfxT>60){sfxT=nw;sfx(kd==='sh'?'rai':kd==='pu'||kd==='zz'?'beam':'gat')}}
+  if(kd===0){sparks(x2,y2,1.5,4,c,5,.25,.35);return}const W2=[0,.06,.12,.15,.2,.35,.07,.1][kd]||.08,Lf=[0,.07,.07,.12,.14,.3,.05,.06][kd]||.08,h1=[0,1.8,3,2,3,3,4,6][kd]||2,mz=cMz(kd,n(e[8]),x1,y1,x2,y2,c)||ab(x1,y1,h1),p1=new THREE.Vector3(WX(mz[0]),mz[2],WZ(mz[1]));
+  G.fx.push({k:'tr',a:mz,b:ab(x2,y2,2),l:Lf,m:Lf,c,w:W2});if(e[7]!=null&&e[7]>=0)factFx(FKF[e[7]],p1,V3(x2,y2,2),kd>=5);const nw=performance.now();if(nw-sfxT>60){sfxT=nw;sfx(c==='#ff3bd0'||kd===5?'beam':'gat')}}
+ else if(k==='v'){const x1=n(e[1]),y1=n(e[2]),x2=n(e[4]),y2=n(e[5]),kd=SHK[n(e[7])];if(!kd||shots.length>90||!visible(x1,y1)&&!visible(x2,y2))return;const c=col(e[8]);const vo=n(e[10]);if(e[10]!=null&&G.pl[vo])vehHot(vo,kd==='sh'?1.5:.35);shotFx(kd,x1,y1,clamp(n(e[3]),0,20),x2,y2,clamp(n(e[6]),0,20),c,null,clamp(n(e[9])||1,.3,3));V3(x1,y1,n(e[3]),_v);flash(_v,kd==='sh'?4:1.5,c,.08,3);const nw=performance.now();if(nw-sfxT>60){sfxT=nw;sfx(kd==='sh'?'rai':kd==='pu'||kd==='zz'?'beam':'gat')}}
  else if(k==='b')boom(n(e[1]),n(e[2]),clamp(n(e[3]),1,200),col(e[4]),n(e[5])||1.5);
  else if(k==='r'){G.fx.push({k:'ring',x:n(e[1]),y:n(e[2]),r:clamp(n(e[3]),10,400),l:.5,m:.5,c:col(e[4])})}
  else if(k==='w'){const x=n(e[1]),y=n(e[2]),a=n(e[3]);if(!visible(x,y))return;if(e[4]===1){V3(x+Math.cos(a)*30,y+Math.sin(a)*30,2,_v);for(let q=0;q<18;q++){const b=a+R(-1.2,1.2);PSA.add(_v.x,_v.y,_v.z,Math.cos(b)*14,R(1,5),Math.sin(b)*14,.3,.6,'#b8ff30',2.5)}sfx('hit')}
