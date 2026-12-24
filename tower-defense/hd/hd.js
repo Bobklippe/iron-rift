@@ -7,6 +7,7 @@ import {makeAudio} from './audio.js';
 import {makeBuild} from './build.js';
 import {makeVehicles} from './vehicles.js';
 import {TH} from './themes.js';
+import {makeForge} from './forge.js';
 const V=THREE.Vector3,_v=new V(),_n=new V();
 let LT=TH[0].lt,T=TH[0];
 export async function initHD(c){
@@ -99,6 +100,9 @@ export async function initHD(c){
   if(g==='ex'&&Math.random()<.4)throwPart(a,Math.random()<.5?'head':'armL',e,.8);a.play('die'+(Math.random()*3|0),.08,true);scene.add(o);if(D.boss){for(let k=0;k<5;k++)setTimeout(()=>{c.V3(e.x+R(-30,30),e.y+R(-30,30),R(2,5),_v);W.boom(_v,34,'#ff40b0');AU.sfx('boom',.9,.6);for(let i=0;i<5;i++)c.splat(e.x+R(-50,50),e.y+R(-50,50),R(10,18),D.bk)},k*260)}else if(D.big||D.mech)W.boom(_v,20,'#ff7a20');dead.push({o,a,t:0,x:e.x,y:e.y,b:0,vy:0})};
  H.heroFire=(b,mz)=>{const a=b.obj.userData.hda;if(!a||c.vehGun())return mz;a.fire();a.obj.position.set(c.WX(b.x),c.gy(b.x,b.y),c.WZ(b.y));a.obj.rotation.y=-b.a;a.obj.updateWorldMatrix(true,true);a.muzzle(_v);const g=c.gToW(_v.x,_v.z);AU.heat=Math.min(1,AU.heat+.008);
   if(a.w!=='blade'){c.flash(_v,a.w==='gat'?1.5:2.4,a.w==='gat'?'#ffb040':'#7ad8ff',.07,3);c.plight(_v,a.w==='gat'?0xffa040:0x50b0ff,a.w==='gat'?70:150,.09);if(a.w==='gat')c.PSN.add(_v.x-Math.cos(b.a)*2,_v.y,_v.z-Math.sin(b.a)*2,R(-1,1)+Math.sin(b.a)*3,R(3,5),R(-1,1)-Math.cos(b.a)*3,.7,.16,'#e8b040',2,24)}return[g[0],g[1],_v.y]};
+ /* Schmiede: feine Modelle der fuenf Fraktionen (Arena), Pakete werden je Fraktion geladen */
+ const LK={kt:{lift:1.9},sk:{lift:1.5},ar:{lift:1.5},lu:{lift:1.15,gl:.6},hum:{lift:1.7}};
+ H.forge=async fks=>{if(!H.FG){const nm=new Map(Object.entries(c.shapes).map(([a,b])=>[b,a]));H.FG=await makeForge(base,{mobile,name:q=>nm.get(q)});H.FG.look=f=>LK[f]||{};H.FG.rim=.6}window.FORGE=H.FG;H.FG.on=H.on;await Promise.all(fks.map(f=>H.FG.load(f)))};
  let hp0=null;
  H.heroPv=b=>{const a=b.obj.userData.hda;if(!a||a.w==='blade'||!a.b.weapon)return null;a.b.weapon.userData.tips=WT[a.w]||WT.rifle;return a.b.weapon};
  const WT={rifle:[[2.95,.12,0,.13,1.1]],gat:[[2.8,.12,0,.24,1.3]]};
@@ -110,7 +114,7 @@ export async function initHD(c){
  H.sfx=t=>H.on?AU.sfx(t):false;H.jingle=k=>H.on&&AU.jingle(k);
  H.sound=m=>AU.set(H.on,m);
  const list=[];
- H.frame=(t,dt,G,L)=>{if(!H.on)return;list.length=0;shT.value=t%1000;if(L){BD.frame(t,dt,G,L);list.push([L.base[0],L.base[1],11]);for(const o of L.ops)if(o.st!=='site')list.push([o.x,o.y,7])}
+ H.frame=(t,dt,G,L)=>{if(H.FG){H.FG.on=H.on;H.FG.T.value=t%1000}if(!H.on)return;list.length=0;shT.value=t%1000;if(L){BD.frame(t,dt,G,L);list.push([L.base[0],L.base[1],11]);for(const o of L.ops)if(o.st!=='site')list.push([o.x,o.y,7])}
   if(G){for(const w of G.tw)list.push([w.x,w.y,4.2]);for(const e of G.en)if(e.alive&&e.vis&&!e.t.rift)list.push([e.x,e.y,e.t.r*.15*(e.t.air?1.3:1)]);for(const b of G.bl)if(b.alive&&b.obj.visible)list.push([b.x,b.y,b.kind==='hero'?2.7:1.4]);const n=G.en.reduce((q,e)=>q+(e.alive&&e.vis&&!e.t.rift?1:0),0);AU.heat+=(Math.max(AU.heat,Math.min(.75,n*.05))-AU.heat)*Math.min(1,dt*.8)}
   for(let i=dead.length-1;i>=0;i--){const d=dead[i];d.t+=dt;if(d.a.D.air){const g0=c.gy(d.x,d.y)+.9;if(d.o.position.y>g0){d.vy-=26*dt;d.o.position.y=Math.max(g0,d.o.position.y+d.vy*dt);if(d.a.D.mech&&Math.random()<.6)c.PSN.add(d.o.position.x,d.o.position.y+.5,d.o.position.z,R(-.6,.6),R(.5,1.5),R(-.6,.6),1.2,R(.8,1.4),'#141210',1,-.3,2);if(d.o.position.y===g0&&d.a.D.mech){W.boom(d.o.position.clone(),16,'#ff7a20');AU.sfx('boom',.5,1.2)}}}if(d.t<2.2)d.a.mix.update(dt);d.o.visible=c.visible(d.x,d.y);if(!d.b&&d.t>.75){d.b=1;if(c.gore()!=='wenig')for(let k=0;k<3;k++)c.splat(d.x+R(-10,10),d.y+R(-10,10),R(5,9)*(d.a.D.big?1.6:1),d.a.D.bk);AU.sfx('hit',.6,d.a.D.big?.45:.7);c.V3(d.x,d.y,.2,_v);for(let k=0;k<6;k++)c.PSN.add(_v.x+R(-1,1),_v.y,_v.z+R(-1,1),R(-2,2),R(.5,1.5),R(-2,2),.8,.9,T.dust,1,.5,1.6)}if(d.t<7)list.push([d.x,d.y,1.7]);else d.o.position.y-=dt*.5;if(d.t>10){scene.remove(d.o);dead.splice(i,1)}}
   emit(t,dt);W.weather(t,dt,c.cam.tx,c.gy?0:0,c.cam.tz,c.cam.z,()=>{if(H.on)AU.sfx('boom',.35,.35)});W.frame(t,dt,list)};
