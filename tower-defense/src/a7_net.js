@@ -179,7 +179,7 @@ function netPlay(e){const k=e[0],n=v=>+v||0,col=c=>'#'+String(c).replace(/[^0-9a
 // guest frame: interpolate, predict own hero, run cosmetic effects
 function clientStep(dt){G.t+=dt*0;veinVis(dt);const c=G.ctl,me=G.pl[G.me].hero;
  for(const u of G.un){if(!u.alive||u.nx==null)continue;const ox=u.x,oy=u.y;
-  if(u===me){const sp=u.t.sp,mv=Math.abs(c.mx)+Math.abs(c.my)>.15;if(mv){const l=Math.min(1,hyp(c.mx,c.my)),d=Math.max(1,hyp(c.mx,c.my));u.x=clamp(u.x+c.mx/d*l*sp*dt,40,W-40);u.y=clamp(u.y+c.my/d*l*sp*dt,40,H-40);u.order=0}
+  if(u===me){const sp=u.t.sp,mv=Math.abs(c.mx)+Math.abs(c.my)>.15;if(mv){const l=Math.min(1,hyp(c.mx,c.my)),d=Math.max(1,hyp(c.mx,c.my));u.x=clamp(u.x+c.mx/d*l*sp*dt,40,W-40);u.y=clamp(u.y+c.my/d*l*sp*dt,40,H-40);u.order=0}heroInert(u,ox,oy,dt);
    const err=hyp(u.nx-u.x,u.ny-u.y);if(err>160){u.x=u.nx;u.y=u.ny}else{const k=Math.min(1,dt*(mv?2.5:8));u.x+=(u.nx-u.x)*k;u.y+=(u.ny-u.y)*k}
    if(c.aim)u.a=Math.atan2(c.ay,c.ax);else if(mv)u.a=Math.atan2(c.my,c.mx);else{let da=((u.na-u.a+Math.PI*3)%TAU)-Math.PI;u.a+=da*Math.min(1,dt*10)}
    u.moving=mv||u.moving;if(u.order&&hyp(u.hx-u.x,u.hy-u.y)<25)u.order=0}

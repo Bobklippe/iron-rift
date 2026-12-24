@@ -636,6 +636,14 @@ function towerTips(tw){const t=tw.tur;if(!t.userData.tips){const h=tw.hdH,s=h&&h
 function towerAim(tw,dt=0){const t=tw.tur;t.rotation.order='YZX';tw.pi=(tw.pi||0)+clamp((tw.pt||0)-(tw.pi||0),-dt*2.5,dt*2.5);t.rotation.y=-tw.ang;t.rotation.z=tw.pi}
 function towerMz(tw){towerAim(tw);return brlMz(tw,towerTips(tw))}
 const towerPitch=(tw,e)=>clamp(Math.atan2(gy(e.x,e.y)+eh(e)-tw.top-1.6,Math.max(3,hyp(e.x-tw.x,e.y-tw.y)/10)),-.26,.42);
+/* Massentraegheit der Fahrzeuge: Sekunden bis Hoechsttempo je Stufe. Laeuft nach dem normalen Bewegungsschritt und glaettet ihn */
+const VTA=[0,.26,.36,.48,.64,.82];
+function inert(b,x0,y0,l,dt,stick,vm,x1,y1){if(!(dt>0))return;let wx=(b.x-x0)/dt,wy=(b.y-y0)/dt,w=Math.hypot(wx,wy);if(!l||w>vm*2.5+60){b.ivx=b.ivy=0;return}const ac=vm/VTA[l];let vx=b.ivx||0,vy=b.ivy||0;
+ if(!stick&&w>1){const dx=b.hx-x0,dy=b.hy-y0,d=Math.hypot(dx,dy);if(d>.1&&(dx*wx+dy*wy)/(d*w)>.97){const q=Math.sqrt(2.4*ac*d)*.85+10;if(w>q){wx*=q/w;wy*=q/w;w=q}}}
+ const v0=Math.hypot(vx,vy),ex=wx-vx,ey=wy-vy,m=Math.hypot(ex,ey),k=m>0?Math.min(1,ac*(w<v0-1||wx*vx+wy*vy<0?1.5:1)*dt/m):0;vx+=ex*k;vy+=ey*k;let v=Math.hypot(vx,vy);if(w<1&&v<8)vx=vy=v=0;b.ivx=vx;b.ivy=vy;
+ b.x=clamp(x0+vx*dt,40,x1);b.y=clamp(y0+vy*dt,40,y1);if(w<1){if(v>14)b.moving=1;if(v>0&&!b.order){b.hx=b.x;b.hy=b.y}}else if(stick){b.hx=b.x;b.hy=b.y}}
+/* Reiter der einfachen Modelle: Oberkörper dreht bis zum Anschlag, dann Seitenwechsel über vorne */
+function rideUnit(o,ma,a,dt){const u=o.userData,r=u.rd??={w:0},d=wrapA(a-ma);let t=d;if(r.w*d<0&&Math.abs(r.w)>1.2&&Math.abs(d)>Math.PI-.22)t=d+Math.sign(r.w)*2*Math.PI;r.w+=clamp((t-r.w)*(1-Math.exp(-dt*13)),-10.5*dt,10.5*dt);const w=clamp(r.w,-1.9,1.9);if(u.top){u.top.rotation.y=-w;o.rotation.y=-(ma+r.w-w)}else o.rotation.y=-(ma+r.w)}
 /* Einheit: Beine in Laufrichtung a, Oberkörper mit Waffe Richtung aim (null = geradeaus) */
 function aimUnit(o,a,aim,mv,dt,snap){const u=o.userData,tp=u.top;let bd=a;if(aim!=null)bd=mv&&tp?(Math.abs(wrapA(aim-a))>1.8?a+Math.PI:a):aim;u.bd=u.bd==null?bd:turnA(u.bd,bd,dt*11);if(!tp){o.rotation.y=-(aim!=null?aim:u.bd);return}
  const w=aim!=null?wrapA(aim-u.bd):0;u.tw=snap?w:turnA(u.tw||0,w,dt*13);o.rotation.y=-u.bd;tp.rotation.y=-u.tw}
@@ -1145,7 +1153,7 @@ function acquire(u,S){let best=null,bd=1e9;const own=u.own,p=own>=0?G.pl[own]:nu
  if(p&&p.focus&&u.mode==='path'){const f=p.focus;if(sAlive(f)&&hostile(own,f.own)&&hyp(f.x-u.x,f.y-u.y)<1200)return f;if(!sAlive(f))p.focus=null}
  if(u.t.jug){let bs=null,bd=1e9;for(const s of S){if(!hostile(own,s.own))continue;const d=hyp(s.x-u.x,s.y-u.y)-s.r;if(d<u.t.rng+120&&d<bd){bd=d;bs=s}}if(bs)return bs}
  const ag=u.mode==='guard'?160:u.hero?u.t.rng+60:Math.max(u.t.rng+70,120),cx=u.mode==='guard'?u.gx:u.x,cy=u.mode==='guard'?u.gy:u.y;
- for(const v of G.un){if(!v.alive||!hostile(own,v.own))continue;if(v.t.air&&!v.t.fly&&!u.t.air)continue;const d=hyp(v.x-cx,v.y-cy);if(d<ag&&d<bd){bd=d;best=v}}
+ for(const v of G.un){if(!v.alive||!hostile(own,v.own))continue;if(v.t.air&&!v.t.fly&&!u.t.air)continue;const d=hyp(v.x-cx,v.y-cy)*(u.hero&&v===u.tt?.72:1);if(d<ag&&d<bd){bd=d;best=v}}
  if(best)return best;if(u.mode==='guard')return null;
  for(const s of S){if(!hostile(own,s.own))continue;const d=hyp(s.x-u.x,s.y-u.y)-s.r;if(d<ag+20&&d<bd){bd=d;best=s}}return best}
 const tAlive=t=>t&&(t.k?sAlive(t):t.alive);
@@ -1304,7 +1312,7 @@ function update(dt){if(G.over&&G.ended&&!G.net)return;G.t+=dt;
  econ(dt);hiveWaves(dt);veinVis(dt);for(const p of G.pl)updVeh(p,dt);
  const S=structs();G.S=S;
  G.offT-=dt;if(G.offT<=0){G.offT=.5;for(const tw of G.tw)tw.on=supplied(tw.x,tw.y,tw.own)}
- for(const u of G.un){updUnit(u,dt,S);if(u.sum!=null&&u.alive){u.sum-=dt;if(u.sum<=0)killU(u,-1)}}
+ for(const u of G.un){const x0=u.x,y0=u.y,al=u.alive;updUnit(u,dt,S);if(u.hero&&u.own>=0&&al&&u.alive)heroInert(u,x0,y0,dt);if(u.sum!=null&&u.alive){u.sum-=dt;if(u.sum<=0)killU(u,-1)}}
  for(const u of G.un){if(!u.alive||u.t.fly||(u.t.air&&!u.hero))continue;for(const h of L.hz)if(hyp(u.x-h.x,u.y-h.y)<h.r){if(h.k==='lava')hurtU(u,16*dt,null,-1);else{hurtU(u,9*dt,null,-1);u.cor=2}if(u.own>=0&&u.hero&&!u.hzT){u.hzT=1;hint(u.own,'a_hazard')}}}
  for(const tw of G.tw)updTower(tw,dt);
  updForts(dt);
@@ -1329,6 +1337,7 @@ function sayAll(f,ms){for(const p of G.pl){const s=f(p.i);if(s)say(p.i,s,ms)}}
 function hint(pi,id){if(pi==null||pi<0||!G.pl[pi])return;if(pi===G.me)tip(id);else if(G.pl[pi].rc&&!G.pl[pi].ai&&NETFX)netEv(['h',pi,id],1)}
 function hintAll(id){for(const p of G.pl)hint(p.i,id)}
 function ftx(pi,o){if(pi==null||pi<0||!G.pl[pi])return;if(pi===G.me)G.tx.push(o);else if(G.pl[pi].rc&&!G.pl[pi].ai&&NETFX)netEv(['x',pi,Math.round(o.x),Math.round(o.y),o.s,o.c.slice(1)],1)}
+function heroInert(u,x0,y0,dt){const v=G.pl[u.own].veh,c=ctlOf(u.own);inert(u,x0,y0,v&&v.on?v.lvl:0,dt,!!c&&Math.abs(c.mx)+Math.abs(c.my)>.15,u.t.sp,W-40,H-40)}
 const ctlOf=i=>i===G.me?G.ctl:(G.pl[i].rc&&!G.pl[i].ai?G.pl[i].ctl:null);
 const troopX=p=>p.tl>=2?XT:0;
 function troopUp(p){const c=Math.round(120*(p.tl+1)*(FA[p.fac].uc||1));if(p.scrap<c||p.tl>=6||(p.xen||0)<troopX(p))return false;p.xen-=troopX(p);p.scrap-=c;p.tl++;return true}
@@ -1394,8 +1403,8 @@ function sync(t,dt){li=0;updFX(dt);const me=G.me;
  for(const u of G.un){const o=u.obj;if(!u.alive){if(u.hero&&o.userData.hda){if(visible(u.x,u.y))HDX.heroDown(u,dt);else o.visible=false}else o.visible=false;continue}u.vis=visible(u.x,u.y);o.visible=u.vis;if(!u.vis)continue;
   if(!u.hero&&u.own<0&&u.code&&!(save.seen||{})['en_'+u.code])tip('en_'+u.code);
   if(!u.hero&&u.own>=0&&hostile(u.own,me)&&!(save.seen||{})['a_fac_'+G.pl[u.own].fac])tip('a_fac_'+G.pl[u.own].fac);
-  const fly=u.t.fly,air=u.t.air&&!fly&&!u.hero;V3(u.x,u.y,air?7+Math.sin(t*3+u.off)*.6:fly?.8+Math.sin(t*4+u.off)*.3:0,o.position);if(u.hero){const d=o.userData,dx=u.x-(d.px??u.x),dy=u.y-(d.py??u.y),q=hyp(dx,dy);if(q>.4||d.px==null){d.px=u.x;d.py=u.y}if(q>.4&&q<60)u.ma=Math.atan2(dy,dx);if(!u.moving)u.ma=null;if(d.hda)o.rotation.y=-u.a;else aimUnit(o,u.ma??u.a,u.a,u.moving&&u.ma!=null,dt)}else if(o.userData.hdt)aimUnit(o,u.a,u.a,!!u.moving,dt);else{o.rotation.y=-u.a;const d=o.userData;d.bd=u.a;if(d.top&&d.tw){d.tw=0;d.top.rotation.y=0}}
-  if(u.gh>0){const v=u.hero&&G.pl[u.own].veh;brlStep(u,v&&v.on&&(VD(G.pl[u.own])||{}).w?null:o.userData.hda?HDX.heroPv(u):o.userData.top||(o.userData.wpn??=o.getObjectByName('wpn')||0),dt,u.t.jug?1.3:u.hero?1:.6)}
+  const fly=u.t.fly,air=u.t.air&&!fly&&!u.hero;V3(u.x,u.y,air?7+Math.sin(t*3+u.off)*.6:fly?.8+Math.sin(t*4+u.off)*.3:0,o.position);if(u.hero){const d=o.userData,dx=u.x-(d.px??u.x),dy=u.y-(d.py??u.y),q=hyp(dx,dy);if(q>.4||d.px==null){d.px=u.x;d.py=u.y}if(q>.4&&q<60)u.ma=Math.atan2(dy,dx);if(!u.moving)u.ma=null;if(d.hda){if(!G.pl[u.own].veh.on||!d.ride)o.rotation.y=-u.a}else aimUnit(o,u.ma??u.a,u.a,u.moving&&u.ma!=null,dt)}else if(o.userData.hdt)aimUnit(o,u.a,u.a,!!u.moving,dt);else{o.rotation.y=-u.a;const d=o.userData;d.bd=u.a;if(d.top&&d.tw){d.tw=0;d.top.rotation.y=0}}
+  if(u.gh>0&&!(u.hero&&o.userData.hda&&o.userData.ride&&G.pl[u.own].veh.on)){const v=u.hero&&G.pl[u.own].veh;brlStep(u,v&&v.on&&(VD(G.pl[u.own])||{}).w?null:o.userData.hda?HDX.heroPv(u):o.userData.top||(o.userData.wpn??=o.getObjectByName('wpn')||0),dt,u.t.jug?1.3:u.hero?1:.6)}
   const L2=o.userData.legs||[];const mv=u.moving||u.tg;for(let i=0;i<L2.length;i++)L2[i].rotation.z=mv?Math.sin(u.walk+i*Math.PI*(L2.length>2?.5:1))*(L2.length>2?.35:.45):0;if(o.userData.rl){animRL(o,u.walk,t,mv,u.off);animPose(o,u.a,dt,u.lf,u.t.rng<=40,u.t.fly||o.userData.hov,mv)}
   if(o.userData.wings)o.userData.wings.forEach((w,i)=>w.rotation.x=(i?-1:1)*Math.sin(t*18+u.off)*.6);
   if(o.userData.shield)o.userData.shield.material.opacity=.14+.08*Math.sin(t*4+u.off);
@@ -1486,8 +1495,8 @@ function drawMini(){const c=$('mini'),w=c.clientWidth,h=c.clientHeight;if(!w)ret
 function syncVeh(t){for(const p of G.pl){const v=p.veh,h=p.hero;if(!v||!h)continue;const vis=visible(h.x,h.y),want=v.on&&v.lvl&&h.alive,key=want?p.fac+v.lvl:'';
  if(p.vk!==key){if(p.vo){entG.remove(p.vo);p.vo=null}if(key){p.vo=vehModelF(p.fac,v.lvl,OWNC[p.i]);entG.add(p.vo)}p.vk=key}
  if(!p.vo)continue;p.vo.visible=vis;p.vo.userData.h=h}}
-function placeVeh(t,dt){for(const p of G.pl){const o=p.vo,h=p.hero;if(!o||!o.visible)continue;if(o.userData.hdv){HDX.syncVeh(o,h,p.veh,G,dt,t);if(o.userData.tur&&p.veh.gh>0)brlStep(p.veh,o.userData.tur,dt,1.3);continue}V3(h.x,h.y,0,o.position);o.position.y+=(o.userData.rtsv?0:(p.fac==='lu'?2:p.fac==='st'?1:0))+Math.sin(t*3)*.2;{const u=o.userData,dx=h.x-(u.px??h.x),dy=h.y-(u.py??h.y),d=hyp(dx,dy);if(u.ma==null)u.ma=h.a;if(d>.4&&d<60){const want=Math.atan2(dy,dx),da=((want-u.ma+Math.PI*3)%TAU)-Math.PI;u.ma+=da*.25}if(d>.4||u.px==null){u.px=h.x;u.py=h.y}const tu=o.getObjectByName('tur');if(tu&&tu.children.length&&(VD(p)||{}).w){const bd=vehBody(o,u.ma,h.a);o.rotation.y=-bd;tu.rotation.y=-(h.a-bd)}else{o.rotation.y=-h.a;u.ma=h.a}}if(o.userData.rtsv)animVeh(o,t,h.moving);if(p.veh.gh>0&&(VD(p)||{}).w)brlStep(p.veh,o.getObjectByName('tur'),dt,1.3);
- const st=o.userData.seat;if(st&&h.obj.visible)h.obj.position.y=o.position.y+st;else h.obj.visible=false;
+function placeVeh(t,dt){for(const p of G.pl){const o=p.vo,h=p.hero;if(!o||!o.visible)continue;if(o.userData.hdv){HDX.syncVeh(o,h,p.veh,G,dt,t);if(o.userData.seat&&!o.userData.tur&&h.obj.userData.hda&&h.gh>0)brlStep(h,HDX.heroPv(h),dt,1);if(o.userData.tur&&p.veh.gh>0)brlStep(p.veh,o.userData.tur,dt,1.3);continue}V3(h.x,h.y,0,o.position);o.position.y+=(o.userData.rtsv?0:(p.fac==='lu'?2:p.fac==='st'?1:0))+Math.sin(t*3)*.2;{const u=o.userData,dx=h.x-(u.px??h.x),dy=h.y-(u.py??h.y),d=hyp(dx,dy);if(u.ma==null)u.ma=h.a;if(d>.4&&d<60){const want=Math.atan2(dy,dx),da=((want-u.ma+Math.PI*3)%TAU)-Math.PI;u.ma+=da*.25}if(d>.4||u.px==null){u.px=h.x;u.py=h.y}const tu=o.getObjectByName('tur');if(tu&&tu.children.length&&(VD(p)||{}).w){const bd=vehBody(o,u.ma,h.a);o.rotation.y=-bd;tu.rotation.y=-(h.a-bd)}else o.rotation.y=-u.ma}if(o.userData.rtsv)animVeh(o,t,h.moving);if(p.veh.gh>0&&(VD(p)||{}).w)brlStep(p.veh,o.getObjectByName('tur'),dt,1.3);
+ const st=o.userData.seat;if(st&&h.obj.visible){h.obj.position.y=o.position.y+st;rideUnit(h.obj,o.userData.ma,h.a,dt)}else h.obj.visible=false;
  o.traverse(c=>{if(c.name&&c.name[0]==='v'&&c.name[1]==='l'){const i=+c.name.slice(2);c.rotation.z=h.moving?Math.sin(t*12+i*1.7)*.35:0}else if(c.name==='spin')c.rotation.y=t*2})}}
 /* ========== ARENA: codex / tutorial ========== */
 const CX=[
@@ -1926,7 +1935,7 @@ function netPlay(e){const k=e[0],n=v=>+v||0,col=c=>'#'+String(c).replace(/[^0-9a
 // guest frame: interpolate, predict own hero, run cosmetic effects
 function clientStep(dt){G.t+=dt*0;veinVis(dt);const c=G.ctl,me=G.pl[G.me].hero;
  for(const u of G.un){if(!u.alive||u.nx==null)continue;const ox=u.x,oy=u.y;
-  if(u===me){const sp=u.t.sp,mv=Math.abs(c.mx)+Math.abs(c.my)>.15;if(mv){const l=Math.min(1,hyp(c.mx,c.my)),d=Math.max(1,hyp(c.mx,c.my));u.x=clamp(u.x+c.mx/d*l*sp*dt,40,W-40);u.y=clamp(u.y+c.my/d*l*sp*dt,40,H-40);u.order=0}
+  if(u===me){const sp=u.t.sp,mv=Math.abs(c.mx)+Math.abs(c.my)>.15;if(mv){const l=Math.min(1,hyp(c.mx,c.my)),d=Math.max(1,hyp(c.mx,c.my));u.x=clamp(u.x+c.mx/d*l*sp*dt,40,W-40);u.y=clamp(u.y+c.my/d*l*sp*dt,40,H-40);u.order=0}heroInert(u,ox,oy,dt);
    const err=hyp(u.nx-u.x,u.ny-u.y);if(err>160){u.x=u.nx;u.y=u.ny}else{const k=Math.min(1,dt*(mv?2.5:8));u.x+=(u.nx-u.x)*k;u.y+=(u.ny-u.y)*k}
    if(c.aim)u.a=Math.atan2(c.ay,c.ax);else if(mv)u.a=Math.atan2(c.my,c.mx);else{let da=((u.na-u.a+Math.PI*3)%TAU)-Math.PI;u.a+=da*Math.min(1,dt*10)}
    u.moving=mv||u.moving;if(u.order&&hyp(u.hx-u.x,u.hy-u.y)<25)u.order=0}

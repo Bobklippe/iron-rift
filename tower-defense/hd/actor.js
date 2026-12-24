@@ -120,22 +120,46 @@ export class Actor{
 /* ARES-7: Unterkoerper folgt der Laufrichtung, Oberkoerper zielt */
 const EU=new THREE.Euler();
 const HOLD={rifle:{tw:-.72,p:[.35,-.36,.52],g:[.72,-.18,0],rec:.22,mz:[2.95,.12,0]},gat:{tw:-.62,p:[.3,-.42,.62],g:[.62,.0,-.2],rec:.1,mz:[2.8,.12,0]},blade:{tw:-.1,p:[.75,-.35,1.15],g:null,rec:0,mz:[3,0,0]}};
-const PR=new V(-.55,-.6,.75),PL=new V(-.2,-.75,-.75),T1=new V(),T2=new V();
+const PR=new V(-.55,-.6,.75),PL=new V(-.2,-.75,-.75),T1=new V(),T2=new V(),P1=new V(),P2=new V(),_qc=new Q(),_qi=new Q();
+/* Drehung des Oberkoerpers gegen das Fahrzeug: bis knapp hinter den Ruecken, dann Seitenwechsel mit Schwung ueber vorne.
+   r.w = aktuelle Drehung (+ rechts), d = gewuenschter Winkel (-PI..PI) */
+export function rideTwist(r,d,dt){let t=d;if(r.w*d<0&&Math.abs(r.w)>1.2&&Math.abs(d)>PI-.22)t=d+Math.sign(r.w)*2*PI;const e=(t-r.w)*(1-Math.exp(-dt*13)),m=10.5*dt;r.w+=Math.max(-m,Math.min(m,e));return r.w}
+const cs2=(x,m)=>Math.max(-m,Math.min(m,x));
 export class Ares extends Actor{
- constructor(M,mat,clips,w){super(M,mat,clips);this.wm={};for(const k of['rifle','gat','blade']){const m=new THREE.Mesh(M.geo[k],mat);m.castShadow=true;m.visible=false;this.b[k].add(m);const r=M.bones.find(b=>b[0]===k)[2];m.position.set(-r[0],-r[1],-r[2]);this.wm[k]=m}this.b.weapon.position.set(0,0,0);this.weapon(w);this.rec=0;this.swing=9;this.low=0;this.cs=[0,0,0];this.dead=0}
+ constructor(M,mat,clips,w){super(M,mat,clips);this.wm={};for(const k of['rifle','gat','blade']){const m=new THREE.Mesh(M.geo[k],mat);m.castShadow=true;m.visible=false;this.b[k].add(m);const r=M.bones.find(b=>b[0]===k)[2];m.position.set(-r[0],-r[1],-r[2]);this.wm[k]=m}this.b.weapon.position.set(0,0,0);this.weapon(w);this.rec=0;this.swing=9;this.low=0;this.cs=[0,0,0];this.dead=0;this.rd={w:0,h:1,hs:1,sf:9,bk:0,ln:0}}
  weapon(w){this.w=HOLD[w]?w:'rifle';for(const k in this.wm)this.wm[k].visible=k===this.w}
- fire(){this.rec=1;if(this.w==='blade'){this.swing=0;this.side=-(this.side||1)}}
+ fire(){this.rec=1;this.rd.sf=0;if(this.w==='blade'){this.swing=0;this.side=-(this.side||1)}}
  update(dt,st){const H=HOLD[this.w],b=this.b;if(st.dead){if(!this.dead){this.dead=1;this.play('die0',.12,true)}this.mix.update(dt);return}if(this.dead){this.dead=0;this.play('idle',0,true)}
-  this.play(st.moving?'run':'idle',.18);let rel=0,back=1;const rd=st.ride;if(rd&&!rd.S.tur)rel=Math.atan2(Math.sin(rd.yaw-st.a),Math.cos(rd.yaw-st.a));if(st.moving){rel=Math.atan2(Math.sin(st.ma-st.a),Math.cos(st.ma-st.a));if(Math.abs(rel)>1.75){rel-=Math.sign(rel)*PI;back=-1}this.stride(st.dist*back,6.2)}
+  this.play(st.moving?'run':'idle',.18);let rel=0,back=1;const rd=st.ride;if(!st.ride)this.wm[this.w].visible=true;if(st.moving){rel=Math.atan2(Math.sin(st.ma-st.a),Math.cos(st.ma-st.a));/* Rueckwaertslauf mit Spielraum, sonst zappeln die Beine an der Grenze */if(Math.abs(rel)>(this.bw?1.35:1.85)){rel-=Math.sign(rel)*PI;back=-1}this.bw=back<0;this.stride(st.dist*back,6.2)}
   this.low+=(rel-this.low)*Math.min(1,dt*11);this.mix.update(dt);
-  this.rec=Math.max(0,this.rec-dt*(this.w==='gat'?14:6));this.swing+=dt;const k=this.rec*this.rec;
+  this.rec=Math.max(0,this.rec-dt*(this.w==='gat'?14:6));this.swing+=dt;const k=this.rec*this.rec;if(rd){this.ride(dt,st,rd,k);this.cape(dt,Math.min(1.5,rd.sp/11));return}
   /* Drehungen: Spielwinkel laeuft im Uhrzeigersinn um Y */
   _q.setFromAxisAngle(AY,-this.low);b.hips.quaternion.premultiply(_q);const tw=H.tw;let sw=0,sr=0,sp=0;if(this.w==='blade'){const s=this.swing/.38;if(s<1){sw=key([[0,0],[.25,.8],[.6,-1.1],[1,0]],s)*(this.side||1);sr=key([[0,0],[.25,.5],[.6,-.35],[1,0]],s);sp=key([[0,0],[.6,.55],[1,0]],s)}}
   _q.setFromAxisAngle(AY,this.low*.5+tw*.4+sw*.3);b.spine.quaternion.premultiply(_q);_q.setFromAxisAngle(AY,this.low*.5+tw*.6+sw*.5);b.chest.quaternion.premultiply(_q);_q2.setFromAxisAngle(AZ,k*.07);b.chest.quaternion.multiply(_q2);_q.setFromAxisAngle(AY,-tw-sw*.7);b.head.quaternion.premultiply(_q);
   const W=b.weapon,c=Math.cos(-tw),s=Math.sin(-tw),px=H.p[0]-k*H.rec+sp,pz=H.p[2]-sw*.35;W.position.set(px*c+pz*s,H.p[1]+k*.03+sr*.9,-px*s+pz*c);W.rotation.set(0,-tw+sw*1.1,k*.05+sr*1.1+(this.w==='blade'&&this.swing>.38?.55:0),'YZX');W.updateMatrix();
   this.arm('R',T1.set(.02,-.12,.02).applyMatrix4(W.matrix),PR);if(H.g)this.arm('L',T2.set(...H.g).applyMatrix4(W.matrix),PL);else this.arm('L',T2.set(.35+(st.moving?Math.sin(this.ph*6.28)*.45:0),-.55,-1.35),PL);
-  /* Umhang: traege nachschwingend */const v=st.moving?back:rd?Math.min(1.5,rd.sp/11):0,tm=performance.now()/1000;for(let i=0;i<3;i++){const goal=-(.05+v*(.42-.06*i))-Math.sin(tm*(v?9:1.7)-i*.9)*(v?.1:.03);this.cs[i]+=(goal-this.cs[i])*Math.min(1,dt*(8-i*2))}['capeR','capeBR','capeCR'].forEach((n,i)=>b[n].rotation.set(.03,0,this.cs[i]*(i?.55:1)));['capeL','capeBL','capeCL'].forEach((n,i)=>b[n].rotation.set(-.03,0,this.cs[i]*(i?.55:1)-.03));
-  if(rd){/* Reitsitz: Beine um den Rumpf, im Jeep nach vorne */const jp=rd.S.tur?1:0;for(const[n,s]of[['R',1],['L',-1]]){b['thigh'+n].quaternion.setFromEuler(EU.set(jp?-.1*s:-.42*s,0,jp?1.45:1.05,'YZX'));b['shin'+n].quaternion.setFromEuler(EU.set(jp?0:.3*s,0,jp?-1.15:-1.5,'YZX'));b['foot'+n].quaternion.setFromEuler(EU.set(0,0,jp?-.1:.25,'YZX'))}}else if(st.seat){b.hips.position.y-=.2}}
+  this.cape(dt,st.moving?back:0);if(st.seat)b.hips.position.y-=.2}
+ /* Umhang: traege nachschwingend */
+ cape(dt,v){const b=this.b,tm=performance.now()/1000;for(let i=0;i<3;i++){const goal=-(.05+v*(.42-.06*i))-Math.sin(tm*(v?9:1.7)-i*.9)*(v?.1:.03);this.cs[i]+=(goal-this.cs[i])*Math.min(1,dt*(8-i*2))}['capeR','capeBR','capeCR'].forEach((n,i)=>b[n].rotation.set(.03,0,this.cs[i]*(i?.55:1)));['capeL','capeBL','capeCL'].forEach((n,i)=>b[n].rotation.set(-.03,0,this.cs[i]*(i?.55:1)-.03))}
+ /* Sitzt auf dem Fahrzeug: Becken bleibt im Sattel, Wirbelsaeule und Brust drehen, der Rest kommt aus Schultern und Armen.
+    Nach links fuehrt die rechte Hand die Waffe, nach rechts die linke - so reicht der Schwenk rundum. */
+ ride(dt,st,rd,k){const H=HOLD[this.w],b=this.b,r=this.rd,jp=rd.S.tur?1:0,bl=this.w==='blade',ease=q=>1-Math.exp(-dt*q);r.sf+=dt;
+  const d=jp?0:Math.atan2(Math.sin(st.a-rd.yaw),Math.cos(st.a-rd.yaw)),w=rideTwist(r,d,dt),sg=bl?-1:1;if(w<-.3)r.h=sg;else if(w>.3)r.h=-sg;r.hs+=(r.h-r.hs)*ease(12);const h=r.hs;
+  let sw=0,sr=0;if(bl){const s=this.swing/.38;if(s<1){sw=key([[0,0],[.25,.8],[.6,-1.1],[1,0]],s)*(this.side||1);sr=key([[0,0],[.25,.5],[.6,-.35],[1,0]],s)}}
+  const c=jp?0:cs2(w-H.tw*h+sw*.4,1.65),hp=cs2(c*.15,.24),sp=cs2((c-hp)*.4,.6),ch=c-hp-sp;
+  /* Vorbeugen zum Lenker, beim Gasgeben tiefer, beim Bremsen aufrichten */r.ln+=((jp?.02:.2+Math.min(.12,rd.sp*.006))+Math.max(-.14,Math.min(.14,(rd.ac||0)*.003))-r.ln)*ease(7);const ln=r.ln*Math.max(.15,Co(w*.5));
+  b.hips.quaternion.setFromEuler(EU.set(0,-hp,0,'YZX'));b.spine.quaternion.setFromEuler(EU.set(0,-sp,-ln*.5,'YZX'));_q.setFromAxisAngle(AY,-ch);_q2.setFromAxisAngle(AZ,-ln*.5+k*.05);b.chest.quaternion.copy(_q2).multiply(_q);
+  _qc.copy(b.hips.quaternion).multiply(b.spine.quaternion).multiply(b.chest.quaternion);_qi.copy(_qc).invert();
+  b.head.quaternion.setFromEuler(EU.set(0,-cs2(w-c,1.15),0,'YZX')).premultiply(_q.setFromAxisAngle(AZ,ln*.6));
+  this.wm[this.w].visible=!jp;const W=b.weapon,rw=w-c,rp=cs2(rw,1.2),co=Co(rp),si=S(rp),ex=Math.abs(rw)-Math.abs(rp),px=H.p[0]-k*H.rec,pz=H.p[2]*h-sw*.35;
+  W.position.set(px*co-pz*si,H.p[1]+k*.03+sr*.9+Math.min(.22,ex*.4),px*si+pz*co);W.quaternion.copy(_qi).multiply(_q.setFromEuler(EU.set(0,-w+sw*1.1,k*.05+sr*1.1+(bl&&this.swing>.38?.55:0),'YZX')));W.updateMatrix();
+  /* Haende: Abzug und Vorderschaft tauschen mit der Seite; ohne Beschuss greift die freie Hand zum Lenker */
+  T1.set(.02,-.12,.02).applyMatrix4(W.matrix);if(H.g)T2.set(H.g[0],H.g[1],H.g[2]*h).applyMatrix4(W.matrix);
+  const f=(1+h)/2,free=jp?1:H.g?(r.sf>1.1&&Math.abs(w)<.9?1:0):Math.abs(w)<1.3?1:.0;r.bk+=(free-r.bk)*ease(9);
+  for(const[n,s]of[['R',1],['L',-1]]){const tr=s>0?f:1-f;/* Anteil: diese Hand am Abzug */
+   if(H.g)P1.copy(T2).lerp(T1,tr);else P1.set(.45,-.7,1.2*s).lerp(T1,tr);const B=rd.S.bar,gb=r.bk*(jp?1:1-tr);if(B&&gb>.001){_x.set(B[0],B[1],B[2]*s);this.obj.localToWorld(_x);b.chest.worldToLocal(_x);P1.lerp(P2.copy(_x),gb)}
+   P2.copy(PL);P2.z=.75*s;const pl=PR.clone();pl.z*=s;P2.lerp(pl,tr);this.arm(n,P1,P2)}
+  {/* Beine: im Sattel um den Rumpf, im Jeep nach vorne; Beckendrehung wird ausgeglichen */for(const[n,s]of[['R',1],['L',-1]]){b['thigh'+n].quaternion.setFromEuler(EU.set(jp?-.1*s:-.42*s,0,jp?1.45:1.05,'YZX')).premultiply(_q.setFromAxisAngle(AY,hp));b['shin'+n].quaternion.setFromEuler(EU.set(jp?0:.3*s,0,jp?-1.15:-1.5,'YZX'));b['foot'+n].quaternion.setFromEuler(EU.set(0,0,jp?-.1:.25,'YZX'))}}}
  muzzle(v){const H=HOLD[this.w];this.b.weapon.updateWorldMatrix(true,false);return v.set(...H.mz).applyMatrix4(this.b.weapon.matrixWorld)}
 }
 /* Schwarmflieger: schwirrende Fluegel, Koerper schaukelt; stuerzt beim Tod trudelnd ab */

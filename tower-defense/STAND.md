@@ -137,3 +137,11 @@
 - Balance: Einsatz 4 Gegner-HP 2.7, Einsatz 5 HP 2.0.
 - Rostfront nutzt `world.js, forge.js, actor.js, audio.js, themes.js` und die Daten aus `hd/` mit. Änderungen dort immer in beiden Spielen testen. `web/build.sh` kopiert sie nach `rts/hd`.
 - Offen (nur am Gerät prüfbar): flüssig auf dem Handy, Ton. Später `TESTALL` auf false.
+
+## Fahrzeuge: Reiter, Turbinen, Trägheit (24.12.)
+- **Drehfehler behoben:** ARES-7 drehte sich auf dem Fahrzeug im Kreis, sobald das Ziel hinter ihm lag (Winkelsprung ±180°). Jetzt in `hd/actor.js`: `rideTwist` (Drehung bis knapp hinter den Rücken, dann Seitenwechsel mit Schwung über vorne) und `Ares.ride` (Becken fest im Sattel, Wirbelsäule/Brust/Schultern drehen, links führt die rechte Hand, rechts die linke, freie Hand am Lenker, im Jeep Hände am Steuer ohne Waffe). Einfache Modelle und andere Völker: `rideUnit` in `index.html`.
+- Die Figur übernimmt die Neigung des Fahrzeugs (`T.sync`); Mündungsglut des Reiters wird erst nach dem Platzieren gezeichnet.
+- Automatisches Zielen bleibt beim letzten Gegner, solange kein anderer deutlich näher ist.
+- **Turbinen:** `split` in `hd/vehicles.js` trennt beim Laden die Schaufelblätter aus dem Netz (kein neues Modell nötig); Jeep bekommt vier kleine Hubturbinen. Drehzahl folgt Fahrt und Beschleunigung.
+- **Staub:** Schwall beim Anfahren, Bremsen, Wenden; sonst gelegentliche Stöße.
+- **Trägheit:** `inert` + `VTA` in `index.html` (Kampagne und Arena, auch Mitspieler über `heroInert`): 0,26 / 0,36 / 0,48 / 0,64 / 0,82 s bis Höchsttempo für Stufe 1–5, Bremsen 1,5× so schnell. Höchsttempo unverändert.

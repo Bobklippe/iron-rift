@@ -131,7 +131,7 @@ function acquire(u,S){let best=null,bd=1e9;const own=u.own,p=own>=0?G.pl[own]:nu
  if(p&&p.focus&&u.mode==='path'){const f=p.focus;if(sAlive(f)&&hostile(own,f.own)&&hyp(f.x-u.x,f.y-u.y)<1200)return f;if(!sAlive(f))p.focus=null}
  if(u.t.jug){let bs=null,bd=1e9;for(const s of S){if(!hostile(own,s.own))continue;const d=hyp(s.x-u.x,s.y-u.y)-s.r;if(d<u.t.rng+120&&d<bd){bd=d;bs=s}}if(bs)return bs}
  const ag=u.mode==='guard'?160:u.hero?u.t.rng+60:Math.max(u.t.rng+70,120),cx=u.mode==='guard'?u.gx:u.x,cy=u.mode==='guard'?u.gy:u.y;
- for(const v of G.un){if(!v.alive||!hostile(own,v.own))continue;if(v.t.air&&!v.t.fly&&!u.t.air)continue;const d=hyp(v.x-cx,v.y-cy);if(d<ag&&d<bd){bd=d;best=v}}
+ for(const v of G.un){if(!v.alive||!hostile(own,v.own))continue;if(v.t.air&&!v.t.fly&&!u.t.air)continue;const d=hyp(v.x-cx,v.y-cy)*(u.hero&&v===u.tt?.72:1);if(d<ag&&d<bd){bd=d;best=v}}
  if(best)return best;if(u.mode==='guard')return null;
  for(const s of S){if(!hostile(own,s.own))continue;const d=hyp(s.x-u.x,s.y-u.y)-s.r;if(d<ag+20&&d<bd){bd=d;best=s}}return best}
 const tAlive=t=>t&&(t.k?sAlive(t):t.alive);
@@ -290,7 +290,7 @@ function update(dt){if(G.over&&G.ended&&!G.net)return;G.t+=dt;
  econ(dt);hiveWaves(dt);veinVis(dt);for(const p of G.pl)updVeh(p,dt);
  const S=structs();G.S=S;
  G.offT-=dt;if(G.offT<=0){G.offT=.5;for(const tw of G.tw)tw.on=supplied(tw.x,tw.y,tw.own)}
- for(const u of G.un){updUnit(u,dt,S);if(u.sum!=null&&u.alive){u.sum-=dt;if(u.sum<=0)killU(u,-1)}}
+ for(const u of G.un){const x0=u.x,y0=u.y,al=u.alive;updUnit(u,dt,S);if(u.hero&&u.own>=0&&al&&u.alive)heroInert(u,x0,y0,dt);if(u.sum!=null&&u.alive){u.sum-=dt;if(u.sum<=0)killU(u,-1)}}
  for(const u of G.un){if(!u.alive||u.t.fly||(u.t.air&&!u.hero))continue;for(const h of L.hz)if(hyp(u.x-h.x,u.y-h.y)<h.r){if(h.k==='lava')hurtU(u,16*dt,null,-1);else{hurtU(u,9*dt,null,-1);u.cor=2}if(u.own>=0&&u.hero&&!u.hzT){u.hzT=1;hint(u.own,'a_hazard')}}}
  for(const tw of G.tw)updTower(tw,dt);
  updForts(dt);
@@ -315,6 +315,7 @@ function sayAll(f,ms){for(const p of G.pl){const s=f(p.i);if(s)say(p.i,s,ms)}}
 function hint(pi,id){if(pi==null||pi<0||!G.pl[pi])return;if(pi===G.me)tip(id);else if(G.pl[pi].rc&&!G.pl[pi].ai&&NETFX)netEv(['h',pi,id],1)}
 function hintAll(id){for(const p of G.pl)hint(p.i,id)}
 function ftx(pi,o){if(pi==null||pi<0||!G.pl[pi])return;if(pi===G.me)G.tx.push(o);else if(G.pl[pi].rc&&!G.pl[pi].ai&&NETFX)netEv(['x',pi,Math.round(o.x),Math.round(o.y),o.s,o.c.slice(1)],1)}
+function heroInert(u,x0,y0,dt){const v=G.pl[u.own].veh,c=ctlOf(u.own);inert(u,x0,y0,v&&v.on?v.lvl:0,dt,!!c&&Math.abs(c.mx)+Math.abs(c.my)>.15,u.t.sp,W-40,H-40)}
 const ctlOf=i=>i===G.me?G.ctl:(G.pl[i].rc&&!G.pl[i].ai?G.pl[i].ctl:null);
 const troopX=p=>p.tl>=2?XT:0;
 function troopUp(p){const c=Math.round(120*(p.tl+1)*(FA[p.fac].uc||1));if(p.scrap<c||p.tl>=6||(p.xen||0)<troopX(p))return false;p.xen-=troopX(p);p.scrap-=c;p.tl++;return true}
