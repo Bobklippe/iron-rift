@@ -24,7 +24,7 @@ function sync(t,dt){li=0;updFX(dt);const me=G.me;
   if(tw.beam){const c=DT[tw.ty].c,w=.12+tw.heat*.25+(tw.br===1?.12:0);const m=muzzle(tw,10,0);_v.set(WX(m[0]),tw.top+1.6,WZ(m[1]));let a=_v.clone();for(const b of tw.beam){V3(b.x,b.y,eh(b),_w);line(a,_w,w,c,3,.9);line(a,_w,w*.35,'#ffffff',2,1);a=_w.clone()}
    if(Math.random()<.5)flash(_w,1.2+tw.heat,c,.08,3)}}
  for(const p of G.pr){const f=clamp(p.tr/(p.tot||1),0,1),hh=lerp(p.h0,1.5,f)+Math.sin(f*Math.PI)*6;V3(p.x,p.y,hh,p.o.position);p.o.rotation.y=-p.a;p.o.visible=visible(p.x,p.y);if(!p.o.visible)continue;V3(p.x,p.y,hh,_v);PSN.add(_v.x,_v.y,_v.z,R(-.3,.3),R(.2,.8),R(-.3,.3),.8,.7,'#6a6058',1,0,1.6);PSA.add(_v.x,_v.y,_v.z,0,0,0,.12,.9,p.c||'#ff9a30',2.5)}
- for(const f of G.fx){const a=f.l/f.m;if(f.k==='tr'){_v.set(WX(f.a[0]),f.a[2],WZ(f.a[1]));_w.set(WX(f.b[0]),f.b[2],WZ(f.b[1]));line(_v,_w,f.w*(f.w>.3?a:1),f.c,3,a)}
+ drawShots();for(const f of G.fx){const a=f.l/f.m;if(f.k==='tr'){_v.set(WX(f.a[0]),f.a[2],WZ(f.a[1]));_w.set(WX(f.b[0]),f.b[2],WZ(f.b[1]));line(_v,_w,f.w*(f.w>.3?a:1),f.c,3,a)}
   else if(f.k==='ring'&&!f.done){f.done=1;V3(f.x,f.y,1,_v);for(let k=0;k<40;k++){const an=k/40*6.28,s=f.r/SC*2.2;PSA.add(_v.x,_v.y,_v.z,Math.cos(an)*s,.3,Math.sin(an)*s,.45,.8,f.c,2)}}}
  for(const s of G.strikes){V3(s.x,s.y,0,_v);if(s.l>0){const a=clamp(1-s.l/.8,0,1);_w.copy(_v);_w.y+=90;line(_w,_v,.2+a*1.6,'#ffb070',3,.5+a*.5);if(Math.random()<.6)PSA.add(_v.x+R(-11,11),_v.y+.5,_v.z+R(-11,11),0,2,0,.3,.6,'#ff8040',2)}}
  for(const f of flashes)if(f.s.visible){f.l-=dt;if(f.l<=0){f.s.visible=false;continue}const a=f.l/f.m;f.s.scale.setScalar(f.z*(1.6-a*.6));f.s.material.opacity=a}
@@ -95,6 +95,6 @@ function drawMini(){const c=$('mini'),w=c.clientWidth,h=c.clientHeight;if(!w)ret
 function syncVeh(t){for(const p of G.pl){const v=p.veh,h=p.hero;if(!v||!h)continue;const vis=visible(h.x,h.y),want=v.on&&v.lvl&&h.alive,key=want?p.fac+v.lvl:'';
  if(p.vk!==key){if(p.vo){entG.remove(p.vo);p.vo=null}if(key){p.vo=vehModelF(p.fac,v.lvl,OWNC[p.i]);entG.add(p.vo)}p.vk=key}
  if(!p.vo)continue;p.vo.visible=vis;p.vo.userData.h=h}}
-function placeVeh(t){for(const p of G.pl){const o=p.vo,h=p.hero;if(!o||!o.visible)continue;V3(h.x,h.y,0,o.position);o.position.y+=(o.userData.rtsv?0:(p.fac==='lu'?2:p.fac==='st'?1:0))+Math.sin(t*3)*.2;o.rotation.y=-h.a;if(o.userData.rtsv)animVeh(o,t,h.moving);
+function placeVeh(t){for(const p of G.pl){const o=p.vo,h=p.hero;if(!o||!o.visible)continue;V3(h.x,h.y,0,o.position);o.position.y+=(o.userData.rtsv?0:(p.fac==='lu'?2:p.fac==='st'?1:0))+Math.sin(t*3)*.2;{const u=o.userData,dx=h.x-(u.px??h.x),dy=h.y-(u.py??h.y),d=hyp(dx,dy);if(u.ma==null)u.ma=h.a;if(d>.4&&d<60){const want=Math.atan2(dy,dx),da=((want-u.ma+Math.PI*3)%TAU)-Math.PI;u.ma+=da*.25}if(d>.4||u.px==null){u.px=h.x;u.py=h.y}const tu=o.getObjectByName('tur');if(tu&&tu.children.length&&(VD(p)||{}).w){o.rotation.y=-u.ma;tu.rotation.y=-(h.a-u.ma)}else{o.rotation.y=-h.a;u.ma=h.a}}if(o.userData.rtsv)animVeh(o,t,h.moving);
  const st=o.userData.seat;if(st&&h.obj.visible)h.obj.position.y=o.position.y+st;else h.obj.visible=false;
  o.traverse(c=>{if(c.name&&c.name[0]==='v'&&c.name[1]==='l'){const i=+c.name.slice(2);c.rotation.z=h.moving?Math.sin(t*12+i*1.7)*.35:0}else if(c.name==='spin')c.rotation.y=t*2})}}

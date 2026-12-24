@@ -106,7 +106,7 @@ function encSnap(page,pages){const d=encDV;let o=0;const w8=v=>{d.setUint8(o,cla
  return b64(encU8,o)}
 function netHostSend(now){if(!NET.room||!NETFX||now-NET.sendT<80)return;NET.sendT=now;
  NET.rel=NET.rel.filter(e=>now-e[1]<1500);const rel=NET.rel.map(e=>[e[0],...e[2]]);
- let cos=NET.cos;NET.cos=[];if(cos.length>45){const keep=cos.filter(e=>e[0]!=='t'),tr=cos.filter(e=>e[0]==='t');cos=keep.concat(tr.filter((e,i)=>i%Math.ceil(tr.length/Math.max(1,45-keep.length))===0)).slice(-60)}
+ let cos=NET.cos;NET.cos=[];if(cos.length>45){const ch=e=>e[0]==='t'||e[0]==='v'&&e[7]!==7,keep=cos.filter(e=>!ch(e)),tr=cos.filter(ch);cos=keep.concat(tr.filter((e,i)=>i%Math.ceil(tr.length/Math.max(1,45-keep.length))===0)).slice(-60)}
  const a={};for(const k in NET.lastSeen)a[k]=NET.lastSeen[k];const hl=JSON.stringify({h:{m:LB.map,g:LB.mode,s:slotView(),st:NET.startCfg}}).length;const LIM=4000-hl-JSON.stringify(a).length-60;
  let pages=NET.pages||1;NET.page=((NET.page||0)+1)%pages;let s=encSnap(NET.page,pages);
  while(s.length>LIM*.72&&pages<8){pages++;NET.page=0;NET.tick--;s=encSnap(0,pages)}if(pages>1&&s.length<LIM*.3)pages--;NET.pages=pages;
@@ -163,6 +163,7 @@ function netPlay(e){const k=e[0],n=v=>+v||0,col=c=>'#'+String(c).replace(/[^0-9a
  else if(k==='t'){const x1=n(e[1]),y1=n(e[2]),x2=n(e[3]),y2=n(e[4]),c=col(e[5]),kd=n(e[6]);if(!visible(x1,y1)&&!visible(x2,y2))return;if(kd===5&&e[5]==='b8ff30')acidTrail(x1,y1,9,x2,y2);
   if(kd===0){sparks(x2,y2,1.5,4,c,5,.25,.35);return}const W2=[0,.06,.12,.15,.2,.35,.07,.1][kd]||.08,Lf=[0,.07,.07,.12,.14,.3,.05,.06][kd]||.08,h1=[0,1.8,3,2,3,3,4,6][kd]||2;
   G.fx.push({k:'tr',a:ab(x1,y1,h1),b:ab(x2,y2,2),l:Lf,m:Lf,c,w:W2});if(e[7]!=null&&e[7]>=0)factFx(FKF[e[7]],V3(x1,y1,h1),V3(x2,y2,2),kd>=5);const nw=performance.now();if(nw-sfxT>60){sfxT=nw;sfx(c==='#ff3bd0'||kd===5?'beam':'gat')}}
+ else if(k==='v'){const x1=n(e[1]),y1=n(e[2]),x2=n(e[4]),y2=n(e[5]),kd=SHK[n(e[7])];if(!kd||shots.length>90||!visible(x1,y1)&&!visible(x2,y2))return;const c=col(e[8]);shotFx(kd,x1,y1,clamp(n(e[3]),0,20),x2,y2,clamp(n(e[6]),0,20),c,null,clamp(n(e[9])||1,.3,3));V3(x1,y1,n(e[3]),_v);flash(_v,kd==='sh'?4:1.5,c,.08,3);const nw=performance.now();if(nw-sfxT>60){sfxT=nw;sfx(kd==='sh'?'rai':kd==='pu'||kd==='zz'?'beam':'gat')}}
  else if(k==='b')boom(n(e[1]),n(e[2]),clamp(n(e[3]),1,200),col(e[4]),n(e[5])||1.5);
  else if(k==='r'){G.fx.push({k:'ring',x:n(e[1]),y:n(e[2]),r:clamp(n(e[3]),10,400),l:.5,m:.5,c:col(e[4])})}
  else if(k==='w'){const x=n(e[1]),y=n(e[2]),a=n(e[3]);if(!visible(x,y))return;if(e[4]===1){V3(x+Math.cos(a)*30,y+Math.sin(a)*30,2,_v);for(let q=0;q<18;q++){const b=a+R(-1.2,1.2);PSA.add(_v.x,_v.y,_v.z,Math.cos(b)*14,R(1,5),Math.sin(b)*14,.3,.6,'#b8ff30',2.5)}sfx('hit')}
@@ -184,7 +185,7 @@ function clientStep(dt){G.t+=dt*0;veinVis(dt);const c=G.ctl,me=G.pl[G.me].hero;
  for(const p of G.pr){p.l-=dt;const want=Math.atan2(p.ty-p.y,p.tx-p.x);let da=((want-p.a+Math.PI*3)%TAU)-Math.PI;p.a+=clamp(da,-dt*7,dt*7);p.v=Math.min(520,p.v+dt*700);const st=p.v*dt;p.x+=Math.cos(p.a)*st;p.y+=Math.sin(p.a)*st;p.tr+=st;
   if(hyp(p.tx-p.x,p.ty-p.y)<12||p.l<0){p.dead=1;entG.remove(p.o);rocketPool.push(p.o)}}G.pr=G.pr.filter(p=>!p.dead);
  for(const s of G.strikes){s.l-=dt;if(s.l<=0&&!s.done){s.done=1;G.shake=1;ax.fillStyle='rgba(0,0,0,.4)';ax.beginPath();ax.arc(s.x,s.y,70,0,7);ax.fill();albDirty=1}}G.strikes=G.strikes.filter(s=>s.l>-.4);
- for(const f of G.fx)f.l-=dt;G.fx=G.fx.filter(f=>f.l>0);for(const t of G.tx){t.l-=dt;t.h+=dt*4}G.tx=G.tx.filter(t=>t.l>0);G.shake=Math.max(0,G.shake-dt*2)}
+ stepShots(dt);for(const f of G.fx)f.l-=dt;G.fx=G.fx.filter(f=>f.l>0);for(const t of G.tx){t.l-=dt;t.h+=dt*4}G.tx=G.tx.filter(t=>t.l>0);G.shake=Math.max(0,G.shake-dt*2)}
 // ---------- lobby / menu UI ----------
 function netMenuUI(){const el=$('mnG');if(!el)return;if(!NET.avail){el.innerHTML='';return}
  el.innerHTML=NET.games.length?'<h3 style="margin:14px 0 6px">Gerade online</h3>'+NET.games.map(g=>`<button class="ng" data-c="${escH(g.c)}"><b>${escH(g.n)}</b> · ${escH(g.m||'')} <small>${+g.cnt||1}/${+g.max||2} Spieler – Beitreten ▸</small></button>`).join(''):'';

@@ -98,7 +98,16 @@
 - **Spiel-Teil** `tower-defense/hd/`: `hd.js` (Verbindung zum Spiel, `window.HDX`), `actor.js` (Skelett, Animationen per Code, Arm-IK, Körperteile), `world.js` (Licht, Bodenmaterial, Dunst, Feuerbälle, Nachbearbeitung), `audio.js` (16 Effekte, Musik nach Kampfintensität). Nachgeladen per `import()`; scheitert das (z. B. file://), bleibt der alte Look.
 - `H.active` in hd.js bestimmt, welche Einsätze den neuen Look haben (derzeit nur 0). Arena ist nicht umgestellt.
 - Zeichenlast Handy-Einstellung mit 20 Drohnen: 139 Aufrufe / 484k Dreiecke (alt: 264 / 368k). Bildrate auf echtem Handy und Klang konnten hier nicht geprüft werden – Rückmeldung des Nutzers abwarten.
-- Noch alt in Einsatz 1: Türme, Basis, Außenposten, Fahrzeuge, übrige Gegnertypen (bekommen aber neues Licht und Metallstruktur).
+- Noch alt in Einsatz 1: Fahrzeuge, Trupps und Risse (bekommen aber neues Licht und Metallstruktur).
 - Beim Artefakt müssen alle Dateien aus `hd/` mit aktualisiert werden.
 - Rückmeldung Nutzer (24.12.): läuft flüssig. Fehler „Teil des Bildes schwarz/flackert nach Raketenturm“: Glanzpunkte vom Explosionslicht wurden auf Metall tausendfach zu hell; OutputPass rechnet auf dem Handy mit halber Genauigkeit und kippt dann ins Schwarze, Bloom verschmiert es. Gegenmittel: Helligkeit auf 48 begrenzt (`wf`) + Farbsperre `SAFE` in Bloom und OutputPass (auch Arena).
 - ARES-7 Reichweiten (Nutzerwunsch, nur Kampagne): Strahlgewehr 170 → 400, Rotationskanone 140 → 270; Sichtweite des Helden wächst mit der Waffe (`hSee`). Arena unverändert (Fraktionsbalance).
+
+## Neue Bauwerke/Gegner in Einsatz 1 + Bordwaffen (24.12.)
+- Ziellaser auf Wunsch dünn und fast durchsichtig (Kampagne + Arena).
+- Neue Blender-Modelle: alle 6 Türme (Stufen 1–3, beide Spezialisierungen), Zitadelle (Ausbau 2/3 sichtbar), Außenposten (Baustelle/aktiv/Ruine), Vael-Jäger, Brecher, Psi-Wächter (`art/towers1|towers2|base|hunter|brecher|psi.py`, Materialien `art/tmat.py`). Einbau in `hd/build.js` (Bauwerke, verschmolzene Netze) und `KD` in `hd/hd.js` (Gegner). Texturen jetzt WebP statt JPG.
+- Zeichenlast Einsatz 1: 112 Aufrufe / 484k Dreiecke (alt 262 / 368k).
+- **Bordwaffen** (Nutzerwunsch: selbst zielen + eigene Schussarten): Geschoss-Schicht `shotFx/stepShots/drawShots` in index.html (gilt für Arena mit). Arten: tr Leuchtspur, pu segmentierter Laser, nd Stachel, ar Pfeil, bl Säure, wb Netz, zz Blitz, sh Granate.
+  - Kampagne (`vehFire`): Jeep = Leuchtspur, Flakpanzer = Laserpulse (Durchschlag 3), Kampfpanzer = Pulse + Granate in den Zielring (Maus: genau zum Zeiger; Stick: erster Gegner in der Bahn, sonst nach Ausschlag). Schaden beim Einschlag. Turm dreht getrennt vom Fahrwerk, auch in der Arena.
+  - Arena (`VEHF`: `st` Art, `fc` Farbe, `tw` Zwillingsrohr, `sz` Größe); Netzereignis `v`. Schadenswerte unverändert.
+- Fahrzeugstufen 1–2 haben absichtlich keine Bordwaffe (Handwaffe bleibt aktiv).
