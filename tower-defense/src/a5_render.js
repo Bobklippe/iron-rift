@@ -16,7 +16,7 @@ function sync(t,dt){li=0;updFX(dt);const me=G.me;
   if(u.buffT>0&&Math.random()<.2)sparks(u.x,u.y,2,1,'#ff9a30',3,.4,.4)}
  placeVeh(t);
  // aim laser for my hero
- const h=G.pl[me].hero;if(h.alive&&G.ctl.aim){const w=h.t.w,a=h.a;V3(h.x+Math.cos(a)*20,h.y+Math.sin(a)*20,3,_v);V3(h.x+Math.cos(a)*w.range,h.y+Math.sin(a)*w.range,2,_w);line(_v,_w,.07,'#ff2020',3,.8);flash(_w,.8,'#ff3030',.05,3)}
+ const h=G.pl[me].hero;if(h.alive&&G.ctl.aim){const w=h.t.w,a=h.a;V3(h.x+Math.cos(a)*20,h.y+Math.sin(a)*20,3,_v);V3(h.x+Math.cos(a)*w.range,h.y+Math.sin(a)*w.range,2,_w);line(_v,_w,.04,'#ff5a4a',1,.16);flash(_w,.35,'#ff5a4a',.05,.8)}
  for(const o of L.ops)if(o.st==='on')o.parts.tur.rotation.y=-o.ang;
  for(const p of G.pl)if(p.alive&&p.ang!=null){const tu=L.bobj[p.i].getObjectByName('tur');if(tu)tu.rotation.y=-p.ang}
  for(const tw of G.tw){tw.vis=visible(tw.x,tw.y);tw.obj.visible=tw.vis;if(!tw.vis)continue;tw.tur.rotation.y=-tw.ang;if(tw.type!=='dri')towerKick(tw);if(tw.spinO)tw.spinO.rotation[tw.type==='cry'||tw.fac==='lu'?'y':'x']=tw.spin*(tw.type==='gat'&&tw.mf>0?6:1);

@@ -1297,7 +1297,8 @@ function drawSticks(){for(const k of['L','R']){const s=sticks[k];if(!s)continue;
  const dx=s.x-s.ox,dy=s.y-s.oy,d=hyp(dx,dy),m=Math.min(55,d);ox.fillStyle=ox.strokeStyle;ox.beginPath();ox.arc(s.ox+(d?dx/d*m:0),s.oy+(d?dy/d*m:0),22,0,7);ox.fill();ox.globalAlpha=1}
  if(mobile&&G&&!G.over&&!sticks.L&&!sticks.R&&G.wave<2){ox.globalAlpha=.14;ox.strokeStyle='#fff';ox.lineWidth=1.5;for(const[x,y]of[[innerWidth*.2,innerHeight*.62],[innerWidth*.8,innerHeight*.62]]){ox.beginPath();ox.arc(x,y,34,0,7);ox.stroke()}ox.globalAlpha=1}}
 function drawAim(){const h=G.hero,c=G.ctl;if(!h||!h.alive||!c.aim)return;const r=Math.max(heroStats(h).range,80),a=Math.atan2(c.ay,c.ax);const[x1,y1,z1]=toScr(h.x+Math.cos(a)*20,h.y+Math.sin(a)*20,4),[x2,y2,z2]=toScr(h.x+Math.cos(a)*r,h.y+Math.sin(a)*r,4);if(z1>1||z2>1)return;
- ox.save();ox.strokeStyle='rgba(255,60,50,.85)';ox.shadowColor='#ff3020';ox.shadowBlur=10;ox.lineWidth=2;ox.beginPath();ox.moveTo(x1,y1);ox.lineTo(x2,y2);ox.stroke();ox.fillStyle='#ff5040';ox.beginPath();ox.arc(x2,y2,4,0,7);ox.fill();ox.restore()}
+ const g=ox.createLinearGradient(x1,y1,x2,y2);g.addColorStop(0,'rgba(255,90,75,.26)');g.addColorStop(.6,'rgba(255,90,75,.14)');g.addColorStop(1,'rgba(255,90,75,.05)');
+ ox.save();ox.strokeStyle=g;ox.lineWidth=1;ox.beginPath();ox.moveTo(x1,y1);ox.lineTo(x2,y2);ox.stroke();ox.fillStyle='rgba(255,100,80,.35)';ox.beginPath();ox.arc(x2,y2,2,0,7);ox.fill();ox.restore()}
 // energy radius: shimmering ring along the terrain around base and online outposts
 function drawSupply(t){const zs=[{x:L.base[0],y:L.base[1],r:SRB}].concat(L.ops.filter(o=>o.st==='on').map(o=>({x:o.x,y:o.y,r:SRO})));const strong=!!(G.sel&&G.sel.st==null&&!G.sel.tw)||$('ctx').style.display==='flex';
  ox.save();ox.lineWidth=strong?3:2;ox.setLineDash([14,10]);ox.lineDashOffset=-t*40;ox.shadowColor='#5ae0ff';ox.shadowBlur=strong?14:8;
