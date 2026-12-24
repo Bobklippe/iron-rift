@@ -4,9 +4,10 @@ import * as THREE from 'three';
 const Q=THREE.Quaternion,V=THREE.Vector3,E=THREE.Euler;
 const dec=(b,T)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer)};
 const TL=new THREE.TextureLoader();
-function tex(url,srgb,an){return new Promise((ok,no)=>TL.load(url,t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=an;ok(t)},undefined,no))}
-export async function loadModel(base,name,an=4){
- const [D,alb,nrm,orm,emi]=await Promise.all([fetch(base+name+'.json').then(r=>{if(!r.ok)throw new Error(name);return r.json()}),tex(base+name+'_alb.jpg',1,an),tex(base+name+'_nrm.jpg',0,an),tex(base+name+'_orm.jpg',0,an),tex(base+name+'_emi.jpg',0,an)]);
+/* max: auf dem Handy werden Texturen beim Laden verkleinert (Speicher) */
+function tex(url,srgb,an,max){return new Promise((ok,no)=>TL.load(url,t=>{const im=t.image;if(max&&im.width>max){const c=document.createElement('canvas');c.width=c.height=max;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,max,max);t.image=c}if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=an;ok(t)},undefined,no))}
+export async function loadModel(base,name,an=4,max=0){
+ const [D,alb,nrm,orm,emi]=await Promise.all([fetch(base+name+'.json').then(r=>{if(!r.ok)throw new Error(name);return r.json()}),tex(base+name+'_alb.webp',1,an,max),tex(base+name+'_nrm.webp',0,an,max),tex(base+name+'_orm.webp',0,an,max),tex(base+name+'_emi.webp',0,an,max)]);
  const M={name,D,geo:{},tx:{alb,nrm,orm,emi},bones:D.bones};
  for(const k in D.meshes){const m=D.meshes[k],n=m.n,g=new THREE.BufferGeometry(),q=dec(m.p,Uint16Array),nr=dec(m.nr,Int8Array),uv=dec(m.uv,Uint16Array),p=new Float32Array(n*3),nf=new Float32Array(n*3),u=new Float32Array(n*2);
   for(let i=0;i<n*3;i++){p[i]=D.lo[i%3]+q[i]/65535*(D.hi[i%3]-D.lo[i%3]);nf[i]=nr[i]/127}for(let i=0;i<n*2;i++)u[i]=uv[i]/65535;
@@ -42,6 +43,11 @@ const zz=a=>[0,0,a];
 function common(M,K,o){/* Gangart je Modell */const run=clip(M,'run',1,32,u=>{const g=gait(K,u,o.run),w=S(u*2*PI),c2=Co(u*4*PI),tw=o.run.tw,p={pos:[0,g.py,w*o.run.sway],hips:[-w*.05,-tw*Co(u*2*PI),-o.run.lean*.35],spine:[w*.03,tw*.6*Co(u*2*PI),-o.run.lean*.3],chest:[w*.03,tw*1.0*Co(u*2*PI),-o.run.lean*.35+c2*.02],head:[0,-tw*.5*Co(u*2*PI),o.run.lean*.75-c2*.02],
   thighR:zz(g.r[0]+o.run.lean*.35),shinR:zz(g.r[1]),footR:zz(g.r[2]),thighL:zz(g.l[0]+o.run.lean*.35),shinL:zz(g.l[1]),footL:zz(g.l[2])};o.arms&&o.arms(p,u);return p});
  const idle=clip(M,'idle',3.2,12,u=>{const b=S(u*2*PI),d=o.idle.drop+b*o.idle.br;const y=-(K.hipY-K.ank)+d,r=K.leg(o.idle.fx,y,0),l=K.leg(-o.idle.fx,y,0),p={pos:[0,-d,S(u*2*PI)*.02],hips:[0,o.idle.yaw||0,0],spine:[0,0,-.03-b*.01],chest:[0,0,-.05-b*.02],head:[0,S(u*2*PI+1)*(o.idle.look||.1),.05+b*.01],thighR:[-.09,0,r[0]],shinR:zz(r[1]),footR:[.09,0,r[2]],thighL:[.09,0,l[0]],shinL:zz(l[1]),footL:[-.09,0,l[2]]};o.idleArms&&o.idleArms(p,u);return p});return[run,idle]}
+const falls=(M,K,hi=.26,sl=1)=>{const fall=(name,dur,dir,ff)=>clip(M,name,dur*sl,30,(u,t)=>{const h=K.hipY,f=ff(u),y=lp(0,-(h-hi),key([[0,0],[.25,.18],[.62,1],[.72,.93],[.82,1],[1,1]],u)),b=key([[0,0],[.18,.5],[.62,1.5],[.72,1.4],[.82,1.52],[1,1.5]],u)*dir,j=S(u*24)*Math.max(0,1-u*1.4)*.25;
+  return{pos:[-dir*key([[0,0],[.62,.75],[1,.95]],u),y,f.z*u],hips:[f.x*u,f.y*u,b],spine:[0,0,-dir*.15*S(u*PI)],chest:[0,j*.5,dir*key([[0,0],[.12,.4],[.6,-.25],[.75,.12],[1,.05]],u)],head:[j,j*.6,dir*key([[0,0],[.1,.55],[.6,-.4],[.74,.35],[1,.25]],u)],
+   armUR:[-key([[0,.1],[.3,1.1],[1,1.25]],u),0,key([[0,.5],[.25,1.6],[1,.5]],u)+j],armLR:zz(key([[0,1],[.4,.5],[1,.35]],u)),armUL:[key([[0,.2],[.3,1.3],[1,1.1]],u),0,key([[0,0],[.25,1.9],[1,.9]],u)-j],armLL:zz(key([[0,.8],[.5,.3],[1,.6]],u)),
+   thighR:[-f.s*u,0,key([[0,.3],[.35,dir>0?.9:-.1],[1,dir>0?.12:-.15]],u)],shinR:zz(-key([[0,.4],[.4,1.1],[.7,.3],[1,.35]],u)),footR:zz(-.4*u),thighL:[f.s*u,0,key([[0,-.2],[.45,dir>0?.6:-.5],[1,dir>0?.35:.05]],u)],shinL:zz(-key([[0,.6],[.5,.8],[1,.7]],u)),footL:zz(-.5*u)}});
+ return[fall('die0',1.05,1,()=>({x:0,y:.5,z:.2,s:.3})),fall('die1',1.15,-1,()=>({x:.2,y:-.6,z:-.2,s:.2})),fall('die2',.85,1,()=>({x:.9,y:2.4,z:.5,s:.45}))]};
 export function droneClips(M){const K=rig(M),low=.18;
  const gunArm=(p,a=0)=>{p.armUR=[-.1,.1,.55+a];p.armLR=[0,0,.95-a*.3]};
  const o={run:{st:.42,reach:.62,lift:.42,drop:.12,bob:.05,bp:PI*.6,shift:.02,toe:.9,tw:.2,sway:.03,lean:.42},arms:(p,u)=>{gunArm(p,S(u*4*PI)*.05);const s=S(u*2*PI);p.armUL=[.22,0,-.25-s*.65];p.armLL=[0,0,.85+Math.max(0,-s)*.5]},
@@ -50,11 +56,39 @@ export function droneClips(M){const K=rig(M),low=.18;
  const attack=clip(M,'attack',.95,30,(u,t)=>{const y=-(K.hipY-K.ank)+low,a=key([[0,.1],[.3,-.12],[.45,.3],[.7,.22],[1,.1]],u),r=K.leg(-.3-a,y,-.25),l=K.leg(.34-a*.4,y,0),yaw=key([[0,.2],[.28,.85],[.46,-.75],[.65,-.5],[1,.2]],u);
   return{pos:[a,-low,0],hips:[0,yaw*.3,-.12],spine:[0,yaw*.3,-.12],chest:[0,yaw*.5,key([[0,-.1],[.28,.12],[.46,-.38],[1,-.1]],u)],head:[0,-yaw*.7,.25],thighR:zz(r[0]+.1),shinR:zz(r[1]),footR:zz(r[2]),thighL:zz(l[0]+.1),shinL:zz(l[1]),footL:zz(l[2]),
    armUL:[key([[0,.4],[.28,1.3],[.46,.1],[1,.4]],u),0,key([[0,.4],[.28,1.5],[.46,.9],[.65,.3],[1,.4]],u)],armLL:zz(key([[0,1],[.28,1.5],[.46,.15],[.65,.5],[1,1]],u)),armUR:[-.2,0,key([[0,.3],[.3,.1],[.46,-.4],[1,.3]],u)],armLR:zz(1)}});
- const fall=(name,dur,dir,ff)=>clip(M,name,dur,30,(u,t)=>{const h=K.hipY,f=ff(u),y=lp(0,-(h-.26),key([[0,0],[.25,.18],[.62,1],[.72,.93],[.82,1],[1,1]],u)),b=key([[0,0],[.18,.5],[.62,1.5],[.72,1.4],[.82,1.52],[1,1.5]],u)*dir,j=S(u*24)*Math.max(0,1-u*1.4)*.25;
-  return{pos:[-dir*key([[0,0],[.62,.75],[1,.95]],u),y,f.z*u],hips:[f.x*u,f.y*u,b],spine:[0,0,-dir*.15*S(u*PI)],chest:[0,j*.5,dir*key([[0,0],[.12,.4],[.6,-.25],[.75,.12],[1,.05]],u)],head:[j,j*.6,dir*key([[0,0],[.1,.55],[.6,-.4],[.74,.35],[1,.25]],u)],
-   armUR:[-key([[0,.1],[.3,1.1],[1,1.25]],u),0,key([[0,.5],[.25,1.6],[1,.5]],u)+j],armLR:zz(key([[0,1],[.4,.5],[1,.35]],u)),armUL:[key([[0,.2],[.3,1.3],[1,1.1]],u),0,key([[0,0],[.25,1.9],[1,.9]],u)-j],armLL:zz(key([[0,.8],[.5,.3],[1,.6]],u)),
-   thighR:[-f.s*u,0,key([[0,.3],[.35,dir>0?.9:-.1],[1,dir>0?.12:-.15]],u)],shinR:zz(-key([[0,.4],[.4,1.1],[.7,.3],[1,.35]],u)),footR:zz(-.4*u),thighL:[f.s*u,0,key([[0,-.2],[.45,dir>0?.6:-.5],[1,dir>0?.35:.05]],u)],shinL:zz(-key([[0,.6],[.5,.8],[1,.7]],u)),footL:zz(-.5*u)}});
- return[run,idle,attack,fall('die0',1.05,1,()=>({x:0,y:.5,z:.2,s:.3})),fall('die1',1.15,-1,()=>({x:.2,y:-.6,z:-.2,s:.2})),fall('die2',.85,1,()=>({x:.9,y:2.4,z:.5,s:.45}))]}
+ return[run,idle,attack,...falls(M,K)]}
+/* Vael-Jaeger: Galopp auf vier Beinen, Sprungbiss */
+export function hunterClips(M){const B={};for(const[b,p,q]of M.bones)B[b]=q;
+ /* allgemeine Zwei-Knochen-IK in der Ebene, Ruhehaltung darf geknickt sein. bend: +1 Knie nach vorne */
+ const mk=(a,b,c,bend)=>{const v1=[B[b][0]-B[a][0],B[b][1]-B[a][1]],v2=[B[c][0]-B[b][0],B[c][1]-B[b][1]],l1=Math.hypot(...v1),l2=Math.hypot(...v2),r1=Math.atan2(v1[1],v1[0]),r2=Math.atan2(v2[1],v2[0]),rx=B[c][0]-B[a][0],ry=B[c][1]-B[a][1];
+  return(p,dx,dy,par,pitch=0)=>{const x=rx+dx,y=ry+dy,ca=Co(-par),sa=S(-par),X=x*ca-y*sa,Y=x*sa+y*ca,D=cl(Math.hypot(X,Y),Math.abs(l1-l2)+.02,(l1+l2)*.995),h=Math.atan2(Y,X),A=Math.acos(cl((l1*l1+D*D-l2*l2)/(2*l1*D),-1,1)),t1=h+bend*A,kx=Co(t1)*l1,ky=S(t1)*l1,t2=Math.atan2(S(h)*D-ky,Co(h)*D-kx),w=q=>Math.atan2(S(q),Co(q)),z1=w(t1-r1),z2=w(t2-r2-z1);p[a]=zz(z1);p[b]=zz(z2);p[c]=zz(pitch-z1-z2-par)}};
+ const fR=mk('armUR','armLR','handR',-1),fL=mk('armUL','armLL','handL',-1),hR=mk('thighR','shinR','footR',1),hL=mk('thighL','shinL','footL',1);
+ const st=.3,foot=(v,A,H)=>{v=((v%1)+1)%1;if(v<st)return[lp(A,-A,v/st),0,0];const s=(v-st)/(1-st);return[lp(-A,A,sm(s)),H*S(PI*s),-S(PI*2*s)*.8]};
+ const run=clip(M,'run',1,40,u=>{const w=u*2*PI,pit=S(w+.4)*.16,fl=-S(w-.2)*.3,p={pos:[0,.1+.13*S(w*1-1.1),0],hips:[0,0,pit],spine:[0,0,fl*.5],chest:[0,0,fl*.5],neck:[0,0,-pit*.6-fl*.4+.12],head:[0,0,-pit*.4-fl*.3-.05],jaw:zz(-.22-.1*S(w)),tail1:[0,.1*S(w),-pit*1.2+.15],tail2:[0,.18*S(w-.8),-.25*S(w-.8)],tail3:[0,.25*S(w-1.6),-.35*S(w-1.4)]};const cp=pit+fl,dy=-p.pos[1];
+  const put=(f,ph,A,H,par,oy)=>{const q=foot(u+ph,A,H);f(p,q[0],q[1]+dy*(q[1]>0?.4:1)+oy,par,q[2])};put(hR,0,.62,.32,pit,0);put(hL,.1,.62,.32,pit,0);put(fR,.52,.6,.36,cp,-pit*.9);put(fL,.63,.6,.36,cp,-pit*.9);return p});
+ const stand=(p,y,pit=0,cp=0)=>{hR(p,-.1,-y,pit);hL(p,.12,-y,pit);fR(p,.1,-y,cp);fL(p,-.06,-y,cp)};
+ const idle=clip(M,'idle',2.6,14,u=>{const w=u*2*PI,b=S(w)*.02,p={pos:[0,-.05+b,0],chest:[0,0,-.03+b],neck:[0,.25*S(w),.08],head:[0,.3*S(w+.4),-.05],jaw:zz(-.12-.08*Math.max(0,S(w*3))),tail1:[0,.25*S(w),.1],tail2:[0,.35*S(w-.7),0],tail3:[0,.4*S(w-1.4),.1]};stand(p,-.05+b,0,-.03+b);return p});
+ const attack=clip(M,'attack',.8,32,u=>{const l=key([[0,0],[.25,-.28],[.45,.5],[.62,.38],[1,0]],u),pit=key([[0,0],[.25,-.12],[.45,.24],[.7,.08],[1,0]],u),y=key([[0,-.08],[.25,-.24],[.45,.1],[.7,-.05],[1,-.08]],u),p={pos:[l,y,0],hips:[0,0,pit],chest:[0,0,pit*.3],neck:[0,key([[0,0],[.45,.1],[.55,-.4],[.7,.4],[1,0]],u),key([[0,.1],[.25,.4],[.45,-.35],[1,.1]],u)],head:[key([[0,0],[.5,0],[.62,.5],[.78,-.4],[1,0]],u),0,key([[0,0],[.25,.2],[.45,-.1],[1,0]],u)],jaw:zz(key([[0,-.1],[.35,-.75],[.47,.05],[1,-.1]],u)),tail1:zz(-pit),tail2:[0,S(u*12)*.15,-pit],tail3:zz(key([[0,0],[.25,.5],[.45,-.4],[1,0]],u))};
+  hR(p,-l-.1,-y,pit);hL(p,-l+.1,-y,pit);const r=key([[0,0],[.3,.1],[.45,.55],[.65,.1],[1,0]],u);fR(p,-l*.4+r*.7,-y+r*.6-pit*.6,pit*1.3);fL(p,-l*.4+r*.4,-y+r*.35-pit*.6,pit*1.3);return p});
+ const die=(name,dur,dir,yaw)=>clip(M,name,dur,30,u=>{const r=key([[0,0],[.2,.25],[.6,1.5],[.72,1.38],[.84,1.52],[1,1.5]],u)*dir,y=key([[0,0],[.15,.22],[.6,-.72],[.72,-.66],[.84,-.74],[1,-.74]],u),j=S(u*34)*Math.max(0,1-u*1.15)*.35,c=key([[0,0],[.5,.6],[1,1]],u);
+  return{pos:[key([[0,0],[.5,.7],[1,.9]],u),y,0],hips:[r,yaw*u,0],spine:[0,0,-.12*c],chest:[0,0,-.18*c+j*.2],neck:[0,j,.5*c],head:[0,j*.6,.3*c],jaw:zz(-.5*c),tail1:[0,j,-.3*c],tail2:[0,-j,-.4*c],tail3:[0,j,-.5*c],armUR:zz(.6*c+j),armLR:zz(-1.2*c+j),handR:zz(.4*c),armUL:zz(.2*c-j),armLL:zz(-.9*c-j),handL:zz(.4*c),thighR:zz(.5*c-j),shinR:zz(-.7*c),footR:zz(-.3*c),thighL:zz(.1*c+j),shinL:zz(-.4*c+j),footL:zz(-.3*c)}});
+ return[run,idle,attack,die('die0',.95,1,.5),die('die1',1.05,-1,-.4),die('die2',.8,1,-1.4)]}
+/* Brecher: schweres Stampfen, beide Rammarme */
+export function brecherClips(M){const K=rig(M),low=.14,hold=(p,a=0,b=0)=>{p.armUR=[-.06,0,.12+a];p.armLR=zz(-.1+b);p.armUL=[.06,0,.12-a];p.armLL=zz(-.1-b)};
+ const o={run:{st:.6,reach:.52,lift:.3,drop:.1,bob:.05,bp:PI*.85,shift:.03,toe:.5,tw:.16,sway:.13,lean:.16},arms:(p,u)=>{const s=S(u*2*PI);hold(p,-s*.2,s*.05);p.hips[0]=-s*.07;p.chest[0]=s*.06},idle:{drop:.08,br:.02,fx:.12,look:.2},idleArms:(p,u)=>hold(p,S(u*2*PI)*.02)},[run,idle]=common(M,K,o);
+ const attack=clip(M,'attack',1.25,30,u=>{const a=key([[0,0],[.35,-.18],[.5,.3],[.7,.2],[1,0]],u),y=-(K.hipY-K.ank)+low+key([[0,0],[.35,-.05],[.5,.12],[1,0]],u),r=K.leg(-.28-a,y,0),l=K.leg(.3-a,y,0),up=key([[0,.1],[.35,1.5],[.5,-.1],[.62,.02],[1,.1]],u);
+  return{pos:[a,-(y+K.hipY-K.ank),0],hips:[0,0,key([[0,0],[.35,.12],[.5,-.3],[1,0]],u)],chest:[0,0,key([[0,0],[.35,.2],[.5,-.3],[.7,-.2],[1,0]],u)],head:zz(key([[0,0],[.35,-.2],[.5,.45],[1,0]],u)),armUR:[-.1,0,up],armUL:[.1,0,up*.95],armLR:zz(key([[0,-.1],[.35,.35],[.5,-.2],[1,-.1]],u)),armLL:zz(key([[0,-.1],[.35,.35],[.5,-.2],[1,-.1]],u)),thighR:zz(r[0]),shinR:zz(r[1]),footR:zz(r[2]),thighL:zz(l[0]),shinL:zz(l[1]),footL:zz(l[2])}});
+ return[run,idle,attack,...falls(M,K,.75,1.45)]}
+/* Psi-Waechter: schwebt, Robe weht nach */
+export function psiClips(M){const hov=.22,fl=(p,w,k)=>{p.robe=[S(w)*.05,0,-.12*k-.04*S(w*2)];p.robe2=[S(w-1)*.08,0,-.3*k-.08*S(w*2-1.2)];p.halo=[w,0,0];p.orb=[0,-w,0]};
+ const pose=(p,w,k)=>{p.armUR=[-.35,-.2,.55+.08*S(w)];p.armLR=[.1,0,1.15+.1*S(w+1)];p.handR=zz(.35);p.armUL=[.35,.2,.55-.08*S(w+.6)];p.armLL=[-.1,0,1.15-.1*S(w)];p.handL=zz(.35)};
+ const run=clip(M,'run',1,24,u=>{const w=u*2*PI,p={pos:[0,hov+.07*S(w*2),.03*S(w)],hips:[.03*S(w),0,-.16],spine:zz(-.06),chest:[0,.06*S(w),-.02],neck:zz(.12),head:[0,-.06*S(w),.1]};pose(p,w,1);fl(p,w,1.5);return p});
+ const idle=clip(M,'idle',4,12,u=>{const w=u*2*PI,p={pos:[0,hov+.08*S(w),0],head:[0,.35*S(w),.04],chest:[0,.08*S(w),0]};pose(p,w,0);fl(p,w,0);return p});
+ const attack=clip(M,'attack',1.1,28,u=>{const w=u*2*PI,g=key([[0,0],[.4,1],[.52,-.35],[.7,-.2],[1,0]],u),p={pos:[-.12*g,hov+.16*Math.max(0,g),0],hips:zz(.08*g),chest:zz(.16*g),head:zz(.12*g-.05)};fl(p,w,g);
+  p.armUR=[-.35-.5*Math.max(0,g),0,.7+1.1*g];p.armUL=[.35+.5*Math.max(0,g),0,.7+1.1*g];p.armLR=zz(key([[0,1.1],[.4,1.3],[.52,.1],[.7,.2],[1,1.1]],u));p.armLL=zz(key([[0,1.1],[.4,1.3],[.52,.1],[.7,.2],[1,1.1]],u));p.handR=p.handL=zz(.4);return p});
+ const die=(name,dur,dir,yaw)=>clip(M,name,dur,30,u=>{const r=key([[0,0],[.25,-.25],[.75,1.45],[.85,1.38],[1,1.48]],u)*dir,y=key([[0,hov],[.25,hov+.3],[.75,-1.32],[.85,-1.28],[1,-1.36]],u),a=key([[0,.4],[.25,1.9],[.8,.4],[1,.3]],u),c=u;
+  return{pos:[-dir*key([[0,0],[.75,.5],[1,.6]],u),y,0],hips:[0,yaw*u,r],spine:zz(-.1*dir*c),chest:[0,0,key([[0,0],[.25,.35],[1,.05]],u)],neck:zz(key([[0,0],[.25,.4],[1,-.1]],u)),head:[0,.5*c,key([[0,0],[.25,.4],[1,-.2]],u)],armUR:[-1.0*c-.4,0,a],armLR:zz(.6*(1-c)+.15),armUL:[1.0*c+.4,0,a*.8],armLL:zz(.6*(1-c)+.35),robe:[0,0,-.25*c*dir],robe2:[.1*c,0,-.2*c*dir],halo:[u*3,0,.9*c],orb:[0,u*8,1.2*c]}});
+ return[run,idle,attack,die('die0',1.3,1,.4),die('die1',1.4,-1,-.5),die('die2',1.15,1,1.6)]}
 export function aresClips(M){const K=rig(M);
  const o={run:{st:.36,reach:1.12,lift:.95,drop:.3,bob:.11,bp:PI*.6,shift:.0,toe:.75,tw:.1,sway:.07,lean:.3},idle:{drop:.14,br:.03,fx:.38,look:.16}};
  const[run,idle]=common(M,K,o);
@@ -63,7 +97,7 @@ export function aresClips(M){const K=rig(M);
 
 /* ---------- Figur im Spiel ---------- */
 const _q=new Q(),_q2=new Q(),_v=new V(),_a=new V(),_b=new V(),_h=new V(),_x=new V(),_m=new THREE.Matrix4(),AY=new V(0,1,0),AZ=new V(0,0,1);
-const GROUPS={head:/^head/,armR:/^(armU|armL|hand)R/,armL:/^(armU|armL|hand)L/,legR:/^(thigh|shin|foot)R/,legL:/^(thigh|shin|foot)L/,torso:/^(hips|spine|chest|cape)/};
+const GROUPS={head:/^(head|jaw)/,armR:/^(armU|armL|hand)R/,armL:/^(armU|armL|hand)L/,legR:/^(thigh|shin|foot)R/,legL:/^(thigh|shin|foot)L/,torso:/^(hips|spine|chest|neck|cape|tail|robe|halo|orb)/};
 const GB={head:'head',armR:'armUR',armL:'armUL',legR:'thighR',legL:'thighL',torso:'chest'};
 export class Actor{
  constructor(M,mat,clips,lod){this.M=M;this.obj=new THREE.Group();this.inner=new THREE.Group();this.obj.add(this.inner);this.b={};const bs=M.bones.map(([n,p,q])=>{const b=new THREE.Bone();b.name=n;this.b[n]=b;return b}),inv=[];

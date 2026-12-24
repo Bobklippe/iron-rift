@@ -18,7 +18,7 @@ def srgb(h):
     h=h.lstrip('#'); c=[int(h[i:i+2],16)/255 for i in (0,2,4)]
     return [x/12.92 if x<=.04045 else ((x+.055)/1.055)**2.4 for x in c]
 
-def material(name,color,metal,rough,wear='#8a8d92',wearAmt=.5,grime=.5,emis=0,paint=0,panel=0,bump=.25,organic=0,seed=0):
+def material(name,color,metal,rough,wear='#8a8d92',wearAmt=.5,grime=.5,emis=0,paint=0,panel=0,bump=.25,organic=0,seed=0,vein='#4a0c0a',cell=7,dust='#1a0f09'):
     """Prozedurales Material mit Kantenverschleiss, Schmutz in Ritzen und Laufspuren."""
     m=bpy.data.materials.new(name); m.use_nodes=True; t=m.node_tree; N=t.nodes; L=t.links; N.clear()
     n=lambda ty,**k:[setattr(x:=N.new(ty),a,b) for a,b in k.items()] and x or N.new(ty)
@@ -61,9 +61,9 @@ def material(name,color,metal,rough,wear='#8a8d92',wearAmt=.5,grime=.5,emis=0,pa
     v=math_('ADD',.72,math_('MULTIPLY',n1,.56))
     col=node('ShaderNodeVectorMath',operation='SCALE'); col.inputs[0].default_value=base; L.new(v,col.inputs[3]); col=col.outputs[0]
     if organic:   # Fleisch: Adern
-        vo=node('ShaderNodeTexVoronoi',feature='DISTANCE_TO_EDGE'); L.new(pos,vo.inputs['Vector']); vo.inputs['Scale'].default_value=7
-        col=mix(math_('SUBTRACT',1,ramp(vo.outputs[0],0,.12)),col,srgb('#4a0c0a'))
-    col=mix(wearM,col,srgb(wear)); col=mix(math_('MULTIPLY',dirt,.85),col,srgb('#1a0f09')); col=mix(math_('MULTIPLY',cav,.45),col,[0,0,0])
+        vo=node('ShaderNodeTexVoronoi',feature='DISTANCE_TO_EDGE'); L.new(pos,vo.inputs['Vector']); vo.inputs['Scale'].default_value=cell
+        col=mix(math_('SUBTRACT',1,ramp(vo.outputs[0],0,.12)),col,srgb(vein))
+    col=mix(wearM,col,srgb(wear)); col=mix(math_('MULTIPLY',dirt,.85),col,srgb(dust)); col=mix(math_('MULTIPLY',cav,.45),col,[0,0,0])
     rg=math_('ADD',rough,math_('MULTIPLY',math_('SUBTRACT',n2,.5),.35)); rg=math_('ADD',rg,math_('MULTIPLY',dirt,.35)); rg=math_('SUBTRACT',rg,math_('MULTIPLY',wearM,.18),True)
     mt=math_('ADD',math_('MULTIPLY',metal,math_('SUBTRACT',1,math_('MULTIPLY',dirt,.8))),math_('MULTIPLY',wearM,.8 if not organic else 0),True)
     # Hoehe: Kratzer, Dellen, Plattenfugen
@@ -154,6 +154,23 @@ def plate(poly,th,pos,mat,bone,rot=(0,0,0),bow=0,**k):
         r=bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=(0,0,zc),plane_no=(0,0,1))
         for v in bm.verts: v.co.x+=bow*(1-((v.co.z-zc)/zw)**2)
     return _add(_xf(bm,pos,rot),mat,bone,**k)
+def surf(f,nu,nv,th,mat,bone,**k):
+    """Duenne gewoelbte Flaeche (Stoff, Fluegel, Schale): f(u,v)->(x,y,z), u,v in 0..1"""
+    bm=bmesh.new(); P=[[Vector(f(i/nu,j/nv)) for j in range(nv+1)] for i in range(nu+1)]; N=[]
+    for i in range(nu+1):
+        r=[]
+        for j in range(nv+1):
+            a=P[min(i+1,nu)][j]-P[max(i-1,0)][j]; b=P[i][min(j+1,nv)]-P[i][max(j-1,0)]; n=a.cross(b); r.append(n.normalized() if n.length>1e-6 else Vector((0,1,0)))
+        N.append(r)
+    A=[[bm.verts.new(P[i][j]+N[i][j]*th/2) for j in range(nv+1)] for i in range(nu+1)]; B=[[bm.verts.new(P[i][j]-N[i][j]*th/2) for j in range(nv+1)] for i in range(nu+1)]
+    for i in range(nu):
+        for j in range(nv): bm.faces.new((A[i][j],A[i+1][j],A[i+1][j+1],A[i][j+1])); bm.faces.new((B[i][j],B[i][j+1],B[i+1][j+1],B[i+1][j]))
+    for i in range(nu): bm.faces.new((A[i][0],B[i][0],B[i+1][0],A[i+1][0])); bm.faces.new((A[i][nv],A[i+1][nv],B[i+1][nv],B[i][nv]))
+    for j in range(nv): bm.faces.new((A[0][j],A[0][j+1],B[0][j+1],B[0][j])); bm.faces.new((A[nu][j],B[nu][j],B[nu][j+1],A[nu][j+1]))
+    bmesh.ops.recalc_face_normals(bm,faces=bm.faces); return _add(_xf(bm,(0,0,0),(0,0,0)),mat,bone,**k)
+def ring(n,f,a0=0):
+    """n-mal im Kreis: f(winkel, cos, sin, grad)"""
+    for i in range(n): a=a0+2*math.pi*i/n; f(a,math.cos(a),math.sin(a),-math.degrees(a))
 def bolts(pts,r,mat,bone,axis='x'):
     for p in pts: cyl(r,r*.8,r*1.1,p,mat,bone,rot={'x':(0,0,-90),'z':(90,0,0),'y':(0,0,0)}[axis],seg=6)
 
@@ -229,5 +246,4 @@ def save(fn,a,size=None):
     a=np.clip(a,0,1); h=a.shape[0]
     if size and size!=h: k=h//size; a=a.reshape(size,k,size,k,3).mean((1,3)); h=size
     im=bpy.data.images.new('s',h,h); im.colorspace_settings.name='Non-Color'; b=np.ones((h,h,4),np.float32); b[:,:,:3]=a; im.pixels.foreach_set(b.ravel())
-    s=bpy.context.scene; s.view_settings.view_transform='Raw'; s.render.image_settings.file_format='JPEG'; s.render.image_settings.quality=86 if not fn.endswith('nrm') else 90; s.render.image_settings.color_mode='RGB'
-    im.filepath_raw=os.path.join(OUT,fn+'.jpg'); im.file_format='JPEG'; im.save(quality=88)
+    im.filepath_raw=os.path.join(OUT,fn+'.webp'); im.file_format='WEBP'; im.save(quality=90 if fn.endswith('nrm') else 84)

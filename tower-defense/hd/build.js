@@ -1,0 +1,42 @@
+/* Bauwerke (Tuerme, Zitadelle, Aussenposten) aus den Blender-Modellen zusammensetzen.
+   Pro Turm nur 2-4 Zeichenaufrufe: feste Teile, drehbarer Kopf, Laufbuendel, Stufenlampen. */
+import * as THREE from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {actorMat} from './actor.js';
+const G=2.45,K=1.95;
+/* b feste Teile, t Kopf, s Spinner, p Drehpunkt-Hoehe, q Spinner-Punkt, m Muendung [vor, hoch], c Leuchtfarbe, cx/cy je Spezialisierung */
+const TD={gat:{A:0,b:['gat_b'],t:['gat_t'],p:G,s:'gat_s',q:[.95,.95],m:[2.9,G+.95],c:'#ffb040',cy:'#ff5010',kick:.05},
+ roc:{A:0,b:['bunk'],t:['roc_t'],p:K,m:[1.3,K+1.6],c:'#ff5a20',cx:'#ff3a08',cy:'#ffb040',kick:.22},
+ rai:{A:0,b:['bunk'],t:['rai_t'],p:K,m:[3.8,K+1.05],c:'#ffe080',cx:'#ff8020',cy:'#a0e0ff',kick:.42},
+ las:{A:1,b:['las_b'],t:['las_t'],p:G,s:'las_s',q:[.95,1.25],m:[1.6,G+1.25],c:'#ff3bd0',kick:0},
+ cry:{A:1,b:['cry_b'],t:[],p:0,s:'cry_s',q:[0,3.55],m:[0,4],c:'#5ae0ff',cx:'#b080ff',kick:0},
+ bar:{A:1,b:['bar_b'],t:[],p:0,m:[0,3],c:'#4ad8ff',cx:'#ff5a30',kick:0}};
+export function makeBuild(c,M1,M2,MB,mR,shield){const Ms=[M1,M2],mats=new Map(),geos=new Map(),pipG=new THREE.BoxGeometry(.2,.09,.2);
+ const mat=(M,col,I=3)=>{const k=M.name+col+I;let m=mats.get(k);if(!m){m=actorMat(M,{glow:col,glowI:I,lift:1.02,env:1.1});m.userData.rim=.35;c.wf(m);mats.set(k,m)}return m};
+ const geo=(L,p)=>{const k=L.map(x=>x[1]).join()+p;let g=geos.get(k);if(!g){const parts=L.map(([M,n])=>{const s=M.geo[n],q=new THREE.BufferGeometry();for(const a of['position','normal','uv'])q.setAttribute(a,s.attributes[a]);q.setIndex(s.index);return q});g=parts.length>1?mergeGeometries(parts.map(q=>{const r=q.clone();r.setIndex(new THREE.BufferAttribute(new Uint32Array(r.index.array),1));return r})):parts[0].clone();g.translate(-p[0],-p[1],-p[2]);g.computeBoundingSphere();geos.set(k,g)}return g};
+ const mesh=(M,ns,p,m,par)=>{const o=new THREE.Mesh(geo(ns.map(n=>[M,n]),p),m);o.position.set(...p);o.castShadow=o.receiveShadow=true;par.add(o);return o};
+ /* Felssockel, damit nichts in der Luft haengt (gleicher Fels wie die Brocken) */
+ const skirt=(r0,r1,h,y,s)=>{const g=new THREE.CylinderGeometry(r0,r1,h,18,5,true),p=g.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),v=(p.getY(i)/h+.5),n=1+(1-v)*(.13*Math.sin(a*3+s)+.1*Math.sin(a*5+s*2+v*4)+.06*Math.sin(a*9+v*9))-v*v*.0;p.setX(i,p.getX(i)*n);p.setZ(i,p.getZ(i)*n);p.setY(i,p.getY(i)+(v>.95?0:.12*Math.sin(a*7+s+v*6)))}g.translate(0,y-h/2,0);g.computeVertexNormals();return g};
+ const SK={t:[0,2,4].map(s=>skirt(2.3,3.5,4.6,-.45,s)),b:skirt(7.9,10.5,5,-.6,1),o:skirt(5.38,7.4,4,-.45,3)},rock=(g,par)=>{const o=new THREE.Mesh(g,mR);o.castShadow=o.receiveShadow=true;par.add(o);return o};
+ const B={};
+ B.tower=(tw,y0)=>{const D=TD[tw.type],M=Ms[D.A],br=tw.br,col=br===0&&D.cx||br===1&&D.cy||D.c,m=mat(M,col),g=new THREE.Group(),T=tw.type,has=n=>!!M.geo[n];g.scale.setScalar(1.2);g.position.set(c.WX(tw.x),y0,c.WZ(tw.y));
+  const add=[];if(tw.lvl>=2)add.push(T+'_2');if(tw.lvl>=3)add.push(T+'_3');if(br===0)add.push(T+'_x');if(br===1)add.push(T+'_y');const ex=add.filter(has),head=D.t.length>0;
+  if(T!=='bar')mesh(M1,['plinth'],[0,0,0],mat(M1,'#4ad8ff'),g);rock(SK.t[(tw.x|0)%3],g);const st=mesh(M,[...D.b,...(head?[]:ex)],[0,0,0],m,g);if(T==='bar')st.rotation.y=-Math.PI/2;
+  const t=new THREE.Group();t.position.y=D.p;g.add(t);const hd=new THREE.Group();t.add(hd);if(head){const h=mesh(M,[...D.t,...ex],[0,D.p,0],m,hd);h.position.set(0,0,0)}
+  tw.spinO=null;if(D.s){const s=T==='gat'&&br===0?'gat_s8':D.s,o=mesh(M,[s],[D.q[0],D.p+D.q[1],0],m,hd);o.position.set(D.q[0],D.q[1],0);tw.spinO=o}
+  for(let k=0;k<tw.lvl;k++){const a=1.57+(k-(tw.lvl-1)/2)*.2,o=new THREE.Mesh(pipG,br!=null?c.MT.eOr:c.MT.eCy);o.position.set(Math.cos(a)*(T==='bar'?1.75:1.95),T==='bar'?.42:.46,Math.sin(a)*(T==='bar'?1.75:1.95));g.add(o)}
+  if(tw.hg){const r=new THREE.Mesh(new THREE.TorusGeometry(2.12,.05,5,48),c.MT.eGold);r.rotation.x=Math.PI/2;r.position.y=.2;g.add(r)}
+  tw.obj=g;tw.tur=t;tw.hdH=hd;tw.kick=D.kick;tw.mzd=D.m[0]*12;tw.top=y0+D.m[1]*1.2-1.6;tw.k0=null;if(tw.bt==null){tw.bt=0;tw.y0=y0}else tw.bt=9;c.entG.add(g);return true};
+ B.old=tw=>{tw.hdH=null;tw.mzd=0;tw.k0=null};
+ /* Rueckstoss + Aufbau aus dem Boden */
+ B.sync=(tw,dt)=>{const d=performance.now()/1000-(tw.lf||-9),k=tw.kick&&d<.3?(d<.03?d/.03:1-(d-.03)/.27):0;tw.hdH.position.x=-tw.kick*k*k;
+  if(tw.bt<.8){tw.bt+=dt;const f=Math.min(1,tw.bt/.8),e=1-Math.pow(1-f,3);tw.obj.position.y=tw.y0-(1-e)*6;tw.hdH.scale.setScalar(Math.max(.01,Math.min(1,f*2-1)));if(Math.random()<.7){const a=Math.random()*6.28;c.PSN.add(c.WX(tw.x)+Math.cos(a)*2.6,tw.y0+.2,c.WZ(tw.y)+Math.sin(a)*2.6,Math.cos(a)*3,1.5+Math.random()*2,Math.sin(a)*3,.9,1.1,'#8a5636',1,.6,1.6)}if(f>=1)tw.obj.position.y=tw.y0}};
+ /* Zitadelle: ersetzt die alte Basis, solange die neue Grafik an ist */
+ B.base=(L,on)=>{const b=L.baseObj;let n=b.getObjectByName('hdbase');for(const o of b.children)if(!o.isLight&&o.name!=='bshield'&&o!==n&&o.name!=='beacon')o.visible=!on;const sh=b.getObjectByName('bshield');sh.visible=!on;const be=b.getObjectByName('beacon');if(be){be.userData.y??=be.position.y;be.position.y=on?-50:be.userData.y}
+  if(!on){if(n)n.visible=false;return}if(!n){n=new THREE.Group();n.name='hdbase';const m=mat(MB,'#4ad8ff');mesh(MB,['hq'],[0,0,0],m,n);rock(SK.b,n);const q=shield('#2a86ff','#c8e8ff',.42);q.scale.set(5.1,5.6,5.1);n.add(q);const r=mesh(MB,['hq_r'],[0,9.2,0],m,n),s=mesh(MB,['hq_s'],[0,4.6,0],m,n),a=mesh(MB,['hq_2'],[0,0,0],m,n),d=mesh(MB,['hq_3'],[0,0,0],m,n);n.userData={r,s,a,d,q};b.add(n)}n.visible=true;L.hdb=n.userData};
+ B.ops=(L,on,setVis)=>{for(const o of L.ops){const p=o.parts;p.old??={site:p.site,bt:p.bt,ruin:p.ruin,tur:p.tur};o.obj.children[0].visible=!on;
+   if(on&&!p.hd){const g=o.obj,bt=new THREE.Group(),m=mat(MB,'#4ad8ff');g.add(bt);mesh(MB,['op'],[0,0,0],m,bt);const tur=mesh(MB,['op_t'],[0,3.1,0],m,bt);const rk=rock(SK.o,g);p.hd={rk,bt,tur,site:mesh(MB,['op_s'],[0,0,0],mat(MB,'#ffa040'),g),ruin:mesh(MB,['op_r'],[0,0,0],mat(MB,'#ff3818',2),g)}}
+   if(p.hd)p.hd.rk.visible=on;for(const q of[p.old,p.hd])if(q)q.site.visible=q.bt.visible=q.ruin.visible=false;{const{site,bt,ruin,tur}=on?p.hd:p.old;Object.assign(p,{site,bt,ruin,tur})}setVis(o)}};
+ B.rocket=(m,on)=>{let r=m.userData.hdr;if(on&&!r){r=mesh(M1,['rocket'],[0,0,0],mat(M1,'#ff8a30',5),m);r.scale.setScalar(1.35);m.userData.hdr=r}for(const o of m.children)o.visible=(o===r)===!!on};
+ B.frame=(t,dt,G,L)=>{const h=L.hdb;if(!h)return;h.r.rotation.y=t*.35;const U=h.q.material.uniforms,lv=G?G.lives/G.maxL:1;if(h.lv!=null&&lv<h.lv)U.h.value=1;h.lv=lv;U.h.value=Math.max(0,U.h.value-dt*2);U.a.value=.12+.34*lv;h.s.rotation.y=-t*.8;const v=G&&G.hq?G.hq.lvl:0;h.a.visible=v>=2;h.d.visible=v>=3};
+ return B}
