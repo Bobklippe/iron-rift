@@ -8,6 +8,7 @@ import {makeBuild} from './build.js';
 import {makeVehicles} from './vehicles.js';
 import {TH} from './themes.js';
 import {makeForge} from './forge.js';
+import {makeBeasts} from './beasts.js';
 const V=THREE.Vector3,_v=new V(),_n=new V();
 let LT=TH[0].lt,T=TH[0];
 export async function initHD(c){
@@ -85,7 +86,7 @@ export async function initHD(c){
  H.tower=(tw,y0)=>H.on?BD.tower(tw,y0):(BD.old(tw),false);H.syncTower=BD.sync;H.rocket=m=>BD.rocket(m,H.on);
  H.hero=(w,paint)=>{if(!H.on)return null;const U=mA.userData.ext.U;U.uPaintOn.value=paint?1:0;if(paint)U.uPaint.value.set(paint);const a=new Ares(MA,mA,cA,w);a.obj.userData.legs=[];a.obj.userData.hda=a;return a.obj};
  /* Fahrzeuge kommen nach dem Start im Hintergrund nach, damit der Spielstart nicht laenger dauert */
- let VH=null;H.vehReady=()=>!!VH;H.vehicle=l=>VH&&H.q!=='alt'?VH.make(l):null;H.syncVeh=(o,h,v,G,dt,t)=>VH.sync(o,h,v,G,dt,t);
+ let VH=null;H.vehReady=()=>!!VH;H.vehicle=l=>VH&&H.q!=='alt'?VH.make(l):null;const BV=H.beasts=makeBeasts(c,H,base);H.syncVeh=(o,h,v,G,dt,t)=>(o.userData.beast?BV:VH).sync(o,h,v,G,dt,t);
  setTimeout(()=>Promise.all(['veha','vehb'].map(n=>loadModel(base,n,mobile?2:8,mobile?1024:0))).then(M=>{VH=makeVehicles(c,H,M,mA.userData.ext.U);c.vehSwap()}).catch(e=>console.warn('Neue Fahrzeuge nicht geladen:',e)),mobile?1500:300);
  H.syncEnemy=(e,dt)=>{const a=e.obj.userData.hda;if(!a)return;const near=c.cam.z<.62;if(near!==a.near){a.near=near;a.mesh.geometry=near?a.M.geo.body:a.M.geo.body_lod}const px=a.px??e.x,py=a.py??e.y,d=Math.hypot(e.x-px,e.y-py);a.px=e.x;a.py=e.y;const fight=c.arena?!!e.tg&&!e.moving:e.blk&&Math.hypot(e.x-e.blk.x,e.y-e.blk.y)<34+e.t.r*.4;
   if(fight){a.play('attack',.15);a.act.attack.timeScale=e.stun>0?.05:a.D.at}else if(d>.01){a.play('run',.18);if(!a.D.air)a.stride(d/10/(a.D.sc||1.45),a.D.st);if(a.D.big&&e.vis&&Math.floor(a.ph*2)!==a.fs){a.fs=Math.floor(a.ph*2);c.V3(e.x,e.y,.2,_v);if(a.D.boss){AU.sfx('boom',.22,.42);const sd=a.fs?1:-1;_v.x-=Math.sin(e.a)*2.6*sd;_v.z+=Math.cos(e.a)*2.6*sd}for(let i=0;i<(a.D.boss?14:3);i++){const q=a.D.boss?1.8:1;c.PSN.add(_v.x+R(-q,q),_v.y,_v.z+R(-q,q),R(-1.5,1.5)*q*1.4,R(.4,1.2)*q,R(-1.5,1.5)*q*1.4,.8*q,.9*q,T.dust,1,.6,1.6)}}}else if(e.stun>0||d<.01&&dt>0){if(a.cur!=='run')a.play('idle',.2)}

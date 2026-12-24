@@ -112,6 +112,10 @@ def legs(k,hips,y):
 if __name__=='__main__':
     reset(); kit.BEV=.03; kit.AOD=.5; kmats(); a=sys.argv[1:]; I=Matrix.Identity(4); w=a[0]
     MI=Matrix.Diagonal((1,1,-1,1))
+    if w=='back': # python ktveh.py back a|b  (a = Stufe 1-3, b = Stufe 4-5)
+        PT={'a':['k1','k1t','k2','k2e','k2la','k2ls','k2lf','k2ha','k2hs','k2hf','k3a','k3b','k3c','k3d','k3t'],'b':['k4','k4t','k4g','k4la','k4ls','k4lf','k5','k5s','k5t','k5g','k5la','k5ls','k5lf']}[a[1]]
+        for q in('123' if a[1]=='a' else '45'): MODELS[q][0]()
+        finish('ktv'+a[1],{'root':(None,(0,0,0)),**{k:('root',(0,0,0)) for k in PT}},size=2048,samples=6,groups=PT,margin=.002,lod=.4); sys.exit()
     f,g=MODELS[w]; f(); inst={k:[I] if v==1 else [I,MI] for k,v in g.items()}
     if w=='2': inst.update(legs('k2l',[(1.5,1.3,35),(-.3,1.7,85)],2.0)); inst.update(legs('k2h',[(-2.0,1.6,135)],2.0))
     if w=='4': inst.update(legs('k4l',[(2.2,2.1,40),(-.4,2.4,90),(-2.9,2.1,140)],3.05))

@@ -6,8 +6,8 @@ const dec=(b,T)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.len
 const TL=new THREE.TextureLoader();
 /* max: auf dem Handy werden Texturen beim Laden verkleinert (Speicher) */
 function tex(url,srgb,an,max){return new Promise((ok,no)=>TL.load(url,t=>{const im=t.image;if(max&&im.width>max){const c=document.createElement('canvas');c.width=c.height=max;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,max,max);t.image=c}if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=an;ok(t)},undefined,no))}
-export async function loadModel(base,name,an=4,max=0){
- const [D,alb,nrm,orm,emi]=await Promise.all([fetch(base+name+'.json').then(r=>{if(!r.ok)throw new Error(name);return r.json()}),tex(base+name+'_alb.webp',1,an,max),tex(base+name+'_nrm.webp',0,an,max),tex(base+name+'_orm.webp',0,an,max),tex(base+name+'_emi.webp',0,an,max)]);
+export async function loadModel(base,name,an=4,max=0,js=name){
+ const [D,alb,nrm,orm,emi]=await Promise.all([fetch(base+js+'.json').then(r=>{if(!r.ok)throw new Error(name);return r.json()}),tex(base+name+'_alb.webp',1,an,max),tex(base+name+'_nrm.webp',0,an,max),tex(base+name+'_orm.webp',0,an,max),tex(base+name+'_emi.webp',0,an,max)]);
  const M={name,D,geo:{},tx:{alb,nrm,orm,emi},bones:D.bones};
  for(const k in D.meshes){const m=D.meshes[k],n=m.n,g=new THREE.BufferGeometry(),q=dec(m.p,Uint16Array),nr=dec(m.nr,Int8Array),uv=dec(m.uv,Uint16Array),p=new Float32Array(n*3),nf=new Float32Array(n*3),u=new Float32Array(n*2);
   for(let i=0;i<n*3;i++){p[i]=D.lo[i%3]+q[i]/65535*(D.hi[i%3]-D.lo[i%3]);nf[i]=nr[i]/127}for(let i=0;i<n*2;i++)u[i]=uv[i]/65535;

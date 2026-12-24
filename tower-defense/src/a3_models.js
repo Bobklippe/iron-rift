@@ -61,7 +61,7 @@ function makeTower(tw){tw.oc=OWNC[tw.own];if(tw.obj)entG.remove(tw.obj);if(tw.ty
 function vLegs(g,n,len,m,y,spread,zr){const out=[];for(let i=0;i<n;i++){const side=i%2?1:-1,k=Math.floor(i/2),cnt=Math.ceil(n/2),x=(k-(cnt-1)/2)*spread;const l=piv(g,x,y,side*zr);l.name='vl'+i;
  const a=P(Cap(.09*len,len*.55,6),m,0,0,side*len*.3,l);a.rotation.x=side*1.1;const b=P(Cap(.07*len,len*.6,6),m,0,-len*.35,side*len*.62,l);b.rotation.x=-side*.35;out.push(l)}return out}
 function hoverPods(g,xs,zs,y){for(const x of xs)for(const z of zs){P(Cy(.42,.5,.3,10),MT.gun,x,y,z,g);P(Cy(.36,.36,.05,10),MT.eCy,x,y-.17,z,g)}}
-function vehModelF(fk,l,tc){if(fk==='st'){const h=window.HDX&&HDX.vehicle(l);if(h)return h}{const r=rtsVeh(fk,l,tc||FA[fk].c,2.6);if(r)return r}const g=new THREE.Group(),tur=new THREE.Group();tur.name='tur';g.add(tur);let seat=0,s=1;
+function vehModelF(fk,l,tc){if(fk==='st'){const h=window.HDX&&HDX.vehicle(l);if(h)return h}else if(window.HDX&&HDX.beasts){const h=HDX.beasts.make(fk,l,tc||FA[fk].c);if(h)return h}{const r=rtsVeh(fk,l,tc||FA[fk].c,2.6);if(r)return r}const g=new THREE.Group(),tur=new THREE.Group();tur.name='tur';g.add(tur);let seat=0,s=1;
  if(fk==='st'){if(l<=2){const w=l===1?1:1.5;P(Cap(.5*w,2.2,10),MT.white,0,1,0,g).rotation.z=Math.PI/2;P(Bx(1.2,.35,.9*w),MT.dk,-.2,1.5,0,g);P(Bx(.5,.5,.3),MT.blue,1.2,1.35,0,g);hoverPods(g,[-1.1,1.1],l===1?[0]:[-.9,.9],.55);seat=1.6}
   else{const big=l===5;P(Bx(l===3?3.6:big?4.6:4,1,l===3?2.2:big?2.8:2.4),MT.olive,0,1.15,0,g);P(Bx(.1,.4,2),MT.eCy,l===3?1.85:2.1,1.3,0,g);hoverPods(g,[-1.4,1.4],[-1.1,1.1],.5);
    tur.position.set(-.2,1.8,0);if(l===3){P(Cy(.45,.55,.4,10),MT.dk,0,0,0,tur);const gn=P(Cy(.12,.12,1.6,8),MT.gun,.9,.45,0,tur);gn.rotation.z=Math.PI/2;P(Sp(.25),MT.flesh,-.15,1,0,tur)}
