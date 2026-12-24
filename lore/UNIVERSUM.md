@@ -53,7 +53,7 @@ Drei Ebenen, damit Abbau sich lohnt, ohne PvP käuflich zu machen:
 (Risiko/Ertrag: muss verteidigt werden). Xenit schaltet Turm-Verbesserungen im Skilltree frei; Relikte wie oben als Meta-Währung.
 
 ## Heldenfahrzeuge (5 Stufen je Fraktion)
-Jeder Held kann ein Fahrzeug materialisieren (Knopf „FZG“, nochmal drücken = aussteigen). Im Fahrzeug: schneller, das Fahrzeug fängt Schaden ab (eigener Lebensbalken), aber **kein Bauen**. Reparieren im Umkreis geht weiter. Stufe 1–2: Held schießt mit der Handwaffe weiter (plus Schild). Ab Stufe 3: Fahrzeugwaffe ersetzt die Handwaffe. Ausbau im HQ/der Hauptbasis.
+Jeder Held kann ein Fahrzeug materialisieren (Knopf „FZG“, nochmal drücken = aussteigen). Im Tower Defense stehen alle Fahrzeuge in der Garage der Basis und werden dort freigeschaltet und gewechselt; das zweite trägt einen leichten, das schwerste einen starken Energieschild (Blase in der Farbe des Volks). Im Fahrzeug: schneller, das Fahrzeug fängt Schaden ab (eigener Lebensbalken), aber **kein Bauen**. Reparieren im Umkreis geht weiter. Stufe 1–2: Held schießt mit der Handwaffe weiter (plus Schild). Ab Stufe 3: Fahrzeugwaffe ersetzt die Handwaffe. Ausbau im HQ/der Hauptbasis.
 
 | Stufe | Stahlbund (Menschen) | Kh'tar (Insekten) | Skarr (Echsen) | Arachnae (Spinnen) | Lumen-Chor (Energie) |
 |---|---|---|---|---|---|

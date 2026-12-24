@@ -64,6 +64,7 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 #heroP .sk{height:calc(var(--rh) - 10px)!important;min-height:0;padding:0 8px;font-size:12px}#heroP .sk.on{border-color:var(--cy);box-shadow:0 0 10px var(--cy)}#ammo{border:2px solid #ffcf4a;background:radial-gradient(#3a2a0e,#1a1206)}#ammo i{font-size:9px}
 #ctx{position:fixed;z-index:9;display:none;flex-direction:column;gap:4px;background:var(--pan);border:1px solid var(--cy);border-radius:10px;padding:8px;max-width:min(380px,92vw);box-shadow:0 8px 30px #000}#ctx button{text-align:left;min-height:40px;font-size:14px;padding:6px 12px}
 #pop{position:fixed;z-index:8;display:none;background:var(--pan);border:1px solid #5a4a3a;border-radius:10px;padding:10px;width:min(360px,92vw);box-shadow:0 8px 30px #000}
+#pop:has(.gar){width:min(470px,94vw);max-width:94vw!important;max-height:78vh;overflow:auto}.gar{display:grid;gap:5px}.gv{display:grid;grid-template-columns:minmax(0,1fr) 116px 104px;gap:8px;align-items:center;background:#16120f;border:1px solid #3a3028;border-radius:8px;padding:6px 8px}.gv.sel{border-color:var(--cy);background:#0f1c22}.gv.lk .gt,.gv.lk .gs{opacity:.6}.gt b{display:block;font-size:14px}.gt small{display:block;color:#b9a998;font-size:11px;line-height:1.25}.gt .gw{color:#ffc15a}.gs{display:grid;grid-template-columns:42px 1fr;gap:2px 5px;align-items:center;font-size:10px;color:#cdbfae}.gs i{height:5px;background:#000a;border-radius:3px;overflow:hidden}.gs u{display:block;height:100%;background:var(--cy)}.gv button{font-size:12px;padding:4px;min-height:36px}@media (max-height:520px){#pop:has(.gar){width:min(520px,94vw);padding:6px 8px!important;max-height:80vh}.gar{gap:3px}.gv{grid-template-columns:minmax(0,1fr) 148px 88px;gap:6px;padding:2px 6px}.gt b{font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gt small{font-size:9.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gs{grid-template-columns:34px 1fr 34px 1fr;font-size:9px}#pop .gv button{font-size:11px;min-height:32px;padding:2px}}
 #pop .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}
 .tb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;font-size:12px}
 .tb i{width:26px;height:26px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c);display:block;margin:4px}
@@ -201,11 +202,11 @@ function mix(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2]
 
 /* ---------- audio ---------- */
 let AC=null,mute=false;const lastS={};
-function sfx(t){if(mute)return;if(window.HDX&&HDX.sfx(t))return;const now=performance.now();if(now-(lastS[t]||0)<({gat:70,boom:60,las:200,hit:90}[t]||40))return;lastS[t]=now;try{AC=AC||new AudioContext()}catch(e){return}
+function sfx(t){if(mute)return;if(window.HDX&&HDX.sfx(t))return;const now=performance.now();if(now-(lastS[t]||0)<({gat:70,boom:60,las:200,hit:90,shh:110}[t]||40))return;lastS[t]=now;try{AC=AC||new AudioContext()}catch(e){return}
  const o=AC.currentTime,g=AC.createGain();g.connect(AC.destination);
  if(t==='boom'||t==='big'){const len=t==='big'?1.2:.35,b=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.5);const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=t==='big'?500:900;s.connect(f);f.connect(g);g.gain.value=t==='big'?.5:.18;s.start(o);return}
  const os=AC.createOscillator();os.connect(g);
- const P={gat:['square',180,90,.03,.04],rai:['sawtooth',1400,80,.08,.35],cry:['sine',900,300,.06,.25],build:['triangle',300,700,.08,.15],sell:['triangle',600,200,.06,.15],leak:['sawtooth',140,60,.12,.4],roc:['sawtooth',300,120,.05,.18],las:['sine',1200,1100,.03,.12],hit:['square',90,50,.05,.08],beam:['sawtooth',900,300,.05,.15]}[t]||['sine',440,440,.05,.1];
+ const P={gat:['square',180,90,.03,.04],rai:['sawtooth',1400,80,.08,.35],cry:['sine',900,300,.06,.25],build:['triangle',300,700,.08,.15],sell:['triangle',600,200,.06,.15],leak:['sawtooth',140,60,.12,.4],roc:['sawtooth',300,120,.05,.18],las:['sine',1200,1100,.03,.12],hit:['square',90,50,.05,.08],beam:['sawtooth',900,300,.05,.15],shh:['sine',620,240,.05,.16],shb:['sawtooth',900,60,.1,.5],shu:['sine',180,760,.06,.5]}[t]||['sine',440,440,.05,.1];
  os.type=P[0];os.frequency.setValueAtTime(P[1],o);os.frequency.exponentialRampToValueAtTime(P[2],o+P[4]);g.gain.setValueAtTime(P[3],o);g.gain.exponentialRampToValueAtTime(.0001,o+P[4]);os.start(o);os.stop(o+P[4]+.02)}
 
 /* ---------- data ---------- */
@@ -248,7 +249,7 @@ const UPS=[
  {k:'mech',n:'Mech-Werkstatt',d:'ARES-7 startet eine Stufe höher je Ausbau',max:3,c:[2,4,6]},
  {k:'rail',n:'Railgun-Forschung',d:'Schaltet den Railgun-Turm frei',max:1,c:[5]}
 ];
-/* Testphase: alle Einsätze offen (später auf false setzen) */
+/* Testphase: alle Einsätze und alle Fahrzeuge offen (später auf false setzen) */
 const TESTALL=true;
 const LV=[
  {n:'Rostschlucht',d:'Ein ausgetrocknetes Flussbett voller Schrott. Hinter der Basis liegt Nebel. Baue Türme, um die Gegend aufzudecken, und errichte Außenposten, um weiter vorne bauen zu können. Der Weg gabelt sich – und später kommt ein zweiter Riss dazu. Deine Basis versorgt nur 4 Türme, jeder Außenposten 3 weitere. Nach der letzten Welle ziehst du los und schließt die Risse.',
@@ -619,7 +620,7 @@ function towerAim(tw,dt=0){const t=tw.tur;t.rotation.order='YZX';tw.pi=(tw.pi||0
 function towerMz(tw){towerAim(tw);return brlMz(tw,towerTips(tw))}
 const towerPitch=(tw,e)=>clamp(Math.atan2(gy(e.x,e.y)+eh(e)-tw.top-1.6,Math.max(3,hyp(e.x-tw.x,e.y-tw.y)/10)),-.26,.42);
 /* Massentraegheit der Fahrzeuge: Sekunden bis Hoechsttempo je Stufe. Laeuft nach dem normalen Bewegungsschritt und glaettet ihn */
-const VTA=[0,.26,.36,.48,.64,.82];
+const VTA=[0,.24,.36,.5,.68,.9];
 function inert(b,x0,y0,l,dt,stick,vm,x1,y1){if(!(dt>0))return;let wx=(b.x-x0)/dt,wy=(b.y-y0)/dt,w=Math.hypot(wx,wy);if(!l||w>vm*2.5+60){b.ivx=b.ivy=0;return}const ac=vm/VTA[l];let vx=b.ivx||0,vy=b.ivy||0;
  if(!stick&&w>1){const dx=b.hx-x0,dy=b.hy-y0,d=Math.hypot(dx,dy);if(d>.1&&(dx*wx+dy*wy)/(d*w)>.97){const q=Math.sqrt(2.4*ac*d)*.85+10;if(w>q){wx*=q/w;wy*=q/w;w=q}}}
  const v0=Math.hypot(vx,vy),ex=wx-vx,ey=wy-vy,m=Math.hypot(ex,ey),k=m>0?Math.min(1,ac*(w<v0-1||wx*vx+wy*vy<0?1.5:1)*dt/m):0;vx+=ex*k;vy+=ey*k;let v=Math.hypot(vx,vy);if(w<1&&v<8)vx=vy=v=0;b.ivx=vx;b.ivy=vy;
@@ -643,6 +644,53 @@ function brlEnd(){BTM.count=bti;if(bti){BTM.instanceMatrix.needsUpdate=true;BTM.
 /* Bordgeschütz eines Fahrzeugs: Mündung auf Seite sd (-1 links, 1 rechts, 0 Mitte) */
 function vehTip(e,o,a,ma,sd){const tu=o&&o.getObjectByName('tur');if(!tu||!tu.children.length)return null;tu.rotation.y=-wrapA(a-(o.userData.hdv?o.userData.yaw??ma:ma));const T=brlTips(tu),v=T.length>1&&!sd?brlTip(tu,0).clone().lerp(brlTip(tu,T.length-1),.5):brlTip(tu,sd>0?T.length-1:0),g=gToW(v.x,v.z);
  let m=[g[0],g[1],v.y-gy(g[0],g[1])];if(T.length<2&&sd){m[0]-=Math.sin(a)*sd*1.6;m[1]+=Math.cos(a)*sd*1.6}return hyp(m[0]-e.x,m[1]-e.y)<115?m:null}
+
+/* ---------- Garage und Energieschild (Kampagne und Arena) ----------
+   v.own = höchste freigeschaltete Stufe, v.g[l] = Zustand der geparkten Fahrzeuge. T = Wertetabelle (hull, sh, rt = Sekunden bis der Schild wieder lädt, rb = nach Zusammenbruch) */
+const GTR=['','Am schnellsten · empfindlich, kein Schild','Schnell, leichter Schild · etwas träger, Schild fällt rasch','Robust, eigenes Geschütz · kein Schild, träger','Stark gepanzert, starkes Geschütz · träge, kein Schild','Schwerste Panzerung, zäher Schild · am trägsten'];
+function garInit(v,T,own){v.lvl=1;v.own=own;v.g=[null];for(let l=1;l<T.length;l++)v.g[l]={hp:T[l].hull,sh:T[l].sh,cd:0};v.hp=T[1].hull;v.sh=T[1].sh;v.cd=v.shT=v.mcd=0;v.on=0;return v}
+function garSel(v,T,l){v.g[v.lvl]={hp:v.hp,sh:v.sh,cd:v.cd};const q=v.g[l];v.lvl=l;v.hp=q.hp;v.sh=q.sh;v.cd=q.cd;v.shT=v.mcd=0;v.shB=0;v.gh=0}
+/* Reparatur in der Garage: zerstört = 25 s Sperre, danach fahrbereit mit 60 % */
+function garFix(q,V,dt){if(q.cd>0){q.cd=Math.max(0,q.cd-dt);if(!q.cd)q.hp=Math.max(q.hp,V.hull*.6)}else q.hp=Math.min(V.hull,q.hp+V.hull*.04*dt)}
+function garTick(v,T,dt){for(let l=1;l<=v.own;l++)if(l!==v.lvl){garFix(v.g[l],T[l],dt);v.g[l].sh=T[l].sh}const V=T[v.lvl];if(!v.on){garFix(v,V,dt);if(!v.cd){v.sh=V.sh;v.shB=0}return}
+ if(!V.sh)return;v.shT-=dt;if(v.shT>0||v.sh>=V.sh)return;if(v.shB){v.shB=0;v.sh=V.sh*.4}v.sh=Math.min(V.sh,v.sh+V.sh*dt/(V.rs||1))}
+/* Schaden: erst der Schild, der Rest geht auf die Panzerung. Ein gefallener Schild kommt nach rb Sekunden zurück, auch unter Beschuss */
+function garHit(v,V,x){if(v.sh>0){const a=Math.min(v.sh,x);v.sh-=a;x-=a;v.shT=V.rt;if(v.sh<=0){v.sh=0;v.shB=1;v.shT=V.rb}}v.hp-=x;return v.hp<=0}
+function garHTML(T,v,wn,cost,ok){const mx=(f)=>Math.max(...T.slice(1).map(f)),S=[['Tempo',V=>V.sp-.85],['Wendig',(V,l)=>.3/VTA[l]],['Panzer',V=>V.hull],['Schild',V=>V.sh]];
+ return`<h3>⛟ Garage</h3><div class="gar">${T.slice(1).map((V,i)=>{const l=i+1,own=l<=v.own,sel=l===v.lvl,q=sel?v:v.g[l],c=cost(l),nx=l===v.own+1;return`<div class="gv ${sel?'sel':''} ${own?'':'lk'}"><div class="gt"><b>${V.n}</b><small>${GTR[l]}</small><small class="gw">⌖ ${wn(V)}</small></div><div class="gs">${S.map(([n,f])=>`<span>${n}</span><i><u style="width:${clamp(f(V,l)/(n==='Wendig'?.3/VTA[1]:mx(f)),0,1)*100}%"></u></i>`).join('')}</div>${own?`<button data-gv="${l}" ${sel&&v.on||q.cd>0?'disabled':''}>${q.cd>0?'Reparatur '+Math.ceil(q.cd)+' s':sel?v.on?'Im Einsatz':'Einsteigen':'Wechseln'}</button>`:`<button data-gb="${l}" ${nx&&ok(l)?'':'disabled'}>${nx?`Freischalten <span class="cost">${c[0]}</span>${c[1]?` <span style="color:#3fffc8">✦${c[1]}</span>`:''}`:'🔒 erst Stufe '+(l-1)}</button>`}</div>`}).join('')}</div>`}
+
+/* Schild als Energieblase: schillert, Blitze zucken, helle Wellen laufen durch, Treffer stauchen und dehnen sie */
+const SHN=4,shGeo=new THREE.SphereGeometry(1,mobile?36:56,mobile?24:38);
+const VSV=`uniform float t,bk;uniform vec4 H[4],q;uniform float K[4];varying vec3 vN,vP,vO;
+vec3 df(vec3 n){float s=.013*sin(n.x*5.+t*2.1)+.013*sin(n.y*6.-t*1.7+n.z*4.)+.01*sin(n.z*7.+t*2.6);
+ for(int i=0;i<4;i++){float a=H[i].w;if(a<1.8){float d=acos(clamp(dot(n,H[i].xyz),-1.,1.));s+=K[i]*(-.2*exp(-d*d*5.)*exp(-a*5.)+.05*sin(d*9.-a*15.)*exp(-a*2.4-d*.6)*smoothstep(0.,.07,a));}}
+ vec3 p=n*(1.+s);float m=dot(p,q.xyz);vec3 l=q.xyz*m;return(l*(1.+q.w)+(p-l)*(1.-.5*q.w))*(1.+bk*.3);}
+void main(){vec3 n=normalize(position),a=normalize(abs(n.y)<.95?cross(n,vec3(0,1,0)):cross(n,vec3(1,0,0))),b=cross(n,a),p=df(n),pa=df(normalize(n+a*.05)),pb=df(normalize(n+b*.05));
+ vec3 g=cross(pa-p,pb-p);g*=sign(dot(g,n)+1e-9);vN=normalMatrix*g;vO=n;vec4 m=modelViewMatrix*vec4(p,1.);vP=m.xyz;gl_Position=projectionMatrix*m;}`;
+const VSF=`uniform float t,bk,fm,pw,a;uniform vec3 c;uniform vec4 H[4];uniform float K[4];varying vec3 vN,vP,vO;
+float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(0.,1.);return mix(mix(mix(h1(i),h1(i+e.yxx),f.x),mix(h1(i+e.xyx),h1(i+e.yyx),f.x),f.y),mix(mix(h1(i+e.xxy),h1(i+e.yxy),f.x),mix(h1(i+e.xyy),h1(i+e.yyy),f.x),f.y),f.z);}
+void main(){vec3 o=normalize(vO),N=normalize(vN+1e-6),V=normalize(-vP+1e-6);float f=1.-clamp(abs(dot(N,V)),0.,1.),rim=f*f*sqrt(f+1e-4);
+ float ds=ns(o*4.+3.),ed=0.;if(fm<1.){float k=(o.y*.5+.5)*.72+ds*.28,z=fm*1.12-k;if(z<0.)discard;ed+=exp(-z*22.)*(1.-fm);}if(bk>0.){float z=ds*1.1-bk;if(z<0.)discard;ed+=exp(-z*14.)*.9;}
+ vec3 wp=vec3(ns(o*5.+t*.9),ns(o*5.+7.-t*.8),ns(o*5.+13.+t))-.5;float sw=ns(o*2.+vec3(t*.18,-t*.12,0.));
+ float v=ns(o*2.4+20.+wp*1.25+vec3(0.,t*.3,0.)),ln=pow(max(1.-abs(2.*v-1.),0.),30.),gt=smoothstep(.5,.74,ns(o*1.7+vec3(floor(t*10.)*.73,0.,floor(t*7.)*.41)));
+ float wv=pow(.5+.5*sin(o.y*3.6+o.x*1.4+sw*5.-t*2.3),9.),rg=0.,sp=0.;
+ for(int i=0;i<4;i++){float g=H[i].w;if(g<1.8){float d=acos(clamp(dot(o,H[i].xyz),-1.,1.)),r=(d-g*2.7)*5.;rg+=K[i]*exp(-r*r)*exp(-g*1.9);sp+=K[i]*exp(-d*d*8.)*exp(-g*6.);}}
+ float bo=ln*(gt+rg*1.5+sp*3.+(1.-pw)*.25),wr=smoothstep(.35,.05,pw);vec3 ir=.5+.5*cos(6.2832*(vec3(0.,.33,.67)+f*1.3+sw*.9)),cc=mix(c,vec3(1.,.1,.03),wr*(.82+.18*sin(t*17.))),b=mix(cc,cc*.45+ir*.75,.38*(1.-.85*wr));
+ float e=rim*1.15+.05+wv*(.1+.3*f)+rg*.75+sp*.9;vec3 col=(b*e*(1.-wr*.3)+(cc*.6+.4*(1.-.7*wr))*(bo*1.7+sp*.7+rg*.25+ed*1.6))*a;float bf=gl_FrontFacing?1.:.42,fd=1.-bk*bk;
+ gl_FragColor=vec4(clamp(col*bf*fd,0.,5.),clamp((rim*.32+.035+wv*.06+rg*.12)*a*bf*fd,0.,.6));}`;
+const _sB=new THREE.Box3(),_sV=new THREE.Vector3();
+function vsMesh(c,a){const m=new THREE.Mesh(shGeo,new THREE.ShaderMaterial({uniforms:{t:{value:0},bk:{value:0},fm:{value:0},pw:{value:1},a:{value:a},c:{value:new THREE.Color(c)},q:{value:new THREE.Vector4(1,0,0,0)},H:{value:[0,1,2,3].map(()=>new THREE.Vector4(0,1,0,9))},K:{value:[0,0,0,0]}},vertexShader:VSV,fragmentShader:VSF,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor}));m.material.forceSinglePass=true;m.renderOrder=6;m.castShadow=m.receiveShadow=false;m.frustumCulled=false;m.name='vshield';return m}
+/* Mitte und Radius aus dem Modell: [Höhe über Modellnullpunkt, Radius] */
+function shFit(o){const u=o.userData;if(u.shf)return u.shf;const rz=o.rotation.clone(),p=o.position.clone();o.rotation.set(0,0,0);o.position.set(0,0,0);o.updateMatrixWorld(true);_sB.makeEmpty();const b=new THREE.Box3();o.traverse(c=>{if(!c.isMesh||!c.visible||c.isInstancedMesh||c.material.blending===THREE.AdditiveBlending||c.material.transparent)return;if(!c.geometry.boundingBox)c.geometry.computeBoundingBox();b.copy(c.geometry.boundingBox).applyMatrix4(c.matrixWorld);if(!b.isEmpty()&&isFinite(b.max.x))_sB.union(b)});
+ o.rotation.copy(rz);o.position.copy(p);o.updateMatrixWorld(true);if(_sB.isEmpty())return u.shf=[2,4];if(u.seat&&!u.hdv)_sB.max.y=Math.max(_sB.max.y,u.seat+6.5);_sB.getSize(_sV);const hx=Math.max(Math.abs(_sB.min.x),Math.abs(_sB.max.x)),hz=Math.max(Math.abs(_sB.min.z),Math.abs(_sB.max.z)),hy=_sV.y/2;return u.shf=[_sB.min.y+hy*.92,clamp(Math.sqrt(hx*hx+hy*hy*.5+hz*hz*.35)*.98,2.5,14)]}
+function vehShield(v,V,o,c,dt,near){let s=v._s;const on=!!(o&&o.visible&&V&&V.sh);if(!on){if(s){s.m.visible=false;s.fm=0;s.bk=0;s.ps=null}return}
+ if(!s)s=v._s={m:vsMesh(c,1),fm:0,bk:0,ps:null,q:0,qv:0,i:0,ac:0,ht:0,t:Math.random()*50};const U=s.m.material.uniforms;if(s.c!==c){s.c=c;U.c.value.set(c)}if(s.V!==V){s.V=V;s.ps=null;s.fm=0;}U.a.value=(V.sk||1)*(window.HDX&&HDX.on?1:.55);
+ if(s.m.parent!==entG)entG.add(s.m);s.t+=dt;s.ht-=dt;if(s.ps==null)s.ps=v.sh;const d=s.ps-v.sh,up=v.sh>0;s.ps=v.sh;if(d>0)s.ac+=d;
+ if(s.ac>0&&s.ht<=0){const k=clamp(s.ac/(V.sh*.05),.35,1.15),a=near()??Math.random()*6.28;s.ac=0;s.ht=.13;s.i=(s.i+1)%SHN;const h=U.H.value[s.i];_sV.set(Math.cos(a)+R(-.25,.25),R(-.05,.5),Math.sin(a)+R(-.25,.25)).normalize();h.set(_sV.x,_sV.y,_sV.z,0);U.K.value[s.i]=k;U.q.value.set(_sV.x,_sV.y,_sV.z,0);s.qv-=k*2.6;if(up)sfx('shh')}
+ for(const h of U.H.value)h.w=Math.min(9,h.w+dt);const st=Math.min(dt,.05);s.qv+=(-s.q*210-s.qv*5.2)*st;s.q=clamp(s.q+s.qv*st,-.24,.2);U.q.value.w=s.q;
+ if(up){if(s.bk){s.bk=0;s.fm=0}if(!s.fm&&s.wb){sfx('shu');s.wb=0}s.fm=Math.min(1,s.fm+dt/.7)}else if(s.fm>0){if(!s.bk){sfx('shb');s.wb=1;const p=s.m.position,r=s.r;for(let i=0;i<(mobile?26:60);i++){const a=Math.random()*6.28,y=R(-.3,1),w=Math.sqrt(1-Math.min(1,y*y));PSA.add(p.x+Math.cos(a)*w*r,p.y+y*r,p.z+Math.sin(a)*w*r,Math.cos(a)*w*R(3,9),y*R(2,7),Math.sin(a)*w*R(3,9),R(.4,.9),R(.35,.8),c,2)}}s.bk=Math.min(1,s.bk+dt/.5);if(s.bk>=1){s.fm=0;s.bk=0}}
+ s.m.visible=s.fm>0;if(!s.m.visible)return;const f=shFit(o);s.r=f[1];s.m.position.set(o.position.x,o.position.y+f[0],o.position.z);s.m.scale.setScalar(s.r);U.t.value=s.t;U.fm.value=s.bk?1:s.fm;U.bk.value=s.bk;U.pw.value=clamp(v.sh/V.sh,0,1)}
 
 /* ---------- fog of war ---------- */
 const HV=280,hSee=()=>Math.max(HV,HW[curW()].range*1.3),SRB=480,SRO=470,BR=300,OPC=120,OPR=70;
@@ -810,7 +858,7 @@ const heroObj=()=>(window.HDX&&HDX.hero(curW(),save.skin&&save.skin!=='std'&&SKI
 function mkHero(n){const hw=HW[curW()]||HW.rifle;const h={kind:'hero',pid:n,x:L.base[0]-90+n*40,y:L.base[1]-20,hp:1,max:1,cap:hw.cap||3,eng:[],alive:1,cd:0,rt:0,a:Math.PI,walk:0,lvl:1+up('mech'),xp:0,obj:heroObj()};
  h.hx=h.x;h.hy=h.y;h.max=h.hp=heroStats(h).max;entG.add(h.obj);G.bl.push(h);G.heroes.push(h);return h}
 function newGame(i){buildLevel(i);buildJn();while(entG.children.length)entG.remove(entG.children[0]);
- G={scrap:(L.start||220)+up('press')*40,lives:20+up('armor')*5,maxL:20+up('armor')*5,wave:0,ev:[],evT:0,en:[],tw:[],pr:[],fx:[],tx:[],fire:[],strikes:[],bl:[],heroes:[],t:0,spd:1,pause:false,timer:-1,orbCd:0,orbMode:false,shake:0,over:false,sel:null,abCd:0,pend:null,eid:0,badges:[],xen:0,drills:[],dPend:null,sk:{},sp:1,hw:null,ammo:null,jCd:0,hq:{lvl:1,tr:1,unit:'inf',t:6},veh:{lvl:1,on:0,hp:140,sh:70,cd:0,shT:0},sqId:0,ctl:{mx:0,my:0,ax:0,ay:0,fire:false,aim:false}};
+ G={scrap:(L.start||220)+up('press')*40,lives:20+up('armor')*5,maxL:20+up('armor')*5,wave:0,ev:[],evT:0,en:[],tw:[],pr:[],fx:[],tx:[],fire:[],strikes:[],bl:[],heroes:[],t:0,spd:1,pause:false,timer:-1,orbCd:0,orbMode:false,shake:0,over:false,sel:null,abCd:0,pend:null,eid:0,badges:[],xen:0,drills:[],dPend:null,sk:{},sp:1,hw:null,ammo:null,jCd:0,hq:{lvl:1,tr:1,unit:'inf',t:6},veh:garInit({},VEH,TESTALL?5:1),sqId:0,ctl:{mx:0,my:0,ax:0,ay:0,fire:false,aim:false}};
  for(const v of L.veins){v.dr=null;v.seen=0;v.obj=mkVein();V3(v.x,v.y,0,v.obj.position);entG.add(v.obj)}
  G.hero=mkHero(0);
  hideAll();for(const id of['top','bot','heroP','mini'])$(id).style.display='';cam.z=1;cam.ox=cam.oz=0;cam.tx=WX(G.hero.x);cam.tz=WZ(G.hero.y);updHud();
@@ -976,11 +1024,11 @@ const TRP={
 const HQL=[null,{c:100,x:0,u:['inf'],d:'Kaserne im HQ: Fußtrupps marschieren automatisch die Lanes entlang.'},{c:220,x:4,u:['hvy','air'],d:'Schaltet Sturm-Exos und Gleiter-Drohnen frei.'},{c:360,x:8,u:['tnk'],d:'Schaltet Läufer-Panzer frei, +4 Trupp-Limit.'}];
 const TRC=[0,0,90,170,280];
 const VEH=[null,
- {n:'Hover-Bike „Sense“',hull:140,sh:70,sp:1.75,gun:0,c:140,x:0,d:'Sehr schnell. Leichter Schild. ARES-7 schießt weiter mit seiner Handwaffe.'},
- {n:'Hover-Quad „Keiler“',hull:240,sh:130,sp:1.6,gun:0,c:200,x:3,d:'Schnell, stärkerer Schild. Handwaffe bleibt aktiv.'},
- {n:'Hover-Jeep „Henker“',hull:420,sh:0,sp:1.5,gun:'vg',c:300,x:6,d:'ARES-7 fährt, ein Bordschütze feuert Leuchtspur aus der Gatling – du zielst mit dem rechten Stick (PC: Maus).'},
- {n:'Mechpanzer „Grabstein“',hull:650,sh:0,sp:1.35,gun:'vc',c:420,x:10,d:'Läuft auf vier Beinen. Zwillingskanone mit segmentierten Laserpulsen – durchschlägt bis zu 3 Gegner in einer Linie.'},
- {n:'Schwerer Mechpanzer „Totenkönig“',hull:950,sh:0,sp:1.2,gun:'vt',c:560,x:14,d:'Vierbeiniger Koloss: Laserpulse aus zwei Railguns plus Granatwerfer: Die Granate fliegt im Bogen in den Zielring und reißt alles darin um.'}];
+ {n:'Hover-Bike „Sense“',hull:160,sh:0,sp:1.95,gun:0,w:'Handwaffe',c:140,x:0},
+ {n:'Hover-Quad „Keiler“',hull:270,sh:110,rt:5,rb:5,rs:1.2,sk:.8,sp:1.7,gun:0,w:'Handwaffe',c:200,x:3},
+ {n:'Hover-Jeep „Henker“',hull:450,sh:0,sp:1.5,gun:'vg',w:'Bord-Gatling',c:300,x:6},
+ {n:'Mechpanzer „Grabstein“',hull:720,sh:0,sp:1.3,gun:'vc',w:'Zwillingskanone, durchschlägt 3 Ziele',c:420,x:10},
+ {n:'Schwerer Mechpanzer „Totenkönig“',hull:1050,sh:480,rt:5,rb:12,rs:4,sk:1.15,sp:1.12,gun:'vt',w:'Zwei Railguns und Granatwerfer',c:560,x:14}];
 const VW={vg:{ty:'K',dmg:12,rate:.09,range:175,air:1},vc:{ty:'K',dmg:50,rate:.42,range:230,air:1,pierce:3},vt:{ty:'K',dmg:58,rate:.42,range:240,air:1,pierce:3,main:1}};
 const ltCap=()=>16+(G.hq.lvl>=3?4:0);
 const ltCount=()=>G.bl.filter(b=>b.kind==='lt'&&b.alive).length;
@@ -1060,34 +1108,36 @@ function openJn(j){tip('jn');closePop();const p=$('pop');G.sel={k:'jn',x:j.x,y:j
 /* HQ panel */
 function hqPanel(){const h=G.hero;if(h.alive&&hyp(h.x-L.base[0],h.y-L.base[1])>230){G.hqPend=1;moveHero(L.base[0]-60,L.base[1]+10,true);toast('ARES-7 kehrt zum HQ zurück');return}openHQ()}
 function openHQ(){tip('hq');closePop();const p=$('pop'),q=G.hq,v=G.veh;G.sel={k:'hq',x:L.base[0],y:L.base[1],st:'hq'};
- const nx=HQL[q.lvl+1],un=unitsFor(q.lvl),vn=VEH[v.lvl+1],tc=TRC[q.tr+1];
+ const nx=HQL[q.lvl+1],un=unitsFor(q.lvl),tc=TRC[q.tr+1];
  p.innerHTML=`<h3>⌂ Hauptquartier · Stufe ${q.lvl}</h3>
  ${nx?`<button id="hU" style="width:100%" ${G.scrap<nx.c||G.xen<nx.x?'disabled':''}>Ausbau auf Stufe ${q.lvl+1} – <span class="cost">${nx.c}</span>${nx.x?` + <span style="color:#3fffc8">✦${nx.x}</span>`:''}</button><p class="d">${nx.d}</p>`:'<p class="d">HQ voll ausgebaut.</p>'}
  ${q.lvl>=1?`<div class="sub2">Truppen · alle ${TRP[q.unit].iv} s ein Trupp</div><div class="g">${un.map(u=>`<button class="tb ${q.unit===u?'sel':''}" data-u="${u}"><span>${TRP[u].ic} ${TRP[u].n}</span></button>`).join('')}</div><p class="d">${TRP[q.unit].d}</p>
   ${tc?`<button id="hT" style="width:100%" ${G.scrap<tc?'disabled':''}>Ausbildung Stufe ${q.tr+1} (+25 % Leben & Schaden${q.tr+1===3?', +1 Einheit pro Trupp':''}) – <span class="cost">${tc}</span></button>`:'<p class="d">Ausbildung maximal.</p>'}`:''}
 <div class="sub2">Munition · MUN.-Knopf / Taste R</div><div class="g">${Object.entries(DT).map(([k,d])=>{const own=ammoList().includes(k);return`<button class="tb ${own?'sel':''}" data-am="${k}" ${own||G.scrap<70?'disabled':''}><span style="color:${d.c}">${d.n}</span><span class="cost">${own?'✓':'70'}</span></button>`}).join('')}</div>
- <div class="sub2">Fahrzeug · ${v.lvl?VEH[v.lvl].n:'keins'}</div>
- ${vn?`<button id="hV" style="width:100%" ${G.scrap<vn.c||G.xen<vn.x?'disabled':''}>${v.lvl?'Aufrüsten':'Bauen'}: ${vn.n} – <span class="cost">${vn.c}</span>${vn.x?` + <span style="color:#3fffc8">✦${vn.x}</span>`:''}</button><p class="d">${vn.d}</p>`:'<p class="d">Stärkstes Fahrzeug erreicht.</p>'}
- <div class="row" style="margin-top:6px"><button id="hW">⚔ Waffenständer</button></div>`;
+ <div class="row" style="margin-top:6px"><button id="hW">⚔ Waffenständer</button><button id="hG">⛟ Garage</button></div>`;
  const bU=p.querySelector('#hU');if(bU)bU.onclick=()=>{if(G.scrap<nx.c||G.xen<nx.x)return;G.scrap-=nx.c;G.xen-=nx.x;q.lvl++;if(q.lvl===1){q.t=2}sfx('build');V3(L.base[0],L.base[1],2,_v);flash(_v,8,'#ffc15a',.4,3);updHud();openHQ()};
  p.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{if(G.scrap<70)return;G.scrap-=70;(G.ammoM=G.ammoM||[]).push(b.dataset.am);G.ammo=b.dataset.am;sfx('build');tip('ammo');toast('Munition '+DT[b.dataset.am].n+' geladen',1500);updHud();openHQ()});
  p.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{q.unit=b.dataset.u;q.t=Math.min(q.t,TRP[q.unit].iv);openHQ()});
  const bT=p.querySelector('#hT');if(bT)bT.onclick=()=>{if(G.scrap<tc)return;G.scrap-=tc;q.tr++;sfx('build');updHud();openHQ()};
- const bV=p.querySelector('#hV');if(bV)bV.onclick=()=>{if(G.scrap<vn.c||G.xen<vn.x)return;G.scrap-=vn.c;G.xen-=vn.x;const was=v.on;if(was)vehOff(true);v.lvl++;v.hp=VEH[v.lvl].hull;v.sh=VEH[v.lvl].sh;v.cd=0;sfx('build');tip('veh');updHud();openHQ();if(was)vehOn()};
- p.querySelector('#hW').onclick=()=>{closePop();openRack()};placePop(p,L.base[0],L.base[1])}
+ p.querySelector('#hW').onclick=()=>{closePop();openRack()};p.querySelector('#hG').onclick=()=>{closePop();openGar()};placePop(p,L.base[0],L.base[1])}
+/* garage */
+function garPanel(){const h=G.hero;if(!h.alive)return;if(hyp(h.x-L.base[0],h.y-L.base[1])>230){G.garPend=1;moveHero(L.base[0]-60,L.base[1]+10,true);toast('ARES-7 fährt zur Garage an der Basis …');return}openGar()}
+function openGar(){tip('garage');const p=$('pop'),v=G.veh;G.sel={k:'gar',x:L.base[0],y:L.base[1],st:'gar'};p.innerHTML=garHTML(VEH,v,V=>V.w,l=>[VEH[l].c,VEH[l].x],l=>G.scrap>=VEH[l].c&&G.xen>=VEH[l].x);
+ p.querySelectorAll('[data-gv]').forEach(b=>b.onclick=()=>garPick(+b.dataset.gv));p.querySelectorAll('[data-gb]').forEach(b=>b.onclick=()=>{const l=+b.dataset.gb,V=VEH[l];if(l!==v.own+1||G.scrap<V.c||G.xen<V.x)return;G.scrap-=V.c;G.xen-=V.x;v.own=l;sfx('build');updHud();openGar()});placePop(p,L.base[0],L.base[1])}
+function garPick(l){const v=G.veh;if(l<1||l>v.own||!G.hero.alive)return;if(l!==v.lvl){if(v.on)vehOff(true);garSel(v,VEH,l)}closePop();if(!v.on)vehOn()}
 /* vehicle */
-function vehToggle(){if(!G||G.over)return;const v=G.veh;if(!v.lvl){toast('Noch kein Fahrzeug – im HQ bauen (gedrückt halten auf die Basis)');return}if(v.on)vehOff();else vehOn()}
-function vehOn(){const v=G.veh,h=G.hero;if(!h.alive)return;if(v.cd>0){toast(`Fahrzeug wird repariert – ${Math.ceil(v.cd)} s`);return}closePop();v.on=1;v.obj=vehModel(v.lvl);entG.add(v.obj);h.ma=h.a;tip('veh');
+function vehToggle(){if(!G||G.over)return;const v=G.veh;if(!v.lvl){toast('Noch kein Fahrzeug – in der Garage freischalten (gedrückt halten auf die Basis)');return}if(v.on)vehOff();else vehOn()}
+function vehOn(){const v=G.veh,h=G.hero;if(!h.alive)return;if(v.cd>0){toast(`Fahrzeug wird repariert – ${Math.ceil(v.cd)} s`);return}closePop();v.on=1;v.obj=vehModel(v.lvl);entG.add(v.obj);h.ma=h.a;tip('veh');if(VEH[v.lvl].sh)tip('shield');
  V3(h.x,h.y,2,_v);flash(_v,6,'#5ae0ff',.35,3);for(let k=0;k<40;k++){const a=k/40*6.28;PSA.add(_v.x,_v.y,_v.z,Math.cos(a)*9,R(0,6),Math.sin(a)*9,.5,.6,'#5ae0ff',2)}sfx('build');updHud()}
 function vehOff(silent){const v=G.veh,h=G.hero;if(!v.on)return;v.on=0;if(v.obj)entG.remove(v.obj);v.obj=null;h.obj.visible=h.alive;h.obj.rotation.set(0,-h.a,0);if(h.obj.userData.top)h.obj.userData.top.rotation.y=0;if(!silent){V3(h.x,h.y,2,_v);flash(_v,5,'#5ae0ff',.3,3);sfx('sell')}updHud()}
 const vehSp=()=>G.veh&&G.veh.on?VEH[G.veh.lvl].sp:1;
-function dmgB(bb,x){bb.calm=0;if(bb.kind==='hero'&&G.veh.on){const v=G.veh;v.shT=3;if(v.sh>0){const a=Math.min(v.sh,x);v.sh-=a;x-=a}v.hp-=x;
-  if(v.hp<=0){v.hp=0;v.cd=25;boom(bb.x,bb.y,40,'#ff9a40',2);toast('Fahrzeug zerstört – Reparatur 25 s');vehOff(true)}return}
+function dmgB(bb,x){bb.calm=0;if(bb.kind==='hero'&&G.veh.on){const v=G.veh;
+  if(garHit(v,VEH[v.lvl],x)){v.hp=0;v.cd=25;boom(bb.x,bb.y,40,'#ff9a40',2);toast('Fahrzeug zerstört – Reparatur 25 s');vehOff(true)}return}
  if(bb.kind==='hero'&&hs3('p',1)){if((bb.nsT||0)<=0&&(G.nsCd||0)<=0&&bb.hp-x<bb.max*.3){bb.nsT=4;G.nsCd=40;G.fx.push({k:'ring',x:bb.x,y:bb.y,r:50,l:.5,m:.5,c:'#5aff8a'});toast('Notschild aktiv!',1200)}if(bb.nsT>0)x*=.4}
  bb.hp-=x;if(bb.hp<=0){if(bb.kind==='lt')ltDie(bb);else blockerDie(bb)}}
-function updVeh(dt){const v=G.veh;if(!v.lvl)return;const V=VEH[v.lvl];v.cd=Math.max(0,v.cd-dt);
- if(v.on){v.shT-=dt;if(v.shT<=0&&V.sh)v.sh=Math.min(V.sh,v.sh+V.sh*.12*dt);v.mcd=(v.mcd||0)-dt;if(!G.hero.alive)vehOff(true)}
- else if(!v.cd)v.hp=Math.min(V.hull,v.hp+V.hull*.04*dt)}
+function updVeh(dt){const v=G.veh;if(!v.lvl)return;garTick(v,VEH,dt);if(v.on){v.mcd=(v.mcd||0)-dt;if(!G.hero.alive)vehOff(true)}
+ if(G.garPend&&G.hero.alive&&hyp(G.hero.x-L.base[0],G.hero.y-L.base[1])<230){G.garPend=0;if(!window.__sim)openGar()}}
+const nearEn=()=>{const h=G.hero;let b=null,d=1e9;for(const e of G.en)if(e.alive){const q=hyp(e.x-h.x,e.y-h.y);if(q<d){d=q;b=e}}return b&&d<420?Math.atan2(b.y-h.y,b.x-h.x):null};
 function vehStats(h,base){const V=VEH[G.veh.lvl],w=VW[V.gun],m=1+.12*(h.lvl-1);return{...base,ty:w.ty,dmg:w.dmg*m*(1+up('lab')*.08)*(hsk('f')>=1?1.2:1),range:w.range,rate:w.rate*(hsk('f')>=2?.8:1),air:1,cleave:0}}
 const vehAimed=b=>b===G.hero&&G.veh.on&&VEH[G.veh.lvl].gun&&G.t-(G.veh.lf??-9)<.7;
 /* Mündungen je Bordwaffe: [vor, seitlich, hoch] */
@@ -1204,6 +1254,7 @@ function sync(t,dt){li=0;updFX(dt);
   if(b.kind==='hero'){o.traverse(c=>{if(c.name==='thr')c.scale.setScalar(b.moving?1.4+Math.random()*.4:.8)});if(b.moving&&Math.random()<.4){V3(b.x-Math.cos(b.a)*14,b.y-Math.sin(b.a)*14,3.5,_v);PSA.add(_v.x,_v.y,_v.z,R(-.5,.5),R(-2,-.5),R(-.5,.5),.35,.7,'#3a8aff',2.5)}}}
  if(G.veh.on&&G.veh.obj&&G.veh.obj.userData.hdv){const o=G.veh.obj;HDX.syncVeh(o,G.hero,G.veh,G,dt,t);if(o.userData.seat&&!o.userData.tur&&G.hero.obj.userData.hda)brlStep(G.hero,HDX.heroPv(G.hero),dt,1);if(o.userData.tur)brlStep(G.veh,o.userData.tur,dt,1.3)}
  else if(G.veh.on&&G.veh.obj){const h=G.hero,o=G.veh.obj,ma=h.ma??h.a;V3(h.x,h.y,0,o.position);o.position.y+=(o.userData.rtsv?0:1.2)+Math.sin(t*3)*.25;o.rotation.y=-ma;if(o.userData.rtsv)animVeh(o,t,h.moving);const tu=o.getObjectByName('tur');if(tu){const q=h.a-ma;tu.rotation.y=-q;tu.userData.p??=tu.position.clone();const kg=Math.max(0,1-(G.t-(G.veh.gf??-9))/.35),ks=Math.max(0,1-(G.t-(G.veh.lf??-9))/.1),kk=kg*kg*.42+ks*.08;tu.position.set(tu.userData.p.x-Math.cos(q)*kk/tu.parent.scale.x,tu.userData.p.y,tu.userData.p.z-Math.sin(q)*kk/tu.parent.scale.x);if(tu.children.length)brlStep(G.veh,tu,dt,1.3)}const st=o.userData.seat;if(st){h.obj.position.y=o.position.y+st*(o.userData.rtsv?1:2.2);h.obj.visible=true;rideUnit(h.obj,ma,h.a,dt)}else h.obj.visible=false;if(h.moving&&Math.random()<.6){V3(h.x-Math.cos(ma)*14,h.y-Math.sin(ma)*14,1.2,_v);PSA.add(_v.x,_v.y,_v.z,R(-.5,.5),R(-1,.2),R(-.5,.5),.3,.7,'#5ae0ff',3)}}
+ vehShield(G.veh,VEH[G.veh.lvl],G.veh.on?G.veh.obj:null,'#3aa8ff',dt,nearEn);
  for(const p of G.pr){const f=clamp(p.tr/(p.tot||1),0,1),h=lerp(p.h0,1.5,f)+Math.sin(f*Math.PI)*6;V3(p.x,p.y,h,p.o.position);p.o.rotation.y=-p.a;V3(p.x,p.y,h,_v);PSN.add(_v.x,_v.y,_v.z,R(-.3,.3),R(.2,.8),R(-.3,.3),.8,.7,'#6a6058',1,0,1.6);PSA.add(_v.x,_v.y,_v.z,0,0,0,.12,.9,'#ff9a30',2.5)}
  drawShots();for(const f of G.fx){const a=f.l/f.m;if(f.k==='tr'){_v.set(WX(f.a[0]),f.a[2],WZ(f.a[1]));_w.set(WX(f.b[0]),f.b[2],WZ(f.b[1]));line(_v,_w,f.w*(f.w>.3?a:1),f.c,3,a)}
   else if(f.k==='ring'&&!f.done){f.done=1;V3(f.x,f.y,1,_v);for(let k=0;k<40;k++){const an=k/40*6.28,s=f.r/SC*2.2;PSA.add(_v.x,_v.y,_v.z,Math.cos(an)*s,.3,Math.sin(an)*s,.45,.8,f.c,2)}}}
@@ -1308,10 +1359,12 @@ const CX=[
  {id:'xenv',c:'Ressourcen',t:'Xenit-Ader entdeckt',w:'Kommandantin Vahn',x:'Das türkise Leuchten ist Xenit – der Rohstoff, aus dem der Rift entstanden ist. Halte den Finger auf die Ader gedrückt (Rechtsklick am PC) und bau einen Bohrturm, sobald sie im Energiering liegt. Oft musst du dafür erst den Außenposten in der Nähe errichten.'},
  {id:'xen',c:'Ressourcen',t:'Xenit-Bohrturm',w:'KORA',x:'Der Bohrturm fördert 1 Xenit ✦ alle 4 Sekunden, solange eine Welle läuft. Xenit bezahlt die Spezialisierungen ab Turmstufe 3 (6 ✦ pro Turm). Die Adern liegen nah an den Routen: vorbeiziehende Gegner beschießen den Bohrer. ARES-7 repariert ihn, wenn er danebensteht. Jeder Bohrturm, der den Einsatz übersteht, bringt am Ende 1 Relikt.'},
  {id:'rel',c:'Ressourcen',t:'Relikte',w:'KORA',x:'Relikte ⟡ sind Fundstücke der alten Bewohner. Du bekommst sie für jeden Sieg, für drei Sterne und für jeden Bohrturm, der überlebt. In der Bastion tauschst du sie gegen Lackierungen für ARES-7 – rein optisch, sie machen dich nicht stärker.'},
- {id:'hq',c:'Basis',t:'Hauptquartier',w:'Kommandantin Vahn',x:'Halte auf die Basis gedrückt (Rechtsklick) → „Hauptquartier“. ARES-7 muss dafür vor Ort sein. Von Anfang an schickt das HQ automatisch Fußtrupps die Lanes entlang. Höhere Stufen schalten Sturm-Exos, Gleiter-Drohnen und Läufer-Panzer frei. „Ausbildung“ macht alle HQ-Trupps stärker. Hier baust und verbesserst du auch dein Fahrzeug.'},
+ {id:'hq',c:'Basis',t:'Hauptquartier',w:'Kommandantin Vahn',x:'Halte auf die Basis gedrückt (Rechtsklick) → „Hauptquartier“. ARES-7 muss dafür vor Ort sein. Von Anfang an schickt das HQ automatisch Fußtrupps die Lanes entlang. Höhere Stufen schalten Sturm-Exos, Gleiter-Drohnen und Läufer-Panzer frei. „Ausbildung“ macht alle HQ-Trupps stärker. Garage und Waffenständer erreichst du ebenfalls von hier.'},
  {id:'troops',c:'Basis',t:'Trupps auf den Lanes',w:'Sergeant Brask',x:'Unsere Trupps laufen die Lanes entlang, dem Feind entgegen. Sobald sie Kontakt haben, bleiben sie stehen und kämpfen bis zum Letzten. Halte auf einen Trupp gedrückt → „Durchbrechen“: Dann rennt er 100 m weiter, ohne zu feuern, und kämpft dort weiter. Auch Exo-Kasernen schicken Trupps – Einheitentyp im Turmmenü wählbar.'},
  {id:'jn',c:'Basis',t:'Abzweigungen',w:'KORA',x:'Wo sich Lanes teilen, siehst du ein ⑂ mit Prozentzahlen. Halte dort gedrückt → „Truppen-Verteilung“ und stelle ein, wie viel Prozent der ankommenden Trupps welche Lane nehmen. So drückst du gezielt dort, wo es brennt.'},
- {id:'veh',c:'Held',t:'Fahrzeuge',w:'Waffenmeisterin Okonkwo',x:'ARES-7 hat von Anfang an das Hover-Bike; im HQ rüstest du es in 5 Stufen auf: Hover-Bike, Hover-Quad, Hover-Jeep mit Bordschütze, vierbeiniger Mechpanzer mit Zwillingskanone, schwerer Mechpanzer mit zwei Railguns und Granatwerfer. Der FZG-Knopf (Taste F) materialisiert es und ARES-7 steigt ein – nochmal drücken zum Aussteigen. Ab dem Hover-Jeep zielst und feuerst du mit der Bordwaffe selbst: rechter Stick, am PC Maustaste halten. Im Fahrzeug ist ARES-7 schneller, das Fahrzeug fängt den Schaden ab. Bauen geht nur zu Fuß. Wird es zerstört, braucht es 25 s Reparatur.'},
+ {id:'veh',c:'Held',t:'Fahrzeuge',w:'Waffenmeisterin Okonkwo',x:'Der FZG-Knopf (Taste F) materialisiert dein Fahrzeug und ARES-7 steigt ein – nochmal drücken zum Aussteigen. Das Fahrzeug fängt den Schaden ab. Auf Bike und Quad schießt ARES-7 mit seiner Handwaffe, ab dem Hover-Jeep zielst und feuerst du mit der Bordwaffe: rechter Stick, am PC Maustaste halten. Bauen geht nur zu Fuß. Wird es zerstört, braucht es 25 s Reparatur.'},
+ {id:'garage',c:'Basis',t:'Garage',w:'Waffenmeisterin Okonkwo',x:'Halte auf die Basis gedrückt (Rechtsklick) → „Garage“ (Taste G). Hier schaltest du Fahrzeuge frei und wechselst sie. Jedes hat Stärken und Schwächen: Das Hover-Bike ist am schnellsten, aber empfindlich. Das Quad ist etwas träger und hat einen leichten Schild. Jeep und Mechpanzer halten immer mehr aus, reagieren aber träger. Der schwere Mechpanzer ist am trägsten, dafür stark gepanzert und mit zähem Schild. Geparkte Fahrzeuge werden repariert.'},
+ {id:'shield',c:'Held',t:'Energieschild',w:'KORA',x:'Quad und schwerer Mechpanzer tragen eine Energieblase. Sie fängt Treffer ab, bevor die Panzerung leidet. Wird sie rot, bricht sie bald zusammen. Fünf Sekunden ohne Treffer, und sie lädt sich wieder auf. Ist sie ganz gefallen, kommt sie beim Quad nach 5 Sekunden zurück, beim schweren Mechpanzer nach 12.'},
  {id:'supply',c:'Taktik',t:'Versorgungslimit',w:'Kommandantin Vahn',x:'Unsere Energie reicht nicht für eine ganze Batterie an einem Fleck. Die Bastion versorgt 4 Türme, jeder gehaltene Außenposten 3 weitere. Die Anzeige ⌂ oben zeigt, wie viele Türme stehen und wie viele möglich sind. Willst du mehr Feuerkraft, musst du vorrücken und Außenposten halten. Fällt ein Außenposten, sinkt das Limit – bestehende Türme bleiben, aber du kannst erst wieder bauen, wenn du unter dem Limit bist.'},
  {id:'rift',c:'Gegner',t:'Risse schließen',w:'Kommandantin Vahn',x:'Die Wellen sind gebrochen, aber die Risse, aus denen sie kommen, sind noch offen. Solange ein Riss steht, schickt er Nachschub. Zieh mit ARES-7 los, nimm Trupps mit und bau Türme in Reichweite. Die Risse sind auf der Karte lila markiert. Sind alle geschlossen, gehört der Sektor uns.'},
  {id:'skills',c:'Held',t:'Skills im Einsatz',w:'ARES-7',x:'Jede Stufe, die ARES-7 im Einsatz aufsteigt, bringt einen Skillpunkt. Tippe auf SKILLS im Heldenkästchen (Taste K) – das Spiel pausiert. Vier Äste: Feuerkraft, Panzerung und Taktik mit je vier Stufen, dazu die Raketensalve mit drei Stufen. Auf Stufe 3 von Feuerkraft, Panzerung und Taktik wählst du eine von zwei Abzweigungen, die andere ist für diesen Einsatz gesperrt. Bis Stufe 12 gibt es 11 Punkte für 15 Fähigkeiten, also musst du dich entscheiden. Mit 🔒 markierte Skills erforschst du zuerst dauerhaft in der Bastion (Skill-Forschung) mit Energiekernen. Die Skills gelten für diesen Einsatz.'},
@@ -1404,7 +1457,7 @@ function pUp(ev){const pr=ptrs.get(ev.pointerId),now=performance.now();clearTime
 cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',ev=>{const pr=ptrs.get(ev.pointerId);if(pr&&pr.stick)delete sticks[pr.stick];ptrs.delete(ev.pointerId);gest=null;down=null;clearTimeout(lp)});
 cv.addEventListener('wheel',ev=>{ev.preventDefault();cam.z=clamp(cam.z*(1+Math.sign(ev.deltaY)*.1),.55,1.6);closePop()},{passive:false});
 addEventListener('keydown',e=>{if(!G||e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys[k]=1;if(!G.kb){G.kb=1;tip('stick')}e.preventDefault()}
- if(k==='q'||k==='e')salvo();if(k==='r')cycleAmmo();if(k==='k')skPanel();if(k==='f'||k==='v')vehToggle();if(k==='h'&&G.hero)hqPanel();if(k==='o')$('orb').click();if(k==='escape'){closePop();closeCtx()}if(k==='z'){cam.z=1;cam.ox=cam.oz=0}});
+ if(k==='q'||k==='e')salvo();if(k==='r')cycleAmmo();if(k==='k')skPanel();if(k==='f'||k==='v')vehToggle();if(k==='h'&&G.hero)hqPanel();if(k==='g'&&G.hero)garPanel();if(k==='o')$('orb').click();if(k==='escape'){closePop();closeCtx()}if(k==='z'){cam.z=1;cam.ox=cam.oz=0}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 function pollPad(){const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g&&g.connected):null;if(!gp){pad=null;return}
  const axv=i=>Math.abs(gp.axes[i]||0)>.18?gp.axes[i]:0,bt=i=>gp.buttons[i]&&gp.buttons[i].pressed,edge=i=>bt(i)&&!padPrev[i];
@@ -1447,7 +1500,7 @@ function ctxMenu(cx,cy){if(!G||G.over)return;closePop();const wp=worldAt(cx,cy);
  const err=G.veh.on?'im Fahrzeug – erst aussteigen':siteErrC(x,y);const gs=L.tips.some(t=>hyp(t.x-x,t.y-y)<45);items.push([err?'▣ Hier kein Bau: '+err:'▣ Turm hier bauen'+(mkSite(x,y).hg?' (▲ Anhöhe)':'')+(gs?' ◇ guter Platz':''),()=>interact(mkSite(x,y)),!!err]);
  items.push(['➜ ARES-7 hierhin',()=>moveHero(x,y)]);
  if(hs3('t',0)&&G.hero.alive){const d=hyp(x-G.hero.x,y-G.hero.y);items.push([(G.jCd||0)>0?`⤴ Sprung lädt (${Math.ceil(G.jCd)} s)`:d>480?'⤴ Sprung: zu weit':'⤴ Sprung hierhin',()=>jumpTo(x,y),(G.jCd||0)>0||d>480])}
- if(hyp(x-L.base[0],y-L.base[1])<200){items.unshift(['⌂ Hauptquartier: Ausbau · Truppen · Fahrzeug',hqPanel]);items.push(['⚔ Waffenständer – Waffe wechseln',rackPanel])}
+ if(hyp(x-L.base[0],y-L.base[1])<200){items.unshift(['⌂ Hauptquartier: Ausbau · Truppen',hqPanel],['⛟ Garage – Fahrzeug wechseln',garPanel],['⚔ Waffenständer – Waffe wechseln',rackPanel])}
  if(G.veh.lvl)items.push([G.veh.on?'⇩ Aussteigen':G.veh.cd>0?`⇧ Fahrzeug in Reparatur (${Math.ceil(G.veh.cd)} s)`:'⇧ Fahrzeug rufen & einsteigen',vehToggle,!G.veh.on&&G.veh.cd>0]);
  if(G.sp>0)items.push([`★ Skills verteilen (+${G.sp})`,skPanel]);
  if(G.orbCd<=0)items.push(['✹ Orbitalschlag hier',()=>{G.orbCd=45*(1-up('orb')*.15);G.strikes.push({x,y,l:.7})}]);
@@ -1477,7 +1530,7 @@ function showRing(s,r){if(!r){L.ring.visible=false;return}V3(s.x,s.y,.6,L.ring.p
 function openPop(s){$('toast').style.opacity=0;G.sel=s;if(s.st==null&&!s.tw&&L.mark){V3(s.x,s.y,.4,L.mark.position);L.mark.visible=true}G.pick=null;refreshPop();const p=$('pop');p.style.display='block';const[sx,sy]=toScr(s.x,s.y,2),r=p.getBoundingClientRect();
  let left=sx+34,top=sy-r.height/2;if(left+r.width>innerWidth-8)left=sx-34-r.width;left=clamp(left,8,innerWidth-r.width-8);top=clamp(top,60,innerHeight-r.height-8);p.style.left=left+'px';p.style.top=top+'px'}
 const vs=ty=>{const s=Object.values(ET).filter(e=>e.wk===ty).map(e=>e.n),w=Object.values(ET).filter(e=>e.rs===ty).map(e=>e.n);return`<b style="color:${DT[ty].c}">■ ${DT[ty].n}</b>${s.length?' · stark gegen '+s.join(', '):''}${w.length?' · schwach gegen '+w.join(', '):''}`};
-function refreshPop(){const s=G.sel;if(!s)return;if(s.k==='rack'||s.k==='jn'||s.k==='hq')return;const p=$('pop');
+function refreshPop(){const s=G.sel;if(!s)return;if(s.k==='rack'||s.k==='jn'||s.k==='hq'||s.k==='gar')return;const p=$('pop');
  if(s.st!=null){showRing(s,SRO);const h=G.hero,near=!h.alive||hyp(h.x-s.x,h.y-s.y)<=BR;
   if(s.st==='on'){p.innerHTML=`<h3>${s.name}</h3><div class="stats"><span>Integrität: ${Math.ceil(s.hp)}/${s.max}</span><span>+25 Schrott / Welle</span></div><p class="d">Versorgt Türme im Umkreis mit Energie. Gegner in der Nähe beschießen ihn – stell ARES-7 daneben, dann repariert er ihn.</p>`;return}
   const c=s.st==='site'?OPC:OPR;p.innerHTML=`<h3>${s.st==='site'?'Außenposten errichten':s.name+' – zerstört'}</h3><p class="d">${s.st==='site'?'Deckt den Nebel weiträumig auf, versorgt Türme im Umkreis mit Energie (nur dort kann man bauen) und bringt +25 Schrott pro Welle. Vorbeiziehende Gegner greifen ihn an – fällt er, gehen seine Türme offline.':'Die Türme im Umkreis sind ohne Strom. Wiederaufbau mit 60 % Integrität.'}</p><button id="pO" style="width:100%;margin-top:8px" ${G.scrap<c||!near?'disabled':''}>${s.st==='site'?'Errichten':'Wiederaufbauen'} – <span class="cost">${c}</span></button>`;
@@ -1554,7 +1607,7 @@ function end(win){G.over=true;if(window.HDX)HDX.jingle(win?'win':'lose');closePo
   $('enD').textContent=win?`+${gain} Energiekerne · +${rel} Relikte ⟡ (1 Sieg${G.drills.length?' + '+G.drills.length+' intakte Bohrtürme':''}${st===3?' + 1 für drei Sterne':''}). Kerne investierst du in der Bastion, Relikte in Lackierungen.`:`Welle ${G.wave} von ${L.waves.length}. Tipp: Achte auf die Farbringe der Gegner und baue die passende Schadensart. Halte deine Außenposten – ARES-7 repariert sie.`;
   $('enNx').style.display=win&&L.i<4?'':'none';$('enNx').textContent='Nächster Einsatz ▸'},win?900:600)}
 $('enRe').onclick=()=>newGame(L.i);$('enNx').onclick=()=>brief(L.i+1);$('enMe').onclick=menu;
-window.__game={gy,rtsUnit,rtsBld,rtsVeh,RTSD,animRL,animVeh,gun:{tip:brlTip,tips:brlTips,tower:towerTips,unit:unitMz,step:brlStep,body:vehBody},spawnSquad,setOpVis,shots,update:dt=>update(dt),get G(){return G},get L(){return L},newGame,startWave,build,TT,ET,save,LV,salvo,cam,tap,claimOp,revealed,supplied,avail,parseWave,moveHero,siteErrC,mkSite,ctxMenu,toScr,drillErr,buildDrill,spawn:(c,p)=>spawn(c,p),startRifts,twCap,capErr,kill,mkSite,THREE,TPL,makeMech,makeTower,openHQ,hqPanel,openJn,vehToggle,breakThrough,squadAt,TRP,VEH,spawnSquad,trMult,vehModel,trpModel,rtsVeh,rtsUnit,PARTS,RIBS,factBoom,goreDie};
+window.__game={garPick,openGar,garPanel,dmgHero:x=>dmgB(G.hero,x),gy,rtsUnit,rtsBld,rtsVeh,RTSD,animRL,animVeh,gun:{tip:brlTip,tips:brlTips,tower:towerTips,unit:unitMz,step:brlStep,body:vehBody},spawnSquad,setOpVis,shots,update:dt=>update(dt),get G(){return G},get L(){return L},newGame,startWave,build,TT,ET,save,LV,salvo,cam,tap,claimOp,revealed,supplied,avail,parseWave,moveHero,siteErrC,mkSite,ctxMenu,toScr,drillErr,buildDrill,spawn:(c,p)=>spawn(c,p),startRifts,twCap,capErr,kill,mkSite,THREE,TPL,makeMech,makeTower,openHQ,hqPanel,openJn,vehToggle,breakThrough,squadAt,TRP,VEH,spawnSquad,trMult,vehModel,trpModel,rtsVeh,rtsUnit,PARTS,RIBS,factBoom,goreDie};
 addEventListener('resize',resize);resize();menu();$('load').remove();requestAnimationFrame(frame);
 }
 </script>

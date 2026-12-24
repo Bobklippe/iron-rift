@@ -38,7 +38,7 @@ function newArena(cfg){buildArena(cfg.map);while(entG.children.length)entG.remov
  G={cfg,mode:cfg.mode,me:cfg.me||0,net:cfg.net||0,team,pl:[],un:[],tw:[],pr:[],fx:[],tx:[],fire:[],strikes:[],t:0,spd:1,pause:false,over:false,shake:0,badges:[],vs:[],eid:0,sel:null,pick:null,orbMode:false,hiveW:0,hiveT:30,aiT:0,offT:0,ctl:{mx:0,my:0,ax:0,ay:0,fire:false,aim:false},ended:false};
  L.cen.max=cfg.mode==='coop'?45000:4200;L.cen.hp=L.cen.max;L.cen.st='hive';L.cen.own=-1;
  cfg.slots.forEach((s,i)=>{const hum=s.hum!=null?!!s.hum:i===0;const p={i,fac:s.fac,ai:!hum,rc:hum&&i!==G.me,name:String(s.n||FA[s.fac].n).slice(0,16),ctl:{mx:0,my:0,ax:0,ay:0,fire:false,aim:false},scrap:320,xen:0,hp:3000,max:3000,alive:1,base:BASES[i],tl:0,sqT:6+i*.7,split:{},acc:{},focus:null,orbCd:20,abCd:8,kills:0,place:0,pers:i%2,aiT:i*.25,buf:0,sk:{},pts:0,st:{kills:0,xp:0,tb:0,td:0,op:0,bd:0,deaths:0}};
-  p.veh={lvl:1,on:0,hp:VEHF[p.fac][1].hull,sh:VEHF[p.fac][1].sh,cd:0,shT:0,mcd:0};G.pl.push(p);p.hero=mkHero(p)});G.ownSites=[];
+  p.veh=garInit({},VEHF[p.fac],TESTALL&&hum?5:1);G.pl.push(p);p.hero=mkHero(p)});G.ownSites=[];
  for(let i=0;i<4;i++){const o=L.bobj[i];if(G.pl[i]){styleBase(i,G.pl[i].fac);baseHD(i)}o.getObjectByName('core').visible=true;o.getObjectByName('ruin').visible=false}
  for(const o of L.ops){if(!o.c){o.st='site';o.own=-1;o.hp=0}setOpVis(o)}
  for(const v of L.veins){v.dr=null;v.seen=0;v.obj=mkVein(v.rich);V3(v.x,v.y,0,v.obj.position);entG.add(v.obj)}
@@ -245,7 +245,7 @@ function updForts(dt){const sh=(o,own,rng,dmg,rate,c,h)=>{o.cd=(o.cd||0)-dt;let 
   const h=G.pl[o.own].hero;if(h.alive&&hyp(h.x-o.x,h.y-o.y)<130&&o.hp<o.max)o.hp=Math.min(o.max,o.hp+40*dt)}}
  for(const p of G.pl)if(p.alive){p.hit=(p.hit||0)-dt;sh(p,p.i,250,22,.45,OWNC[p.i],7);if(p.hit<=0&&!G.endP)p.hp=Math.min(p.max,p.hp+3*dt)}}
 // AI
-function aiStep(p){if(!p.alive)return;const h=p.hero,F=FA[p.fac];{const v=p.veh,c=VC[v.lvl+1];if(c&&p.scrap>c[0]+260+v.lvl*80&&(p.xen||0)>=c[1]+(v.lvl?4:0))vehBuy(p,true);if(v.lvl&&h.alive){const far=hyp(h.x-p.base[0],h.y-p.base[1])>520;if(far&&!v.on&&!v.cd)vehToggle(p);else if(!far&&v.on&&p.scrap>150)vehToggle(p)}}
+function aiStep(p){if(!p.alive)return;const h=p.hero,F=FA[p.fac];{const v=p.veh,c=VC[v.own+1];if(c&&p.scrap>c[0]+260+v.lvl*80&&(p.xen||0)>=c[1]+(v.lvl?4:0))vehBuy(p,true);if(v.lvl&&h.alive){const far=hyp(h.x-p.base[0],h.y-p.base[1])>520;if(far&&!v.on&&!v.cd)vehToggle(p);else if(!far&&v.on&&p.scrap>150)vehToggle(p)}}
  const myOps=L.ops.filter(o=>o.st==='on'&&o.own===p.i),myTw=G.tw.filter(t=>t.own===p.i);
  // threats near my base / supply
  const near=G.un.filter(u=>u.alive&&hostile(p.i,u.own)&&hyp(u.x-p.base[0],u.y-p.base[1])<700);
@@ -322,35 +322,35 @@ function troopUp(p){const c=Math.round(120*(p.tl+1)*(FA[p.fac].uc||1));if(p.scra
 // ---------- hero vehicles (5 tiers per faction) ----------
 const VC=[null,[140,0],[200,3],[300,6],[420,10],[560,14]];
 const VEHF={
- st:[null,{n:'Hover-Bike „Sense“',hull:300,sh:150,sp:1.75},{n:'Hover-Quad „Keiler“',hull:520,sh:280,sp:1.6},
+ st:[null,{n:'Hover-Bike „Sense“',hull:310,sh:0,sp:1.95},{n:'Hover-Quad „Keiler“',hull:540,sh:220,rt:5,rb:5,rs:1.2,sk:.8,sp:1.7},
   {n:'Hover-Jeep „Henker“',hull:900,sh:0,sp:1.5,w:{n:'Bord-Gatling',st:'tr',sz:1.5,fc:'#ffa52a',ty:'K',dmg:13,rate:.09,range:175}},
-  {n:'Mechpanzer „Grabstein“',hull:1400,sh:0,sp:1.35,w:{n:'Zwillingskanone',st:'pu',tw:4.5,fc:'#ff2a0c',ty:'K',dmg:52,rate:.42,range:230,pierce:3}},
-  {n:'Schwerer Mechpanzer „Totenkönig“',hull:2000,sh:0,sp:1.2,w:{n:'Zwillingskanone',st:'pu',tw:4.5,fc:'#ff2a0c',ty:'K',dmg:60,rate:.42,range:240,pierce:3},m:{dmg:200,rate:1.5,splash:62,ty:'F',c:'#ff8a3a'}}],
- kt:[null,{n:'Aasfliege',hull:280,sh:140,sp:1.85},{n:'Sprungkäfer',hull:600,sh:220,sp:1.55},
+  {n:'Mechpanzer „Grabstein“',hull:1400,sh:0,sp:1.3,w:{n:'Zwillingskanone',st:'pu',tw:4.5,fc:'#ff2a0c',ty:'K',dmg:52,rate:.42,range:230,pierce:3}},
+  {n:'Schwerer Mechpanzer „Totenkönig“',hull:1900,sh:900,rt:5,rb:12,rs:4,sk:1.15,sp:1.12,w:{n:'Zwillingskanone',st:'pu',tw:4.5,fc:'#ff2a0c',ty:'K',dmg:60,rate:.42,range:240,pierce:3},m:{dmg:200,rate:1.5,splash:62,ty:'F',c:'#ff8a3a'}}],
+ kt:[null,{n:'Aasfliege',hull:290,sh:0,sp:2.0},{n:'Sprungkäfer',hull:600,sh:190,rt:5,rb:5,rs:1.2,sk:.8,sp:1.65},
   {n:'Säureraupe',hull:950,sh:0,sp:1.45,w:{n:'Säurespucke',st:'bl',fc:'#a8ff30',ty:'T',dmg:40,rate:.35,range:200,splash:22}},
-  {n:'Stachelpanzer-Käfer',hull:1450,sh:0,sp:1.3,w:{n:'Gift-Stachel-MG',st:'nd',tw:3,fc:'#9aff30',ty:'T',dmg:24,rate:.2,range:175}},
-  {n:'Schwarmmutter',hull:2100,sh:0,sp:1.15,w:{n:'Gift-Stachel-MG',st:'nd',tw:3,fc:'#9aff30',ty:'T',dmg:28,rate:.2,range:185},m:{n:'Säureball',dmg:210,rate:2,splash:72,ty:'T',c:'#b8ff30'}}],
- sk:[null,{n:'Sumpfraptor',hull:320,sh:80,sp:1.95},{n:'Panzerkroko',hull:700,sh:120,sp:1.5},
+  {n:'Stachelpanzer-Käfer',hull:1450,sh:0,sp:1.28,w:{n:'Gift-Stachel-MG',st:'nd',tw:3,fc:'#9aff30',ty:'T',dmg:24,rate:.2,range:175}},
+  {n:'Schwarmmutter',hull:2000,sh:800,rt:5,rb:12,rs:4,sk:1.15,sp:1.1,w:{n:'Gift-Stachel-MG',st:'nd',tw:3,fc:'#9aff30',ty:'T',dmg:28,rate:.2,range:185},m:{n:'Säureball',dmg:210,rate:2,splash:72,ty:'T',c:'#b8ff30'}}],
+ sk:[null,{n:'Sumpfraptor',hull:340,sh:0,sp:2.05},{n:'Panzerkroko',hull:680,sh:150,rt:5,rb:5,rs:1.2,sk:.8,sp:1.6},
   {n:'Kriegswaran mit Hakenwerfer',hull:1000,sh:0,sp:1.45,w:{n:'Bogenschützen',st:'ar',fc:'#ff9a40',ty:'K',dmg:14,rate:.11,range:180}},
-  {n:'Dornenrücken mit Voodoo-Turm',hull:1500,sh:0,sp:1.3,w:{n:'Stachelsalve',st:'nd',fn:3,sz:1.5,fc:'#ffe0a0',ty:'K',dmg:50,rate:.45,range:220,pierce:3}},
-  {n:"Gor'Moth mit Kampfturm",hull:2200,sh:0,sp:1.15,w:{n:'Feueratem',ty:'F',dmg:22,rate:.1,range:140,cone:1},m:{dmg:180,rate:1.7,splash:66,ty:'F',c:'#ff6a1a'}}],
- ar:[null,{n:'Springspinne',hull:280,sh:130,sp:1.85},{n:'Rennspinne',hull:540,sh:260,sp:1.6},
+  {n:'Dornenrücken mit Voodoo-Turm',hull:1500,sh:0,sp:1.27,w:{n:'Stachelsalve',st:'nd',fn:3,sz:1.5,fc:'#ffe0a0',ty:'K',dmg:50,rate:.45,range:220,pierce:3}},
+  {n:"Gor'Moth mit Kampfturm",hull:2150,sh:700,rt:5,rb:12,rs:4,sk:1.15,sp:1.1,w:{n:'Feueratem',ty:'F',dmg:22,rate:.1,range:140,cone:1},m:{dmg:180,rate:1.7,splash:66,ty:'F',c:'#ff6a1a'}}],
+ ar:[null,{n:'Springspinne',hull:290,sh:0,sp:2.0},{n:'Rennspinne',hull:540,sh:220,rt:5,rb:5,rs:1.2,sk:.8,sp:1.7},
   {n:'Giftläufer',hull:880,sh:0,sp:1.5,w:{n:'Giftbolzen',st:'nd',sz:1.8,fc:'#c080ff',ty:'T',dmg:30,rate:.28,range:190}},
-  {n:'Netzfestung',hull:1400,sh:0,sp:1.3,w:{n:'Netzkanone',st:'wb',fc:'#d8f0ff',ty:'C',dmg:42,rate:.5,range:210,splash:34,slow:.45}},
-  {n:'Brutwagen-Koloss',hull:2000,sh:0,sp:1.15,w:{n:'Netzkanone',st:'wb',fc:'#d8f0ff',ty:'C',dmg:48,rate:.5,range:220,splash:36,slow:.45},m:{dmg:170,rate:1.6,splash:72,ty:'T',c:'#c080ff'}}],
- lu:[null,{n:'Knochengleiter',hull:240,sh:200,sp:1.85},{n:'Rippenschlitten',hull:440,sh:380,sp:1.6},
+  {n:'Netzfestung',hull:1400,sh:0,sp:1.28,w:{n:'Netzkanone',st:'wb',fc:'#d8f0ff',ty:'C',dmg:42,rate:.5,range:210,splash:34,slow:.45}},
+  {n:'Brutwagen-Koloss',hull:1900,sh:850,rt:5,rb:12,rs:4,sk:1.15,sp:1.12,w:{n:'Netzkanone',st:'wb',fc:'#d8f0ff',ty:'C',dmg:48,rate:.5,range:220,splash:36,slow:.45},m:{dmg:170,rate:1.6,splash:72,ty:'T',c:'#c080ff'}}],
+ lu:[null,{n:'Knochengleiter',hull:270,sh:0,sp:2.0},{n:'Rippenschlitten',hull:460,sh:290,rt:5,rb:5,rs:1.2,sk:.8,sp:1.7},
   {n:'Gebeinläufer',hull:850,sh:0,sp:1.5,w:{n:'Blitzbogen',st:'zz',sz:.8,fc:'#fff070',ty:'E',dmg:30,rate:.4,range:190,chain:2}},
-  {n:'Grabkoloss',hull:1350,sh:0,sp:1.3,w:{n:'Kettenblitz',st:'zz',sz:1.35,fc:'#fff070',ty:'E',dmg:44,rate:.48,range:210,chain:4}},
-  {n:'Totenschiff',hull:1950,sh:0,sp:1.15,w:{n:'Kettenblitz',st:'zz',sz:1.35,fc:'#fff070',ty:'E',dmg:50,rate:.48,range:220,chain:4},m:{dmg:210,rate:1.6,splash:60,ty:'E',c:'#fff070'}}]};
+  {n:'Grabkoloss',hull:1350,sh:0,sp:1.28,w:{n:'Kettenblitz',st:'zz',sz:1.35,fc:'#fff070',ty:'E',dmg:44,rate:.48,range:210,chain:4}},
+  {n:'Totenschiff',hull:1700,sh:1100,rt:5,rb:12,rs:4,sk:1.15,sp:1.12,w:{n:'Kettenblitz',st:'zz',sz:1.35,fc:'#fff070',ty:'E',dmg:50,rate:.48,range:220,chain:4},m:{dmg:210,rate:1.6,splash:60,ty:'E',c:'#fff070'}}]};
 const VD=p=>p.veh&&p.veh.lvl?VEHF[p.fac][p.veh.lvl]:null;
-function vehAbsorb(u,d){if(!u.hero||u.own<0)return false;const p=G.pl[u.own],v=p.veh;if(!v||!v.on)return false;v.shT=3;if(v.sh>0){const a=Math.min(v.sh,d);v.sh-=a;d-=a}v.hp-=d;
- if(v.hp<=0){v.hp=0;v.cd=25;vehSet(p,0);if(NETFX)netEv(['b',Math.round(u.x),Math.round(u.y),40,'ff9a40',2]);if(u.vis)boom(u.x,u.y,40,'#ff9a40',2);say(p.i,'Fahrzeug zerstört – Reparatur 25 s',2500)}return true}
+function vehAbsorb(u,d){if(!u.hero||u.own<0)return false;const p=G.pl[u.own],v=p.veh;if(!v||!v.on)return false;
+ if(garHit(v,VD(p),d)){v.hp=0;v.cd=25;vehSet(p,0);if(NETFX)netEv(['b',Math.round(u.x),Math.round(u.y),40,'ff9a40',2]);if(u.vis)boom(u.x,u.y,40,'#ff9a40',2);say(p.i,'Fahrzeug zerstört – Reparatur 25 s',2500)}return true}
 function vehSet(p,on){const v=p.veh,h=p.hero;v.on=on?1:0;const m=h.hp/h.max;h.t=heroStats(p);h.max=h.t.hp;h.hp=h.max*m;h.cd=Math.min(h.cd,.2)}
 function vehToggle(p){const v=p.veh,h=p.hero;if(!v.lvl||!h.alive)return false;if(v.on){vehSet(p,0);if(NETFX)netEv(['z',Math.round(h.x),Math.round(h.y),p.i]);return true}if(v.cd>0)return false;vehSet(p,1);if(NETFX)netEv(['z',Math.round(h.x),Math.round(h.y),p.i]);if(h.vis)sparks(h.x,h.y,3,30,OWNC[p.i],10,.5,.7);return true}
-function vehBuy(p,anywhere){const v=p.veh,h=p.hero,c=VC[v.lvl+1];if(!c||p.scrap<c[0]||(p.xen||0)<c[1])return false;if(!anywhere&&(!h.alive||hyp(h.x-p.base[0],h.y-p.base[1])>300))return false;
- p.scrap-=c[0];p.xen-=c[1];v.lvl++;const V=VEHF[p.fac][v.lvl];v.hp=V.hull;v.sh=V.sh;v.cd=0;if(v.on)vehSet(p,1);gainXP(p.i,20);return true}
-function updVeh(p,dt){const v=p.veh;if(!v||!v.lvl)return;const V=VEHF[p.fac][v.lvl];v.cd=Math.max(0,v.cd-dt);v.mcd=Math.max(0,(v.mcd||0)-dt);
- if(v.on){if(!p.hero.alive){vehSet(p,0);return}v.shT-=dt;if(v.shT<=0&&V.sh)v.sh=Math.min(V.sh,v.sh+V.sh*.12*dt)}else if(!v.cd)v.hp=Math.min(V.hull,v.hp+V.hull*.04*dt)}
+function vehBuy(p,anywhere){const v=p.veh,h=p.hero,c=VC[v.own+1];if(!c||p.scrap<c[0]||(p.xen||0)<c[1])return false;if(!anywhere&&(!h.alive||hyp(h.x-p.base[0],h.y-p.base[1])>300))return false;
+ p.scrap-=c[0];p.xen-=c[1];v.own++;gainXP(p.i,20);if(p.ai)vehPick(p,v.own,true);return true}
+function vehPick(p,l,anywhere){const v=p.veh,h=p.hero;if(!(l>=1&&l<=v.own)||!h.alive)return false;if(!anywhere&&hyp(h.x-p.base[0],h.y-p.base[1])>300)return false;const was=v.on;if(l!==v.lvl){if(was)vehSet(p,0);garSel(v,VEHF[p.fac],l)}if(!v.on&&!(v.cd>0)&&(was||!p.ai))return vehToggle(p);return true}
+function updVeh(p,dt){const v=p.veh;if(!v||!v.lvl)return;v.mcd=Math.max(0,(v.mcd||0)-dt);if(v.on&&!p.hero.alive)vehSet(p,0);garTick(v,VEHF[p.fac],dt)}
 /* Fahrgestell-Richtung (steht am Modell) und Hitze des Bordgeschützes */
 const vma=(own,a)=>{const o=G.pl[own].vo;return o&&o.userData.ma!=null?vehBody(o,o.userData.ma,a):a};
 function vehHot(own,rate,k=1){const p=G.pl[own],v=p&&p.veh;if(v)hot(v,rate,BHC[p.fac],k)}

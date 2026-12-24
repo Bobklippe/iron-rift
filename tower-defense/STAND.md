@@ -145,3 +145,9 @@
 - **Turbinen:** `split` in `hd/vehicles.js` trennt beim Laden die Schaufelblätter aus dem Netz (kein neues Modell nötig); Jeep bekommt vier kleine Hubturbinen. Drehzahl folgt Fahrt und Beschleunigung.
 - **Staub:** Schwall beim Anfahren, Bremsen, Wenden; sonst gelegentliche Stöße.
 - **Trägheit:** `inert` + `VTA` in `index.html` (Kampagne und Arena, auch Mitspieler über `heroInert`): 0,26 / 0,36 / 0,48 / 0,64 / 0,82 s bis Höchsttempo für Stufe 1–5, Bremsen 1,5× so schnell. Höchsttempo unverändert.
+
+## Garage und Energieschild (24.12.)
+- **Garage** (Basis gedrückt halten → „Garage“, Taste G, Knopf im HQ-Menü; Kampagne und Arena): Fahrzeuge der Reihe nach freischalten, frei wechseln. Gemeinsamer Code in `index.html` („Garage und Energieschild“): `garInit/garSel/garTick/garHit/garHTML`. `v.own` = höchste freie Stufe, `v.g[l]` = Zustand geparkter Fahrzeuge (werden repariert; zerstört = 25 s, dann 60 %). Arena: `vehPick`, Befehl `vg`, `own` steckt im Fahrzeug-Byte des Netzabgleichs.
+- **Testphase:** `TESTALL=true` gibt Menschen alle 5 Fahrzeuge (KI in der Arena kauft weiter). Vor dem Start auf false.
+- **Rollen:** Bike am schnellsten, empfindlich, kein Schild · Quad leichter Schild (lädt 5 s nach letztem Treffer, nach Bruch ebenfalls nach 5 s) · Jeep · Mechpanzer · schwerer Mechpanzer am trägsten, zäher Schild (nach Bruch 12 s). Kampagne Tempo 1,95/1,7/1,5/1,3/1,12, Hülle 160/270/450/720/1050, Schild 0/110/0/0/480. `VTA` 0,24–0,9 s. Andere Völker gleiches Muster (`VEHF`).
+- **Schildblase:** `vehShield` (eigener Shader `VSV/VSF`): schillert, Blitze, Wellen, Treffer stauchen/dehnen, unter 35 % rot, zerplatzt beim Bruch. Farbe je Volk `SHC`. Treffer werden aus dem Sinken von `v.sh` erkannt, funktioniert daher auch beim Mitspieler. Töne `shh/shb/shu` in `hd/audio.js`.

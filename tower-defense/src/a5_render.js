@@ -21,7 +21,8 @@ function sync(t,dt){li=0;updFX(dt);const me=G.me;
   if(u.hero){if(G.pl[u.own].fac==='st'){if(!o.userData.hda)o.traverse(c=>{if(c.name==='thr')c.scale.setScalar(u.moving?1.4+Math.random()*.4:.8)})}else o.position.y+=Math.abs(Math.sin(u.walk*.5))*.4*(u.moving?1:0)}
   else if(!o.userData.hdt)o.scale.setScalar(u.code==='ju'?1.25:u.t.jug?3.2:u.code==='gh'&&o.userData.hda?1.12:1.45);
   if(u.buffT>0&&Math.random()<.2)sparks(u.x,u.y,2,1,'#ff9a30',3,.4,.4)}
- placeVeh(t,dt);
+ placeVeh(t,dt);for(const p of G.pl)if(p.veh)vehShield(p.veh,VD(p),p.veh.on&&p.vo&&p.vo.visible?p.vo:null,SHC[p.fac],dt,()=>{const h=p.hero;let b=null,d=1e9;for(const u of G.un)if(u.alive&&hostile(p.i,u.own)){const q=hyp(u.x-h.x,u.y-h.y);if(q<d){d=q;b=u}}return b&&d<420?Math.atan2(b.y-h.y,b.x-h.x):null});
+ if(G.garPend){const me=G.pl[G.me],h=me.hero;if(!h.alive)G.garPend=0;else if(hyp(h.x-me.base[0],h.y-me.base[1])<290){G.garPend=0;garPanel()}}
  // aim laser for my hero
  const h=G.pl[me].hero;if(h.alive&&G.ctl.aim){const w=h.t.w,a=h.a;V3(h.x+Math.cos(a)*20,h.y+Math.sin(a)*20,3,_v);V3(h.x+Math.cos(a)*w.range,h.y+Math.sin(a)*w.range,2,_w);line(_v,_w,.04,'#ff5a4a',1,.16);flash(_w,.35,'#ff5a4a',.05,.8)}
  for(const o of L.ops)if(o.st==='on'){o.parts.tur.rotation.y=-o.ang;if(visible(o.x,o.y))brlStep(o,o.parts.tur,dt)}
@@ -100,6 +101,7 @@ function drawMini(){const c=$('mini'),w=c.clientWidth,h=c.clientHeight;if(!w)ret
  const cs=[[0,0],[innerWidth,0],[innerWidth,innerHeight],[0,innerHeight]].map(([sx,sy])=>{ray.setFromCamera({x:sx/innerWidth*2-1,y:-(sy/innerHeight)*2+1},camera);const o=ray.ray.origin,dd=ray.ray.direction;if(dd.y>=-.01)return null;const t=(4-o.y)/dd.y;return[(o.x+dd.x*t)*SC+W/2,(o.z+dd.z*t)*SC+H/2]});
  if(cs.every(Boolean)){x.strokeStyle='rgba(255,255,255,.75)';x.beginPath();cs.forEach((p,i)=>x[i?'lineTo':'moveTo'](p[0]*k,p[1]*k));x.closePath();x.stroke()}}
 
+const SHC={st:'#3aa8ff',kt:'#7dff3a',sk:'#ff8a2a',ar:'#a860ff',lu:'#ffd84a'};
 function syncVeh(t){for(const p of G.pl){const v=p.veh,h=p.hero;if(!v||!h)continue;const vis=visible(h.x,h.y),want=v.on&&v.lvl&&h.alive,key=want?p.fac+v.lvl:'';
  if(p.vk!==key){if(p.vo){entG.remove(p.vo);p.vo=null}if(key){p.vo=vehModelF(p.fac,v.lvl,OWNC[p.i]);entG.add(p.vo)}p.vk=key}
  if(!p.vo)continue;p.vo.visible=vis;p.vo.userData.h=h}}
