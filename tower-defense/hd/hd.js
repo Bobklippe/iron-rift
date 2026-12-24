@@ -12,7 +12,7 @@ export async function initHD(c){
  const [gc,gn,rc,rn,metal,noise,MA,MD,MP]=await Promise.all([tx('ground_c'),tx('ground_n'),tx('rock_c'),tx('rock_n'),tx('metal_n'),tx('noise_n'),loadModel(base,'ares7',mobile?2:8),loadModel(base,'drone',mobile?1:4),loadModel(base,'props',mobile?1:4)]);
  const W=makeWorld(c,{gc,gn,rc,rn,metal,noise}),AU=makeAudio();
  const mA=actorMat(MA,{glow:'#ff2408',glowI:5,lift:1.9}),mD=actorMat(MD,{glow:'#ff1c08',glowI:6,lift:1.9}),mP=actorMat(MP,{glowI:0,lift:1.2,env:.7});mA.userData.rim=1.3;mD.userData.rim=.5;mP.userData.rim=.2;const mR=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});mR.userData.rock=1;[mA,mD,mP,mR].forEach(c.wf);const RG=new Map();
- const cA=aresClips(MA),cD=droneClips(MD),dead=[],H={on:false,q:c.q,audio:AU,W,dead};
+ const cA=aresClips(MA),cD=droneClips(MD),dead=[],H={on:false,ctx:c,q:c.q,audio:AU,W,dead};
  H.active=i=>i===0&&H.q!=='alt';
  H.patch=(sh,m)=>W.patch(sh,m,H.on);H.key=m=>H.on?W.keyOf(m):'';
  const dirty=()=>{const s=new Set();const f=o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>s.add(x))};scene.traverse(f);Object.values(c.MT).forEach(m=>s.add(m));for(const m of s)if(m.isMeshStandardMaterial)m.needsUpdate=true};
