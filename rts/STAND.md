@@ -239,3 +239,8 @@ Status je Punkt hier abhaken.
 - `N.bld` in `hd/neu.js`: Turm mit drehbarem Kopf; Beiwerk (`NDK`: Winkel, Abstand, Teil, Größe) hängt am Hauptlager, steht auf Geländehöhe, ist reine Optik (keine Kollision) und verschwindet mit dem Lager.
 - Behemoth (`jugg`) ganz neu, gilt auch für die Vael-Brut hier.
 - Achtung Platz: Das Rostfront-Artefakt hat jetzt rund 255,7 von 256 MiB. Vor neuen Modellen erst Platz schaffen (z. B. `rf_ali`/`rf_cyb` erneut kürzen).
+
+## Fahrzeugschild (25.12.)
+- Dieselbe Schildblase wie im Tower Defense, je Volk eigener Look. Shader liegen in `tower-defense/hd/vshield.js`, das erzeugt `python3 tower-defense/src/mkshield.py` aus `tower-defense/index.html` (nicht von Hand ändern).
+- `shield()` in `rts/hd/neu.js`: Stärke = `u.vhp/u.mvhp`, reine Optik, Simulation unberührt. Treffer kommen aus Richtung des Schützen (`hitBy`, gefüllt in `N.fire`). Sperre > 20 s nach dem Verlassen = zerstört (Blase platzt), sonst blendet sie aus. Unter 35 % färbt sie sich rot.
+- Töne `shu/shh/shb` über `sfx`. Nur Neu und Neu+, die alte Grafik (niedrig) hat keinen Schild.

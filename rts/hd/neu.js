@@ -6,6 +6,7 @@ import {makeCrew} from './crew.js';
 import {makeMelee,HIT} from './melee.js';
 import {makeBeasts,BEAST} from './beasts.js';
 import {makeVehicles} from './vehicles.js';
+import {shieldKit} from './vshield.js';
 const V=THREE.Vector3,_v=new V(),_w=new V(),PI=Math.PI,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),wr=a=>Math.atan2(Math.sin(a),Math.cos(a)),W0=.43;
 /* Rolle -> [Figur, Hoehe in Weltmassen, Flughoehe]; Figur null = drei Krieger gemischt */
 const RM={kt:{inf:[null,3.1],scout:['fl',2.1,2.6],sup:['md',2.6,1.2],elite:['guard',3.9],titan:['jug',9]},
@@ -77,7 +78,7 @@ export function makeNeu(c,H,W,AU,X,base){
   const q=(RM[f]||{})[u.role==='brood'?'scout':u.role];if(!q||!K.UD[f])return null;const l=K.UD[f],D=q[0]===null?l[f==='hum'?u.id%3:[0,1,0,2,1,0,2][u.id%7]]:l[q[0]];if(!D)return null;
   const a=D.tr?new Trooper(D.M,D.m,D.c,D.tr):new Actor(D.M,D.m,D.c,true),k=q[1]/hgt(D.M,D.M.geo.body?'body':'b')*(D.big?1:.94+(u.id*7%13)/100);a.D=D;a.obj.scale.setScalar(k);if(D.wisp)a.obj.add(a.wisp=D.wisp());bodyG.add(a.obj);a.obj.userData={...a.obj.userData,legs:[],hda:a};team(a.obj,col);v.a=a;v.D=D;v.sc=k;v.hov=q[2]||0;v.h=q[1]+v.hov;v.ml=/melee|smash|blast/.test(u.T.wpn)&&!!D.bl&&Object.keys(D.bl).some(k=>k!=='attackS');v.muz=[k*1.2,q[1]*.6+v.hov,0];return v};
  const cyc=u=>u.T.rof*(u.oc>0?.6:1);
- N.fire=(v,u,tg,hit)=>{v.lf=N.t;v.tgp=tg?[tg.x,tg.y]:null;const a=v.a;if(v.be){if(v.sm&&v.tgp&&v.root.visible){c2.V3(v.tgp[0],v.tgp[1],1.2,_v);ME.impact({s:1.5,p:0,b:[],k:'crush',c:'#ffb060'},_v.clone(),Math.cos(u.tang),Math.sin(u.tang),null,v.tgp[0],v.tgp[1]);c.shake(.2)}return}if(v.lord){a.bt=hit?1:0;if(!v.vo||v.vo.userData.seat&&!v.vo.userData.tur)a.fire(cyc(u));return}
+ N.fire=(v,u,tg,hit)=>{v.lf=N.t;if(tg&&tg.veh)hitBy.set(tg.id,[Math.atan2(u.y-tg.y,u.x-tg.x),N.t]);v.tgp=tg?[tg.x,tg.y]:null;const a=v.a;if(v.be){if(v.sm&&v.tgp&&v.root.visible){c2.V3(v.tgp[0],v.tgp[1],1.2,_v);ME.impact({s:1.5,p:0,b:[],k:'crush',c:'#ffb060'},_v.clone(),Math.cos(u.tang),Math.sin(u.tang),null,v.tgp[0],v.tgp[1]);c.shake(.2)}return}if(v.lord){a.bt=hit?1:0;if(!v.vo||v.vo.userData.seat&&!v.vo.userData.tur)a.fire(cyc(u));return}
   if(a.top)a.rec=1;else if(v.ml){v.wh=1}a.kick=1;a.gs=!a.gs};
  N.heal=v=>{v.hl=N.t};
  N.hit=v=>{if(v.be)return;const a=v.a;if(a.b&&!v.lord){a.hitT=.18;a.hitS=Math.random()<.5?-1:1}else a.flinch=1};
@@ -111,13 +112,27 @@ export function makeNeu(c,H,W,AU,X,base){
  function crawl(v,u,dt){const r=v.root,o=v.vo,k=v.k,b=v.hb??={obj:v.dm},s=_w.copy(r.position).clone(),q=s.clone().divideScalar(k),T=cyc(u),p=N.t-v.lf;b.a=u.tang;b.ma=u.moving?u.ang:v.S.tur?null:u.tang;b.x=s.x*10;b.y=s.z*10;v.vs.lf=v.lf;
   /* Rammstoss: ausholen, vorschnellen, zurueck */if(v.sm){const on=!u.moving&&p<T*1.5,w=on?cl((p/T-.55)/.4,0,1):0,h=p<.09?p/.09:cl(1-(p-.09)/.4,0,1);v.vs.ram=on?h*1.7-w*1.1:0;v.vs.rp=on?h*.05-w*.1:0;v.vs.hp=on?h*.5-w*.42:0}
   o.position.add(q);r.position.set(0,0,0);r.scale.setScalar(1);r.updateMatrixWorld();v.B.sync(o,b,v.vs,{t:N.t},dt,N.t);r.position.copy(s);r.scale.setScalar(k);o.position.sub(q)}
+ /* ---- Fahrzeugschild (Shader aus dem Tower Defense, hd/vshield.js): Staerke = u.vhp / u.mvhp, reine Optik ---- */
+ const SK=shieldKit(mob),SHC={hum:'#3aa8ff',kt:'#7dff3a',sk:'#ff8a2a',ar:'#a860ff',lu:'#ffd84a'},SHA=[0,.62,.68,.72,.78,.86],hitBy=new Map();
+ N.noShield=v=>{if(v.sh){v.root.remove(v.sh.m);v.sh.m.material.dispose();v.sh=null}};
+ /* fit: [Hoehe, Radius] in Fahrzeugmassen, wird beim Wechsel des Fahrzeugs neu bestimmt */
+ function shield(v,u,dt){const L=u.veh||0,on=!!(L&&v.vo&&v.shF&&u.mvhp>0);let s=v.sh;if(!s){if(!on||!SHC[v.f])return;s=v.sh={m:SK.vsMesh(SHC[v.f],1),fm:v.l0===L?1:0,bk:0,ps:null,q:0,qv:0,i:0,ac:0,ht:0,t:Math.random()*50,L:0,out:0};v.root.add(s.m)}
+  const U=s.m.material.uniforms,st=Math.min(dt,.05);s.t+=dt;s.ht-=dt;
+  if(on){if(s.L!==L){s.L=L;s.ps=null;if(!s.fm)c.sfx('shu',u.x,u.y)}s.bk=0;s.out=0;s.fm=Math.min(1,s.fm+dt/.7);s.pw=cl(u.vhp/u.mvhp,0,1);if(s.ps==null)s.ps=u.vhp;const d=s.ps-u.vhp;s.ps=u.vhp;if(d>0)s.ac+=d;
+   if(s.ac>0&&s.ht<=0){const k=cl(s.ac/(u.mvhp*.05),.35,1.15),b=hitBy.get(u.id),a=b&&N.t-b[1]<1.2?b[0]:Math.random()*6.28;s.ac=0;s.ht=.13;s.i=(s.i+1)%SK.SHN;const h=U.H.value[s.i];_v.set(Math.cos(a)+R(-.25,.25),R(-.05,.5),Math.sin(a)+R(-.25,.25)).normalize();h.set(_v.x,_v.y,_v.z,0);U.K.value[s.i]=k;U.q.value.set(_v.x,_v.y,_v.z,0);s.qv-=k*2.6;c.sfx('shh',u.x,u.y)}
+   s.p=[v.shF[0],v.shF[1]]}
+  else if(s.L){v.l0=-1;/* zerstoert (lange Sperre) oder nur ausgestiegen */s.L=0;s.ps=null;s.r0=VK;if(s.fm>0&&c.vcd(u.team)>20){s.bk=.01;s.pw=0;c.sfx('shb',u.x,u.y);const p=v.root.position,r=s.p[1]*VK,y0=p.y+s.p[0]*VK;if(v.root.visible)for(let i=0;i<(mob?26:60);i++){const a=Math.random()*6.28,y=R(-.3,1),w=Math.sqrt(1-Math.min(1,y*y));X.PSA.add(p.x+Math.cos(a)*w*r,y0+y*r,p.z+Math.sin(a)*w*r,Math.cos(a)*w*R(3,9),y*R(2,7),Math.sin(a)*w*R(3,9),R(.4,.9),R(.35,.8),SHC[v.f],2)}}else s.out=1}
+  if(s.bk){s.bk+=dt/.5;if(s.bk>=1){s.bk=0;s.fm=0}}else if(s.out)s.fm=Math.max(0,s.fm-dt/.4);
+  s.m.visible=s.fm>0;if(!s.m.visible)return;
+  for(const h of U.H.value)h.w=Math.min(9,h.w+dt);s.qv+=(-s.q*210-s.qv*5.2)*st;s.q=cl(s.q+s.qv*st,-.24,.2);U.q.value.w=s.q;
+  /* Wurzel ist nur im Fahrzeug auf VK verkleinert */const k=v.vo?1:VK;s.m.position.set(0,s.p[0]*k,0);s.m.scale.setScalar(s.p[1]*k);U.t.value=s.t;U.fm.value=s.bk?1:s.fm;U.bk.value=s.bk;U.pw.value=s.pw;U.a.value=SHA[s.L||1]}
  /* ---- Helden, zu Fuss und im Fahrzeug ---- */
- function hero(v,u,dt,m){const a=v.a,r=v.root,b=v.hb??={obj:a.obj};b.x=u.x;b.y=u.y;b.a=u.tang;b.ma=u.moving?u.ang:null;b.moving=u.moving;const L=u.veh||0;
-  if(L!==(v.vl||0)||L&&!v.vo&&(v.vt=(v.vt||0)-dt)<0){if(v.vo){r.remove(v.vo);v.vo=null}v.vl=L;v.vt=.5;if(L){const o=v.f==='hum'?VH&&VH.make(L):BV.make(v.f,L,v.col);if(o){o.traverse(q=>{if(q.isMesh)q.material=own(q.material,v.col)});v.vo=o;r.add(o)}}else{a.obj.position.set(0,0,0);a.obj.rotation.set(0,0,0);a.obj.visible=true;a.obj.userData.ride=null}r.scale.setScalar(v.vo?VK:1);a.obj.scale.setScalar(v.vo?v.sc/VK:v.sc)}
+ function hero(v,u,dt,m){const a=v.a,r=v.root,b=v.hb??={obj:a.obj};b.x=u.x;b.y=u.y;b.a=u.tang;b.ma=u.moving?u.ang:null;b.moving=u.moving;const L=u.veh||0;v.l0??=L;/* schon im Fahrzeug aufgetaucht: Schild steht sofort */
+  if(L!==(v.vl||0)||L&&!v.vo&&(v.vt=(v.vt||0)-dt)<0){if(v.vo){r.remove(v.vo);v.vo=null}v.vl=L;v.vt=.5;v.shF=null;if(L){const o=v.f==='hum'?VH&&VH.make(L):BV.make(v.f,L,v.col);if(o){o.traverse(q=>{if(q.isMesh)q.material=own(q.material,v.col)});v.vo=o;r.add(o)}}else{a.obj.position.set(0,0,0);a.obj.rotation.set(0,0,0);a.obj.visible=true;a.obj.userData.ride=null}r.scale.setScalar(v.vo?VK:1);a.obj.scale.setScalar(v.vo?v.sc/VK:v.sc)}
   const st={moving:u.moving&&!L,a:u.tang,ma:u.moving?u.ang:u.tang,dist:L?0:m,seat:!!v.vo,ride:v.vo&&a.obj.userData.ride,tor:0,yaw:v.vo&&v.vo.userData.yaw};
-  if(v.vo){/* Fahrzeuge rechnen in Weltkoordinaten: Wurzel kurz in den Ursprung stellen */const s=_w.copy(r.position).clone(),q=s.clone().divideScalar(VK),o=v.vo;o.position.add(q);r.position.set(0,0,0);r.scale.setScalar(1);r.updateMatrixWorld();const T=v.f==='hum'?VH:BV;b.x=s.x*10;b.y=s.z*10;v.vs??={};v.vs.lf=v.vs.gf=v.lf;T.sync(o,b,v.vs,{t:N.t},dt,N.t);if(o.userData.seat)a.obj.position.sub(q);a.obj.userData.mount=o.userData.yaw;r.position.copy(s);r.scale.setScalar(VK);o.position.sub(q);v.h=(o.userData.seat?7:6.2)}
+  if(v.vo){/* Fahrzeuge rechnen in Weltkoordinaten: Wurzel kurz in den Ursprung stellen */const s=_w.copy(r.position).clone(),q=s.clone().divideScalar(VK),o=v.vo;o.position.add(q);r.position.set(0,0,0);r.scale.setScalar(1);r.updateMatrixWorld();const T=v.f==='hum'?VH:BV;b.x=s.x*10;b.y=s.z*10;v.vs??={};v.vs.lf=v.vs.gf=v.lf;T.sync(o,b,v.vs,{t:N.t},dt,N.t);if(!v.shF){const f=SK.shFit(o);v.shF=[f[0],f[1]]}if(o.userData.seat)a.obj.position.sub(q);a.obj.userData.mount=o.userData.yaw;r.position.copy(s);r.scale.setScalar(VK);o.position.sub(q);v.h=(o.userData.seat?7:6.2)}
   else{a.obj.rotation.set(0,-u.tang,0);v.h=HH[v.f]}
-  ME.hero(a,b,dt,st)}
+  ME.hero(a,b,dt,st);shield(v,u,dt)}
  /* Muendung in Spielkoordinaten: {x,y Karte, z Hoehe ueber Boden} */
  N.muz=(v,u)=>{const a=v.a;let ok=0;if(v.be&&!v.S.tur){const o=v.vo.userData.bd;o.updateWorldMatrix(true,false);o.localToWorld(_v.set(v.S.mz[0],v.S.mz[1],0));ok=1}else if(v.vo&&v.vo.userData.tur){const t=v.vo.userData.tur,q=t.userData.tips,p=q[(v.mi=(v.mi||0)+1)%q.length];t.updateWorldMatrix(true,false);t.localToWorld(_v.set(p[0],p[1],p[2]));ok=1}
   else if(v.lord){a.obj.updateWorldMatrix(true,true);if(a.muzzle){a.muzzle(_v);ok=1}else if(a.b.weapon){a.b.weapon.localToWorld(_v.set(...(a.w==='gat'?[3.9,.16,0]:[4.6,.16,0])));ok=1}}
@@ -125,7 +140,7 @@ export function makeNeu(c,H,W,AU,X,base){
   else{const B=v.D.bl&&v.D.bl.attackS,l=B&&B.b.length?B.b:['handR','handL'].filter(n=>a.b[n]);if(l.length){const n=a.b[l[(v.mi=(v.mi||0)+1)%l.length]];n.updateWorldMatrix(true,false);n.getWorldPosition(_v);ok=1}}
   if(!ok||!isFinite(_v.x)||Math.hypot(_v.x-u.x*.1,_v.z-u.y*.1)>9)return null;const X_=_v.x*10,Y=_v.z*10;return{x:X_,y:Y,z:_v.y-c.gy(X_,Y)}};
  /* ---- Tod: Sturz-Animation oder zerrissen ---- */
- const dead=[];N.die=(v,e,gib)=>{const a=v.a,D=v.D||{},o=v.root;if(!o.visible){c.scene.remove(o);return}
+ const dead=[];N.die=(v,e,gib)=>{N.noShield(v);const a=v.a,D=v.D||{},o=v.root;if(!o.visible){c.scene.remove(o);return}
   if(v.be){/* Explosion, Teile fliegen, der Rumpf bricht zusammen */const z=o.position,big=e.role==='titan',ud=v.vo.userData;W.boom(_v.set(z.x,z.y+v.h*.45,z.z),big?40:24,v.f==='kt'?'#9dff2a':v.f==='ali'?'#40ffb0':v.f==='lu'?'#ffc040':'#ff7a20');c.shake(big?.6:.3);if(v.f==='lu'){W.wave(_v.clone(),4,'#ffb030',.45)}
    const kn=v.f==='kt'||v.f==='ali'?'chitin':v.f==='sk'?'flesh':v.f==='lu'?'light':'metal';if(c.gore()!=='wenig'){o.updateMatrixWorld(true);const L=[];for(const f of ud.legs)if(Math.random()<.45)L.push(v.B.tear(ud,f));if(ud.tur&&(gib||Math.random()<.5))L.push(ud.tur);for(const w of ud.tl)if(!w.q.jaw&&w.q.par==null&&Math.random()<(gib?.7:.3))L.push(w.g);for(const w of ud.fl)if(Math.random()<.6)L.push(w.g);for(const q of L)if(q.parent){c.scene.attach(q);q.traverse(m=>{if(m.isMesh)m.castShadow=false});c.part(q,e.id,big?.8:.7,kn)}}
    o.traverse(m=>{if(m.isMesh)m.castShadow=false});v.dy=ud.bd.position.y;v.dr=(Math.random()<.5?-1:1)*(ud.legs.length?.22:.5);v.dg=ud.legs.map(f=>[f.a.rotation.z,f.b.rotation.z]);dead.push({v,o,t:0,y:0,vy:0});while(dead.length>(mob?22:50))c.scene.remove(dead.shift().o);return}if(v.vo){o.remove(v.vo);a.obj.position.set(0,0,0);a.obj.rotation.set(0,-e.tang,0);a.obj.visible=true;o.scale.setScalar(1);a.obj.scale.setScalar(v.sc)}
@@ -138,7 +153,7 @@ export function makeNeu(c,H,W,AU,X,base){
   if(v.lord)a.obj.rotation.y=-e.tang;else{a.mix.timeScale=1;const l=Object.keys(a.act).filter(k=>k.startsWith('die'));a.play(l[Math.random()*l.length|0],.08,true)}
   if(D.big)W.boom(_v.set(o.position.x,o.position.y+2,o.position.z),e.role==='titan'?40:22,'#ff7a20');o.traverse(m=>{if(m.isMesh)m.castShadow=false});dead.push({v,o,t:0,y:v.bodyG.position.y,vy:0});while(dead.length>(mob?22:50))c.scene.remove(dead.shift().o)};
  N.frame=dt=>{if(dt<=0)return;ME.frame(dt);for(let i=dead.length-1;i>=0;i--){const q=dead[i],v=q.v;q.t+=dt;if(v.be){if(q.t<1.6){const ud=v.vo.userData,S=v.S,k=Math.min(1,q.t/.55),e=k*k,h=S.legs?S.y*(S.sg?.72:.62):(S.hov||0)+(S.grub?.5:1.1);ud.bd.position.y=v.dy-h*e+(k>=1?Math.abs(Math.sin((q.t-.55)*9))*.25*Math.max(0,1-(q.t-.55)*1.6):0);ud.bd.rotation.x=v.dr*e;ud.bd.rotation.z=-.1*e;ud.legs.forEach((f,i)=>{f.a.rotation.z=v.dg[i][0]+e*(S.sg?(S.kb?-1:1)*1.05:.55);f.b.rotation.z=v.dg[i][1]-e*(S.sg?(S.kb?-1:1)*.5:.35);const L=f.L,a=f.a.rotation.z+L.a1,b=f.b.rotation.z+L.a2;f.b.position.set(Math.cos(a)*L.L1,Math.sin(a)*L.L1,0);f.f.position.set(f.b.position.x+Math.cos(b)*L.L2,f.b.position.y+Math.sin(b)*L.L2,0)});if(ud.im)v.B.legs(ud)}}else if(q.t<3.2){if(v.lord)v.a.update(dt,{dead:1,a:0});else v.a.mix.update(dt);if(v.bodyG.position.y>0){q.vy+=26*dt;v.bodyG.position.y=Math.max(0,v.bodyG.position.y-q.vy*dt)}}if(q.t>40)q.o.position.y-=dt*.3;if(q.t>50){c.scene.remove(q.o);dead.splice(i,1)}}};
- N.clear=()=>{for(const q of dead)c.scene.remove(q.o);dead.length=0};
+ N.clear=()=>{hitBy.clear();for(const q of dead)c.scene.remove(q.o);dead.length=0};
  /* ---- Bauwerke ---- */
  const BMt=new Map(),bm=(M,col,I,l)=>{const k=M.name+col+I;let m=BMt.get(k);if(!m){m=actorMat(M,{glow:col,glowI:I,lift:l,env:1.15});m.userData.rim=.6;c.fogify(m);BMt.set(k,m);}return m};
  const G0=new Map(),geo=(M,n,p)=>{const k=M.name+n+p;let g=G0.get(k);if(!g){const s=M.geo[n];g=new THREE.BufferGeometry();for(const a of['position','normal','uv'])g.setAttribute(a,s.attributes[a].clone());g.setIndex(s.index);g.translate(-p[0],-p[1],-p[2]);g.computeBoundingSphere();G0.set(k,g);if(M.geo[n+'_lod'])g.userData.lo=geo(M,n+'_lod',p)}return g};
