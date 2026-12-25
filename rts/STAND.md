@@ -214,3 +214,12 @@ Status je Punkt hier abhaken.
 - `pace()` in index.html: Bildrate. Handy 60 (90 Hz: 90, 144 Hz: 72), Menü/Pause/Spielende ca. 24, `CFG.fps` auto/spar (30)/frei, Auswahl im Menü unter Grafik. Simulation unverändert (20 Takte/s), Wiederholung bitgleich geprüft.
 - `drawScene()`: mit neuer Grafik `HDR.render` (ein Durchgang, hd/world.js) statt Composer; Abweichung im Mittel 1 von 255. Unter Neu+ am Handy Schatten jedes zweite Bild. Nebeltextur 25x je Sekunde.
 - Test: `rspw.js` im Scratchpad (alter gegen neuen Bildaufbau).
+
+## Neue Modelle aus dem Tower Defense (2026-12-25, Nachtauftrag, umgesetzt vom TD-Chat)
+- `rts/hd/neu.js` (`HDR.neu`) hängt Skelett-Figuren, Heldenfahrzeuge 1–5 und Gebäude ein. NUR Grafik: kein `sr()`, kein Eingriff in die Simulation (rdet/rrep/rnet geprüft).
+  Rollen-Zuordnung in `RM`, Heldenwaffen `HW` (nach `load.w`), Gebäude `BM`. Fahrzeuge mit VK=.76 verkleinert. Fehlt etwas, bleibt das alte Modell (`v.act` = neue Figur, `v.neu` = neues Gebäude).
+- Laden: `HDR.neu.load(f)` Figuren (alle Völker zuerst), dann `HDR.neu.more(f)` Gebäude + Fahrzeuge. Gemeinsames Lademodul `tower-defense/hd/crew.js` (Schalter `c.rts`).
+- Noch alte Schmiede-Modelle: art + heavy (kt, sk, ar, lu), hum sup/elite/art/titan, cyb scout/sup/elite/art, ali sup/elite/art. Dafür gekürzte Pakete `rts/hd/rf_*.json` (54 → 8 MB), erzeugt mit `rts/tools/prune-packs.js` (neu laufen lassen, wenn sich `RM` ändert).
+- Bodenbewuchs `scatter.js` in `rf.js` `H.level`.
+- Seite: beide Spiele teilen sich `td/hd` (web/build.sh legt `rts/hd/*` dorthin und biegt den Import um). Im ARTEFAKT liegt weiter alles unter `hd/`.
+- Tests: `window.__noauto=1` verhindert das automatische Senken der Grafik.

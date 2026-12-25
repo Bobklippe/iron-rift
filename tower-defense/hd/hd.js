@@ -2,10 +2,6 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import{makeSalvo}from'./salvo.js';
-import{Grath}from'./grath.js';
-import{Selv}from'./selv.js';import{Aion}from'./aion.js';
-import{skullMesh}from'./skull.js';
-import{hydClips,fleClips,BLKH,BLKF}from'./sk2.js';import{mechClips,kraClips,droClips,motClips,BLKA2}from'./ar2.js';
 import{BLOW,makeMelee,droneStrikes,hunterStrikes,brecherStrikes,psiShots,brecherShots,flyStrikes,juggStrikes}from'./melee.js';
 import {loadModel,actorMat,Actor,Ares,droneClips,aresClips,hunterClips,brecherClips,psiClips,flyClips,juggClips,infClips,hvyClips,tnkClips,airClips,Trooper,GB} from './actor.js';
 import {makeWorld,placeProps} from './world.js';import {scatter} from './scatter.js';
@@ -15,13 +11,7 @@ import {makeVehicles} from './vehicles.js';
 import {TH} from './themes.js';
 import {makeForge} from './forge.js';
 import {makeBeasts} from './beasts.js';
-import {warClips,BLK} from './kt.js';
-import {Ixa} from './ixa.js';
-import {manClips,skoClips,BLK2} from './kt2.js';
-import {libClips,gloClips,BLK3} from './kt3.js';
-import {skClips,BLKS,SKST} from './sk.js';
-import {arClips,BLKA,ARST} from './ar.js';
-import {luClips,BLKL,LUST,wispMat,wispGeo} from './lu.js';import{schClips,webClips,ritClips,titClips,BLKL2}from'./lu2.js';
+import {makeCrew} from './crew.js';
 const V=THREE.Vector3,_v=new V(),_n=new V();
 let LT=TH[0].lt,T=TH[0];
 export async function initHD(c){
@@ -101,19 +91,7 @@ export async function initHD(c){
   o.traverse(m=>{if(m.isMesh&&!Array.isArray(m.material))m.material=get(m.material)});const a=o.userData&&(o.userData.hda||o.userData.hd);if(a&&a.mat)a.mat=get(a.mat);return o};
  H.enemy=k=>{const D=KD[k];if(!H.on||!D)return null;const o=new THREE.Group(),a=new Actor(D.M,D.m,D.c,true);a.D=D;o.add(a.obj);o.userData={legs:[],hda:a};if(D.sh){const b=new THREE.Mesh(shG,shM('#ff9a1c','#fff0b0',.5));b.position.y=2;b.renderOrder=5;o.add(b);a.sh=b}return o};
  /* Einheiten der Voelker (Arena), laden erst, wenn das Volk mitspielt. H.unit gibt null, solange nichts da ist */
- const UD={},UP={};let un=0;
- const view=(M,k)=>({...M,geo:{body:M.geo[k],body_lod:M.geo[k+'_lod']||M.geo[k]}});
- const loadU={kt:async()=>{const M=await loadModel(base,'ktinf',mobile?1:4,mobile?1024:0,mobile?'ktinf_lod':'ktinf');UD.kt=[['v',2.3,'#9dff2a',1.54,2.6],['p',1.9,'#c8ff3a',1.54,2.6],['b',2.1,'#86d818',1.54,.85]].map(([k,lift,gl,st,gI])=>{const V_=view(M,k),m=actorMat(M,{glow:gl,glowI:gI,lift});m.userData.rim=.9;c.wf(m);return{M:V_,m,bl:BLK[k],c:warClips(V_,k),st,at:1,gb:k==='b'?.6:.38,bk:'g',hs:.5,eggs:k==='b'?1:0,vs:k==='b'?1.3:k==='p'?1.2:1.2}});const X=await Promise.all([['ktman',mobile?1024:0],['ktsko',mobile?1024:0],['ktlib',0],['ktglo',0]].map(([n,q])=>loadModel(base,n,mobile?1:4,q,mobile?n+'_lod':n)));[['guard',manClips,2.68,BLK2.man,{vs:1.02,lift:2.4,g:'#b4ff2c',gI:2.8,gb:.4,hs:.35}],['jug',skoClips,2.76,BLK2.sko,{vs:.36,lift:1.8,g:'#a8ff30',gI:1.7,gb:0,big:1,eggs:1,hs:.12,sc:1.15}],['fl',libClips,1,BLK3.lib,{vs:.82,lift:2.4,g:'#b4ff2c',gI:2.4,gb:.35,hs:.5,air:1}],['md',gloClips,1,BLK3.glo,{vs:1.15,lift:1.6,g:'#a8f030',gI:1.1,gb:0,hs:.35,air:1,eggs:1}]].forEach(([k,f,st,bl,o],i)=>{const M_=X[i];M_.geo.body_lod??=M_.geo.body;const m=actorMat(M_,{glow:o.g,glowI:o.gI,lift:o.lift});m.userData.rim=.9;c.wf(m);UD.kt[k]={M:M_,m,bl,c:f(M_),st,at:1,bk:'g',eggs:0,...o}});const I=await loadModel(base,'ixa',mobile?2:8,mobile?1024:0,mobile?'ixa_lod':'ixa');for(const k of'bsdm')I.geo[k+'_lod']??=I.geo[k];const m=actorMat(I,{glow:'#a8ff30',glowI:2.2,lift:1.9});m.userData.rim=.8;c.wf(m);LN.kt={M:I,m,C:Ixa}},
- sk:async()=>{const M=await loadModel(base,'skinf',mobile?1:4,mobile?1024:0,mobile?'skinf_lod':'skinf');UD.sk=[['r',1.75,2.4,1],['s',1.5,2.2,1.02],['k',1.65,.95,.98]].map(([k,lift,gI,vs])=>{const V_=view(M,k),m=actorMat(M,{glow:'#b040ff',glowI:gI,lift});m.userData.rim=.8;c.wf(m);return{M:V_,m,bl:BLKS[k],c:skClips(V_,k),st:SKST[k],at:1,gb:k==='k'?.6:.45,bk:'g',hs:.5,eggs:k==='k'?1:0,eg:['#d070ff','#8a30c0','#7a2a9a','#c89ad8','#e080ff'],vs}});
-  const X=await Promise.all(['sksp','skhyd','skfl'].map(n=>loadModel(base,n,mobile?1:4,mobile?1024:0,mobile?n+'_lod':n)));[['guard',0,'b',M=>skClips(M,'b'),SKST.b,BLKS.b,{vs:.98,lift:1.7,gI:2.2,gb:.4,hs:.35}],['md',0,'m',M=>skClips(M,'m'),SKST.m,null,{vs:.95,lift:1.6,gI:1.7,gb:.4,hs:.35}],['jug',1,0,hydClips,2,BLKH,{vs:.5,lift:1.6,gI:2,gb:0,big:1,hs:.12,sc:1.15}],['fl',2,0,fleClips,1,BLKF,{vs:.62,lift:1.9,gI:1.9,gb:.35,hs:.5,air:1}]].forEach(([k,i,q,f,st,bl,o])=>{let M_=X[i];if(q)M_=view(M_,q);else M_.geo.body_lod??=M_.geo.body;const m=actorMat(X[i],{glow:'#b040ff',glowI:o.gI,lift:o.lift});m.userData.rim=.8;c.wf(m);UD.sk[k]={M:M_,m,bl,c:f(M_),st,at:1,bk:'g',eggs:0,...o}});const I=await loadModel(base,'grath',mobile?2:8,mobile?1024:0,mobile?'grath_lod':'grath');for(const k of'bxfm')I.geo[k+'_lod']??=I.geo[k];const m=actorMat(I,{glow:'#b040ff',glowI:2.4,lift:1.7});m.userData.rim=.8;c.wf(m);LN.sk={M:I,m,C:Grath}},
- ar:async()=>{const M=await loadModel(base,'arinf',mobile?1:4,mobile?1024:0,mobile?'arinf_lod':'arinf');UD.ar=[['j',2.6,2.4,.92],['w',2.4,2.4,.92],['z',2.2,1.5,.86]].map(([k,lift,gI,vs])=>{const V_=view(M,k),m=actorMat(M,{glow:'#b050ff',glowI:gI,lift});m.userData.rim=1;c.wf(m);return{M:V_,m,bl:BLKA[k],c:arClips(V_,k),st:ARST[k],at:1,gb:k==='z'?.6:.4,bk:'g',hs:.5,eggs:k==='z'?1:0,eg:['#ff4060','#b0203a','#7a0a18','#c03a4a','#ff6a80'],vs}});
-  const X=await Promise.all(['arsko','arkra','artit','arfl'].map(n=>loadModel(base,n,mobile?1:4,mobile?1024:0,mobile?n+'_lod':n)));[['guard',mechClips,1.93,BLKA2.sko,{vs:.72,lift:2.3,gI:2.2,gb:.35,hs:.3}],['md',kraClips,1.6,null,{vs:.86,lift:1.7,gI:1.8,gb:.3,hs:.4}],['jug',motClips,2.83,BLKA2.mot,{vs:.5,lift:2.2,gI:1.9,gb:0,big:1,eggs:1,eg:['#ff4060','#b0203a','#7a0a18','#c03a4a','#ff6a80'],hs:.12,sc:1.15}],['fl',droClips,1,BLKA2.dro,{vs:.72,lift:2.4,gI:2.1,gb:.2,hs:.45,air:1}]].forEach(([k,f,st,bl,o],i)=>{const M_=X[i];M_.geo.body_lod??=M_.geo.body;const m=actorMat(M_,{glow:'#b050ff',glowI:o.gI,lift:o.lift});m.userData.rim=1;c.wf(m);UD.ar[k]={M:M_,m,bl,c:f(M_),st,at:1,bk:'g',eggs:0,...o}});const I=await loadModel(base,'selvyra',mobile?2:8,mobile?1024:0,mobile?'selvyra_lod':'selvyra');for(const k of'bhsn')I.geo[k+'_lod']??=I.geo[k];const m=actorMat(I,{glow:'#b050ff',glowI:1.7,lift:2.7});m.userData.rim=.8;c.wf(m);LN.ar={M:I,m,C:Selv}},
- lu:async()=>{const M=await loadModel(base,'luinf',mobile?1:4,mobile?1024:0,mobile?'luinf_lod':'luinf'),wm=wispMat(shT),wg=wispGeo();UD.lu=[['f',1.25,2.2,.98,.8],['p',1.3,2.2,.98,.75],['u',1.25,2,.9,1.1]].map(([k,lift,gI,vs,w])=>{const V_=view(M,k),m=actorMat(M,{glow:'#ffc24a',glowI:gI,lift});m.userData.rim=.8;c.wf(m);return{M:V_,m,bl:BLKL[k],c:luClips(V_,k),st:LUST[k],at:1,gb:.45,bk:'e',en:1,hs:.4,vs,wisp:()=>{const o=new THREE.Mesh(wg,wm);o.scale.set(w,.82,w);o.position.y=.05;o.renderOrder=3;return o}}});
-  const X=await Promise.all(['lurit','luwe','lutit','lufl'].map(n=>loadModel(base,n,mobile?1:4,mobile?1024:0,mobile?n+'_lod':n)));[['guard',ritClips,2.8,BLKL2.rit,{vs:.92,lift:1.3,gI:2.2,gb:.4,hs:.3,wi:1}],['md',webClips,3,null,{vs:1,lift:1.3,gI:2,gb:.4,hs:.35}],['jug',titClips,2.8,BLKL2.tit,{vs:.95,lift:1.3,gI:1.5,gb:0,big:1,hs:.12,sc:1.15,wi:1.35}],['fl',schClips,1,BLKL2.sch,{vs:.85,lift:1.3,gI:2.3,gb:.35,hs:.45,air:1}]].forEach(([k,f,st,bl,o],i)=>{const M_=X[i];M_.geo.body_lod??=M_.geo.body;const m=actorMat(M_,{glow:'#ffc24a',glowI:o.gI,lift:o.lift});m.userData.rim=.8;c.wf(m);const w=o.wi;UD.lu[k]={M:M_,m,bl,c:f(M_),st,at:1,bk:'e',en:1,eggs:0,...o,wisp:w?()=>{const q=new THREE.Mesh(wg,wm);q.scale.set(w,.82,w);q.position.y=.05;q.renderOrder=3;return q}:null}});
- const I=await loadModel(base,'aion',mobile?2:8,mobile?1024:0,mobile?'aion_lod':'aion');for(const k of'bzsl')I.geo[k+'_lod']??=I.geo[k];const m=actorMat(I,{glow:'#ffc24a',glowI:2.2,lift:1.4});m.userData.rim=.8;c.wf(m);LN.lu={M:I,m,C:Aion}}};
- H.skull=skullMesh;const LN={};H.lord=(f,w)=>{const Z=LN[f];if(!H.on||!Z)return null;const a=new Z.C(Z.M,Z.m,w);a.obj.userData={legs:[],hda:a,hd:a};return a.obj};
- H.units=f=>!loadU[f]||UD[f]?Promise.resolve():UP[f]||(UP[f]=loadU[f]().catch(e=>{UP[f]=null;console.warn('Einheiten nicht geladen:',f,e)}));
- H.unit=(f,v)=>{const l=UD[f];if(!H.on||!l)return null;if(typeof v==='string'&&!l[v]){if(v!=='guard')return null;v=null}const D=l[v??[0,1,0,2,1,0,2][un++%7]],o=new THREE.Group(),a=new Actor(D.M,D.m,D.c,true);a.D=D;a.obj.scale.setScalar(D.vs*(D.big?1:R(.93,1.08)));if(D.wisp)a.obj.add(a.wisp=D.wisp());o.add(a.obj);o.userData={legs:[],hda:a};return o};
+ makeCrew(c,H,base,shT);
  H.tower=(tw,y0)=>H.on?BD.tower(tw,y0):(BD.old(tw),false);H.syncTower=BD.sync;H.rocket=m=>BD.rocket(m,H.on);
  H.hero=(w,paint)=>{if(!H.on)return null;for(const m of[mA,mW]){const U=m.userData.ext.U;U.uPaintOn.value=paint?1:0;if(paint)U.uPaint.value.set(paint)}const a=new Ares(MA,mA,cA,w,MW,mW);a.obj.userData.legs=[];a.obj.userData.hda=a;return a.obj};
  /* Fahrzeuge kommen nach dem Start im Hintergrund nach, damit der Spielstart nicht laenger dauert */

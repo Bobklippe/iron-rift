@@ -7,6 +7,8 @@ import {loadModel,actorMat} from './actor.js';
 import {makeForge} from './forge.js';
 import {makeAudio} from './audio.js';
 import {TH} from './themes.js';
+import {makeNeu} from './neu.js';
+import {scatter} from './scatter.js';
 const V=THREE.Vector3,R=(a,b)=>a+Math.random()*(b-a);
 /* Welt je Karte: 0 Rost, 1 Saeure, 2 Lava, 3 Ruinenstadt, 4 Eis */
 const MAPT={riss:0,lava:2,delta:1,inseln:4,canyon:3};
@@ -27,7 +29,7 @@ export async function initRF(c){
  const vnM=new THREE.MeshStandardMaterial({color:0x1f8f78,roughness:.08,metalness:.35,emissive:0x0a7a5c,emissiveIntensity:.42,flatShading:true});vnM.userData.rim=1;wf(vnM);
  const shardG=new THREE.OctahedronGeometry(1,1);{const p=shardG.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.28*Math.sin(x*7+y*5)*Math.cos(z*6);p.setXYZ(i,x*k,y*k*2.4,z*k)}shardG.computeVertexNormals()}
  H.render=W.render;H.patch=(s,m)=>W.patch(s,m,H.on);H.key=m=>H.on?W.keyOf(m):m.userData.ext?'ext-'+m.userData.ext.key:'';
- const dirty=()=>{const s=new Set(c.mats());scene.traverse(o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>s.add(x))});for(const m of s)if(m.isMeshStandardMaterial){m.dispose();m.needsUpdate=true}};/* dispose: sonst nimmt three beim Zurueckschalten das alte Programm mit falschen Uniforms */
+ const dirty=()=>{const s=new Set([...c.mats(),...H.neu.mats()]);scene.traverse(o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>s.add(x))});for(const m of s)if(m.isMeshStandardMaterial){m.dispose();m.needsUpdate=true}};/* dispose: sonst nimmt three beim Zurueckschalten das alte Programm mit falschen Uniforms */
  /* Welten: Rost ist sofort da, die anderen werden bei Bedarf geladen */
  const WD=[{gc,gn,rc,rn}],WP=[];
  const prep=i=>WD[i]?Promise.resolve():WP[i]||(WP[i]=(async()=>{const t=TH[i];const[a,b,d,e,M]=await Promise.all([tx('g_'+t.tx+'_c',mxT),tx('g_'+t.tx+'_n'),tx('r_'+t.tx+'_c',mxT),tx('r_'+t.tx+'_n',mxT),loadModel(base,t.tm,mobile?1:4,mxT)]);const m=actorMat(M,{glow:t.glow,glowI:t.gi,lift:1.45,env:1});m.userData.rim=.25;wf(m);WD[i]={gc:a,gn:b,rc:d,rn:e,M,m}})().catch(e=>{WP[i]=null;console.warn('Welt nicht geladen:',e);throw e}));
@@ -35,7 +37,7 @@ export async function initRF(c){
  /* Schmiede-Modelle: Grundpaket + Zusatz fuer Gebaeude-Aufbauten */
  const LK={kt:{lift:1.9},sk:{lift:1.6,gl:.6},ar:{lift:1.5},lu:{lift:.82,gl:.26},hum:{lift:1.7},cyb:{lift:1.8},ali:{lift:2}};let FG=null;
  H.has=fk=>!!FG&&FG.has(fk)&&FG.has(fk+'_r');
- H.models=async l=>{FG??=await makeForge(base,{mobile,name:c.shape});let n=0;await Promise.all(l.map(async f=>{if(H.has(f))return;await Promise.all([FG.load(f),FG.load(f+'_r')]);n++}));return n};
+ H.models=async l=>{FG??=await makeForge(base,{mobile,name:c.shape,pre:'rf_'/* auf die noch gebrauchten Teile gekuerzt */});let n=0;await Promise.all(l.map(async f=>{if(H.has(f))return;await Promise.all([FG.load(f),FG.load(f+'_r')]);n++}));return n};
  H.geo=(fk,def)=>H.on&&H.has(fk)?FG.geo(fk,def)||geoR(fk,def):null;
  const geoR=(fk,def)=>FG.geo(fk+'_r',def);
  H.mat=(fk,tc,p={})=>{const l=LK[fk]||{},m=FG.mat(tc,{...l,tint:p.tint,gl:(l.gl??1)*(p.gl||1)});m.userData.rim=.6;return wf(m)};
@@ -48,7 +50,7 @@ export async function initRF(c){
  H.level=()=>{const G=c.map(),D=c.data(),i=H.want,on=H.q!=='alt'&&!!WD[i]&&!!G;
   for(const o of G?G.children.filter(o=>o.name==='hdprops'):[]){G.remove(o);o.traverse(q=>q.geometry&&q.geometry.dispose())}
   if(H.q!=='alt'&&!WD[i])prep(i).then(()=>{if(H.want===i)c.redo()}).catch(()=>{});
-  const T=H.T=TH[i],lt=T.lt;W.enable(on,H.q,lt);if(on!==H.on){H.on=on;dirty()}
+  const T=H.T=TH[i],lt=T.lt;W.enable(on,H.q,lt);if(on!==H.on){H.on=on;H.neu.clear();dirty()}
   if(G)G.traverse(o=>{if(o.name==='deco'||o.name==='pool')o.visible=!on});c.tintMap(on?TINT[i]:null);
   if(!on){scene.background.set('#1c0f14');scene.fog.color.set('#2a1418');return}
   AU.prep();W.theme(T);W.setTex(WD[i].gc,WD[i].gn,WD[i].rc,WD[i].rn);W.U.uWetR.value.set(60,80);W.U.uLC.value=7;W.U.uGain.value=(T.u.uGain||1.3)*[1.5,1.05,.95,.95,.72][i];W.U.uPud.value.set(...(T.u.uPud||[-1,-1]));
@@ -73,7 +75,9 @@ export async function initRF(c){
   D.ruins.forEach((q,n)=>{const l=RUIN[i],[k,b]=l[Math.floor(q.seed*97)%l.length],z=b*(.75+q.s*.42),big=/^(bld|hive|chem|forge|ship|arch|wall)/.test(k);lamp(k,q.x,q.y,z,put(k,q.x,q.y,z,{up:big?16*q.s:0,sink:.05,st:.3},T.tm?out2:out,q.a));for(let j=0;j<3;j++){const a=r()*6.28,d=15*q.s;put(RK[r()*RK.length|0],q.x+Math.cos(a)*d,q.y+Math.sin(a)*d,.25+r()*.5,{sink:.3})}});
   for(const p of D.pools){const o=new THREE.Mesh(poolGeo(p),liqM(p.k===1?0:1));o.name='hdprops';o.position.y=p.lv*c.HY+.16;o.receiveShadow=true;G.add(o);GL.push([p.x,p.y,p.r*2.7,p.k===1?'#ff5210':'#8aff20',1]);EM.push({x:p.x*.1,y:p.lv*c.HY+.2,z:p.y*.1,s:p.r/10,k:p.k===1?'lava':'acid',px:p.x,py:p.y,t:0})}
   H.GL=GL;H.gk='';glow();
-  const g=placeProps(MP,mP,mR,mergeGeometries,out,mobile);g.name='hdprops';G.add(g);if(out2.length){const g2=placeProps(M2,WD[i].m,mR,mergeGeometries,out2,mobile);g2.name='hdprops';G.add(g2)}H.props=out.length+out2.length};
+  const g=placeProps(MP,mP,mR,mergeGeometries,out,mobile);g.name='hdprops';G.add(g);if(out2.length){const g2=placeProps(M2,WD[i].m,mR,mergeGeometries,out2,mobile);g2.name='hdprops';G.add(g2)}
+  /* Bewuchs und Splitter am Boden (gemeinsam mit Tower Defense) */
+  const sg=scatter({id:T.id,n:Math.round((mobile?1000:3000)*Math.min(2.2,K*K)),W:GW,H:GH,rnd:r,free:(x,y)=>free(x,y,-46)&&D.pools.every(b=>c.edge(b,x,y)>7),y:(x,y)=>c.gy(x,y),wx:x=>x*.1,wz:y=>y*.1,wf});sg.name='hdprops';G.add(sg);H.props=out.length+out2.length};
  /* farbiger Schein: feste Lichter der Karte + Basen und Punkte in Spielerfarbe (nur neu, wenn sich etwas aendert) */
  function glow(){const l=c.lights(),k=JSON.stringify(l);if(k===H.gk)return;H.gk=k;W.glows([...H.GL,...l])}
  H.dep=d=>{const g=new THREE.Group();if(d.k==='x'){for(let k=0;k<13;k++){const a=k*2.4,q=k?Math.sqrt(k)*.85:0,s=(k<3?1:.62)*R(.8,1.15),m=new THREE.Mesh(shardG,vnM);m.position.set(Math.cos(a)*q,s*.9,Math.sin(a)*q);m.scale.setScalar(s*.78);m.rotation.set(Math.sin(a)*q*.16,R(0,6),-Math.cos(a)*q*.16);m.castShadow=true;g.add(m)}}
@@ -94,11 +98,13 @@ export async function initRF(c){
  let tG=0;const list=[];
  H.frame=(t,dt,night,storm)=>{if(FG){FG.T.value=t%1000}if(!H.on)return;list.length=0;c.blobs(list,c.cam.dist/62);const lt=H.T.lt,z=c.cam.dist/62;
   c.renderer.toneMappingExposure=(lt.ex||1.12)*(1-.3*night);c.sun.intensity=lt.sunI*(1-.7*night)*(storm?.6:1);c.hemi.intensity=(lt.hemi||.28)*(1-.35*night);
-  W.weather(t,dt,c.cam.tx,c.cam.ty,c.cam.tz,z,null);W.U.uLMI.value*=1+.9*night;W.U.uMistA.value=H.T.u.uMistA*(storm?1.9:1);W.frame(t,dt,list);if((tG-=dt)<0){tG=.7;glow()}emit(dt)};
+  W.weather(t,dt,c.cam.tx,c.cam.ty,c.cam.tz,z,null);W.U.uLMI.value*=1+.9*night;W.U.uMistA.value=H.T.u.uMistA*(storm?1.9:1);W.frame(t,dt,list);if((tG-=dt)<0){tG=.7;glow()}emit(dt);H.neu.frame(dt)};
  /* Licht kommt aus der Himmelsrichtung der Welt */
  H.sun=()=>H.on?H.T.lt.dir:null;
  H.setQ=q=>{const n={high:'hoch',mid:'mittel',low:'alt'}[q];if(n===H.q)return;H.q=n;H.level()};
  H.setMap=(id,seed)=>{H.want=H.theme(id,seed);return H.q==='alt'?Promise.resolve():prep(H.want).catch(()=>{})};
  /* vorberechnete Klaenge fuer das Klangsystem des Spiels */
  H.snd=k=>{const b=H.on&&AU.buf[k];return b&&b.length?b[Math.random()*b.length|0]:null};
- H.noise=noise;H.AU=AU;H.want=0;return H}
+ H.noise=noise;H.AU=AU;H.want=0;H.T=TH[0];
+ /* Figuren, Fahrzeuge und Bauwerke mit den gemeinsamen neuen Modellen */
+ H.neu=makeNeu({...c,cam:c.cam,flash:(x,y,z,s,k,l)=>c.flash(x,y,z,s,typeof k==='string'&&k[0]==='#'?col(k,2):k,l)},H,W,AU,X,base);return H}

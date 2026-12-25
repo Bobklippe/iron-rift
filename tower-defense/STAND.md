@@ -270,3 +270,5 @@
 - Die Arena lädt `hd/f_kt/f_sk/f_ar/f_lu*` nicht mehr (nur noch Rostfront braucht sie) → im TD-Artefakt entfernt (Grenze 256 MiB).
 - Gelände (`hd/world.js`, gilt für beide Spiele): Gesteinsschichten, abgewetzte Kanten (AO-Textur Kanal g = Wölbung), große Farbflächen. `hd/scatter.js`: Bewuchs/Splitter je Welt als Instanzen, Halme wiegen im Wind.
 - Materialkopien (`clone`) brauchen `userData.wf:0`, sonst fehlt der Shader.
+
+- 25.12.: `hd/crew.js` lädt alle Figuren (hd.js ruft `makeCrew`), wird auch von Rostfront genutzt (`rts/hd/neu.js`). Änderungen an crew/melee/beasts/vehicles immer in beiden Spielen testen. `makeForge` kennt `o.pre` (Rostfront: gekürzte Pakete `rf_*`).

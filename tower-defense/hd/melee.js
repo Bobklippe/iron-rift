@@ -177,4 +177,4 @@ export function makeMelee(c,H,W,AU){
   if(k===1){/* beide Klingen im Boden: Risse, Saeurefontaene */const[x,y]=at(46);c.V3(x,y,.3,v);const P=v.clone();c.crater(x,y,11);scar(0,x,y,b.a,7,2.2,1);W.wave(P,8,'#9ae030',.4);for(let i=0;i<n(16);i++)c.PSN.add(P.x,P.y,P.z,R(-6,6),R(6,15),R(-6,6),R(.5,1),R(.2,.5),i%3?'#7ac020':'#d8f08a',1.2,24);dust(P,n(16),8,1);c.plight(v.set(P.x,P.y+1.5,P.z),0x90ff30,130,.2);AU.sfx('slam',1,1.05);c.shake(.26)}
   else if(k===2){c.V3(b.x,b.y,.4,v);const P=v.clone();W.wave(P,8.5,'#9ae030',.4);for(let i=0;i<4;i++)scar(1,b.x,b.y,b.a+i*1.5708,8.5,1.4,1);dust(P,n(20),9,.9);AU.sfx('chop',1,1.1);c.shake(.18)}
   else{scar(1,...at(-2),b.a+.35,8.5,1.4,1);scar(1,...at(-2),b.a-.35,8.5,1.4,1);c.V3(...at(48),.4,v);W.wave(v,5,'#9ae030',.32);dust(v.clone(),n(9),7,.8);AU.sfx('chop',1,1);c.shake(hit?.14:.06)}}
- return M}
+ M.swing=swing;M.impact=impact;return M}
