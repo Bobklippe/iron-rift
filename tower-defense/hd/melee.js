@@ -152,7 +152,14 @@ export function makeMelee(c,H,W,AU){
   if(k===0){const[x,y]=at(52);c.V3(x,y,.3,v);const P=v.clone();c.crater(x,y,13);scar(0,x,y,b.a,9,2.4,2);scar(1,...at(30),b.a,9,1.7,2);W.wave(P,10,'#b060ff',.42);W.wave(P,6,'#efe4ff',.32);silk(P,22,8);dust(P,n(20),10,1.1);c.flash(v.set(P.x,P.y+1,P.z),2.6,'#c080ff',.1,2);c.plight(v,0xb050ff,170,.22);AU.sfx('slam',1.2,.85);AU.sfx('boom',.4,1);c.shake(.36)}
   else if(k===1){for(const s of[-.42,.42])scar(1,...at(-2),b.a+s,9.5,1.6,2);c.V3(...at(50),.5,v);W.wave(v,6.5,'#c890ff',.34);silk(v.clone(),12,6);dust(v.clone(),n(11),8,.9);c.plight(v,0xb050ff,110,.14);AU.sfx('chop',1.1,.95);c.shake(hit?.18:.08)}
   else{c.V3(b.x,b.y,.4,v);const P=v.clone();W.wave(P,11,'#b060ff',.42);Q.push({t:.07,f:()=>W.wave(P,8,'#efe4ff',.34)});for(let i=0;i<4;i++)scar(1,b.x,b.y,b.a+i*1.5708,10,1.6,2);silk(P,20,9);dust(P,n(24),11,1);AU.sfx('chop',1.1,.85);AU.sfx('whb',.7,1.1);c.shake(.24)}}
- const QC={kt:{c:'#8cff20',p:'#9aff30',q:'#e8ffb0',a:.17,b:.5,f:reap},ar:{c:'#a040ff',p:'#b860ff',q:'#f4e8ff',a:.16,b:.54,f:sever}};
+ /* Aion: 0 Richthieb, 1 Maehschnitt, 2 Fluegelwirbel. Gleissendes Licht, goldene Narben */
+ function shear(a,b){const w=Math.cos(b.a),z=Math.sin(b.a),k=a.combo,at=r=>[b.x+w*r,b.y+z*r],n=x=>Math.ceil(x*(mob?.45:1)),hit=a.bt;if(!near(b.x,b.y)||!b.obj.visible)return;a.hold=hit?(k===0?.09:.06):.025;
+  const li=(P,m,e)=>{for(let i=0;i<n(m);i++)c.PSA.add(P.x,P.y+.4,P.z,R(-e,e),R(2,e*1.3),R(-e,e),R(.25,.65),R(.13,.34),i%3?'#ffc23a':'#fff4d0',3.2,12)};
+  if(hit){c.V3(...at(42),2.4,v);impact({k:k===0?'crush':'slash',c:'#ffd060',p:0,s:1.3},v.clone(),w,z,null,...at(40))}
+  if(k===0){const[x,y]=at(56);c.V3(x,y,.3,v);const P=v.clone();c.crater(x,y,15);scar(0,x,y,b.a,11,2.8,3);scar(1,...at(34),b.a,11,2,3);W.wave(P,12,'#ffc23a',.44);W.wave(P,7,'#fff4d0',.34);li(P,30,11);dust(P,n(22),11,1.2);c.flash(v.set(P.x,P.y+1.2,P.z),4,'#ffe090',.12,3);c.plight(v,0xffc850,250,.25);AU.sfx('slam',1.3,.75);AU.sfx('psi',.6,1.4);AU.sfx('boom',.5,1);c.shake(.42)}
+  else if(k===1){for(const s of[-.45,.45])scar(1,...at(0),b.a+s,11,1.9,3);c.V3(...at(52),.5,v);W.wave(v,8,'#ffc23a',.36);li(v.clone(),16,8);dust(v.clone(),n(12),9,1);c.plight(v,0xffc850,160,.16);AU.sfx('chop',1.2,.8);c.shake(hit?.24:.1)}
+  else{c.V3(b.x,b.y,.4,v);const P=v.clone();W.wave(P,12.5,'#ffc23a',.44);Q.push({t:.07,f:()=>W.wave(P,9,'#fff4d0',.34)});for(let i=0;i<4;i++)scar(1,b.x,b.y,b.a+i*1.5708,11.5,1.9,3);li(P,26,12);dust(P,n(24),12,1.1);AU.sfx('chop',1.1,.75);AU.sfx('whb',.8,1);c.plight(v.set(P.x,P.y+3,P.z),0xffc850,180,.2);c.shake(.27)}}
+ const QC={kt:{c:'#8cff20',p:'#9aff30',q:'#e8ffb0',a:.17,b:.5,f:reap},ar:{c:'#a040ff',p:'#b860ff',q:'#f4e8ff',a:.16,b:.54,f:sever},lu:{c:'#ffae20',p:'#ffc23a',q:'#fff4d0',a:.16,b:.54,f:shear}};
  /* Haeuptling Grath: eine schwere Glutspur hinter dem Axtblatt, Einschlag je Hieb */
  function axe(a,b,dt,st){const T=a.swT;if(!a.ml||a.swing>T||dt<=0||st.tor)a.update(dt,st);else{const n=Math.min(mob?5:8,Math.max(1,Math.ceil(dt/.0045)));
    if(!a.rb){const m=new THREE.Mesh(strip(NB),mat());m.frustumCulled=false;m.renderOrder=6;m.material.uniforms.c.value.set('#ff6a18').multiplyScalar(.85);c.scene.add(m);a.rb=[m];a.rn=0}

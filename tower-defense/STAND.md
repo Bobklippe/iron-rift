@@ -248,3 +248,8 @@
 - **Sel'Vyra fertig** (`art/selvyra.py`, `hd/selv.js`, Salven `hd/salvo2.js`): Nadelharfe (`harfe`, Faeden auf bis zu 8 Ziele), Schicksalsspindel (`spindel`, Nahkampf, Seidenwirbel), Netzwerfer (`netz`, Bogen + Verlangsamung, Weltennetz). Neue Voelker: Salven-Register wie `silk(X)` in eigener Datei, in `hd/salvo.js` in `MK` aufnehmen; Narbenfarbe g=3 (Gold) ist fuer Lumen vorbereitet.
 - Film-Test `svs.js waffe bild zoom volk [m]` sucht selbst offenes, flaches Gelaende (m = Nahkampf ohne Salve).
 - **Reihenfolge danach:** Arachnae-Sondertruppen (Waechterin = Skorpion-Mech mit Laserstachel, Flieger = Flug-Spinnendrohne, Heilerin = Reparatur-Krabbler, Brutmutter = Titan A mit Stelzenbeinen von C) -> Lumen (Aion + Sondertruppen) -> 15 Fahrzeuge -> Gebaeude/Tuerme/Terrain -> neue Modelle in Rostfront -> Balance (Skarr 0 von 8 Siegen, anheben und nachmessen).
+
+## Lumen-Chor neu (25.12.)
+- Aion (`art/aion.py`, `hd/aion.js`, `hd/salvo3.js`): Funkenzepter/Himmelszorn, Sonnensense/Lichtsprung, Singularitätslinse/Schwarze Sonne. Sondertruppen `art/lusp.py` + `hd/lu2.js`: lurit (Elite), luwe (Heiler), lutit (Sternenkern), lufl (Flieger).
+- **Fehler behoben:** `H.team` klonte Materialien mit `wf:1`, dadurch fehlte in der Arena der ganze Actor-Shader (Glut rot, kein Lift/Randlicht/Kriegsnebel). Klone brauchen `userData.wf=0`. Arachnae-Lift danach wieder gesenkt.
+- `ske.js`-artige Fotos immer auch auf Leuchtfarbe prüfen.

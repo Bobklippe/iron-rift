@@ -1,6 +1,6 @@
 /* Salven je Handwaffe: Zerstoerungstornado (Klinge), Kugelhagel (Gatling), Sonnenlanze (Strahlgewehr).
    Nur Darstellung - Schaden und Steuerung liegen im Spiel. s={k,t,T,l,x,y,a,len,w,r,dps,h} wird jeden Takt gesetzt. */
-import{skullMesh}from'./skull.js';import{silk}from'./salvo2.js';
+import{skullMesh}from'./skull.js';import{aurum}from'./salvo3.js';import{silk}from'./salvo2.js';
 import * as THREE from 'three';
 const NZ='float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}';
 export function makeSalvo(c,H,W,AU,ME){const{R,scene,mobile:mob}=c,v=new THREE.Vector3(),q=new THREE.Vector3(),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),OWN=new Map(),S={};
@@ -83,7 +83,7 @@ export function makeSalvo(c,H,W,AU,ME){const{R,scene,mobile:mob}=c,v=new THREE.V
  function fall(U,dt){for(const h of U.A)if(h.l>0){h.l-=dt;if(h.l<=0){h.o.visible=false;c.V3(h.x,h.y,.5,v);const Q=v.clone();W.fire(Q,1.5,.35,'#c8500e',mob?2:4);c.flash(Q,2.6,'#ff8a30',.1,3);if(Math.random()<.5)W.wave(Q,4.5,Math.random()<.5?'#a050e0':'#ff9a40',.3);if(Math.random()<.45)ME.scar(0,h.x,h.y,R(0,6),R(3.5,6),1.4);for(let i=0;i<(mob?3:8);i++)c.PSN.add(Q.x,Q.y,Q.z,R(-7,7),R(4,12),R(-7,7),R(.4,.9),R(.2,.5),i%2?'#c8b890':'#4a3828',1.1,24);AU.sfx('boom',.42,R(1.1,1.6));if(Math.random()<.4){c.plight(v.set(Q.x,Q.y+2,Q.z),0xff7a30,150,.16);c.shake(.1)}continue}
    const k=h.l/.62;c.V3(h.x,h.y,.6,v);h.o.position.set(v.x+h.dx*k,v.y+30*k,v.z+h.dz*k);{const q=h.y*.7+h.l*9;h.o.rotation.set(.35*Math.sin(q),-Math.PI/2+.6*Math.sin(h.x),.35+.3*Math.cos(q*.8),'YXZ')}const o=h.o.position;for(let i=0;i<(mob?1:3);i++)c.PSA.add(o.x+R(-.5,.5),o.y+R(0,1.4),o.z+R(-.5,.5),R(-1,1),R(4,10),R(-1,1),R(.25,.55),R(.7,1.6),i?'#ff6a14':'#b050ff',2.2,0,1.2)}}
  const near=(x,y)=>c.visible?c.visible(x,y):true;
- const RG=silk({c,H,W,AU,ME,mat,VU,VT,cone,dG,drape,mob,ghost,R});for(const k in RG)MK[k]=RG[k].make;
+ const XX={c,H,W,AU,ME,mat,VU,VT,cone,dG,drape,mob,ghost,R},RG={...silk(XX),...aurum(XX)};for(const k in RG)MK[k]=RG[k].make;
  S.start=(o,s)=>{const k=s.k;if(RG[k])return RG[k].start(s);if(KT[k])return startK(s);if(SK[k])return startS(s);AU.sfx(k==='blade'?'whb':k==='gat'?'slam':'shu',1.2,k==='rifle'?.6:.7);c.V3(s.x,s.y,.4,v);W.wave(v,k==='blade'?12:7,k==='rifle'?'#3a9aff':'#ffa050',.45);c.shake(.25)};
  S.end=(o,s)=>{const w=OWN.get(o);if(!w)return;w.out=.45;if(!near(s.x,s.y))return;if(RG[s.k])return RG[s.k].end(s,w);if(KT[s.k])return endK(s);if(SK[s.k])return endS(s);c.V3(s.x,s.y,.4,v);const P=v.clone();if(s.k==='blade'){c.crater(s.x,s.y,20);ME.scar(0,s.x,s.y,R(0,6),12,2.6);W.wave(P,17,'#ffb060',.55);W.wave(P,11,'#c86428',.4);W.fire(P,3.4,.5,'#c8500e',7);for(let i=0;i<9;i++){const a=i/9*6.283;ME.burst(s.x+Math.cos(a)*s.r*.7,s.y+Math.sin(a)*s.r*.7,1)}AU.sfx('boom',1,.75);AU.sfx('slam',1.3,.7);c.shake(.55)}else if(s.k==='rifle'){W.wave(P,8,'#3a9aff',.4);AU.sfx('boom',.6,1.2)}else{for(let i=0;i<8;i++)c.PSN.add(P.x+R(-1,1),P.y+3,P.z+R(-1,1),R(-1,1),R(2,4),R(-1,1),R(.8,1.5),R(.8,1.6),'#5a5650',1,-1,1.6)}};
  /* je Bild */
