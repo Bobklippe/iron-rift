@@ -139,12 +139,24 @@ export function makeMelee(c,H,W,AU){
     if(a.blow){a.blow=0;cleave(a,b)}}}
   if(a.rb&&a.rb.visible){const U=a.rb.material.uniforms,s=a.swing/T;U.p.value=Math.min(1,a.rn/NB+.02);U.f.value=s<.58?1:Math.max(0,1-(s-.58)/.34);if(s>.92||!b.obj.visible)a.rb.visible=false}};
  /* Koenigin Ixa: zwei Sensenspuren aus dem laufenden Schlag, giftgruen */
- function queen(a,b,dt,st){const T=a.swT;if(a.w!=='klaue'||a.swing>T||dt<=0)a.update(dt,st);else{const n=Math.min(mob?5:8,Math.max(1,Math.ceil(dt/.004)));
+ function queen(a,b,dt,st){if(a.lord==='sk')return axe(a,b,dt,st);const T=a.swT;if(a.w!=='klaue'||a.swing>T||dt<=0)a.update(dt,st);else{const n=Math.min(mob?5:8,Math.max(1,Math.ceil(dt/.004)));
    if(!a.rb){a.rb=[0,1].map(()=>{const m=new THREE.Mesh(strip(NB),mat());m.frustumCulled=false;m.renderOrder=6;m.material.uniforms.c.value.set('#8cff20').multiplyScalar(.75);c.scene.add(m);return m});a.rn=0}
    for(let i=0;i<n;i++){const s0=a.swing;a.update(dt/n,{...st,dist:st.dist/n});const s=a.swing/T;if(a.swing<s0||s0<.02*T){a.rn=0;a.rb.forEach(m=>m.visible=false)}
     if(s>.17&&s<.5&&a.rn<NB&&a.hold<=0&&b.obj.visible){a.obj.updateWorldMatrix(true,true);const k=a.rn++;['R','L'].forEach((h,q)=>{a.blade(h,v2,v);const p=a.rb[q].geometry.attributes.position;for(let j=k;j<NB;j++){p.setXYZ(j*2,v2.x,v2.y,v2.z);p.setXYZ(j*2+1,v.x,v.y,v.z)}p.needsUpdate=true;a.rb[q].visible=k>1;if(!(k%(mob?6:3)))c.PSA.add(v.x,v.y,v.z,R(-2,2),R(0,3),R(-2,2),R(.2,.5),R(.12,.28),k%2?'#9aff30':'#e8ffb0',2.6,8)})}
     if(a.blow){a.blow=0;reap(a,b)}}}
   if(a.rb&&a.rb[0].visible){const s=a.swing/T;for(const m of a.rb){const U=m.material.uniforms;U.p.value=Math.min(1,a.rn/NB+.02);U.f.value=s<.48?1:Math.max(0,1-(s-.48)/.3)}if(s>.82||!b.obj.visible)a.rb.forEach(m=>m.visible=false)}}
+ /* Haeuptling Grath: eine schwere Glutspur hinter dem Axtblatt, Einschlag je Hieb */
+ function axe(a,b,dt,st){const T=a.swT;if(!a.ml||a.swing>T||dt<=0||st.tor)a.update(dt,st);else{const n=Math.min(mob?5:8,Math.max(1,Math.ceil(dt/.0045)));
+   if(!a.rb){const m=new THREE.Mesh(strip(NB),mat());m.frustumCulled=false;m.renderOrder=6;m.material.uniforms.c.value.set('#ff6a18').multiplyScalar(.85);c.scene.add(m);a.rb=[m];a.rn=0}
+   for(let i=0;i<n;i++){const s0=a.swing;a.update(dt/n,{...st,dist:st.dist/n});const s=a.swing/T;if(a.swing<s0||s0<.02*T){a.rn=0;a.rb[0].visible=false}
+    if(s>.27&&s<.56&&a.rn<NB&&a.hold<=0&&b.obj.visible){a.obj.updateWorldMatrix(true,true);const k=a.rn++,p=a.rb[0].geometry.attributes.position;a.blade('R',v2,v);for(let j=k;j<NB;j++){p.setXYZ(j*2,v2.x,v2.y,v2.z);p.setXYZ(j*2+1,v.x,v.y,v.z)}p.needsUpdate=true;a.rb[0].visible=k>1;if(!(k%(mob?6:3)))c.PSA.add(v.x,v.y,v.z,R(-2,2),R(0,3),R(-2,2),R(.25,.55),R(.16,.34),k%2?'#ff8a2a':'#c070ff',2.6,6)}
+    if(a.blow){a.blow=0;hew(a,b)}}}
+  if(a.rb&&a.rb[0].visible){const m=a.rb[0],s=a.swing/T,U=m.material.uniforms;U.p.value=Math.min(1,a.rn/NB+.02);U.f.value=s<.54?1:Math.max(0,1-(s-.54)/.3);if(s>.86||!b.obj.visible||st.tor)m.visible=false}}
+ function hew(a,b){const w=Math.cos(b.a),z=Math.sin(b.a),k=a.combo,at=r=>[b.x+w*r,b.y+z*r],n=x=>Math.ceil(x*(mob?.45:1)),hit=a.bt;if(!near(b.x,b.y)||!b.obj.visible)return;a.hold=hit?(k===0?.1:.07):.03;
+  if(hit){c.V3(...at(44),2.4,v);impact({k:k===0?'crush':'slash',c:'#ff9a40',p:0,s:1.5},v.clone(),w,z,null,...at(42))}
+  if(k===0){/* Blatt spaltet den Boden */const[x,y]=at(56);c.V3(x,y,.3,v);const P=v.clone();c.crater(x,y,17);scar(0,x,y,b.a,12,2.8);scar(0,...at(74),b.a,8,1.6);W.wave(P,12,'#ffa050',.45);W.wave(P,7,'#a050e0',.35);W.fire(P,1.8,.35,'#c8500e',5);for(let i=0;i<n(26);i++)c.PSN.add(P.x,P.y,P.z,R(-8,8),R(7,18),R(-8,8),R(.6,1.2),R(.25,.7),i%3?'#4a3828':'#7a5a40',1.1,24);dust(P,n(26),11,1.3);c.plight(v.set(P.x,P.y+1.5,P.z),0xff8030,220,.25);AU.sfx('slam',1.3,.7);AU.sfx('boom',.7,.8);c.shake(.45)}
+  else if(k===1){scar(1,...at(12),b.a,12,2);c.V3(...at(48),.4,v);W.wave(v,8,'#c08a5a',.38);dust(v.clone(),n(14),10,1.1);AU.sfx('chop',1.2,.7);AU.sfx('slam',.6,1);c.shake(hit?.28:.14)}
+  else{c.V3(b.x,b.y,.4,v);const P=v.clone();W.wave(P,12,'#ffa050',.42);for(let i=0;i<4;i++)scar(1,b.x,b.y,b.a+i*1.5708,11,1.8);dust(P,n(26),12,1.1);AU.sfx('chop',1.2,.75);AU.sfx('scr',.5,.6);c.shake(.3)}}
  function reap(a,b){const w=Math.cos(b.a),z=Math.sin(b.a),k=a.combo,at=r=>[b.x+w*r,b.y+z*r],n=x=>Math.ceil(x*(mob?.45:1)),hit=a.bt;if(!near(b.x,b.y)||!b.obj.visible)return;a.hold=hit?(k===1?.075:.05):.02;
   if(hit){c.V3(...at(38),2.4,v);impact({k:k===1?'crush':'slash',c:'#a0ff30',p:0},v.clone(),w,z,null,...at(36))}
   if(k===1){/* beide Klingen im Boden: Risse, Saeurefontaene */const[x,y]=at(46);c.V3(x,y,.3,v);const P=v.clone();c.crater(x,y,11);scar(0,x,y,b.a,7,2.2,1);W.wave(P,8,'#9ae030',.4);for(let i=0;i<n(16);i++)c.PSN.add(P.x,P.y,P.z,R(-6,6),R(6,15),R(-6,6),R(.5,1),R(.2,.5),i%3?'#7ac020':'#d8f08a',1.2,24);dust(P,n(16),8,1);c.plight(v.set(P.x,P.y+1.5,P.z),0x90ff30,130,.2);AU.sfx('slam',1,1.05);c.shake(.26)}

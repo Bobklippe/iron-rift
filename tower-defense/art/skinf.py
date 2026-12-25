@@ -46,9 +46,7 @@ def schurz(k=1.,sk_=1):
     for s in S2:
         for i in range(4): torus(.07,.022,(.32*k-.17*i,1.98-.05*math.sin(i*1.1),(.5+.04*i)*k*s),'ir','hips',rot=(90*(i%2),0,30),seg=10,ring=5,sc=(1.3,1,1))
 def haft(a,b_,r,bone,mat='le'): tube([a,tuple((V3(a)+V3(b_))/2+V3((0,.02,.02))),b_],r,mat,bone,seg=8,r2=r*.9,sub=3)
-def reisser():
-    m='hi'; rumpf(m,1.06); tail(m); legs(m,1.05); schurz()
-    with W_(bw): scutes([(-.75,2.65,0),(-.5,3.0,0),(-.35,3.5,0),(-.1,4.0,0),(.45,4.38,0)],8,'chest',l=.42,r=.17,rows=(0,.75,1.4),wd=.62,lean=-.55,w=None); 
+def kroko(m,narbe=0):
     # Krokodilschaedel
     G=Hull([E(.7,4.2,.34,.36,.42),E(1.15,4.36,.38,.3,.56),E(1.6,4.3,.26,.24,.46),E(2.1,4.18,.17,.16,.33),E(2.75,4.14,.15,.14,.29),E(3.2,4.18,.22,.15,.36),E(3.5,4.12,.12,.11,.24)]); G.body(m,'head',sub=5)
     J=Hull([E(.85,3.92,.12,.24,.46),E(1.4,3.88,.08,.24,.46),E(2.1,3.86,.05,.17,.31),E(2.8,3.87,.05,.13,.25),E(3.4,3.9,.05,.1,.2)]); J.body('be','jaw',sub=5); loft([(1.1,3.97,0),(1.9,3.93,0),(2.7,3.95,0),(3.2,3.98,0)],[(.05,.3),(.07,.2),(.07,.15),(.03,.06)],'me','jaw',seg=10); G.plate(1.2,5.2,4.6,6,'me','head',th=.02,off=.0,nu=8)
@@ -60,7 +58,11 @@ def reisser():
         for k in range(3): spike((.95-.15*k,4.55-.12*k,(.42+.05*k)*s),(-1,.5-.2*k,.5*s),.11-.02*k,.55-.1*k,'bo','head',bend=(-.1,.1,0),seg=7)
         sph(.07,(3.35,4.36,.13*s),'sc','head',u=8,v=6); [spike(tuple(G.S(2.4+.7*k,.9,s)),(-.3,1,.3*s),.07,.16,'sc','head',seg=5) for k in range(4)]
         for k in range(2): p=G.S(2.7+k*.8,2.4,s); torus(.09,.022,tuple(p+V3((0,-.02,.03*s))),'ir','head',rot=(80,0,0),seg=10,ring=5)
-        arm(s,m,1.15)
+def reisser():
+    m='hi'; rumpf(m,1.06); tail(m); legs(m,1.05); schurz()
+    with W_(bw): scutes([(-.75,2.65,0),(-.5,3.0,0),(-.35,3.5,0),(-.1,4.0,0),(.45,4.38,0)],8,'chest',l=.42,r=.17,rows=(0,.75,1.4),wd=.62,lean=-.55,w=None); 
+    kroko(m)
+    for s in S2: arm(s,m,1.15)
     # Schulterpanzer aus halbem Schaedel, Runen, Knochenkette, Voodoo-Beutel
     bigskull((.25,4.0,1.12),.52,'armUR','bo',pitch=20,horns=True,jaw=False)
     fin([(-.2,3.95,-.75),(.3,4.22,-1.0),(.8,3.95,-.85)],[(-.2,3.35,-1.25),(.3,3.45,-1.42),(.75,3.4,-1.2)],.12,'ir','armUL',nu=10,nv=5,bulge=(0,.05,-.12)); [spike((-.05+.35*k,3.95-.05*k,-1.2),(-.1,.9,-.8),.09,.42,'ir','armUL',seg=6) for k in range(3)]

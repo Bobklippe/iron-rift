@@ -41,10 +41,11 @@ export function ixaClips(M,a){const P=poser(M),w={s:'klaue',d:'dorn',m:'schlund'
  mk('shot',u=>{const p={};P.shoot(p,w,u<.5?1-u*2:0,u>.5?2-u*2:0,1,u);return P.legs(B(p,u),0,0,1,0)}),mk('cast',u=>{const p={};P.cast(p,w,u*3,sm(u*3));return P.legs(B(p,u*3),0,0,1,0)}),mk('die',u=>B(P.die({},u),u)),mk('ride',u=>{const p=B({},u);P.seat(p);return p})]}
 const _q=new Q(),_e=new E(),_v=new V();
 export class Ixa extends Actor{
- constructor(M,mat,w,small){super({...M,geo:{body:small?M.geo.b_lod:M.geo.b,body_lod:M.geo.b_lod}},mat,[]);this.queen=1;this.G=M.geo;this.P=(M.poser??=poser(M));this.wm={};for(const k in GEO){const m=new THREE.SkinnedMesh(small?M.geo[GEO[k]+'_lod']:M.geo[GEO[k]],mat);m.castShadow=m.receiveShadow=true;m.boundingSphere=new THREE.Sphere(new V(0,2.5,0),9);this.inner.add(m);m.bind(this.sk,new THREE.Matrix4());m.visible=false;this.wm[k]=m}
+ constructor(M,mat,w,small){super({...M,geo:{body:small?M.geo.b_lod:M.geo.b,body_lod:M.geo.b_lod}},mat,[]);this.queen=1;this.lord='kt';this.G=M.geo;this.P=(M.poser??=poser(M));this.wm={};for(const k in GEO){const m=new THREE.SkinnedMesh(small?M.geo[GEO[k]+'_lod']:M.geo[GEO[k]],mat);m.castShadow=m.receiveShadow=true;m.boundingSphere=new THREE.Sphere(new V(0,2.5,0),9);this.inner.add(m);m.bind(this.sk,new THREE.Matrix4());m.visible=false;this.wm[k]=m}
   this.obj.scale.setScalar(1.3);this.names=M.bones.map(b=>b[0]);this.t=Math.random()*9;this.k=0;this.v=0;this.dir=[1,0];this.swing=9;this.swT=.4;this.combo=2;this.n3=0;this.rR=this.rL=0;this.sp=0;this.cf=0;this.fd=9;this.from=null;this.dead=0;this.rd={w:0};this.side=1;this.hold=0;this.bt=0;this.weapon(w)}
  weapon(w){this.w=GEO[w]?w:'klaue';for(const k in this.wm)this.wm[k].visible=k===this.w}
  /* weicher Uebergang: Haltung merken und ueberblenden */
+ get ml(){return this.w==='klaue'}
  snap(t=.12){this.from=this.names.map(n=>this.b[n].quaternion.clone());this.fp=this.b.hips.position.clone();this.ft=this.fT=t}
  fire(rate){if(this.w==='klaue'){let k;do k=Math.random()*3|0;while(k===this.combo);this.combo=k;this.swing=0;this.heavy=k===1;this.swT=Math.min(.46,(rate||.45)*.96);this.snap(.05)}else if(this.w==='dorn'){this.side=-this.side;this[this.side>0?'rR':'rL']=1}else this.sp1=.3}
  update(dt,st){this.t+=dt;const P=this.P,p={},m=this.inner,rd=st.seat;let F=null;m.rotation.y=0;
