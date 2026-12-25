@@ -190,7 +190,7 @@ const FAC={
   minus:['Teuer und langsam','Kleine Armee (Versorgung 30)','Kein Toxin; Truppen schwach gegen Toxin'],
   bld:{hq:'Kommandozitadelle',ref:'Raffinerie',fac:'Mech-Hangar'},
   units:{
-   inf:{name:'Exo-Soldat',hp:168,spd:50,r:8,rng:155,vis:280,dmg:12,rof:.7,wpn:'rifle',dt:'Kinetik',weak:'Toxin',arm:'inf',cost:[64,0],bt:7,pop:1,cap:1,mz:1.1,ht:2.4},
+   inf:{name:'Exo-Soldat',hp:176,spd:50,r:8,rng:155,vis:280,dmg:12,rof:.7,wpn:'rifle',dt:'Kinetik',weak:'Toxin',arm:'inf',cost:[62,0],bt:7,pop:1,cap:1,mz:1.1,ht:2.4},
    scout:{name:'Falke',hp:120,spd:112,r:10,rng:140,vis:400,dmg:6,rof:.25,wpn:'mg',dt:'Kinetik',weak:'Energie',arm:'light',cost:[64,14],bt:6,pop:1,cap:1.5,mz:1.4,ht:2.9},
    sup:{name:'Feldtechniker',hp:115,spd:54,r:8,rng:120,vis:260,dmg:5,rof:.6,wpn:'rifle',dt:'Kinetik',weak:'Feuer',arm:'inf',heal:25,cost:[69,19],bt:7,pop:1,cap:1,mz:1,ht:2.3},
    elite:{name:'Kryo-Scharfschütze',hp:90,spd:48,r:8,rng:340,vis:390,dmg:42,rof:3,wpn:'snipe',dt:'Kryo',weak:'Energie',arm:'inf',cost:[88,30],bt:8,pop:1,cap:1,mz:2.1,ht:2.3},
@@ -204,12 +204,12 @@ const FAC={
   minus:['Schwache Einzelkämpfer','Alle schwach gegen Feuer','Kein Feuer und keine Energie'],
   bld:{hq:'Schwarmstock',ref:'Nektarschlund',fac:'Brutwabe'},
   units:{
-   inf:{name:'Schwarmkrieger',hp:70,spd:80,r:7,rng:14,vis:280,dmg:12,rof:.7,wpn:'melee',dt:'Kinetik',weak:'Feuer',arm:'inf',cost:[42,0],bt:4,pop:1,cap:1,mz:.8,ht:1.3},
+   inf:{name:'Schwarmkrieger',hp:60,spd:80,r:7,rng:14,vis:280,dmg:12,rof:.7,wpn:'melee',dt:'Kinetik',weak:'Feuer',arm:'inf',cost:[42,0],bt:4,pop:1,cap:1,mz:.8,ht:1.3},
    scout:{name:'Säurespäher',hp:59,spd:122,r:8,rng:140,vis:390,dmg:6,rof:.3,wpn:'spine',dt:'Toxin',weak:'Feuer',arm:'light',cost:[42,10],bt:4,pop:1,cap:2,mz:1.2,ht:2.3},
    sup:{name:'Brutamme',hp:95,spd:60,r:9,rng:100,vis:270,dmg:5,rof:.6,wpn:'spine',dt:'Toxin',weak:'Feuer',arm:'inf',heal:18,cost:[58,21],bt:6,pop:1,cap:1,mz:1,ht:2.2},
-   elite:{name:'Frostklinge',hp:109,spd:92,r:8,rng:16,vis:290,dmg:22,rof:.9,wpn:'melee',dt:'Kryo',weak:'Feuer',arm:'inf',cost:[74,26],bt:6,pop:1,cap:1,mz:.8,ht:1.3},
+   elite:{name:'Frostklinge',hp:102,spd:92,r:8,rng:16,vis:290,dmg:22,rof:.9,wpn:'melee',dt:'Kryo',weak:'Feuer',arm:'inf',cost:[74,26],bt:6,pop:1,cap:1,mz:.8,ht:1.3},
    art:{name:'Giftmörser',hp:190,spd:42,r:12,rng:290,vis:300,dmg:28,rof:2.4,wpn:'acid',dt:'Toxin',weak:'Feuer',arm:'light',splash:50,dot:[6,4],cost:[110,42],bt:8,pop:2,cap:1,mz:1.4,ht:2.8},
-   heavy:{name:'Brutkoloss',hp:1311,spd:40,r:23,rng:24,vis:300,dmg:72,rof:1.4,wpn:'smash',dt:'Kinetik',weak:'Feuer',arm:'heavy',splash:40,cost:[315,136],bt:15,pop:4,cap:1,t2:1,mz:3,ht:4.2}},
+   heavy:{name:'Brutkoloss',hp:1240,spd:40,r:23,rng:24,vis:300,dmg:72,rof:1.4,wpn:'smash',dt:'Kinetik',weak:'Feuer',arm:'heavy',splash:40,cost:[315,136],bt:15,pop:4,cap:1,t2:1,mz:3,ht:4.2}},
   hero:{name:'Schwarmkönigin Ixa',hp:627,spd:74,r:11,rng:24,vis:340,dmg:34,rof:.6,wpn:'melee',dt:'Toxin',weak:'Feuer',arm:'heavy',cap:2,mz:2,ht:3.8,leech:.5},
   weapons:['Giftsichel','Wirbelklingen','Säurestachel'],armors:['Chitinpanzer','Flügelschlag','Brutfleisch'],mods:['brood','acidrain'],
   ai:{inf:.4,scout:.18,art:.24,sup:.08,elite:.1}},
@@ -472,7 +472,8 @@ function newGame(cfg){
  ME=cfg.me||0;SPECT=!!cfg.spect;for(let i=0;i<4;i++)ai[i]={t:i*.35,wave:6};
  for(let i=0;i<NP;i++){for(const [t,x,y] of [['hq',350,1500],['fac',505,1375],['ref',240,1370]]){const q=SX(i,{x:BASE0.x+x-380,y:BASE0.y+y-1450});addB(t,i,q.x,q.y)}}
  deps=DEPO.filter(d=>!d.bad).map((d,i)=>({...d,id:200000+i,amt:d.k==='x'?1500:4000,amt0:d.k==='x'?1500:4000,ext:0}));
- if(PL[NP]){const hq=addB('hq',NP,CEN.x,CEN.y);hq.mhp=hq.hp=4200;addB('tl',NP,CEN.x-82,CEN.y);addB('tl',NP,CEN.x+82,CEN.y)}
+ if(PL[NP]){const hq=addB('hq',NP,CEN.x,CEN.y);hq.mhp=hq.hp=4200*(GOAL&&GOAL.hp||1);if(GOAL&&GOAL.hp){addB('tl',NP,CEN.x,CEN.y-82);addB('tl',NP,CEN.x,CEN.y+82)}addB('tl',NP,CEN.x-82,CEN.y);addB('tl',NP,CEN.x+82,CEN.y)}
+ if(GOAL&&GOAL.tw){const B=bld(0,'hq'),a=angTo(B,CEN);for(let i=0;i<GOAL.tw;i++){const w=a+(i-(GOAL.tw-1)/2)*.62;addB('tl',0,B.x+Math.cos(w)*150,B.y+Math.sin(w)*150)}}
  for(const b of blds)if(b.type==='fac')b.rally=SX(b.team,{x:BASE0.x+260,y:BASE0.y-120});
  rebuildNav();
  pts=PTS.map((p,i)=>({...p,id:100000+i,cap:0,owner:-1,cal:-1,r:72}));if(PL[NP]){pts[0].lock=bld(NP,'hq').id}
@@ -746,10 +747,12 @@ function aiThink(t){const p=PL[t],my=units.filter(u=>u.team===t&&!u.dead),hq=bld
   else if(mk==='repair'){const hurt=my.filter(u=>u.hp<u.mhp*.6&&dist(u,hero)<M.rng);for(const h of hurt){if(hurt.filter(o=>dist(o,h)<150).length>=3){send({p:t,t:'ability',x:h.x,y:h.y});break}}}
   else if(mk==='brood'){if(hero.target)send({p:t,t:'ability',x:hero.x,y:hero.y})}
   else for(const e of units){if(e.dead||!foe(e.team,t)||!canSee(t,e)||dist(e,hero)>M.rng)continue;let n=0;for(const q of units)if(!q.dead&&foe(q.team,t)&&dist(q,e)<110)n++;if(n>=4){send({p:t,t:'ability',x:e.x,y:e.y});break}}}
+ const mFoe=GOAL&&GOAL.q&&p.al!==PL[0].al,calm=mFoe&&time<GOAL.q;
+ if(calm){const q=bld(0,'hq');if(q){const back=my.filter(u=>dist(u,q)<640);if(back.length)send({p:t,t:'move',ids:ids(back),x:hq.x,y:hq.y})}}
  const thr=blds.find(b=>b.team===t&&!b.dead&&time-b.lastHit<4&&b.attacker&&!b.attacker.dead);
  if(thr){const d=my.filter(u=>u.job!=='def'&&dist(u,thr)<900);if(d.length){send({p:t,t:'amove',ids:ids(d),x:thr.attacker.x,y:thr.attacker.y});d.forEach(u=>u.job='def')}}
  const idle=my.filter(u=>u.cmd.t==='idle'&&!u.target);for(const u of idle)u.job=null;
- if(idle.length>=ai[t].wave){const own=pts.filter(q=>q.owner>=0&&foe(q.owner,t)).sort((a,b)=>dist(a,hq)-dist(b,hq));const ehq=blds.filter(b=>b.type==='hq'&&!b.dead&&foe(b.team,t)).sort((a,b)=>dist(a,hq)-dist(b,hq))[0];const tg=own.length&&sr()<(time>600?.25:.65)?own[0]:(ehq||own[0]);if(tg){send({p:t,t:'amove',ids:ids(idle),x:tg.x,y:tg.y});idle.forEach(u=>u.job='atk');ai[t].wave=Math.min(ai[t].wave+2,time>600?10:15);return}}
+ if(idle.length>=ai[t].wave&&!calm){if(mFoe&&idle.length>ai[t].wave+2)idle.length=ai[t].wave+2;const own=pts.filter(q=>q.owner>=0&&foe(q.owner,t)).sort((a,b)=>dist(a,hq)-dist(b,hq));const ehq=blds.filter(b=>b.type==='hq'&&!b.dead&&foe(b.team,t)).sort((a,b)=>dist(a,hq)-dist(b,hq))[0];const tg=own.length&&sr()<(time>600?.25:.65)?own[0]:(ehq||own[0]);if(tg){send({p:t,t:'amove',ids:ids(idle),x:tg.x,y:tg.y});idle.forEach(u=>u.job='atk');ai[t].wave=Math.min(ai[t].wave+2,time>600?10:15);return}}
  const free=idle.filter(u=>u.role!=='heavy');const targets=pts.filter(q=>q.owner<0||foe(q.owner,t)).sort((a,b)=>dist(a,hq)-dist(b,hq)+(a.owner>=0?150:0)-(b.owner>=0?150:0));
  for(const q of targets.slice(0,3)){if(!free.length)break;free.sort((a,b)=>dist(a,q)-dist(b,q)||a.id-b.id);const grp=free.splice(0,2);send({p:t,t:'amove',ids:ids(grp),x:q.x,y:q.y});grp.forEach(u=>u.job='cap')}}
 function aiBuild(t,p,hq){if(blds.some(b=>b.team===t&&!b.dead&&b.built<1))return;const cnt=ty=>blds.filter(b=>b.team===t&&b.type===ty&&!b.dead).length;let want=null,anchor=hq,R=[90,250];
@@ -836,11 +839,11 @@ const myPaint=()=>{const id=(CFG.paint||{})[CFG.f]||'std';return shopOwned().has
 const myLoad=()=>({w:CFG.w,a:CFG.a,m:CFG.m,p:myPaint()});
 /* ===== Kampagne „Landung auf Keth-9“ (Stahlbund, Serra Vahn) ===== */
 const CAMP=[
- {n:'Landung auf Keth-9',b:'KORA meldet: Der Kh\'tar-Schwarm hält das Landegebiet. Kommandantin Serra Vahn, sichern Sie einen Brückenkopf für die Exodus.',goal:{k:'pts',n:4,hold:45},foes:[{f:'kt',hc:.55}],npc:null},
- {n:'Xenitfieber',map:'delta',b:'Unter dem Rost liegen Xenit-Adern. Ohne Xenit keine Verbesserungen – und die Skarr-Horde will sie ebenfalls.',goal:{k:'xn',n:300},foes:[{f:'sk',hc:.7}],npc:'cyb'},
- {n:'Das Brutnest',map:'inseln',b:'Ein Lumen-Chor bietet ein Bündnis an. Gemeinsam brechen wir das Lager der Vael-Brut in der Mitte – die Arachnae stellen sich dazwischen.',goal:{k:'camp'},allies:[{f:'lu'}],foes:[{f:'ar',hc:.8}],npc:'ali'},
- {n:'Die lange Nacht',map:'canyon',b:'Kh\'tar und Skarr haben sich verbündet. Halten Sie die Stellung, bis die Verstärkung aus dem Orbit landet.',goal:{k:'surv',t:600},foes:[{f:'kt',hc:.7},{f:'sk',hc:.7}],npc:null},
- {n:'Entscheidung am Riss',map:'lava',b:'Lumen-Chor und Arachnae beanspruchen den Riss. Wer ihn hält, hält Keth-9. Zerstören Sie alle feindlichen Hauptquartiere.',goal:{k:'hq'},foes:[{f:'lu',hc:.85},{f:'ar',hc:.85}],npc:'cyb'}];
+ {n:'Landung auf Keth-9',b:'KORA meldet: Der Kh\'tar-Schwarm hält das Landegebiet. Kommandantin Serra Vahn, sichern Sie einen Brückenkopf für die Exodus.',goal:{k:'pts',n:5,hold:60,q:150,tw:1},foes:[{f:'kt',hc:.4}],npc:null},
+ {n:'Xenitfieber',map:'delta',b:'Unter dem Rost liegen Xenit-Adern. Ohne Xenit keine Verbesserungen – und die Skarr-Horde will sie ebenfalls.',goal:{k:'xn',n:300,q:150},foes:[{f:'sk',hc:.6}],npc:'cyb'},
+ {n:'Das Brutnest',map:'inseln',b:'Ein Lumen-Chor bietet ein Bündnis an. Gemeinsam brechen wir das Lager der Vael-Brut in der Mitte – die Arachnae stellen sich dazwischen.',goal:{k:'camp',hp:2.4},allies:[{f:'lu'}],foes:[{f:'ar',hc:.8}],npc:'ali'},
+ {n:'Die lange Nacht',map:'canyon',b:'Kh\'tar und Skarr haben sich verbündet. Halten Sie die Stellung, bis die Verstärkung aus dem Orbit landet.',goal:{k:'surv',t:600,q:200,tw:4},foes:[{f:'kt',hc:.45},{f:'sk',hc:.45}],npc:null},
+ {n:'Entscheidung am Riss',map:'lava',b:'Lumen-Chor und Arachnae beanspruchen den Riss. Wer ihn hält, hält Keth-9. Zerstören Sie alle feindlichen Hauptquartiere.',goal:{k:'hq',q:180,tw:3},foes:[{f:'lu',hc:.5},{f:'ar',hc:.5}],npc:'cyb'}];
 const campProg=()=>{try{return +localStorage.getItem('rf-camp')||0}catch(_){return 0}};
 const goalTxt=(g)=>!g?'':g.k==='pts'?`Ziel: ${g.n} Punkte ${g.hold} s halten`:g.k==='xn'?`Ziel: ${g.n} Xenit fördern`:g.k==='camp'?'Ziel: Zentrallager zerstören':g.k==='surv'?`Ziel: ${Math.round(g.t/60)} Minuten überleben`:'Ziel: alle feindlichen HQs zerstören';
 let GOAL=null,GOALT=0,MISSION=-1;
@@ -887,7 +890,7 @@ function swapVM(){for(const [,v] of VM)scene.remove(v.root);VM.clear();if(ghost)
 function hdFacs(){const l=new Set([CFG.f]);if(running)for(const p of PL)l.add(p.f);else if(!HDMOB&&!window.__nobg)for(const f of ['hum','kt','sk','ar','lu','cyb','ali'])l.add(f);if(running&&PL.some(p=>p.f==='ar'||p.f==='kt'))l.add('ali');return [...l].filter(f=>f&&f!=='rnd')}
 const HDMOB=/Android|iPhone|iPad|OculusBrowser|Quest|Mobile/i.test(navigator.userAgent);
 /* Modellpakete nacheinander laden, eigene Fraktion zuerst */
-let hdLd=null;const hdBad=new Set();function hdModels(){if(!HDR||!HDR.on)return Promise.resolve();return hdLd=hdLd||(async()=>{let f;while(HDR.on&&(f=hdFacs().find(q=>!(HDR.has(q)&&HDR.neu.has(q))&&!hdBad.has(q)))){try{await HDR.neu.load(f);if(!HDR.neu.has(f))hdBad.add(f);await HDR.models([f]);if(!running||PL.some(p=>p.f===f)||f==='ali')swapVM()}catch(e){hdBad.add(f);console.warn('Modelle nicht geladen:',f,e)}await new Promise(r=>setTimeout(r,running?30:400))}
+let hdLd=null;const hdBad=new Set();function hdModels(){if(!HDR||!HDR.on)return Promise.resolve();return hdLd=hdLd||(async()=>{let f;while(HDR.on&&(f=hdFacs().find(q=>!(HDR.has(q)&&HDR.neu.has(q))&&!hdBad.has(q)))){try{await HDR.neu.load(f);if(!HDR.neu.has(f))hdBad.add(f);else if(f===hdFacs()[0])await HDR.neu.more(f);/* eigene Basis gleich mit */await HDR.models([f]);if(!running||PL.some(p=>p.f===f)||f==='ali')swapVM()}catch(e){hdBad.add(f);console.warn('Modelle nicht geladen:',f,e)}await new Promise(r=>setTimeout(r,running?30:400))}
  while(HDR.on&&(f=hdFacs().find(q=>HDR.neu.has(q)&&!HDR.neu.full(q)))){await HDR.neu.more(f);await new Promise(r=>setTimeout(r,running?30:400))}hdLd=null})()}
 const ovc=$('ov'),og=ovc.getContext('2d');function resizeOv(){const d=Math.min(devicePixelRatio||1,2);ovc.width=innerWidth*d;ovc.height=innerHeight*d;og.setTransform(d,0,0,d,0,0)}
 addEventListener('resize',()=>{if(composer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight,false);composer.setSize(innerWidth,innerHeight);resizeOv();clampCam()}});

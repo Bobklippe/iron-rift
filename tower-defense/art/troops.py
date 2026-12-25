@@ -11,6 +11,7 @@ material('bo','#a8977a',0,.58,wear='#d8caaa',wearAmt=.35,grime=.85,bump=.6,seed=
 material('cb','#0d0e10',.1,.62,wearAmt=.08,grime=.35,seed=7)
 material('br','#b0813a',.9,.3,wear='#e8c98a',wearAmt=.5,grime=.65,seed=8)
 material('gl','#400c06',0,.4,wearAmt=0,grime=0,emis=1)
+material('pa','#b3a27c',0,.85,wear='#d8caa0',wearAmt=.2,grime=.7,bump=.5,seed=10)
 material('cl','#2a1712',0,.85,wear='#6a4636',wearAmt=.35,grime=.7,bump=.8,seed=9)
 S2=(1,-1)
 def biped(hip,knee,ank,sh,el,ha,zs,zh,hy,hd):
@@ -59,9 +60,43 @@ def umhang():
     tr=lambda q:.09*math.sin(q*23)+.07*math.sin(q*41+1)
     surf(lambda u,v_:((lambda t,q:(-.36-.12*t-.12*math.sin(t*1.5)+.3*abs(q)**2.2*(1-.45*t)+.035*math.sin(q*9+t*3),2.62-(1.62+tr(q)+.12*abs(q))*t,q*(.36+.24*t**.7)))(u,(v_-.5)*2)),9,22,.022,'cl','clA',smooth=60,w=W2)
     lathe([(.2,2.5),(.34,2.46),(.42,2.54),(.33,2.68),(.21,2.72)],(-.03,0,0),'cl','chest',sc=(.85,1,1.12),seg=22); sph(.05,(.24,2.52,.16),'br','chest',u=10,v=8); fin([(.05,2.6,.2),(.28,2.5,.32)],[(-.05,2.0,.62),(.2,1.86,.6)],.022,'cl','chest',nu=7,nv=7,bulge=(.06,0,.05)); fin([(.22,2.5,.1),(.24,2.5,.3)],[(.33,1.78,.14),(.28,1.86,.34)],.02,'cl','chest',nu=5,nv=7)
+def helm_d():
+    """Kampfpriester: hohe Eisenhaube mit Zahnradschein, darunter ein Totenschaedel mit Atemrohren"""
+    cyl(.09,.11,.16,(.02,2.62,0),'cb','head',seg=12); bigskull((.17,2.8,0),.2,'head',horns=False,jaw=True); lathe([(.2,2.78),(.23,2.9),(.22,3.08),(.15,3.3),(.05,3.48),(0,3.5)],(-.02,0,0),'ar','head',sc=(1.1,1,1),seg=22,sq=2.5); torus(.225,.03,(-.02,2.9,0),'br','head',seg=26,ring=6,sc=(1.1,1,1)); fin([(.2,2.92,-.05),(.22,2.92,.05)],[(.04,3.46,-.02),(.04,3.46,.02)],.05,'br','head',nu=5,nv=8,bulge=(.05,0,0)); box((.03,.12,.05),(.215,3.08,0),'gl','head',rot=(0,0,14))
+    torus(.4,.035,(-.24,3.02,0),'br','head',rot=(0,0,90),seg=34,ring=7); torus(.33,.018,(-.24,3.02,0),'gl','head',rot=(0,0,90),seg=32,ring=5); ring(12,lambda a,c,s_,d:box((.04,.1,.08),(-.24,3.02+.46*c,.46*s_),'br','head',rot=(d,0,0),inset=.1))
+    for s_ in S2: cable([(.2,2.68,.08*s_),(.1,2.58,.2*s_),(-.14,2.56,.2*s_),(-.36,2.4,.16*s_)],.024,'head'); fin([(.02,2.98,.21*s_),(-.16,2.96,.19*s_)],[(.06,2.55,.25*s_),(-.18,2.5,.24*s_)],.03,'cl','head',nu=6,nv=6)
+def helm_e():
+    """Cyborg-Assassine: glatte Klingenmaske mit drei Kryo-Augen und Kabelzopf"""
+    cyl(.07,.085,.18,(.02,2.6,0),'gm','head',seg=12); sph(.17,(.01,2.86,0),'dk','head',sc=(1.2,1.1,.88),u=22,v=15); fin([(.02,3.05,-.13),(.1,3.1,0),(.02,3.05,.13)],[(.23,2.64,-.05),(.27,2.6,0),(.23,2.64,.05)],.045,'ar','head',nu=12,nv=8,bulge=(.09,.02,0)); [sph(.03,p,'gl','head',sc=(.7,1,1.2),u=10,v=8) for p in((.25,2.9,.055),(.25,2.9,-.055),(.235,2.99,0))]; [box((.02,.12,.012),(.262,2.73,z),'cb','head',rot=(0,0,12)) for z in(-.03,0,.03)]
+    for s_ in S2: fin([(.1,3.0,.14*s_),(-.1,3.04,.17*s_),(-.42,3.12,.16*s_)],[(.08,2.86,.17*s_),(-.1,2.88,.19*s_),(-.3,2.98,.17*s_)],.03,'ar','head',nu=9,nv=3,edge=.1)
+    for k in range(5): z=(k-2)*.05; tube([(-.16,2.9,z),(-.36,2.86,z*1.6),(-.5,2.55,z*2.2),(-.52,2.2,z*2.6)],.022,'cb' if k%2 else 'gm','head',seg=6,r2=.01,sub=5)
+def schulter_d(s,z,U):
+    [fin([(-.27,2.6-.1*j,z-.08*s),(0,2.76-.1*j,z-.03*s),(.27,2.6-.1*j,z-.08*s)],[(-.3,2.32-.12*j,z+(.2+.04*j)*s),(0,2.3-.12*j,z+(.3+.04*j)*s),(.3,2.32-.12*j,z+(.2+.04*j)*s)],.05,'ar' if j%2==0 else 'br',U,nu=13,nv=6,bulge=(0,.05,.08*s)) for j in range(3)]; bigskull((0,2.44,z+.29*s),.09,U,horns=False,jaw=False); fin([(-.06,2.2,z+.36*s),(.1,2.2,z+.36*s)],[(-.08,1.66,z+.4*s),(.08,1.7,z+.4*s)],.015,'pa',U,nu=5,nv=8,bulge=(0,0,.04*s)); sph(.03,(.02,2.2,z+.38*s),'rd',U,u=9,v=7)
+def schulter_e(s,z,U):
+    [fin([(-.12+.02*j,2.62-.07*j,z-.05*s),(.18,2.58-.07*j,z-.02*s)],[(-.42+.06*j,2.72-.1*j,z+(.2+.03*j)*s),(-.1,2.4-.1*j,z+(.17+.03*j)*s)],.035,'ar',U,nu=9,nv=6,bulge=(0,.05,.04*s),edge=.15) for j in range(3)]; box((.1,.03,.03),(.02,2.48,z+.15*s),'gl',U)
+def stab():
+    """Reliquienstab: Zahnradkranz mit Totenschaedel und Lichtspitze, heilt und schiesst"""
+    G='gun'; cyl(.032,.032,1.9,(.2,.05,0),'dk',G,rot=(0,0,90),seg=10); [torus(.042,.013,(-.6+.22*k,.05,0),'br',G,rot=(0,0,90),seg=12,ring=5) for k in range(6)]; spike((-.75,.05,0),(-1,0,0),.045,.3,'st',G,seg=6); cyl(.075,.05,.16,(1.0,.05,0),'br',G,rot=(0,0,90),seg=14)
+    torus(.24,.032,(1.32,.05,0),'br',G,rot=(90,0,0),seg=28,ring=6); ring(10,lambda a,c,s_,d:box((.06,.07,.045),(1.32+.285*c,.05+.285*s_,0),'br',G,rot=(0,0,d),inset=.1)); bigskull((1.36,.05,0),.13,G,horns=False,jaw=True); torus(.18,.014,(1.32,.05,0),'gl',G,rot=(90,0,0),seg=24,ring=5); fin([(1.55,.13,0),(1.75,.09,0),(2.0,.05,0)],[(1.55,-.03,0),(1.75,.01,0),(2.0,.04,0)],.04,'st',G,nu=7,nv=3); tube([(1.1,.02,.04),(1.08,-.2,.06),(1.12,-.42,.05)],.012,'br',G,seg=5,sub=4); lathe([(.02,-.09),(.07,-.05),(.08,.02),(.03,.09)],(1.12,-.5,.05),'br',G,seg=12); sph(.05,(1.12,-.5,.05),'gl',G,u=10,v=8)
+def kryo():
+    """Kryo-Scharfschuetzengewehr: offener Schienenlauf mit Frostspulen"""
+    G='gun'; box((.55,.12,.08),(.08,.05,0),'ar',G,inset=.12); box((.34,.05,.05),(-.32,.08,0),'gm',G); fin([(-.3,.08,0),(-.55,.1,0)],[(-.34,-.1,0),(-.56,-.14,0)],.05,'dk',G,nu=5,nv=4); box((.06,.16,.05),(.02,-.08,0),'cb',G,rot=(0,0,-14))
+    for k in S2: box((1.45,.03,.045),(1.0,.07+.05*k,0),'st',G,inset=.1)
+    cyl(.018,.018,1.4,(1.0,.07,0),'gl',G,rot=(0,0,90),seg=8); [torus(.075,.017,(.45+.17*k,.07,0),'gm' if k%2 else 'br',G,rot=(0,0,90),seg=14,ring=5) for k in range(7)]; fin([(1.45,.16,0),(1.75,.12,0),(1.95,.09,0)],[(1.5,-.05,0),(1.75,.0,0),(1.93,.05,0)],.035,'dk',G,nu=7,nv=3); [cyl(.05,.05,.2,(.2,-.06,.05*s_),'gl',G,rot=(0,0,90),seg=10) for s_ in S2]; cyl(.04,.04,.36,(.12,.19,0),'dk',G,rot=(0,0,90),seg=12); cyl(.055,.048,.06,(.32,.19,0),'gm',G,rot=(0,0,-90),seg=12); cyl(.044,.044,.01,(.353,.19,0),'gl',G,rot=(0,0,90),seg=12); [tube([(1.1,0,.02*s_),(1.05,-.18,.12*s_),(1.15,-.3,.2*s_)],.014,'gm',G,seg=5,sub=3) for s_ in S2]
+def robe():
+    """Priester: Bahnen vorn und hinten, Buch und Ampel am Guertel"""
+    for x0,x1,m,w in((.24,.4,'rd',.17),(.27,.44,'pa',.09)): fin([(x0,1.56,-w),(x0+.03,1.56,0),(x0,1.56,w)],[(x1,.42+(.1 if m=='pa' else 0),-w*1.15),(x1+.05,.34+(.12 if m=='pa' else 0),0),(x1,.44+(.1 if m=='pa' else 0),w*1.15)],.02,m,'hips',nu=9,nv=12,bulge=(.06,0,0))
+    for s_ in S2: fin([(.16,1.58,.24*s_),(-.04,1.58,.3*s_),(-.22,1.58,.2*s_)],[(.24,.6,.42*s_),(-.1,.5,.52*s_),(-.4,.6,.34*s_)],.022,'cl','hips',nu=12,nv=10,bulge=(0,0,.08*s_))
+    fin([(.297,1.3,-.03),(.3,1.3,.03)],[(.4,.8,-.03),(.4,.8,.03)],.015,'gl','hips',nu=4,nv=6); box((.09,.2,.16),(.05,1.42,.4),'rd','hips',rot=(10,0,0),inset=.05); box((.1,.03,.17),(.05,1.42,.41),'br','hips',rot=(10,0,0)); tube([(.16,1.55,-.3),(.2,1.3,-.4),(.2,1.12,-.42)],.01,'br','hips',seg=5,sub=3); lathe([(.02,-.1),(.08,-.05),(.085,.03),(.03,.1)],(.2,1.04,-.42),'br','hips',seg=12); sph(.055,(.2,1.04,-.42),'gl','hips',u=10,v=8)
+def ruecken_e():
+    """Assassine: zwei gekreuzte Klingen, Kuehlmodul, zerrissener Schal"""
+    for s_ in S2: d=V3((-.12,.9,.62*s_)); d=d/np.linalg.norm(d); a=V3((-.38,2.1,-.06*s_)); cyl(.03,.03,.26,tuple(a+d*.62),'cb','chest',rot=(34*s_,0,8),seg=8); fin([tuple(a+d*.48),tuple(a-d*.2),tuple(a-d*.85)],[tuple(a+d*.48+V3((-.09,0,0))),tuple(a-d*.2+V3((-.09,0,0))),tuple(a-d*.95+V3((-.03,0,0)))],.025,'st','chest',nu=9,nv=3); torus(.06,.016,tuple(a+d*.5+V3((-.04,0,0))),'br','chest',rot=(34*s_,0,0),seg=12,ring=5)
+    box((.16,.4,.3),(-.36,2.2,0),'dk','chest',top=(.7,.8),inset=.12); [box((.03,.05,.22),(-.45,2.1+.1*k,0),'gl','chest') for k in range(3)]; lathe([(.15,2.52),(.23,2.5),(.27,2.57),(.2,2.65),(.14,2.67)],(-.02,0,0),'cl','chest',sc=(.95,1,1.05),seg=20)
+    W2=lambda x,y,z:('chest','clA',max(0,min(1,(2.62-y)/.3))) if y>2.3 else ('clA','clB',max(0,min(1,(2.05-y)/.55)))
+    for k,z0 in((0,.1),(1,-.12)): surf(lambda u,v_,z0=z0,k=k:(-.24-.5*u-.12*math.sin(u*4+k),2.56-(1.25-.25*k)*u,z0+(v_-.5)*(.13+.06*u)+.08*math.sin(u*3+k*2)),9,4,.018,'cl','clA',smooth=60,w=W2)
 def inf(v='a'):
     B=biped(1.42,.8,.15,2.42,1.94,1.5,.44,.2,1.48,(.03,2.62,0))
-    B['shield']=('chest',(0,0,0)); B['clA']=('chest',(-.2,2.5,0)); B['clB']=('clA',(-.5,1.75,0)); wq=[1.0,1.22,.9]['abc'.index(v)]
+    B['shield']=('chest',(0,0,0)); B['clA']=('chest',(-.2,2.5,0)); B['clB']=('clA',(-.5,1.75,0)); wq=[1.0,1.22,.9,1.1,.8]['abcde'.index(v)]
     mid=lambda x,y,z:('hips','chest',max(0,min(1,(y-1.5)/.4)))
     # Becken, Koppel mit Taschen, Bauchlamellen
     box((.36,.26,.46),(0,1.46,0),'dk','hips',bot=(.7,.62),inset=.1); torus(.25,.045,(0,1.6,0),'cb','hips',seg=18,ring=6,sc=(.85,1.1,1.05)); box((.07,.12,.16),(.22,1.6,0),'br','hips',inset=.15)
@@ -73,13 +108,15 @@ def inf(v='a'):
     for s in S2: fin([(.2,2.5,.04*s),(.2,2.48,.2*s),(.08,2.46,.36*s)],[(.33,2.14,.03*s),(.31,2.12,.2*s),(.16,2.1,.38*s)],.06,'rd','chest',bulge=(.08,0,.02*s)); tube([(.29,2.05,.04*s),(.27,1.97,.2*s),(.1,1.93,.33*s)],.03,'gm','chest',seg=6,sub=4); box((.05,.05,.12),(.335,2.03,.12*s),'gl','chest',rot=(0,-18*s,0))
     bigskull((.31,2.27,0),.15 if v=='b' else .11,'chest',horns=v=='b'); fin([(.1,2.5,-.24),(.17,2.55,0),(.1,2.5,.24)],[(.15,2.66,-.22),(.23,2.7,0),(.15,2.66,.22)],.05,'gm','chest')
     # Rueckenmodul mit Kuehlrohren und Antenne
-    if v!='c':
+    if v in'abd':
         box((.26,.52,.5),(-.4,2.24,0),'ar','chest',top=(.7,.8),bot=(.8,.85),inset=.1); [cyl(.07,.07,.44,(-.52,2.24,.15*s),'gm','chest',seg=12) for s in S2]; [cyl(.076,.076,.05,(-.52,2.24+d,.15*s),'gl','chest',seg=12) for s in S2 for d in(-.1,.08)]; [nozzle((-.52,2.5,.15*s),.07,.14,'chest',rot=(0,0,0)) for s in S2]; tube([(-.42,2.45,-.22),(-.5,2.85,-.26),(-.56,3.2,-.27)],.012,'cb','chest',seg=5,r2=.004,sub=3)
-    if v!='c':
+    if v in'abd':
         for s in S2: cable([(-.35,2.05,.2*s),(-.3,1.8,.3*s),(-.05,1.72,.26*s),(.12,1.78,.18*s)],.025,'spine')
     # Helm: Totenkopf-Visier, Kamm, Schlaeuche
     if v=='b': helm_b()
     elif v=='c': helm_c()
+    elif v=='d': helm_d()
+    elif v=='e': helm_e()
     else:
         cyl(.09,.11,.16,(.02,2.62,0),'cb','head',seg=12); sph(.2,(.03,2.86,0),'ar','head',sc=(1.12,1.06,.95),u=22,v=15); fin([(-.2,2.92,0),(.0,3.08,0),(.2,2.98,0)],[(-.26,2.98,0),(-.02,3.17,0),(.25,3.02,0)],.05,'rd','head'); fin([(.17,2.98,-.17),(.27,2.97,0),(.17,2.98,.17)],[(.24,2.91,-.17),(.34,2.9,0),(.24,2.91,.17)],.05,'gm','head')
         plate([(-.13,.07),(.13,.07),(.12,-.05),(.06,-.17),(-.06,-.17),(-.12,-.05)],.09,(.2,2.82,0),'bo','head',bow=.05,rot=(0,0,-6)); 
@@ -90,7 +127,9 @@ def inf(v='a'):
         sph(.12,(0,2.42,z),'dk',U,u=12,v=9)
         if v=='a': surf(lambda u,v,z=z,s=s:((.24-.02*u)*math.cos(v*math.pi*1.1-.15),2.62-.34*u+.0*v,z+s*(.0+(.16+.09*math.sin(u*1.8))*math.sin(v*math.pi*1.1-.15)*1.1)),5,12,.05,'rd' if s<0 else 'ar',U,smooth=50); sph(.19,(0,2.5,z+.03*s),'ar' if s<0 else 'rd',U,sc=(1.1,.72,1),u=16,v=11); torus(.2,.02,(0,2.42,z+.03*s),'gm',U,seg=18,ring=6,sc=(1.1,1,1))
         elif v=='b': schulter_b(s,z,U)
-        else: schulter_c(s,z,U)
+        elif v=='c': schulter_c(s,z,U)
+        elif v=='d': schulter_d(s,z,U)
+        else: schulter_e(s,z,U)
         cyl(.075,.07,.36,(0,2.2,z),'cb',U,seg=12); sph(.09,(0,1.94,z),'gm',L,u=12,v=9); cyl(.05,.05,.2,(0,1.94,z),'st',L,rot=(90,0,0),seg=10); lathe([(.075,-.2),(.11,-.12),(.125,.08),(.1,.17)],(0,1.72,z),'ar',L,seg=14,sq=2.8); fin([(.02,1.88,z+.1*s),(-.08,1.88,z+.09*s)],[(.02,1.6,z+.13*s),(-.08,1.6,z+.11*s)],.03,'rd',L); box((.12,.13,.12),(.01,1.45,z),'cb',H,bot=(.9,.8)); box((.07,.06,.13),(.07,1.42,z),'gm',H)
         z=.2*s; U,L,H='thigh'+n,'shin'+n,'foot'+n
         sph(.13,(0,1.42,z),'dk',U,u=12,v=9); lathe([(.09,-.28),(.13,-.12),(.15,.12),(.12,.24)],(0,1.12,z),'cb',U,seg=14); fin([(.13,1.38,z-.1),(.16,1.38,z+.1)],[(.12,.98,z-.08),(.12,.98,z+.08)],.05,'ar',U,bulge=(.05,0,0)); fin([(.06,1.36,z+.13*s),(-.1,1.34,z+.13*s)],[(.04,1.0,z+.13*s),(-.08,1.0,z+.12*s)],.045,'ar',U,bulge=(0,0,.03*s))
@@ -99,6 +138,11 @@ def inf(v='a'):
     # Sturmgewehr (haengt am Knochen gun, Griff bei 0/0/0)
     if v=='b': shotgun(); schild(); return B
     if v=='c': langgewehr(); umhang(); return B
+    if v=='d': stab(); umhang(); robe(); return B
+    if v=='e':
+        kryo(); ruecken_e()
+        for s,n in((1,'R'),(-1,'L')): fin([(.02,1.9,.52*s),(-.2,1.75,.56*s),(-.5,1.9,.58*s)],[(.02,1.6,.55*s),(-.12,1.6,.57*s),(-.3,1.7,.58*s)],.03,'st','armL'+n,nu=8,nv=3,edge=.1); fin([(.14,.92,.2*s-.05),(.24,1.05,.2*s)],[(.13,.6,.2*s),(.18,.55,.2*s)],.05,'st','shin'+n,nu=5,nv=5); fin([(-.1,.75,.2*s),(-.3,.85,.2*s),(-.42,1.05,.2*s)],[(-.1,.45,.2*s),(-.2,.55,.2*s),(-.36,.9,.2*s)],.035,'ar','shin'+n,nu=7,nv=3,edge=.1)
+        return B
     G='gun'; box((.5,.15,.09),(.12,.05,0),'ar',G,inset=.1); box((.34,.1,.07),(.5,.06,0),'dk',G,inset=.12); box((.3,.13,.07),(-.26,.03,0),'dk',G,bot=(.8,1),shift=(0,0)); box((.05,.2,.08),(-.42,.01,0),'cb',G); box((.07,.17,.06),(.02,-.09,0),'cb',G,rot=(0,0,-14)); box((.1,.26,.07),(.24,-.12,0),'gm',G,rot=(0,0,12),bot=(1.1,1)); box((.26,.05,.05),(.12,.16,0),'gm',G); cyl(.035,.035,.18,(.12,.2,0),'dk',G,rot=(0,0,90),seg=10); cyl(.03,.03,.01,(.215,.2,0),'gl',G,rot=(0,0,90),seg=10)
     cyl(.028,.028,.5,(.86,.07,0),'st',G,rot=(0,0,90),seg=10); cyl(.045,.04,.14,(1.1,.07,0),'dk',G,rot=(0,0,90),seg=10); [torus(.045,.008,(.7+k*.07,.07,0),'gm',G,rot=(0,0,90),seg=10,ring=5) for k in range(4)]; box((.3,.03,.1),(.42,.05,0),'gl',G); box((.2,.03,.1),(.1,.1,0),'rd',G)
     return B
@@ -162,6 +206,16 @@ def tnk():
         lathe([(.42,0),(.4,.12),(.24,.26),(.14,.36)],(0,.02,z),'gm',H,seg=18,sq=2.6)
         for a in(-32,0,32,180): c,q=math.cos(math.radians(a)),math.sin(math.radians(a)); tube([(.2*c,.24,z+.2*q),(.55*c,.26,z+.55*q),(.85*c,.05,z+.85*q)],.14,'ar',H,seg=9,r2=.05,sub=4); spike((.72*c,.14,z+.72*q),(c,-.35,q),.08,.34,'st',H)
     return B
+if W=='sp':
+    # Kampfpriester (d) und Cyborg-Assassine (e) fuer Rostfront.  troops.py sp [bild.png d|e]
+    if len(sys.argv)>2:
+        v=sys.argv[3]; B=inf(v); I=Matrix(); T_=lambda *p:[Matrix.Translation(Vector(p))]; preview(sys.argv[2],{b:T_(.35,1.95,.18) if b=='gun' else [I] for b in B if b!='shield'},cam=(-3.6,3.6,-3.4) if len(sys.argv)>4 else (3.6,3.2,3.6),tgt=(.2,1.7,0),lens=48,res=(520,560))
+    else:
+        for k in 'de':
+            n0=len(parts); B=inf(k)
+            for o,_,_ in parts[n0:]: o['var']=k
+        finish('stsp',B,size=2048,samples=6,margin=.002,lod=.14,full=.55,variants='de')
+    sys.exit()
 if W=='inf':
     # drei Soldaten auf einem Skelett: a Sturmsoldat, b Schildtraeger, c Veteran.  troops.py inf [bild.png a|b|c]
     if len(sys.argv)>2:
