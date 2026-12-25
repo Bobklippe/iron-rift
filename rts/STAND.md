@@ -202,4 +202,5 @@ Status je Punkt hier abhaken.
   neu modellierte Kh'tar-Fahrzeuge (beasts.js), Ganzkörper-Nahkampf (hd/melee.js), Salven je Handwaffe (hd/salvo.js), neue ARES-Handwaffen (hd/aresw.*).
   Neue Kh'tar-Designs im TD (25.12.): Schwarmkrieger „Fleischparasit“ (3 Varianten, hd/ktinf*, hd/kt.js), Königin Ixa „Bleiches Gesicht“ (hd/ixa*, hd/ixa.js);
   Dazu (7784aa5) Geister-Mantis hd/ktman* (passt zu RTS kt elite) und Riesenskorpion hd/ktsko* (passt zu RTS kt titan), Bewegungen in tower-defense/hd/kt2.js;
+  TD 25.12.: alle 5 Völker je 3 Standardkrieger-Varianten; Skarr komplett (Grath hd/grath.js, Berserker/Schamane sksp, Sumpfhydra skhyd, Flugechse skfl, Bewegungen hd/sk.js, hd/sk2.js).
   fertig (de0d697): Libelle hd/ktlib* (kt scout), Leuchtkäfer hd/ktglo* (kt sup), Bewegungen tower-defense/hd/kt3.js, in hd/hd.js loadU.kt (fl, md). web/build.sh kopiert sie noch nicht nach rts/hd. Geteilte hd/actor.js, hd/audio.js und Modell-JSONs (LOD) am 24./25.12. erneut geändert → beim RTS-Artefakt-Update mitschicken. Nutzer gefragt, ob Optik-Teile ins RTS sollen (Trägheit/Rollen würden Simulation ändern) – Antwort offen.
