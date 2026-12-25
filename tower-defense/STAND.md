@@ -261,3 +261,4 @@
 - Explosionen: `blmC` (blasse Farben kräftiger) und `blmK` (Dauerfeuer leuchtet schwächer) gegen überstrahlte Bilder.
 - Test: `vhx.js volk out zoom stufen` (Scratchpad) filmt Stehen/Fahren/Schießen je Stufe.
 - Noch offen in dieser Nacht: Gebäude/Türme/Terrain, neue Modelle in Rostfront, Endbalance beider Spiele.
+- **Modelldateien gepackt** (`art/pack.py`, letzter Schritt in `art/bake.sh`): Netze als Differenzen + gzip im Feld `z`, verlustfrei. Grund: Artefakt darf höchstens 256 MiB groß sein (jetzt ~208 MB). Zum Nachbearbeiten mit fixlod/lodsplit erst `python art/pack.py -u name`. `hd/actor.js` liest beide Formate. Keine .bin/.gz-Dateien ins Artefakt (könnte die Freigabe nach außen sperren).

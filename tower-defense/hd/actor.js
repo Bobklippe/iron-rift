@@ -3,17 +3,22 @@
 import * as THREE from 'three';
 const Q=THREE.Quaternion,V=THREE.Vector3,E=THREE.Euler;
 const dec=(b,T)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer)};
+/* gepackte Netze (art/pack.py): Differenzen, nach Bytes sortiert, gzip */
+async function unz(D){const u=dec(D.z,Uint8Array),b=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());D.z=null;let o=0;
+ const un=(n,c,by,T)=>{const r=new T(n*c);for(let a=0;a<c;a++){let v=0,q=o+a*n;if(by===1)for(let i=0;i<n;i++){const z=b[q+i];v+=(z>>>1)^-(z&1);r[i*c+a]=v}else{const h=o+(c+a)*n;if(by===2)for(let i=0;i<n;i++){const z=b[q+i]|b[h+i]<<8;v+=(z>>>1)^-(z&1);r[i*c+a]=v}else for(let i=0;i<n;i++){const z=b[q+i]|b[h+i]<<8|b[h+n+i]<<16;v+=(z>>>1)^-(z&1);r[i]=v}}}o+=n*c*by;return r};
+ for(const k in D.meshes){const m=D.meshes[k],n=m.n;m.p=un(n,3,2,Uint16Array);m.nr=un(n,3,1,Int8Array);m.uv=un(n,2,2,Uint16Array);m.sk=un(n,4,1,Uint8Array);m.ix=n<65536?un(m.ni,1,2,Uint16Array):un(m.ni,1,4,Uint32Array)}}
 const TL=new THREE.TextureLoader();
 /* max: auf dem Handy werden Texturen beim Laden verkleinert (Speicher) */
 function tex(url,srgb,an,max){return new Promise((ok,no)=>TL.load(url,t=>{const im=t.image;if(max&&im.width>max){const c=document.createElement('canvas');c.width=c.height=max;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,max,max);t.image=c}if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=an;ok(t)},undefined,no))}
 export async function loadModel(base,name,an=4,max=0,js=name){
  const [D,alb,nrm,orm,emi]=await Promise.all([fetch(base+js+'.json').then(r=>{if(!r.ok)throw new Error(name);return r.json()}),tex(base+name+'_alb.webp',1,an,max),tex(base+name+'_nrm.webp',0,an,max),tex(base+name+'_orm.webp',0,an,max),tex(base+name+'_emi.webp',0,an,max)]);
+ if(D.z)await unz(D);else for(const k in D.meshes){const m=D.meshes[k];m.p=dec(m.p,Uint16Array);m.nr=dec(m.nr,Int8Array);m.uv=dec(m.uv,Uint16Array);m.sk=dec(m.sk,Uint8Array);m.ix=dec(m.ix,m.n<65536?Uint16Array:Uint32Array)}
  const M={name,D,geo:{},tx:{alb,nrm,orm,emi},bones:D.bones};
- for(const k in D.meshes){const m=D.meshes[k],n=m.n,g=new THREE.BufferGeometry(),q=dec(m.p,Uint16Array),nr=dec(m.nr,Int8Array),uv=dec(m.uv,Uint16Array),p=new Float32Array(n*3),nf=new Float32Array(n*3),u=new Float32Array(n*2);
+ for(const k in D.meshes){const m=D.meshes[k],n=m.n,g=new THREE.BufferGeometry(),q=m.p,nr=m.nr,uv=m.uv,p=new Float32Array(n*3),nf=new Float32Array(n*3),u=new Float32Array(n*2);
   for(let i=0;i<n*3;i++){p[i]=D.lo[i%3]+q[i]/65535*(D.hi[i%3]-D.lo[i%3]);nf[i]=nr[i]/127}for(let i=0;i<n*2;i++)u[i]=uv[i]/65535;
-  const sk=dec(m.sk,Uint8Array),si=new Uint8Array(n*4),sw=new Float32Array(n*4);for(let i=0;i<n;i++){si[i*4]=sk[i*4];si[i*4+1]=sk[i*4+1];sw[i*4]=sk[i*4+2]/255;sw[i*4+1]=sk[i*4+3]/255}
+  const sk=m.sk,si=new Uint8Array(n*4),sw=new Float32Array(n*4);for(let i=0;i<n;i++){si[i*4]=sk[i*4];si[i*4+1]=sk[i*4+1];sw[i*4]=sk[i*4+2]/255;sw[i*4+1]=sk[i*4+3]/255}
   g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(nf,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));
-  g.setIndex(new THREE.BufferAttribute(dec(m.ix,n<65536?Uint16Array:Uint32Array),1));g.boundingSphere=new THREE.Sphere(new V(0,2.5,0),7);M.geo[k]=g}
+  g.setIndex(new THREE.BufferAttribute(m.ix,1));g.boundingSphere=new THREE.Sphere(new V(0,2.5,0),7);M.geo[k]=g;m.p=m.nr=m.uv=m.sk=m.ix=null}
  return M}
 /* Material: R des Leucht-Bildes = Glut, G = lackierte Flaeche (umfaerbbar) */
 export function actorMat(M,o={}){const t=M.tx,m=new THREE.MeshStandardMaterial({map:t.alb,normalMap:t.nrm,roughnessMap:t.orm,metalnessMap:t.orm,aoMap:t.orm,emissiveMap:t.emi,emissive:0xffffff,roughness:1,metalness:1,envMapIntensity:o.env??1.25});
