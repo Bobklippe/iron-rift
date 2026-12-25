@@ -253,3 +253,11 @@
 - Aion (`art/aion.py`, `hd/aion.js`, `hd/salvo3.js`): Funkenzepter/Himmelszorn, Sonnensense/Lichtsprung, Singularitätslinse/Schwarze Sonne. Sondertruppen `art/lusp.py` + `hd/lu2.js`: lurit (Elite), luwe (Heiler), lutit (Sternenkern), lufl (Flieger).
 - **Fehler behoben:** `H.team` klonte Materialien mit `wf:1`, dadurch fehlte in der Arena der ganze Actor-Shader (Glut rot, kein Lift/Randlicht/Kriegsnebel). Klone brauchen `userData.wf=0`. Arachnae-Lift danach wieder gesenkt.
 - `ske.js`-artige Fotos immer auch auf Leuchtfarbe prüfen.
+
+## Fahrzeuge der Skarr, Arachnae und Lumen neu (25.12., nachts)
+- Modelle: `art/skveh.py`, `art/arveh.py`, `art/luveh.py` (Vorschau `python skveh.py 1..5 bild.png [a|t|f]`, backen `BPY=... sh art/bake.sh skva skveh "back a"`, Argument in Anführungszeichen!). Dateien `hd/{skv,arv,luv}{a,b}*` (a = Stufe 1–3, b = 4–5).
+- Animation: `hd/beasts.js` `BEAST.sk/ar/lu`. Neu: `sg` (Beine in Laufrichtung, Zweibeiner), `tail.par` (Gliederschwanz), `hd` (Kopf schaut zum Ziel), `jaw` (Maul öffnet beim Schuss), `fl` (Engelsflügel, Ruder), `hard` (Turm ruckt zurück).
+- Schilde: `VSX` in index.html, Schlüssel = `SHC`-Farbe. Skarr Glutbann mit Runen, Arachnae Seidenkokon, Lumen Federkranz.
+- Explosionen: `blmC` (blasse Farben kräftiger) und `blmK` (Dauerfeuer leuchtet schwächer) gegen überstrahlte Bilder.
+- Test: `vhx.js volk out zoom stufen` (Scratchpad) filmt Stehen/Fahren/Schießen je Stufe.
+- Noch offen in dieser Nacht: Gebäude/Türme/Terrain, neue Modelle in Rostfront, Endbalance beider Spiele.
