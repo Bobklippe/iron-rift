@@ -224,3 +224,12 @@
 - `shot()` in `hd/melee.js` hat jetzt einen Standardwert für die 4. Haltung. Vorher ergab ein fehlender Wert ungültige Zahlen: Wächter und Brutkoloss zerfielen beim Schießen kurz. Neue Clips immer auf ungültige Zahlen prüfen.
 - Alle fünf Völker haben drei Krieger-Varianten (nur Optik). Grath nach KI-Messung leicht abgeschwächt (Knochenspalter 70 Schaden, Mörser 38, Erdspalter 84/58).
 - Offen: Arachnae- und Lumen-Helden mit Sondertruppen, Stahlbund-Koloss/Heiler prüfen, 15 Fahrzeuge (sk/ar/lu), Gebäude/Türme/Terrain.
+
+## Arena: Bauen, Ausbau, Markierung (25.12.)
+- **Ursache "man kann nichts bauen":** Haltemenü bot Bauen nur an exakt gültigen Punkten an. Jetzt Bau-Modus (`src/a6b_bau.js`, Knopf 🔨 / Taste B): Leiste, freie Plätze als Punkte, Hologramm am besten Platz, ✓ baut. Regeln und Abstände in `siteErr` (a2_world).
+- **Neue Bauten** (`src/a4b_build.js`, `BD2`): art Fernartillerie, wal Bollwerk, gen Schildgenerator, rep Reparaturwerk, cmp Truppenlager, rec Recycler. Aussehen in `a3_models.js` (`makeArt`, `makeSup`) ist VORLÄUFIG aus vorhandenen Gebäuden zusammengesetzt; echte Blender-Modelle kommen in der Gebäude-Etappe.
+- **Ausbau:** Basis Stufe 1–5 (`act('bl')`), Posten 1–3 (`act('ol',[i])`), Türme nach Spezialisierung +1…+5 (`mk`), Forschung `RSD` (`act('rh',[k])`). Netz: siehe a7_net (mk Bits 12–14, op-Byte Bits 6–7 = Stufe, 2 Byte je Spieler rs/bl).
+- **Posten:** 30 s Aufbauschild (−80 %). In der Endphase fallen alle Schilde aus (sonst endlose Partien; KI-Partien dauern jetzt 18–20 min bis zum Zeitlimit).
+- **Freund/Feind:** `markUnit` in index.html (gemeinsam), Ring `fr`/`hero`/`foe`, am Hang ausgerichtet (`mkGround`), Randlicht `uTeam` in `hd/actor.js` + `H.team` in hd.js. Farben aus eigener Sicht (`setOWN`): ich türkis, Verbündete grün, Gegner rot/gelb/pink, Einheimische violett. Einstellung ⚙ → ◎ (`ir-mark`: dezent/klar/aus).
+- Tests: `bau1.js`, `pop1.js`, `rp2.js`, `tn5.js` (zu zweit), `ffa2.js`, `mark1.js`, `mark2.js`.
+- **Als Nächstes:** Modellumbau: Arachnae (Sel'Vyra + Sondertruppen) → Lumen → 15 Fahrzeuge → Gebäude/Türme/Terrain.

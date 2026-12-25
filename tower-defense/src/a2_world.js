@@ -24,12 +24,16 @@ function drawWar(){const c=wxc;c.setTransform(1,0,0,1,0,0);c.globalCompositeOper
 function visible(x,y){if(!G||G.spec)return true;for(const s of G.vs||[])if(hyp(s.x-x,s.y-y)<s.r*.8)return true;for(const u of G.un)if(u.alive&&ally(u.own,G.me)&&hyp(u.x-x,u.y-y)<(u.hero?HV:170)*.8)return true;return false}
 // supply: own base, own outposts, centre (if owned)
 function supplied(x,y,own){const p=G.pl[own];if(p.alive&&hyp(x-p.base[0],y-p.base[1])<SRB)return true;for(const o of L.ops)if(o.st==='on'&&o.own===own&&hyp(o.x-x,o.y-y)<(o.c?SRC:SRO))return true;return false}
-function zoneOf(x,y,own){const p=G.pl[own];let best=null,bd=1e9;const c=(z,r,cap)=>{const d=hyp(x-z.x,y-z.y);if(d<r&&d<bd){bd=d;best={x:z.x,y:z.y,cap}}};if(p.alive)c({x:p.base[0],y:p.base[1]},SRB,8);for(const o of L.ops)if(o.st==='on'&&o.own===own)c(o,o.c?SRC:SRO,o.c?8:4);return best}
-// free build-site check → '' if ok else reason
-function siteErr(x,y,own){const h=G.pl[own].hero;if(G.pl[own].veh&&G.pl[own].veh.on)return'Im Fahrzeug – erst aussteigen';if(!h.alive)return'Dein Held ist gefallen – bauen geht nur in seiner Nähe';if(hyp(h.x-x,h.y-y)>BR)return'Zu weit vom Helden entfernt – bauen geht nur in seiner Nähe';if(x<60||x>W-60||y<60||y>H-60)return'Zu nah am Kartenrand';if(!supplied(x,y,own))return'Außerhalb deines Versorgungsnetzes (Basis / eigene Außenposten)';
- if(L.nearPath(x,y)<48)return'Zu nah an einem Weg – Türme brauchen Abstand zur Lane';if(L.veins&&L.veins.some(v=>hyp(v.x-x,v.y-y)<55))return'Xenit-Ader – hier passt nur ein Bohrturm';for(const tw of G.tw)if(hyp(tw.x-x,tw.y-y)<66)return'Zu nah an einem anderen Turm';
- for(const p of G.pl)if(hyp(p.base[0]-x,p.base[1]-y)<110)return'Zu nah an einer Basis';const z=zoneOf(x,y,own);if(z&&G.tw.filter(t=>{if(t.own!==own)return false;const q=zoneOf(t.x,t.y,own);return q&&q.x===z.x&&q.y===z.y}).length>=z.cap)return`Dieses Versorgungsgebiet ist voll (höchstens ${z.cap} Türme) – erobere weitere Außenposten`;for(const o of L.ops)if(hyp(o.x-x,o.y-y)<(o.c?150:85))return'Zu nah an einem Außenposten';
- for(const h of L.hz)if(hyp(h.x-x,h.y-y)<h.r+20)return'Gefahrenzone – hier kann nichts stehen';return''}
+function zoneOf(x,y,own){const p=G.pl[own];let best=null,bd=1e9;const c=(z,r,cap)=>{const d=hyp(x-z.x,y-z.y);if(d<r&&d<bd){bd=d;best={x:z.x,y:z.y,cap}}};if(p.alive)c({x:p.base[0],y:p.base[1]},SRB,capB(p));for(const o of L.ops)if(o.st==='on'&&o.own===own)c(o,o.c?SRC:SRO,capO(o));return best}
+/* Belegung eines Gebiets: Kampftürme zählen aufs Limit, Versorgungsbauten je Sorte einzeln */
+function zoneUse(z,own){const u={n:0,k:{}};if(z)for(const t of G.tw)if(t.own===own){const q=zoneOf(t.x,t.y,own);if(q&&q.x===z.x&&q.y===z.y){u.k[t.type]=(u.k[t.type]||0)+1;if(AK.includes(t.type)||t.type==='art')u.n++}}return u}
+// free build-site check → '' if ok else reason; k = Gebäudesorte
+function siteErr(x,y,own,k){const h=G.pl[own].hero;if(G.pl[own].veh&&G.pl[own].veh.on)return'Im Fahrzeug – erst aussteigen';if(!h.alive)return'Dein Held ist gefallen – bauen geht nur in seiner Nähe';if(hyp(h.x-x,h.y-y)>BR)return'Zu weit vom Helden entfernt – bauen geht nur in seiner Nähe';if(x<45||x>W-45||y<45||y>H-45)return'Zu nah am Kartenrand';if(!supplied(x,y,own))return'Außerhalb deines Versorgungsnetzes (Basis / eigene Außenposten)';
+ const wal=k==='wal';for(const tw of G.tw)if(hyp(tw.x-x,tw.y-y)<(wal||tw.type==='wal'?44:58))return'Zu nah an einem anderen Gebäude';
+ for(const p of G.pl)if(hyp(p.base[0]-x,p.base[1]-y)<104)return'Zu nah an einer Basis';for(const o of L.ops)if(hyp(o.x-x,o.y-y)<(o.c?145:74))return'Zu nah an einem Außenposten';
+ for(const h of L.hz)if(hyp(h.x-x,h.y-y)<h.r+20)return'Gefahrenzone – hier kann nichts stehen';if(L.veins&&L.veins.some(v=>hyp(v.x-x,v.y-y)<50))return'Xenit-Ader – hier passt nur ein Bohrturm';
+ const np=L.nearPath(x,y);if(np<(wal?20:40))return'Zu nah an einem Weg – Gebäude brauchen Abstand zur Straße';if(wal&&np>60)return'Ein Bollwerk gehört direkt an den Weg';
+ const z=zoneOf(x,y,own);if(z){const u=zoneUse(z,own);if(k&&isSup(k)){if(BD2[k].u&&u.k[k])return'In diesem Gebiet steht schon ein '+BD2[k].n;if(wal&&(u.k.wal||0)>=4)return'Höchstens 4 Bollwerke je Gebiet'}else if(u.n>=z.cap)return`Dieses Gebiet ist voll (${z.cap} Türme) – bau Basis oder Posten aus oder erobere neue`}return''}
 
 /* ---------- level ---------- */
 let L=null,G=null,lvlG=null;
@@ -47,7 +51,7 @@ function buildArena(mi){const D=AMAPS[mi];L={...D,i:mi};
  const nearPath=(x,y)=>{let d=1e9;for(const q of samp){const e=(q[0]-x)**2+(q[1]-y)**2;if(e<d)d=e}return Math.sqrt(d)};L.nearPath=nearPath;
  // outposts: beside each junction, mid of junction→centre, at each canyon midpoint (contested), and the centre
  L.ops=[];const side=(p,t,dd,s)=>{const[x,y,a]=posOn(p,t*p.total);return[x-Math.sin(a)*dd*s,y+Math.cos(a)*dd*s]};
- const addOp=(x,y,nm,ex={})=>L.ops.push({id:L.ops.length,x,y,st:'site',own:-1,hp:0,max:900,hit:0,cd:0,ang:0,name:nm,...ex});
+ const addOp=(x,y,nm,ex={})=>L.ops.push({id:L.ops.length,x,y,st:'site',own:-1,hp:0,max:1200,hit:0,cd:0,ang:0,name:nm,...ex});
  const best=(x0,y0)=>{let b=null,bs=-1e9;for(let r=95;r<=150;r+=11)for(let k=0;k<24;k++){const a=k/24*6.28,x=x0+Math.cos(a)*r,y=y0+Math.sin(a)*r;if(x<90||x>W-90||y<90||y>H-90)continue;const sc=Math.min(nearPath(x,y),75)-r*.05-hyp(x-HIVE.x,y-HIVE.y)*.001;if(sc>bs){bs=sc;b=[x,y]}}return b};
  [0,1,2,3].forEach(i=>{const[x1,y1]=best(...NODES[5+i]);addOp(x1,y1,'Gabelposten',{bo:'scr'});const e2=L.edges[i*6+1],[mx,my]=posOn(e2.p,e2.p.total*.5);const[x2,y2]=best(mx,my);addOp(x2,y2,'Vorposten',{bo:'trp'})});
  for(const n of[9,10,11,12]){const[x,y]=best(...NODES[n]);addOp(x,y,NN[n],{fl:1,bo:n%2?'rep':'rad'})}
@@ -101,7 +105,7 @@ const beamGeo=new THREE.CylinderGeometry(.5,1.2,34,14,1,true);
 function opColor(o){return o.st==='on'?(o.own>=0?OWNC[o.own]:'#5ae0ff'):o.st==='ruin'?'#ff3030':o.st==='hive'?NPCC:'#ffa040'}
 function setOpVis(o){const p=o.parts,hd=hdOn();if(hd&&p.hd&&p.old&&!o.c){const own=o.st==='on'&&o.own>=0&&G&&G.pl[o.own]?G.pl[o.own].fac:'st',q=own==='st'?p.hd:p.old,z=own==='st'?p.old:p.hd;z.bt.visible=false;p.bt=q.bt;p.tur=q.tur;p.flag=own==='st'?null:p.flag0||(p.flag0=p.flag);p.hdst=own==='st'}else{p.hdst=false;if(p.flag0)p.flag=p.flag0}
  if(o.st==='on')styleOp(o);p.beam.scale.x=p.beam.scale.z=(o.c?(hd?1.3:3):hd?.4:1);if(p.site)p.site.visible=o.st==='site';p.bt.visible=o.st==='on';p.ruin.visible=o.st==='ruin';if(p.hive)p.hive.visible=o.st==='hive';p.beam.material.color.copy(col(opColor(o))).multiplyScalar(1.4);if(p.flag)p.flag.material=FMAT(o.own)}
-const FMC={};const FMAT=own=>{const k=own<0?'n':own;return FMC[k]||(FMC[k]=emi(own<0?0x806060:new THREE.Color(OWNC[own]).getHex(),3))};
+const FMC={};const FMAT=own=>{const k=own<0?'n':own;return FMC[k]||(FMC[k]=emi(own<0?0x806060:new THREE.Color(OWNC[own]).getHex(),1.7))};
 function mkOpObj(o){const g=piv(lvlG,WX(o.x),gy(o.x,o.y),WZ(o.y));
   P(Cy(5,5.8,1.6,6),MT.conc,0,-.2,0,g);
   const site=piv(g,0,0,0);for(let k=0;k<4;k++){const c=P(Cy(.15,.15,3,4),MT.rust,Math.cos(k*1.57)*3,1.5,Math.sin(k*1.57)*3,site);c.rotation.z=k%2?.25:-.25}P(Bx(2,1,2),MT.rust,0,.6,0,site);P(Sp(.4,8,6),MT.eOr,0,1.4,0,site);

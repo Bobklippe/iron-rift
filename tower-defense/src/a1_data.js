@@ -2,9 +2,12 @@
 DT.T={n:'Toxin',c:'#7aff3a'};
 Object.assign(ET.sc,{rng:24});Object.assign(ET.ru,{rng:22});Object.assign(ET.br,{rng:105,mel:30,fm:.6,nm:1.15});Object.assign(ET.sh,{rng:85,mel:26,fm:1.05,nm:.55});Object.assign(ET.fl,{rng:30});
 ET.gh={n:'Kollektiv-Ghul',d:'Halb Leiche, halb Maschine. Zäh, langsam. Gift zersetzt sein Fleisch.',hp:120,sp:40,b:8,r:12,atk:12,iv:1,bio:'r',wk:'T',g:'h',rng:24,m:'cy'};
-const OWNC=['#5ae0ff','#ff9a3a','#ff4ad0','#9aff5a'],NPCC='#c060ff';
+const OWNC=['#5ae0ff','#ff9a3a','#ff4ad0','#9aff5a'],NPCC='#b45cff',FOEC=['#ff3a2c','#ffb21e','#ff4fb4'],FRC=['#5ae0ff','#4dff9a','#a8ffcf','#d8fff0'];
+/* Farben immer aus eigener Sicht: ich türkis, Verbündete grün, Gegner rot, gelb, pink */
+function setOWN(me,team){let f=0,a=1;for(let i=0;i<4;i++)OWNC[i]=i===me?FRC[0]:team[i]===team[me]?FRC[a++]:FOEC[f++]}
 // tower archetypes (shared mechanics), faction decides damage type + name
-const AT={gat:{dmg:6,range:175,rate:.13,air:1,cost:60},roc:{dmg:36,range:225,rate:1.5,splash:62,cost:100},las:{dmg:20,range:190,rate:0,ramp:2,air:1,cost:120},cry:{dmg:9,range:140,rate:1.1,slow:.35,air:1,cost:80},bar:{dmg:9,range:170,rate:.8,cost:90}};
+const AT={gat:{dmg:6,range:175,rate:.13,air:1,cost:60},roc:{dmg:36,range:225,rate:1.5,splash:62,cost:100},las:{dmg:20,range:190,rate:0,ramp:2,air:1,cost:120},cry:{dmg:9,range:140,rate:1.1,slow:.35,air:1,cost:80},bar:{dmg:9,range:170,rate:.8,cost:90},
+ art:{dmg:85,range:430,rate:4.4,splash:72,cost:180,min:90},wal:{dmg:0,range:0,rate:9,cost:60},gen:{dmg:0,range:0,rate:9,cost:150},rep:{dmg:0,range:0,rate:9,cost:120},cmp:{dmg:0,range:0,rate:9,cost:190},rec:{dmg:0,range:0,rate:9,cost:140}};
 AT.dri={dmg:0,range:0,rate:9,cost:80};
 const AK=['gat','roc','las','cry','bar'];const XB=6,XT=4;
 const FA={
@@ -18,7 +21,7 @@ const FA={
   d:'Gottesanbeterartige Jäger mit Sensenarmen. Sie überrennen alles durch schiere Masse.',tr:1.1,td:1.75,sb:2.6,uhp:1.15,hhp:1.95,uc:.75},
  sk:{n:'Skarr-Horde',r:'Echsen',lead:'Kriegshäuptling Grath',hero:'Grath',c:'#e0a040',ty:{gat:'T',roc:'F',las:'F',cry:'K',bar:'K'},
   tn:{gat:'Giftspeier',roc:'Feuerschleuder',las:'Flammenlanze',cry:'Erdstampfer',bar:'Kriegslager'},
-  u:{n:'Skarr-Schlächter',m:'lizard',hp:119,dmg:8.7,rate:.9,rng:66,mel:24,fm:.35,nm:1.15,ch:1,sp:54,ty:'F',wk:'C',n0:3},j:{k:.82,rng:75,fm:.4,nm:1.35},perk:'Nahkampf: zähe Schlächter mit wuchtigen Hieben, Truppen +22 % Leben. Der Kriegsechse kommt keiner zu nah. Stark gegen Gebäude.',weak:'Auf Distanz nur 35 % Schaden, Türme −10 % Reichweite. Keine Energie, kein Kryo.',
+  u:{n:'Skarr-Schlächter',m:'lizard',hp:119,dmg:8.7,rate:.9,rng:66,mel:24,fm:.35,nm:1.15,ch:1,sp:54,ty:'F',wk:'C',n0:3},j:{k:.82,rng:75,fm:.4,nm:1.35},perk:'Nahkampf: zähe Schlächter mit wuchtigen Hieben, Truppen +22 % Leben. Der Sumpfhydra kommt keiner zu nah. Stark gegen Gebäude.',weak:'Auf Distanz nur 35 % Schaden, Türme −10 % Reichweite. Keine Energie, kein Kryo.',
   d:'Hässliche, zähe Echsenkrieger. Sie lieben den Nahkampf und Feuer – und hassen die Kälte.',tr:.9,td:1.12,sb:1.9,uhp:1.22,hhp:1.25},
  ar:{n:'Arachnae',r:'Spinnenwesen',lead:"Matriarchin Sel'Vyra",hero:"Sel'Vyra",c:'#c080ff',ty:{gat:'T',roc:'K',las:'E',cry:'C',bar:'T'},
   tn:{gat:'Netzwerfer',roc:'Stachelmörser',las:'Seelenstrahl',cry:'Frostweber',bar:'Brutkammer'},

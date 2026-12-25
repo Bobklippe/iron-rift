@@ -20,7 +20,7 @@ und andere Fraktionen, die denselben Planeten wollen.
 | lu | Lumen-Chor | Energiewesen aus Blitzen und Licht | Aion, der erste Funke | Funkengeist (schwebend, Fernkampf) | Kryo | Energie, Kryo | höchster Turmschaden (+35 %) | sehr einseitig (Psi-Schilde blocken Energie) |
 
 **Juggernauts** (Belagerungseinheit, schließt sich ab Minute 3 jedem 3. Trupp an, greift bevorzugt Gebäude an):
-Stahlbund *Belagerungs-Mech* · Kh'tar *Brutkoloss* · Skarr *Kriegsechse* · Arachnae *Brutmutter* · Lumen *Sternenkern*.
+Stahlbund *Belagerungs-Mech* · Kh'tar *Brutkoloss* · Skarr *Sumpfhydra* · Arachnae *Brutmutter* · Lumen *Sternenkern*.
 
 **Helden** leveln im Gefecht (Erfahrung für Abschüsse, Turmbau, zerstörte Türme, eroberte Posten, ausgelöschte Basen) und haben einen
 Skilltree mit drei Ästen: Angriff · Überleben · Taktik (u. a. Teleport, Kommandeur-Aura). Gefallene Helden respawnen nach 20–60 s

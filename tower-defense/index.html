@@ -99,7 +99,7 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 <div id="top" class="hud" style="display:none">
   <div class="lft"><div class="chip"><span class="scr">⛭ <b id="hS">0</b></span><span class="xen" style="color:#3fffc8">✦ <b id="hX">0</b></span><span class="liv">♥ <b id="hL">0</b></span><span class="wav"><span id="hWl">Welle</span> <b id="hW">0</b></span></div>
   <div id="heroP" class="chip hero"><b>ARES-7</b><span id="hLv" style="color:var(--cy)">Stufe 1</span><div class="bar"><i id="hHp"></i></div><button id="bSk" class="sk">SKILLS</button></div></div>
-  <div class="gear"><div class="row" id="tBtns"><button id="bSpd">1×</button><button id="bPau">❚❚</button><button id="bSnd">♪</button><button id="bGore" aria-label="Gore-Stufe">🩸³</button><button id="bShk" aria-label="Kamera-Wackeln">〰</button><button id="bGfx" aria-label="Grafik">Grafik</button><button id="bFs" aria-label="Vollbild">⛶</button><button id="bHelp" aria-label="Archiv">?</button><button id="bMen">Menü</button></div><button id="bGear" aria-label="Einstellungen">⚙</button></div>
+  <div class="gear"><div class="row" id="tBtns"><button id="bSpd">1×</button><button id="bPau">❚❚</button><button id="bSnd">♪</button><button id="bGore" aria-label="Gore-Stufe">🩸³</button><button id="bMark" aria-label="Freund-Feind-Markierung">◎</button><button id="bShk" aria-label="Kamera-Wackeln">〰</button><button id="bGfx" aria-label="Grafik">Grafik</button><button id="bFs" aria-label="Vollbild">⛶</button><button id="bHelp" aria-label="Archiv">?</button><button id="bMen">Menü</button></div><button id="bGear" aria-label="Einstellungen">⚙</button></div>
 </div>
 <div id="ctx"></div>
 <div id="bot" class="hud" style="display:none"><button id="next">Welle starten ▸</button><button id="veh" class="rnd" style="display:none">FZG<i id="vhT">rufen</i></button><button id="ammo" class="rnd">MUN.<i id="amT">Kinetik</i></button><button id="abil" class="rnd">SALVE<i id="abT"></i></button><button id="orb" class="rnd">ORBITAL<i id="orbT"></i></button></div>
@@ -515,7 +515,8 @@ const RIBS=[],PARTS=[],_fa=new THREE.Vector3(),_fb=new THREE.Vector3(),_fc=new T
 const GOREOPT=()=>{try{return localStorage.getItem('ir-gore')||'ex'}catch(_){return'ex'}};
 const SHAKEOPT=()=>{try{return localStorage.getItem('ir-shake')!=='0'}catch(_){return true}};
 const GORE_N={ex:'extrem',mi:'mittel',wenig:'wenig'},GORE_I={ex:'🩸³',mi:'🩸²',wenig:'🩸¹'};
-function setupFxOpts(){const g=document.getElementById('bGore'),k=document.getElementById('bShk');if(!g||!k)return;
+function setupMark(){const b=document.getElementById('bMark');if(!b)return;const sh=()=>{const v=MARKOPT();b.textContent=v==='aus'?'◌':v==='klar'?'◉':'◎'};sh();b.onclick=()=>{const o=['dezent','klar','aus'],n=o[(o.indexOf(MARKOPT())+1)%3];setMark(n);sh();toast('Freund-Feind-Markierung: '+MARK_N[n],1800)}}
+function setupFxOpts(){setupMark();const g=document.getElementById('bGore'),k=document.getElementById('bShk');if(!g||!k)return;
  const show=()=>{g.textContent=GORE_I[GOREOPT()]||'🩸³';g.title='Gore: '+(GORE_N[GOREOPT()]||'extrem');k.style.opacity=SHAKEOPT()?1:.4};show();
  g.onclick=()=>{const o=['ex','mi','wenig'],n=o[(o.indexOf(GOREOPT())+1)%3];try{localStorage.setItem('ir-gore',n)}catch(_){}show();if(typeof toast==='function')toast('Gore: '+GORE_N[n]+(n==='ex'?' – Körperteile fliegen ab':n==='mi'?' – Blut, keine abgetrennten Teile':' – kaum Blut'),2000)};
  k.onclick=()=>{const n=!SHAKEOPT();try{localStorage.setItem('ir-shake',n?'1':'0')}catch(_){}show();if(typeof toast==='function')toast('Kamera-Wackeln '+(n?'an':'aus'),1600)}}
@@ -737,6 +738,25 @@ const OPB={scr:{n:'Schrottwerk',i:'⚙',c:'#ffc15a',d:'+50 Schrott extra pro Wel
  rep:{n:'Werkstatt',i:'✚',c:'#5aff8a',d:'heilt ARES-7 und sein Fahrzeug im Umkreis, zerstörte Fahrzeuge sind doppelt so schnell repariert',a:'heilt Held, Fahrzeug und Türme im Umkreis'},
  trp:{n:'Feldkaserne',i:'⚑',c:'#5ae0ff',d:'schickt alle 20 s einen eigenen Fußtrupp los',a:'dein Truppenstrom bekommt 1 Kämpfer mehr pro Trupp'},
  rad:{n:'Zielradar',i:'◎',c:'#ff8af0',d:'Türme im Umkreis schießen 20 % weiter',a:'Türme im Umkreis schießen 15 % weiter'}};
+/* ---------- Freund-Feind-Markierung: Freund = ruhiger geschlossener Ring, Feind = zackiger, unterbrochener Ring; dazu Randlicht am Modell ---------- */
+const MARKOPT=()=>{try{return localStorage.getItem('ir-mark')||'dezent'}catch(_){return'dezent'}},MARK_N={dezent:'dezent',klar:'deutlich',aus:'aus'},MARK_A={dezent:[.5,1.15],klar:[1,2.6],aus:[0,0]};
+const mkTx=k=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.translate(64,64);x.strokeStyle=x.fillStyle='#fff';
+ if(k==='foe'){const g=x.createRadialGradient(0,0,34,0,0,60);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.75,'rgba(255,255,255,.16)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(-64,-64,128,128);x.fillStyle='#fff';x.lineWidth=5;for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;x.beginPath();x.arc(0,0,51,a-.5,a+.5);x.stroke();x.save();x.rotate(a+Math.PI/4);x.beginPath();x.moveTo(36,0);x.lineTo(54,-8);x.lineTo(54,8);x.fill();x.restore()}}
+ else{const g=x.createRadialGradient(0,0,30,0,0,60);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.72,'rgba(255,255,255,.2)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(-64,-64,128,128);x.lineWidth=3.6;x.beginPath();x.arc(0,0,50,0,7);x.stroke();if(k==='hero'){x.fillStyle='#fff';x.beginPath();x.moveTo(63,0);x.lineTo(50,-11);x.lineTo(50,11);x.fill();x.lineWidth=2;x.beginPath();x.arc(0,0,43,0,7);x.stroke()}}
+ const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t};
+const MKT={},MKM=new Map(),MKU=new Map(),mkGeo=new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2);
+/* Farbe → Randlicht (gemeinsam genutzter Shaderwert) */
+const markU=c=>{let u=MKU.get(c);if(!u){u={value:new THREE.Color(c).multiplyScalar(MARK_A[MARKOPT()][1])};MKU.set(c,u)}return u};
+function markMat(c,k){const id=c+k;let m=MKM.get(id);if(!m){m=new THREE.MeshBasicMaterial({map:MKT[k]||(MKT[k]=mkTx(k)),color:new THREE.Color(c).multiplyScalar(1.25),transparent:true,opacity:MARK_A[MARKOPT()][0],blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-60});MKM.set(id,m)}return m}
+/* Marke auf den Boden legen und an den Hang anschmiegen (direkt vor dem Zeichnen, daher für beide Spielarten gleich) */
+const _mkN=new THREE.Vector3(),_mkP=new THREE.Vector3(),_mkS=new THREE.Vector3(),_mkQ=new THREE.Quaternion(),_mkR=new THREE.Quaternion(),_mkU=new THREE.Vector3(0,1,0);
+function mkGround(){const pm=this.parent.matrixWorld;pm.decompose(_mkP,_mkR,_mkS);const X=_mkP.x,Z=_mkP.z,D=this.userData,R=D.r*_mkS.x;if(D.x==null||Math.abs(D.x-X)+Math.abs(D.z-Z)>.06){D.x=X;D.z=Z;const x=X*SC+W/2,y=Z*SC+H/2,d=R*SC*.8,a=gy(x-d,y),b=gy(x+d,y),c=gy(x,y-d),e=gy(x,y+d),m=gy(x,y);D.n=[(a-b)/(2*d/SC),(c-e)/(2*d/SC)];D.h=Math.max(m,(a+b)/2,(c+e)/2)}
+ _mkN.set(D.n[0],1,D.n[1]).normalize();_mkQ.setFromUnitVectors(_mkU,_mkN).multiply(_mkR);_mkP.set(X,D.h+.22,Z);_mkS.setScalar(R);this.matrixWorld.compose(_mkP,_mkQ,_mkS)}
+/* Marke unter die Figur legen und das Modell leicht in der Farbe umranden; r = Radius in Figurenmaßen */
+function markUnit(o,c,k,r,y=.16,rim=c){const m=new THREE.Mesh(mkGeo,markMat(c,k));m.name='mark';m.position.y=y;m.scale.setScalar(r);m.userData.r=r;m.onBeforeRender=mkGround;m.frustumCulled=false;m.renderOrder=3;m.visible=MARKOPT()!=='aus';o.add(m);if(window.HDX&&HDX.team)HDX.team(o,markU(rim));return o}
+function setMark(v){try{localStorage.setItem('ir-mark',v)}catch(_){}const[a,b]=MARK_A[v];for(const m of MKM.values())m.opacity=a;for(const[c,u]of MKU)u.value.set(c).multiplyScalar(b);scene.traverse(o=>{if(o.name==='mark')o.visible=v!=='aus'})}
+/* kleines Zeichen über der Figur, wenn weit herausgezoomt ist: ● Freund, ▼ Feind */
+function markDot(x,y,c,foe,s){ox.fillStyle='rgba(0,0,0,.65)';ox.beginPath();if(foe){ox.moveTo(x-s-1.6,y-s-1);ox.lineTo(x+s+1.6,y-s-1);ox.lineTo(x,y+s+1.8)}else ox.arc(x,y,s+1.2,0,7);ox.fill();ox.fillStyle=c;ox.beginPath();if(foe){ox.moveTo(x-s,y-s);ox.lineTo(x+s,y-s);ox.lineTo(x,y+s)}else ox.arc(x,y,s*.85,0,7);ox.fill()}
 /* ---------- fog of war ---------- */
 const HV=280,hSee=()=>Math.max(HV,HW[curW()].range*1.3),SRB=480,SRO=470,BR=300,OPC=120,OPR=70,opCost=o=>o.st==='site'&&!o.clr?OPC:OPR,hasB=k=>L.ops.some(o=>o.st==='on'&&o.bo===k),radAt=(x,y)=>L.ops.some(o=>o.st==='on'&&o.bo==='rad'&&hyp(o.x-x,o.y-y)<SRO);
 const warC=document.createElement('canvas');warC.width=400;warC.height=225;const wxc=warC.getContext('2d');
@@ -899,7 +919,7 @@ const entG=new THREE.Group();scene.add(entG);
 const rocketPool=[];function rocketMesh(){let m=rocketPool.pop();if(!m){m=new THREE.Group();P(Cy(.13,.13,.9,6),MT.white,0,0,0,m).rotation.z=Math.PI/2;P(Sp(.18,6,4),MT.eOr,-.5,0,0,m)}if(window.HDX)HDX.rocket(m);entG.add(m);return m}
 const SKINS={std:{n:'Stahlbund-Standard',c:0,a:0xaeb4bc,b:0x2a58a8,r:0xa82a2a},fox:{n:'Wüstenfuchs',c:3,a:0xc8a874,b:0x6a5030,r:0x3a3020},night:{n:'Nachtschatten',c:6,a:0x2c2f36,b:0x15171c,r:0x8a1010},blood:{n:'Blutgarde',c:8,a:0x6a1414,b:0x2a0a0a,r:0xd0b060},xen:{n:'Xenit-Glut',c:12,a:0x20302c,b:0x0e4a3c,r:0x3fffc8,e:1}};
 function skinMech(o){const sk=SKINS[save.skin]||SKINS.std;if(sk===SKINS.std)return o;const m={[MT.white.uuid]:std(sk.a,.4,.45),[MT.blue.uuid]:std(sk.b,.45,.4),[MT.red.uuid]:sk.e?emi(sk.r,2.5):std(sk.r,.3,.5)};o.traverse(c=>{if(c.isMesh&&m[c.material.uuid])c.material=m[c.material.uuid]});return o}
-const heroObj=()=>(window.HDX&&HDX.hero(curW(),save.skin&&save.skin!=='std'&&SKINS[save.skin]?SKINS[save.skin].a:null))||skinMech(makeMech()),enObj=c=>(window.HDX&&HDX.enemy(c))||cloneT(c);
+const heroObj=()=>markUnit(heroObj0(),'#5ae0ff','hero',2.5),heroObj0=()=>(window.HDX&&HDX.hero(curW(),save.skin&&save.skin!=='std'&&SKINS[save.skin]?SKINS[save.skin].a:null))||skinMech(makeMech()),enObj=c=>(window.HDX&&HDX.enemy(c))||cloneT(c);
 function mkHero(n){const hw=HW[curW()]||HW.rifle;const h={kind:'hero',pid:n,x:L.base[0]-90+n*40,y:L.base[1]-20,hp:1,max:1,cap:hw.cap||3,eng:[],alive:1,cd:0,rt:0,a:Math.PI,walk:0,lvl:1+up('mech'),xp:0,obj:heroObj()};
  h.hx=h.x;h.hy=h.y;h.max=h.hp=heroStats(h).max;entG.add(h.obj);G.bl.push(h);G.heroes.push(h);return h}
 function newGame(i){buildLevel(i);buildJn();while(entG.children.length)entG.remove(entG.children[0]);
@@ -934,7 +954,7 @@ function startWave(){if(G.wave>=L.waves.length)return;if(window.HDX)HDX.jingle('
  const inc=L.ops.reduce((a,o)=>a+(o.st==='on'?o.bo==='scr'?75:25:0),0);if(inc&&G.wave>0){G.scrap+=inc;msg+=(msg?' · ':'')+'+'+inc+' Schrott von Außenposten'}if(msg)toast(msg);
  G.ev=parseWave(L.waves[G.wave]);G.evT=0;G.wave++;tip('dmg','badges','spots');if(G.wave===3)tip('abil');G.timer=-1;G.prev=null;updHud();sfx('leak')}
 const ringGeo=new THREE.RingGeometry(.78,1,28),RM={};for(const k in DT)RM[k]=new THREE.MeshBasicMaterial({color:new THREE.Color(DT[k].c).multiplyScalar(1.8),transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
-const addRing=(o,T)=>{const rg=new THREE.Mesh(ringGeo,window.HDX?HDX.ring(RM[T.wk]):RM[T.wk]);rg.rotation.x=-Math.PI/2;rg.position.y=T.air?-.4:.2;rg.scale.setScalar(T.r/9);rg.renderOrder=3;o.add(rg);return o};
+const addRing=(o,T)=>markUnit(o,DT[T.wk]?DT[T.wk].c:'#ff5a4a','foe',T.r/9*1.3,T.air?-.4:.18,'#ff3a2c');
 function spawn(code,p){const T=ET[code],m=hpW()*(1+.2*nestN()),o=addRing(enObj(code),T);
  entG.add(o);if(T.boss)toast('Ein Behemoth erhebt sich! Schwach gegen Energie.');
  const[x,y]=posOn(L.paths[p],0);G.en.push({id:++G.eid,k:code,t:T,hp:T.hp*m,max:T.hp*m,path:L.paths[p],pi:p,d:0,off:R(-12,12),x,y,a:0,slowT:0,slow:0,stun:0,cor:0,walk:R(0,6),alive:1,blk:null,vis:false,obj:o})}
@@ -1116,7 +1136,8 @@ function routeStep(b){while(b.node.jn&&b.rem>=b.node.jn.r){const j=b.node.jn;let
   if(bi<0)j.kids.forEach((k,i)=>{if(j.w[i]<=0)return;const s=(j.c[i]+1)/j.w[i];if(s<bs){bs=s;bi=i}});
   if(bi<0)bi=0;j.c[bi]++;b.node=j.kids[bi];if(!b.node.ids.includes(b.pi))b.pi=b.node.ids[0]}}
 /* models */
-function trpModel(u){{const h=window.HDX&&HDX.troop&&HDX.troop(u);if(h)return h}if(u==='inf'){const r=rtsUnit('st','inf','#5ae0ff',tplH('sol')*1.2);if(r)return r;const o=cloneT('sol');o.scale.setScalar(1.15);return o}
+const trpModel=u=>markUnit(trpModel0(u),'#5ae0ff','fr',1.5);
+function trpModel0(u){{const h=window.HDX&&HDX.troop&&HDX.troop(u);if(h)return h}if(u==='inf'){const r=rtsUnit('st','inf','#5ae0ff',tplH('sol')*1.2);if(r)return r;const o=cloneT('sol');o.scale.setScalar(1.15);return o}
  if(u==='hvy'){const r=rtsUnit('st','elite','#5ae0ff',tplH('sol')*1.7);if(r)return r;const o=cloneT('sol');o.scale.setScalar(1.7);const f=P(Cy(.16,.2,1.2,8),MT.dk,.55,1.55,-.35,o);f.rotation.z=Math.PI/2;P(Sp(.13),MT.eOr,1.2,1.55,-.35,o);P(Bx(.7,.8,.35),MT.olive,-.35,1.7,0,o);return o}
  if(u==='air'){const g=new THREE.Group();g.add(new THREE.Object3D());P(Cap(.35,.9,8),MT.white,0,0,0,g).rotation.z=Math.PI/2;for(const s of[-1,1]){P(Bx(.25,.08,1.3),MT.dk,0,0,s*.7,g);P(Tor(.38,.05,6,12),MT.gun,0,.05,s*1.3,g).rotation.x=Math.PI/2;P(Sp(.08),MT.eCy,0,-.1,s*1.3,g)}P(Sp(.1),MT.eRed,.55,0,0,g);g.scale.setScalar(2.2);return g}
  const g=new THREE.Group();g.add(new THREE.Object3D());for(const s of[-1,1]){const l=piv(g,0,1.6,s*.9);l.name=s<0?'leg0':'leg1';P(Cap(.22,1.1,8),MT.steel,0,-.7,0,l);P(Bx(.7,.18,.5),MT.dk,.1,-1.45,0,l)}

@@ -17,10 +17,10 @@ export async function loadModel(base,name,an=4,max=0,js=name){
  return M}
 /* Material: R des Leucht-Bildes = Glut, G = lackierte Flaeche (umfaerbbar) */
 export function actorMat(M,o={}){const t=M.tx,m=new THREE.MeshStandardMaterial({map:t.alb,normalMap:t.nrm,roughnessMap:t.orm,metalnessMap:t.orm,aoMap:t.orm,emissiveMap:t.emi,emissive:0xffffff,roughness:1,metalness:1,envMapIntensity:o.env??1.25});
- m.userData.ext={key:'actor',U:{uGlow:{value:new THREE.Color(o.glow||'#ff3a1a').multiplyScalar(o.glowI||5)},uPaint:{value:new THREE.Color(o.paint||'#ffffff')},uPaintOn:{value:o.paint?1:0},uLift:{value:o.lift??1.5}},
-  head:'uniform vec3 uGlow;uniform vec3 uPaint;uniform float uPaintOn;uniform float uLift;\n',
+ m.userData.ext={key:'actor',U:{uGlow:{value:new THREE.Color(o.glow||'#ff3a1a').multiplyScalar(o.glowI||5)},uPaint:{value:new THREE.Color(o.paint||'#ffffff')},uPaintOn:{value:o.paint?1:0},uLift:{value:o.lift??1.5},uTeam:{value:new THREE.Color(0,0,0)}},
+  head:'uniform vec3 uGlow;uniform vec3 uPaint;uniform float uPaintOn;uniform float uLift;uniform vec3 uTeam;\n',
   rep:[['#include <map_fragment>','#include <map_fragment>\nvec3 em_=texture2D(emissiveMap,vEmissiveMapUv).rgb;diffuseColor.rgb*=uLift;diffuseColor.rgb=mix(diffuseColor.rgb,uPaint*dot(diffuseColor.rgb,vec3(.55,.3,.3))*2.6,em_.g*uPaintOn);'],
-   ['#include <emissivemap_fragment>','totalEmissiveRadiance=uGlow*em_.r;']]};return m}
+   ['#include <emissivemap_fragment>','totalEmissiveRadiance=uGlow*em_.r;{vec3 tv_=normalize(cameraPosition-vHP);float tf_=1.-clamp(dot(normalize(vHN),tv_),0.,1.);totalEmissiveRadiance+=uTeam*(tf_*tf_*tf_*(.55+.45*clamp(vHN.y+.5,0.,1.)));}']]};return m}
 
 /* ---------- Animationen ---------- */
 const S=Math.sin,Co=Math.cos,PI=Math.PI,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},lp=(a,b,t)=>a+(b-a)*t;
