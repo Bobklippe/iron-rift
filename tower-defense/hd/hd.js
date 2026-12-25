@@ -12,6 +12,7 @@ import {TH} from './themes.js';
 import {makeForge} from './forge.js';
 import {makeBeasts} from './beasts.js';
 import {warClips,BLK} from './kt.js';
+import {Ixa} from './ixa.js';
 const V=THREE.Vector3,_v=new V(),_n=new V();
 let LT=TH[0].lt,T=TH[0];
 export async function initHD(c){
@@ -90,7 +91,8 @@ export async function initHD(c){
  /* Einheiten der Voelker (Arena), laden erst, wenn das Volk mitspielt. H.unit gibt null, solange nichts da ist */
  const UD={},UP={};let un=0;
  const view=(M,k)=>({...M,geo:{body:M.geo[k],body_lod:M.geo[k+'_lod']||M.geo[k]}});
- const loadU={kt:async()=>{const M=await loadModel(base,'ktinf',mobile?1:4,mobile?1024:0,mobile?'ktinf_lod':'ktinf');UD.kt=[['v',2.3,'#9dff2a',1.54,2.6],['p',1.9,'#c8ff3a',1.54,2.6],['b',2.1,'#86d818',1.54,.85]].map(([k,lift,gl,st,gI])=>{const V_=view(M,k),m=actorMat(M,{glow:gl,glowI:gI,lift});m.userData.rim=.9;c.wf(m);return{M:V_,m,bl:BLK[k],c:warClips(V_,k),st,at:1,gb:k==='b'?.6:.38,bk:'g',hs:.5,eggs:k==='b'?1:0,vs:k==='b'?1.3:k==='p'?1.2:1.2}})}};
+ const loadU={kt:async()=>{const M=await loadModel(base,'ktinf',mobile?1:4,mobile?1024:0,mobile?'ktinf_lod':'ktinf');UD.kt=[['v',2.3,'#9dff2a',1.54,2.6],['p',1.9,'#c8ff3a',1.54,2.6],['b',2.1,'#86d818',1.54,.85]].map(([k,lift,gl,st,gI])=>{const V_=view(M,k),m=actorMat(M,{glow:gl,glowI:gI,lift});m.userData.rim=.9;c.wf(m);return{M:V_,m,bl:BLK[k],c:warClips(V_,k),st,at:1,gb:k==='b'?.6:.38,bk:'g',hs:.5,eggs:k==='b'?1:0,vs:k==='b'?1.3:k==='p'?1.2:1.2}});const I=await loadModel(base,'ixa',mobile?2:8,mobile?1024:0,mobile?'ixa_lod':'ixa');for(const k of'bsdm')I.geo[k+'_lod']??=I.geo[k];const m=actorMat(I,{glow:'#a8ff30',glowI:2.2,lift:1.9});m.userData.rim=.8;c.wf(m);QN={M:I,m}}};
+ let QN=null;H.queen=w=>{if(!H.on||!QN)return null;const a=new Ixa(QN.M,QN.m,w);a.obj.userData={legs:[],hda:a,hd:a};return a.obj};
  H.units=f=>!loadU[f]||UD[f]?Promise.resolve():UP[f]||(UP[f]=loadU[f]().catch(e=>{UP[f]=null;console.warn('Einheiten nicht geladen:',f,e)}));
  H.unit=(f,v)=>{const l=UD[f];if(!H.on||!l)return null;const D=l[v??[0,1,0,2,1,0,2][un++%7]],o=new THREE.Group(),a=new Actor(D.M,D.m,D.c,true);a.D=D;a.obj.scale.setScalar(D.vs*R(.93,1.08));o.add(a.obj);o.userData={legs:[],hda:a};return o};
  H.tower=(tw,y0)=>H.on?BD.tower(tw,y0):(BD.old(tw),false);H.syncTower=BD.sync;H.rocket=m=>BD.rocket(m,H.on);
@@ -112,7 +114,7 @@ export async function initHD(c){
  const gib=g==='ex'&&Math.random()<D.gb;if(gib){a.obj.updateWorldMatrix(true,true);for(const p of['head','armR','armL','legR','legL','torso'])throwPart(a,p,e,p==='torso'?.45:1.05);if(!gr||D.sh)W.boom(_v,D.big?34:16,D.sh?'#ffc040':'#ff7a20');for(let i=0;i<4;i++)c.splat(e.x+R(-22,22),e.y+R(-22,22),R(5,10)*(D.big?1.5:1),D.bk);return}
   for(let i=o.children.length-1;i>=0;i--)if(o.children[i]!==a.obj)o.remove(o.children[i]);if(dead.length>=(mobile?14:28)){const q=dead.shift();scene.remove(q.o)}
   if(g==='ex'&&Math.random()<.4)throwPart(a,Math.random()<.5?'head':'armL',e,.8);a.play('die'+(Math.random()*3|0),.08,true);scene.add(o);if(D.boss){for(let k=0;k<5;k++)setTimeout(()=>{c.V3(e.x+R(-30,30),e.y+R(-30,30),R(2,5),_v);W.boom(_v,34,'#ff40b0');AU.sfx('boom',.9,.6);for(let i=0;i<5;i++)c.splat(e.x+R(-50,50),e.y+R(-50,50),R(10,18),D.bk)},k*260)}else if(D.big||D.mech)W.boom(_v,20,'#ff7a20');dead.push({o,a,t:0,x:e.x,y:e.y,b:0,vy:0})};
- H.heroFire=(b,mz)=>{const a=b.obj.userData.hda;if(!a||c.vehGun(b))return mz;a.fire();if(a.w==='blade'){a.bt=!!mz;AU.sfx(a.heavy||a.combo===3?'whb':'whs',1,a.heavy?.8:.9)}if(c.vehOn(b)&&b.obj.userData.ride){a.muzzle(_v)}else{a.obj.position.set(c.WX(b.x),c.gy(b.x,b.y),c.WZ(b.y));a.obj.rotation.set(0,-b.a,0);a.obj.updateWorldMatrix(true,true);a.muzzle(_v)}const g=c.gToW(_v.x,_v.z);AU.heat=Math.min(1,AU.heat+.008);
+ H.heroFire=(b,mz)=>{const a=b.obj.userData.hda;if(!a||c.vehGun(b))return mz;if(a.queen){a.fire(b.t&&b.t.rate);if(!c.vehOn(b)){a.obj.position.set(c.WX(b.x),c.gy(b.x,b.y),c.WZ(b.y));a.obj.rotation.set(0,-b.a,0)}AU.heat=Math.min(1,AU.heat+.008);if(a.w==='klaue'){a.bt=!!mz;AU.sfx('whs',1,.8);return mz}a.obj.updateWorldMatrix(true,true);a.muzzle(_v);const g=c.gToW(_v.x,_v.z);if(a.w==='dorn')c.plight(_v,0x90ff30,90,.08);return[g[0],g[1],_v.y]}a.fire();if(a.w==='blade'){a.bt=!!mz;AU.sfx(a.heavy||a.combo===3?'whb':'whs',1,a.heavy?.8:.9)}if(c.vehOn(b)&&b.obj.userData.ride){a.muzzle(_v)}else{a.obj.position.set(c.WX(b.x),c.gy(b.x,b.y),c.WZ(b.y));a.obj.rotation.set(0,-b.a,0);a.obj.updateWorldMatrix(true,true);a.muzzle(_v)}const g=c.gToW(_v.x,_v.z);AU.heat=Math.min(1,AU.heat+.008);
   if(a.w!=='blade'){c.flash(_v,a.w==='gat'?2.3:3.8,a.w==='gat'?'#ffb040':'#7ad8ff',.07,3);c.plight(_v,a.w==='gat'?0xffa040:0x50b0ff,a.w==='gat'?110:230,.1);if(a.w==='gat')c.PSN.add(_v.x-Math.cos(b.a)*2,_v.y,_v.z-Math.sin(b.a)*2,R(-1,1)+Math.sin(b.a)*3,R(3,5),R(-1,1)-Math.cos(b.a)*3,.7,.16,'#e8b040',2,24)}return[g[0],g[1],_v.y]};
  /* Schmiede: feine Modelle der fuenf Fraktionen (Arena), Pakete werden je Fraktion geladen */
  const LK={kt:{lift:1.9},sk:{lift:1.5},ar:{lift:1.5},lu:{lift:1.15,gl:.6},hum:{lift:1.7},cyb:{lift:1.8},ali:{lift:2}};
@@ -123,8 +125,8 @@ export async function initHD(c){
  let hp0=null;
  H.heroPv=b=>{const a=b.obj.userData.hda;if(!a||a.w==='blade'||!a.b.weapon)return null;a.b.weapon.userData.tips=WT[a.w]||WT.rifle;return a.b.weapon};
  const WT={rifle:[[2.95,.12,0,.13,1.1]],gat:[[2.8,.12,0,.24,1.3]]};
- H.syncHero=(b,dt)=>{const a=b.obj.userData.hda;if(!a)return;const px=a.px??b.x,py=a.py??b.y,d=Math.hypot(b.x-px,b.y-py);a.px=b.x;a.py=b.y;const veh=c.vehOn(b),ph=a.ph,mv=b.moving&&!veh&&d<60;if(!veh){a.obj.rotation.set(0,-b.a,0);b.obj.userData.ride=null}if(dt>0)ME.hero(a,b,dt,{moving:mv,a:b.a,ma:mv&&b.ma!=null?b.ma:b.a,dist:mv?d/10:0,seat:veh,ride:veh&&b.obj.userData.ride,tor:b.tor||0});
-  if(mv&&(Math.floor(ph*2)!==Math.floor(a.ph*2))){AU.sfx('step',1);const sd=a.ph<.5?1:-1;c.V3(b.x-Math.sin(b.ma)*6*sd,b.y+Math.cos(b.ma)*6*sd,.2,_v);for(let i=0;i<(mobile?3:7);i++)c.PSN.add(_v.x+R(-.4,.4),_v.y,_v.z+R(-.4,.4),R(-1.6,1.6),R(.4,1.6),R(-1.6,1.6),R(.5,1),R(.5,.9),T.dust,1,.6,1.6);c.scuff(b.x-Math.sin(b.ma)*6*sd,b.y+Math.cos(b.ma)*6*sd,b.ma)}
+ H.syncHero=(b,dt)=>{const a=b.obj.userData.hda;if(!a)return;const px=a.px??b.x,py=a.py??b.y,d=Math.hypot(b.x-px,b.y-py);a.px=b.x;a.py=b.y;const veh=c.vehOn(b),ph=a.ph,mv=b.moving&&!veh&&d<60;if(!veh){a.obj.rotation.set(0,-b.a,0);b.obj.userData.ride=null}if(dt>0)ME.hero(a,b,dt,{moving:mv,a:b.a,ma:mv&&b.ma!=null?b.ma:b.a,dist:mv?d/10:0,seat:veh,ride:veh&&b.obj.userData.ride,tor:a.queen?b.svk||0:b.tor||0,yaw:b.obj.userData.mount});
+  if(mv&&(Math.floor(ph*2)!==Math.floor(a.ph*2))){AU.sfx('step',a.queen?.45:1,a.queen?1.7:1);const sd=a.ph<.5?1:-1;c.V3(b.x-Math.sin(b.ma)*6*sd,b.y+Math.cos(b.ma)*6*sd,.2,_v);for(let i=0;i<(mobile?3:7);i++)c.PSN.add(_v.x+R(-.4,.4),_v.y,_v.z+R(-.4,.4),R(-1.6,1.6),R(.4,1.6),R(-1.6,1.6),R(.5,1),R(.5,.9),T.dust,1,.6,1.6);c.scuff(b.x-Math.sin(b.ma)*6*sd,b.y+Math.cos(b.ma)*6*sd,b.ma)}
   if(c.isMe&&!c.isMe(b)){b.deadT=0;return}if(hp0!=null&&b.hp<hp0-1){const u=W.grade.uniforms.hurt;u.value=Math.min(1,u.value+(hp0-b.hp)/b.max*2.2)}hp0=b.hp;b.deadT=0};
  H.heroDown=(b,dt)=>{const a=b.obj.userData.hda;if(!a)return;b.deadT=(b.deadT||0)+dt;b.obj.visible=b.deadT<6;a.update(dt,{dead:true})};
  H.boom=(v,r,col)=>W.boom(v,r,col);

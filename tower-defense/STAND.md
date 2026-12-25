@@ -188,3 +188,9 @@
 - **Bestätigt (25.12.2026):** Krieger auf Basis Ameisen-Soldat in drei Varianten, Wächter des Brutstocks = Gottesanbeterin, Brutkoloss = Riesenskorpion; neue Truppenarten je Volk (Flieger, Heiler; Kh'tar: Libelle, Leuchtkäfer nach früherer Wahl).
 - **Fertig: Schwarmkrieger** (`art/ktinf.py`, `hd/kt.js`): Beißer `v`, Peitscher `p`, Brutträger `b` – gemeinsames Skelett, eine Textur, gleiche Werte; Mischung im Trupp 3:2:2. Einbindung über `HDX.unit(volk)`/`HDX.units(volk)`, lädt nur, wenn das Volk mitspielt; Handys laden `ktinf_lod.json`. Backen: `BPY=<python mit bpy> art/bake.sh ktinf` (kit.finish kennt jetzt `variants`, `scale`, `full`). `kt.js: spider()` = Beine mit räumlicher IK, für alle weiteren Vierbeiner/Käfer verwendbar.
 - **Offen:** Ixa (Handwaffen, Salven), Wächter, Brutkoloss, Flieger und Heiler für alle Völker, danach sk/ar/lu.
+
+## Königin Ixa (neu, „Bleiches Gesicht“)
+- Modell `art/ixa.py` → `hd/ixa*.json/webp` (Handy lädt `ixa_lod.json`), Animation `hd/ixa.js`, Sensenspuren/Einschläge `queen()` in `hd/melee.js`, Salven in `hd/salvo.js`.
+- Handwaffen (Wechsel nur an der Basis, nicht während einer Salve): `klaue` Sensenklauen (Nahkampf, 3 Schläge), `dorn` Dornenwerfer (durchschlägt), `schlund` Säureschlund (Kegel, bremst).
+- Brutsalve je Waffe: Sensentanz (lenkbar, heilt), Fressschwarm (jagt Gegner), Todesschrei (Kegel); im Fahrzeug mit Kanone Säurebälle. Dazu schlüpfen 3 Krieger (5 mit Skill).
+- Vom Nutzer freigegeben, noch offen: Wächter (Gottesanbeterin), Brutkoloss (Riesenskorpion), danach neue Truppenarten Flieger (Libelle) und Heiler (Leuchtkäfer) mit Gegenstücken für alle Völker, dann Helden/Truppen von sk, ar, lu.

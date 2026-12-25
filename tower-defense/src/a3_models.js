@@ -27,7 +27,7 @@ for(const k of['scale','scale2','mant','mant2','spid','spid2','bone','eLime','eW
  for(let k=0;k<2;k++){const r=P(new THREE.TorusGeometry(.85+k*.25,.05,6,24),k?MT.eYel:MT.eWh,0,1.9,0,g);r.name='ring'+k;r.castShadow=false}
  for(let k=0;k<4;k++){const s=P(Co(.1,.7,4),MT.eYel,Math.cos(k*1.57)*.5,1.2,Math.sin(k*1.57)*.5,g);s.rotation.x=Math.PI;s.castShadow=false}TPL.spark=g}
 Object.values(TPL).forEach(wfTree);
-function makeHeroModel(fk,own){if(fk==='st')return(window.HDX&&HDX.hero((G&&G.pl[own]&&G.pl[own].hw)||'rifle',null))||(G&&(G.hw=(G.pl[own]&&G.pl[own].hw)||'rifle'),makeMech());{const r=rtsUnit(fk,'hero',OWNC[own]||FA[fk].c,tplH('sol')*2.7);if(r)return r}const g=new THREE.Group(),m=cloneT(FA[fk].u.m);m.scale.setScalar(2.3);g.add(m);
+function makeHeroModel(fk,own){if(fk==='kt'&&window.HDX&&HDX.queen){const q=HDX.queen((G&&G.pl[own]&&G.pl[own].hw)||'klaue');if(q)return q}if(fk==='st')return(window.HDX&&HDX.hero((G&&G.pl[own]&&G.pl[own].hw)||'rifle',null))||(G&&(G.hw=(G.pl[own]&&G.pl[own].hw)||'rifle'),makeMech());{const r=rtsUnit(fk,'hero',OWNC[own]||FA[fk].c,tplH('sol')*2.7);if(r)return r}const g=new THREE.Group(),m=cloneT(FA[fk].u.m);m.scale.setScalar(2.3);g.add(m);
  const cr=new THREE.Group();cr.position.y=fk==='spider'?4:6;for(let k=0;k<5;k++){const c=P(Co(.18,.9,4),fk==='lu'?MT.eWh:fk==='kt'?MT.eLime:fk==='sk'?MT.eOr:MT.eVi,Math.cos(k*1.256)*.6,0,Math.sin(k*1.256)*.6,cr);c.castShadow=false}g.add(cr);
  g.userData.legs=m.userData.legs;g.userData.inner=m;return g}
 // towers: faction primary material + damage-type glow
