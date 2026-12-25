@@ -242,6 +242,8 @@
 - Figuren weit ausserhalb des Bildes: Animation 10x je Sekunde. `rectOf()` statt `getBoundingClientRect` je Bild; `tip()` speichert nur bei neuen Tipps. HUD-Texte ca. 11x je Sekunde.
 
 ## Nachtauftrag 25.12. (alles ohne Nachfragen fertig bauen, beide Spiele, am Ende balancen)
+- Arachnae-Sondertruppen fertig: `art/arsp.py` (arsko Skorpion-Mech = guard, arkra Reparatur-Krabbler = md, artit Brutmutter = jug, arfl Flug-Spinnendrohne = fl), Bewegungen `hd/ar2.js` (+ Haltung `m` in `hd/ar.js`), eingehängt in `loadU.ar`.
+- Aion modelliert und gebacken (`art/aion.py`, Teile b Körper, z Funkenzepter, s Sonnensense, l Singularitätslinse), Einbau (`hd/aion.js`, `hd/salvo3.js`) folgt.
 - Rostfront: Strom sparen erledigt (siehe rts/STAND.md).
 - **Sel'Vyra fertig** (`art/selvyra.py`, `hd/selv.js`, Salven `hd/salvo2.js`): Nadelharfe (`harfe`, Faeden auf bis zu 8 Ziele), Schicksalsspindel (`spindel`, Nahkampf, Seidenwirbel), Netzwerfer (`netz`, Bogen + Verlangsamung, Weltennetz). Neue Voelker: Salven-Register wie `silk(X)` in eigener Datei, in `hd/salvo.js` in `MK` aufnehmen; Narbenfarbe g=3 (Gold) ist fuer Lumen vorbereitet.
 - Film-Test `svs.js waffe bild zoom volk [m]` sucht selbst offenes, flaches Gelaende (m = Nahkampf ohne Salve).
