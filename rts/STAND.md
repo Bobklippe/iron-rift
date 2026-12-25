@@ -209,3 +209,8 @@ Status je Punkt hier abhaken.
 - Lore: Skarr-Juggernaut heißt jetzt „Sumpfhydra“. Im RTS ist der Juggernaut die Rolle heavy (Name „Kriegsechse“, Modell Kroko-Gigant), die Sumpfhydra ist dort der Titan → Abweichung, Nutzer fragen.
 - TD 25.12. Strom sparen (Handy wurde heiß): hd/world.js render() (ein Durchgang statt Composer, ~60 % schneller), Bildrate begrenzen (pace: 60 Hz, Menü/Pause ~24),
   Figuren außerhalb des Bildes nur 10×/s animieren, getBoundingClientRect/localStorage.setItem nicht je Bild. Fürs RTS angeboten (reine Darstellung) – Antwort offen.
+
+## Strom sparen (2026-12-25, umgesetzt vom TD-Chat auf Wunsch des Nutzers)
+- `pace()` in index.html: Bildrate. Handy 60 (90 Hz: 90, 144 Hz: 72), Menü/Pause/Spielende ca. 24, `CFG.fps` auto/spar (30)/frei, Auswahl im Menü unter Grafik. Simulation unverändert (20 Takte/s), Wiederholung bitgleich geprüft.
+- `drawScene()`: mit neuer Grafik `HDR.render` (ein Durchgang, hd/world.js) statt Composer; Abweichung im Mittel 1 von 255. Unter Neu+ am Handy Schatten jedes zweite Bild. Nebeltextur 25x je Sekunde.
+- Test: `rspw.js` im Scratchpad (alter gegen neuen Bildaufbau).

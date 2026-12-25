@@ -26,7 +26,7 @@ export async function initRF(c){
  const wf=c.fogify,mP=actorMat(MP,{glowI:0,lift:1.2,env:.7}),mR=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0});mP.userData.rim=.2;mR.userData.rock=1;wf(mP);wf(mR);
  const vnM=new THREE.MeshStandardMaterial({color:0x1f8f78,roughness:.08,metalness:.35,emissive:0x0a7a5c,emissiveIntensity:.42,flatShading:true});vnM.userData.rim=1;wf(vnM);
  const shardG=new THREE.OctahedronGeometry(1,1);{const p=shardG.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.28*Math.sin(x*7+y*5)*Math.cos(z*6);p.setXYZ(i,x*k,y*k*2.4,z*k)}shardG.computeVertexNormals()}
- H.patch=(s,m)=>W.patch(s,m,H.on);H.key=m=>H.on?W.keyOf(m):m.userData.ext?'ext-'+m.userData.ext.key:'';
+ H.render=W.render;H.patch=(s,m)=>W.patch(s,m,H.on);H.key=m=>H.on?W.keyOf(m):m.userData.ext?'ext-'+m.userData.ext.key:'';
  const dirty=()=>{const s=new Set(c.mats());scene.traverse(o=>{const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>s.add(x))});for(const m of s)if(m.isMeshStandardMaterial){m.dispose();m.needsUpdate=true}};/* dispose: sonst nimmt three beim Zurueckschalten das alte Programm mit falschen Uniforms */
  /* Welten: Rost ist sofort da, die anderen werden bei Bedarf geladen */
  const WD=[{gc,gn,rc,rn}],WP=[];
