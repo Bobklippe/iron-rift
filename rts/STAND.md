@@ -207,3 +207,5 @@ Status je Punkt hier abhaken.
 - TD 25.12.: Freund-Feind-Markierung (Bodenring ruhig/zackig, Randlicht, dezent/deutlich/aus) nur im TD – Nutzer fragen, ob fürs RTS.
   hd/actor.js hat Shaderwert uTeam (Standard schwarz = keine Änderung fürs RTS).
 - Lore: Skarr-Juggernaut heißt jetzt „Sumpfhydra“. Im RTS ist der Juggernaut die Rolle heavy (Name „Kriegsechse“, Modell Kroko-Gigant), die Sumpfhydra ist dort der Titan → Abweichung, Nutzer fragen.
+- TD 25.12. Strom sparen (Handy wurde heiß): hd/world.js render() (ein Durchgang statt Composer, ~60 % schneller), Bildrate begrenzen (pace: 60 Hz, Menü/Pause ~24),
+  Figuren außerhalb des Bildes nur 10×/s animieren, getBoundingClientRect/localStorage.setItem nicht je Bild. Fürs RTS angeboten (reine Darstellung) – Antwort offen.
