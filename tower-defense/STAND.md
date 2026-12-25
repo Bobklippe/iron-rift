@@ -272,5 +272,7 @@
 - Materialkopien (`clone`) brauchen `userData.wf:0`, sonst fehlt der Shader.
 
 - 25.12.: `hd/crew.js` lädt alle Figuren (hd.js ruft `makeCrew`), wird auch von Rostfront genutzt (`rts/hd/neu.js`). Änderungen an crew/melee/beasts/vehicles immer in beiden Spielen testen. `makeForge` kennt `o.pre` (Rostfront: gekürzte Pakete `rf_*`).
+- **Behobener Fehler 25.12.:** Beim Auslagern von `crew.js` fehlte in `hd.js` die Hilfsfunktion `view`; dadurch luden seit Commit 56ec570 bis fedaa07 die neuen Stahlbund-Soldaten nicht (nur Konsolenwarnung). Tests müssen `console.warn` mit „nicht geladen“ als Fehler werten.
+- Kampfpriester (`HDX.troop('md')`) und Cyborg-Assassine (`'guard'`, Kasernenwache) in der Arena aus Paket `stsp`, geladen in `hd.js` nur bei `c.arena`.
 - Arena-Balance 25.12. (10 KI-Partien): Siege Stahlbund 3/8, Kh'tar 2/8, Arachnae 2/8, Lumen 2/8, Skarr 1/8, mittlerer Platz 2,25–2,75. Werte in `src/a1_data.js` (Lumen 100 LP/16,4 Schaden, Skarr 122/9,1).
 - `hd/beasts.js`: Beine werden gesammelt gezeichnet (`u.im`), `S.arm` = Wurfarm, `v.ram/rp/hp` = Rammstoß, `c.pk` = gemeinsamer Paketspeicher für mehrere Maßstäbe.
