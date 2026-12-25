@@ -204,3 +204,6 @@ Status je Punkt hier abhaken.
   Dazu (7784aa5) Geister-Mantis hd/ktman* (passt zu RTS kt elite) und Riesenskorpion hd/ktsko* (passt zu RTS kt titan), Bewegungen in tower-defense/hd/kt2.js;
   TD 25.12.: alle 5 Völker je 3 Standardkrieger-Varianten; Skarr komplett (Grath hd/grath.js, Berserker/Schamane sksp, Sumpfhydra skhyd, Flugechse skfl, Bewegungen hd/sk.js, hd/sk2.js).
   fertig (de0d697): Libelle hd/ktlib* (kt scout), Leuchtkäfer hd/ktglo* (kt sup), Bewegungen tower-defense/hd/kt3.js, in hd/hd.js loadU.kt (fl, md). web/build.sh kopiert sie noch nicht nach rts/hd. Geteilte hd/actor.js, hd/audio.js und Modell-JSONs (LOD) am 24./25.12. erneut geändert → beim RTS-Artefakt-Update mitschicken. Nutzer gefragt, ob Optik-Teile ins RTS sollen (Trägheit/Rollen würden Simulation ändern) – Antwort offen.
+- TD 25.12.: Freund-Feind-Markierung (Bodenring ruhig/zackig, Randlicht, dezent/deutlich/aus) nur im TD – Nutzer fragen, ob fürs RTS.
+  hd/actor.js hat Shaderwert uTeam (Standard schwarz = keine Änderung fürs RTS).
+- Lore: Skarr-Juggernaut heißt jetzt „Sumpfhydra“. Im RTS ist der Juggernaut die Rolle heavy (Name „Kriegsechse“, Modell Kroko-Gigant), die Sumpfhydra ist dort der Titan → Abweichung, Nutzer fragen.
