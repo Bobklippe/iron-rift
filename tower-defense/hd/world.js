@@ -95,6 +95,19 @@ export function makeWorld(c,T){
  const setSamples=n=>{for(const r of[composer.renderTarget1,composer.renderTarget2])if(r.samples!==n){r.samples=n;r.dispose()}};
  const setShadow=n=>{if(sun.shadow.mapSize.x!==n){sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}};
  let hemI=.28;
+ /* Sparsamer Bildaufbau (Tower Defense): Szene einmal mit Kantenglaettung, Leuchten in halber Aufloesung, dann Leuchten + Tonwert + Farbstimmung + Schaerfe in EINEM Durchgang auf den Schirm.
+    Rechnet dasselbe wie Composer (Leuchten zurueckmischen, OutputPass, grade), spart aber zwei Vollbild-Durchgaenge samt Kantenglaettungs-Abgleich. */
+ let fin=null;const fq=new THREE.Mesh(new THREE.PlaneGeometry(2,2)),fcam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);fq.frustumCulled=false;
+ function render(){const R=renderer,rb=composer.readBuffer,B=bloom,oc=B._oldClearColor,g=grade.uniforms;
+  if(!fin){fin=new THREE.ShaderMaterial({uniforms:{...g,tDiffuse:{value:null},tB:{value:null},toneMappingExposure:{value:1}},depthTest:false,depthWrite:false,toneMapped:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+   fragmentShader:'uniform sampler2D tDiffuse,tB;uniform vec2 px;uniform float t,hurt,sat;uniform vec3 sh,tn;varying vec2 u;\n#include <tonemapping_pars_fragment>\nvec3 sf(vec3 X){X=min(max(X,vec3(0.)),vec3(48.));if(!(X.r<=48.&&X.g<=48.&&X.b<=48.))X=vec3(0.);return X;}vec3 T(vec2 p,vec3 b){return sRGBTransferOETF(vec4(ACESFilmicToneMapping(sf(texture2D(tDiffuse,p).rgb+b)),1.)).rgb;}void main(){vec3 bl=texture2D(tB,u).rgb;vec3 c=T(u,bl);vec3 b=(T(u+vec2(px.x,0.),bl)+T(u-vec2(px.x,0.),bl)+T(u+vec2(0.,px.y),bl)+T(u-vec2(0.,px.y),bl))*.25;'+grade.material.fragmentShader.split('*.25;')[1]});fq.material=fin;
+   for(const r of[B.renderTargetBright,...B.renderTargetsHorizontal,...B.renderTargetsVertical]){r.depthBuffer=false;r.dispose()}}
+  R.setRenderTarget(rb);R.clear();R.render(scene,camera);
+  R.getClearColor(oc);const oa=R.getClearAlpha(),au=R.autoClear,q=(m,to)=>{B.fsQuad.material=m;R.setRenderTarget(to);R.clear(true,false,false);B.fsQuad.render(R)};R.autoClear=false;R.setClearColor(B.clearColor,0);
+  B.highPassUniforms.tDiffuse.value=rb.texture;B.highPassUniforms.luminosityThreshold.value=B.threshold;q(B.materialHighPassFilter,B.renderTargetBright);let I=B.renderTargetBright;
+  for(let i=0;i<B.nMips;i++){const m=B.separableBlurMaterials[i],h=B.renderTargetsHorizontal[i],w=B.renderTargetsVertical[i],n=m.uniforms;n.colorTexture.value=I.texture;n.direction.value=B.constructor.BlurDirectionX;q(m,h);n.colorTexture.value=h.texture;n.direction.value=B.constructor.BlurDirectionY;q(m,w);I=w}
+  const C=B.compositeMaterial.uniforms;C.bloomStrength.value=B.strength;C.bloomRadius.value=B.radius;C.bloomTintColors.value=B.bloomTintColors;q(B.compositeMaterial,B.renderTargetsHorizontal[0]);
+  R.setClearColor(oc,oa);R.autoClear=au;fin.uniforms.tDiffuse.value=rb.texture;fin.uniforms.tB.value=B.renderTargetsHorizontal[0].texture;fin.uniforms.toneMappingExposure.value=R.toneMappingExposure;R.setRenderTarget(null);R.render(fq,fcam)}
  /* Werte des Einsatzes in die Shader */
  function theme(T){for(const k in T.u){const v=T.u[k],o=U[k];if(typeof v==='string')o.value.set(v);else if(Array.isArray(v))o.value.set(...v);else o.value=v}const g=grade.uniforms;g.sh.value.set(...T.gr.sh);g.tn.value.set(...T.gr.tn);g.sat.value=T.gr.sat;mkWx(T.wx);storm=T.storm?6:0;flick=T.id==='lava'?1:T.id==='ruin'?.5:.2}
  /* Lichtkarte: farbiger Schein von Lava, Feuern, Schildern usw. auf Boden und Figuren */
@@ -113,7 +126,7 @@ export function makeWorld(c,T){
  function frame(t,dt,list){U.uHT.value=t;const r=composer.renderTarget1;grade.uniforms.px.value.set(1/r.width,1/r.height);grade.uniforms.t.value=t%7;grade.uniforms.hurt.value=Math.max(0,grade.uniforms.hurt.value-dt*1.6);bn=0;for(const[x,y,rr]of list)blob(x,y,rr);blobs.count=bn;blobs.instanceMatrix.needsUpdate=true;
   for(const f of FB){if(!f.o.visible)continue;f.l+=dt/f.d;if(f.l>=1){f.o.visible=false;continue}f.o.position.y+=f.vy*dt*(1-f.l);f.o.quaternion.copy(camera.quaternion);f.o.rotateZ(f.rot);f.o.scale.setScalar(f.r*2.1*(.45+.75*Math.pow(f.l,.35)));f.m.uniforms.l.value=f.l}
   for(const w of RW){if(!w.m.visible)continue;w.l+=dt/w.d;if(w.l>=1){w.m.visible=false;continue}w.m.scale.setScalar(w.r*Math.pow(w.l,.5));w.m.material.uniforms.a.value=(1-w.l)*(1-w.l)}}
- return{U,patch,keyOf,enable,ao,frame,boom,fire,wave,grade,envMap:lt=>envs.get(lt)||mkEnv(lt),theme,glows,weather,setTex:(a,b,d,e)=>{U.uGC.value=a;U.uGN.value=b;U.uRC.value=d;U.uRN.value=e}}}
+ return{U,patch,keyOf,enable,render,ao,frame,boom,fire,wave,grade,envMap:lt=>envs.get(lt)||mkEnv(lt),theme,glows,weather,setTex:(a,b,d,e)=>{U.uGC.value=a;U.uGN.value=b;U.uRC.value=d;U.uRN.value=e}}}
 
 /* Kulisse aus Blender-Teilen: in Kacheln zusammengefasst, damit nur Sichtbares gezeichnet wird */
 export function placeProps(M,mat,rock,merge,list,lite){const g=new THREE.Group(),cells=new Map(),m=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new V(),s=new V(),tl=new THREE.Quaternion();

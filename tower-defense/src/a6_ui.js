@@ -9,6 +9,7 @@ const CX=[
  {id:'a_xen',c:'Ressourcen',t:'Xenit-Bohrturm',w:'KORA',x:'Der Bohrturm fördert ständig Xenit ✦ (reiche Ader schneller). Xenit bezahlt die Turm-Spezialisierungen (6 ✦) und deine Truppenstufen ab 4 (4 ✦). Bohrtürme sind Gebäude: gegnerische Truppen und Helden greifen sie an, Gegner können sie als Angriffsziel markieren. Dein Held repariert sie. Ohne Versorgung (Außenposten verloren) steht der Bohrer still.'},
  {id:'a_rel',c:'Ressourcen',t:'Relikte',w:'KORA',x:'Relikte ⟡ bekommst du am Ende jeder Arena-Runde: 3 für den Sieg, 2 für Platz 2, sonst 1 – plus 1 für jeden Bohrturm, der bis zum Schluss steht. Ausgeben kannst du sie in der Kampagne (Bastion → Relikt-Kammer) für Lackierungen. Rein optisch, kein Vorteil im Kampf.'},
  {id:'a_build',c:'Steuerung',t:'Bauen',w:'Kommandantin Vahn',x:'Tippe auf 🔨 BAUEN (Taste B) und wähle oben ein Gebäude. Blaue Punkte zeigen freie Plätze, das Hologramm steht schon am besten. Tippe auf den Boden, um es zu verschieben, und auf ✓, um zu bauen. Gebaut wird in der Nähe deines Helden, rund um deine Basis und eigene Außenposten. Laufen geht dabei weiter.'},
+ {id:'fps',c:'Steuerung',t:'Bildrate und Akku',w:'KORA',x:'Unter ⚙ → ⚡ stellst du ein, wie viele Bilder pro Sekunde gezeichnet werden. ⚡ Automatisch: flüssig, ohne Strom zu verschwenden. 🔋 Sparsam: 30 Bilder, das Handy bleibt am kühlsten. ∞ Unbegrenzt: so viele Bilder, wie dein Bildschirm schafft. Die Schönheit der Grafik ändert sich dadurch nicht, nur wie flüssig sie läuft.'},
  {id:'a_mark',c:'Steuerung',t:'Freund und Feind',w:'KORA',x:'Freunde haben einen ruhigen, geschlossenen Ring und einen türkisen oder grünen Lichtrand. Feinde haben einen zackigen, unterbrochenen Ring und leuchten am Rand rot, gelb oder pink, Einheimische violett. Weit herausgezoomt werden daraus Zeichen: ● Freund, ▼ Feind. Unter ⚙ → ◎ stellst du die Markierung auf dezent, deutlich oder aus.'},
  {id:'a_hq',c:'Arena',t:'Basis, Posten und Forschung ausbauen',w:'Kommandantin Vahn',x:'Tippe auf deine Basis oder einen eigenen Außenposten, um sie auszubauen: mehr Integrität, stärkeres Geschütz, Platz für mehr Türme und mehr Schrott. Im Menü TRUPPEN erforschst du Panzerung, Waffen, Truppgröße und Elitekämpfer. Voll ausgebaute Türme lassen sich noch fünfmal verstärken. Frisch errichtete Posten schützt 30 Sekunden lang ein Schild – nutze die Zeit für Türme und ein Bollwerk!'},
  ...Object.keys(BD2).map(k=>({id:'a_b_'+k,c:'Gebäude',t:BD2[k].n,w:'Waffenmeisterin Okonkwo',x:BD2[k].d+(BD2[k].u?' Eines je Versorgungsgebiet.':'')})),
@@ -47,7 +48,7 @@ function cxText(e){if(e.fk){const F=FA[e.fk];return`${F.d} Anführer: ${F.lead}.
  if(e.ak)return AKD[e.ak]+' Jede Fraktion hat ihre eigene Version: '+FK.map(f=>FA[f].tn[e.ak]+' ('+DT[FA[f].ty[e.ak]].n+')').join(', ')+'. Ab Stufe 3: Ausbau Überladung (+70 % Schaden) oder Präzision (+20 % Reichweite, schnellere Feuerrate).';return e.x}
 const cxById=id=>CX.find(e=>e.id===id);
 const tipQ=[];let tipOpen=false;
-function tip(...ids){if(window.__sim)return;save.seen=save.seen||{};for(const id of ids){if(!cxById(id)||save.seen[id]||save.noTips)continue;save.seen[id]=1;tipQ.push(id)}persist();if(!tipOpen)nextTip()}
+function tip(...ids){if(window.__sim)return;save.seen=save.seen||{};let nw=0;for(const id of ids){if(save.seen[id]||save.noTips||!cxById(id))continue;save.seen[id]=1;tipQ.push(id);nw=1}if(nw)persist();if(!tipOpen)nextTip()}
 function nextTip(){const id=tipQ.shift();if(!id){tipOpen=false;$('tip').style.display='none';return}tipOpen=true;const e=cxById(id);
  $('tipW').textContent=e.w;$('tipT').textContent=e.t;$('tipX').textContent=cxText(e);const ck=e.k?DT[ET[e.k].wk]:e.fk?{c:FA[e.fk].c,n:FA[e.fk].r}:null;$('tipK').innerHTML=ck?`<span style="border-color:${ck.c};color:${ck.c}">${e.k?'Schwäche: ':''}${ck.n}</span>`:'';$('tip').style.display='flex';$('tipN').textContent=tipQ.length?'Weiter ('+tipQ.length+')':'Verstanden'}
 $('tipN').onclick=nextTip;$('tipS').onclick=()=>{save.noTips=1;persist();tipQ.length=0;nextTip();toast('Tipps aus – alles bleibt im Archiv nachlesbar.')};
@@ -61,7 +62,7 @@ $('bHelp').onclick=()=>{if(!G)return;if(!G.net)G.pause=true;$('bPau').textConten
 
 /* ========== ARENA: loop ========== */
 let last=performance.now(),miniT=0,warT=0;
-function frame(now){const t=now/1000;let dt=Math.min(.05,(now-last)/1000);last=now;
+function frame(now){if(!pace(now,!G||(!G.net&&(G.pause||tipOpen||G.over)))){if(G&&G.net&&G.client)netInput(now);requestAnimationFrame(frame);return}const t=now/1000;let dt=Math.min(.05,(now-last)/1000);last=now;
  if(G&&G.client){pollPad();keysToCtl();netInput(now);clientStep(dt)}
  else if(G&&((!G.pause&&!tipOpen)||G.net)&&!(G.over&&G.ended&&!G.net)){pollPad();keysToCtl();for(let i=0;i<(G.net?1:G.spd);i++)update(dt);if(G&&G.net)netHostSend(now)}
  if(!G){cam.tx=Math.sin(t*.05)*90;cam.tz=Math.cos(t*.037)*35;cam.z=1.3;cam.ox=cam.oz=0}
@@ -73,7 +74,7 @@ function frame(now){const t=now/1000;let dt=Math.min(.05,(now-last)/1000);last=n
   if(G&&L.mark.visible){L.mark.scale.setScalar(1+Math.sin(t*6)*.15);const h=G.pl[G.me].hero;if(!h.order&&!G.pl[G.me].pend)L.mark.visible=false}
   if(G){const f=G.pl[G.me].focus;L.fmark.visible=!!(f&&sAlive(f));if(L.fmark.visible){V3(f.x,f.y,1,L.fmark.position);L.fmark.scale.setScalar(f.r/SC*1.1*(1+Math.sin(t*5)*.06));L.fmark.rotation.z=t}}
   if(t-warT>.08){warT=t;if(G)drawWar();else drawWar()}}
- if(!window.__sim){PSA.update(pdt);PSN.update(pdt);if(window.HDX)HDX.frame(t,pdt,G,L);composer.render();drawOv();if(G){updHudLive();if(t-miniT>.12){miniT=t;drawMini()}}}
+ if(!window.__sim){PSA.update(pdt);PSN.update(pdt);if(window.HDX)HDX.frame(t,pdt,G,L);drawScene();drawOv();if(G){updHudLive(now);if(t-miniT>.12){miniT=t;drawMini()}}}
  requestAnimationFrame(frame)}
 
 /* ========== ARENA: UI ========== */
@@ -84,7 +85,7 @@ function updHud(){if(!G)return;const p=G.pl[G.me];$('hS').textContent=p.scrap;$(
  $('pstrip').innerHTML=G.pl.map(q=>`<div class="ps" style="--c:${OWNC[q.i]};opacity:${q.alive?1:.4}"><b>${q.i===G.me?'Du':q.name}</b><small>${FA[q.fac].n}${G.mode==='team'?' · Team '+(G.team[q.i]+1):''}</small><div class="bar"><i style="width:${q.hp/q.max*100}%;background:${OWNC[q.i]}"></i></div>${q.alive?'':'<em>✖</em>'}</div>`).join('');
  if($('pop').style.display==='block'&&G.sel)refreshPop()}
 let hudT=0;
-function updHudLive(){bmFrame();const p=G.pl[G.me];if(p.veh){const v=p.veh;$('veh').style.display=v.lvl?'':'none';$('vhT').textContent=v.on?'aus':v.cd>0?Math.ceil(v.cd)+' s':'rufen';$('veh').classList.toggle('on',!!v.on)}if(performance.now()-hudT>400){hudT=performance.now();updHud()}
+let hudL=0;function updHudLive(now=1e15){bmFrame();if(now-hudL<90&&now>hudL)return;hudL=now===1e15?0:now;const p=G.pl[G.me];if(p.veh){const v=p.veh;$('veh').style.display=v.lvl?'':'none';$('vhT').textContent=v.on?'aus':v.cd>0?Math.ceil(v.cd)+' s':'rufen';$('veh').classList.toggle('on',!!v.on)}if(performance.now()-hudT>400){hudT=performance.now();updHud()}
  $('orbT').textContent=p.orbCd>0?Math.ceil(p.orbCd)+'s':'bereit';$('orb').classList.toggle('on',G.orbMode);$('orb').disabled=p.orbCd>0||!p.alive;
  const h=p.hero;$('hN').textContent=FA[p.fac].hero;$('hLv').textContent=h.alive?'Stufe '+h.lvl:'Rückkehr '+Math.ceil(h.rt)+'s';$('hHp').style.width=(h.alive?h.hp/h.max*100:0)+'%';$('abil').firstChild.textContent=HWA[p.fac]?(svKindA(p)==='veh'&&p.fac!=='st'?p.fac==='kt'?'SÄURE':'SCHÄDEL':SVD[svKindA(p)].b):ABL[p.fac].n.split(' ').pop().toUpperCase().slice(0,9);$('abT').textContent=p.sv?'aktiv':p.abCd>0?Math.ceil(p.abCd)+'s':'bereit';$('abil').disabled=p.abCd>0||!h.alive;
  $('trT').textContent=Math.ceil(p.sqT)+'s';$('bSk').textContent='SKILLS'+(p.pts?' +'+p.pts:'');$('bSk').classList.toggle('on',p.pts>0);
@@ -277,5 +278,5 @@ function endScreen(win,spec){if(window.HDX&&!spec)HDX.jingle(win?'win':'lose');G
  const st=me.st;$('enD').textContent=spec?'Du kannst zuschauen, wie die anderen es unter sich ausmachen, oder neu starten.':`Heldenstufe ${me.hero.lvl} · Abschüsse ${st.kills} · Türme gebaut ${st.tb} / zerstört ${st.td} · Außenposten ${st.op} · Basen ausgelöscht ${st.bd} · Truppenstufe ${me.tl+1} · Spielzeit ${Math.floor(G.t/60)}:${String(Math.floor(G.t%60)).padStart(2,'0')}`+(G.relG?` · +${G.relG} Relikte ⟡${G.relD?' (davon '+G.relD+' für intakte Bohrtürme)':''} – einzulösen in der Kampagne, Bastion → Relikt-Kammer`:'');
  $('enSp').style.display=spec?'':'none'}
 $('enSp').onclick=()=>{hideAll();cam.z=2.6};$('enRe').onclick=()=>{if(G&&G.net){netLeave();G=null;lobby();return}newArena(JSON.parse(JSON.stringify(LB)))};$('enMe').onclick=menu;
-window.__game={toScr,posOn,gy,camera,hurtU:(u,d,t,s)=>hurtU(u,d,t,s),unitObj,uStats,jugStats,cStats,mkUnit,cloneT,garPanel,vAbs:(u,d)=>vehAbsorb(u,d),eliminate:(p,s)=>eliminate(p,s),gun:{tip:brlTip,tips:brlTips,tower:towerTips,unit:unitMz,step:brlStep,body:vehBody},shots,act:(n,a)=>act(n,a),get NET(){return NET},learn,teleport,spawnPts,update:dt=>update(dt),get G(){return G},get L(){return L},newArena,build,FA,AT,ET,save,claimOp,siteErr,structs,ability,orbital,cam,tap,ctxMenu,EDGES,NODES,outE,splitW,vehBuy,vehToggle,VEHF,heroStats,vehModelF,THREE,rtsUnit,tplH,makeHeroModel,rtsBld,acidTrail,vehMain,learn,ability,heroStats,respT};
+window.__game={renderer,composer,PACE,toScr,posOn,gy,camera,hurtU:(u,d,t,s)=>hurtU(u,d,t,s),unitObj,uStats,jugStats,cStats,mkUnit,cloneT,garPanel,vAbs:(u,d)=>vehAbsorb(u,d),eliminate:(p,s)=>eliminate(p,s),gun:{tip:brlTip,tips:brlTips,tower:towerTips,unit:unitMz,step:brlStep,body:vehBody},shots,act:(n,a)=>act(n,a),get NET(){return NET},learn,teleport,spawnPts,update:dt=>update(dt),get G(){return G},get L(){return L},newArena,build,FA,AT,ET,save,claimOp,siteErr,structs,ability,orbital,cam,tap,ctxMenu,EDGES,NODES,outE,splitW,vehBuy,vehToggle,VEHF,heroStats,vehModelF,THREE,rtsUnit,tplH,makeHeroModel,rtsBld,acidTrail,vehMain,learn,ability,heroStats,respT};
 

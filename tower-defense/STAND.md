@@ -233,3 +233,11 @@
 - **Freund/Feind:** `markUnit` in index.html (gemeinsam), Ring `fr`/`hero`/`foe`, am Hang ausgerichtet (`mkGround`), Randlicht `uTeam` in `hd/actor.js` + `H.team` in hd.js. Farben aus eigener Sicht (`setOWN`): ich türkis, Verbündete grün, Gegner rot/gelb/pink, Einheimische violett. Einstellung ⚙ → ◎ (`ir-mark`: dezent/klar/aus).
 - Tests: `bau1.js`, `pop1.js`, `rp2.js`, `tn5.js` (zu zweit), `ffa2.js`, `mark1.js`, `mark2.js`.
 - **Als Nächstes:** Modellumbau: Arachnae (Sel'Vyra + Sondertruppen) → Lumen → 15 Fahrzeuge → Gebäude/Türme/Terrain.
+
+## Leistung / Strom (Handy wurde heiss)
+- Nutzerwunsch: darf nicht schlechter aussehen; Neu+ so schoen wie moeglich, gespart wird an Unsichtbarem. Neu und Alt duerfen staerker optimiert werden, auch ohne sichtbaren Verlust.
+- `pace()` in index.html (auch Arena): Bildrate. auto = Handy 60 (90 Hz: 90, 144 Hz: 72), `ir-fps` auto/spar(30)/frei, Knopf `bFps` unter dem Zahnrad. Menue, Pause, Erklaerfenster ca. 24 Bilder.
+- `HDX.render` (hd/world.js `render`): Szene, Leuchten, dann alles in EINEM Durchgang. Gegen den Composer geprueft (mittlere Abweichung 0,7 von 255). Wer `grade` oder `bloom` aendert: `same.js` vergleichen. Rostfront nutzt weiter den Composer, koennte `render` uebernehmen.
+- Neu/Alt auf dem Handy: Schatten jedes zweite Bild, Bedienebene hoechstens doppelte Aufloesung. Neu+ behaelt 4x Kantenglaettung und volle Schatten.
+- Figuren weit ausserhalb des Bildes: Animation 10x je Sekunde. `rectOf()` statt `getBoundingClientRect` je Bild; `tip()` speichert nur bei neuen Tipps. HUD-Texte ca. 11x je Sekunde.
+- Sel'Vyra: Modell und `hd/selv.js` liegen bereit, sind aber noch nicht eingehaengt.

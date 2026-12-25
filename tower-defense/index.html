@@ -52,7 +52,7 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 #top{align-items:flex-start;flex-wrap:nowrap}#top .lft{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .hud .chip,#top button,#bot>button:not(.rnd){height:var(--rh);min-height:0;box-sizing:border-box}
 .hud .chip{padding:0 10px;gap:10px;font-size:14px}
-#top .gear{display:flex;gap:4px;align-items:center}#tBtns{display:none;gap:4px}#tBtns.open{display:flex}
+#top .gear{display:flex;gap:4px;align-items:flex-start}#tBtns{display:none;gap:4px}#tBtns.open{display:flex}
 #top button{padding:0 10px;font-size:14px}#bGear{width:var(--rh);padding:0!important;font-size:20px}#bGear.on{border-color:var(--cy);color:var(--cy)}
 #heroP.chip{gap:8px}#heroP .bar{width:90px;margin:0}
 #bot{display:flex;gap:8px;align-items:center}
@@ -99,7 +99,7 @@ h2{font-size:28px;margin:0 0 8px;color:#fff}h3{margin:14px 0 6px}
 <div id="top" class="hud" style="display:none">
   <div class="lft"><div class="chip"><span class="scr">⛭ <b id="hS">0</b></span><span class="xen" style="color:#3fffc8">✦ <b id="hX">0</b></span><span class="liv">♥ <b id="hL">0</b></span><span class="wav"><span id="hWl">Welle</span> <b id="hW">0</b></span></div>
   <div id="heroP" class="chip hero"><b>ARES-7</b><span id="hLv" style="color:var(--cy)">Stufe 1</span><div class="bar"><i id="hHp"></i></div><button id="bSk" class="sk">SKILLS</button></div></div>
-  <div class="gear"><div class="row" id="tBtns"><button id="bSpd">1×</button><button id="bPau">❚❚</button><button id="bSnd">♪</button><button id="bGore" aria-label="Gore-Stufe">🩸³</button><button id="bMark" aria-label="Freund-Feind-Markierung">◎</button><button id="bShk" aria-label="Kamera-Wackeln">〰</button><button id="bGfx" aria-label="Grafik">Grafik</button><button id="bFs" aria-label="Vollbild">⛶</button><button id="bHelp" aria-label="Archiv">?</button><button id="bMen">Menü</button></div><button id="bGear" aria-label="Einstellungen">⚙</button></div>
+  <div class="gear"><div class="row" id="tBtns"><button id="bSpd">1×</button><button id="bPau">❚❚</button><button id="bSnd">♪</button><button id="bGore" aria-label="Gore-Stufe">🩸³</button><button id="bMark" aria-label="Freund-Feind-Markierung">◎</button><button id="bShk" aria-label="Kamera-Wackeln">〰</button><button id="bGfx" aria-label="Grafik">Grafik</button><button id="bFps" aria-label="Bildrate">⚡</button><button id="bFs" aria-label="Vollbild">⛶</button><button id="bHelp" aria-label="Archiv">?</button><button id="bMen">Menü</button></div><button id="bGear" aria-label="Einstellungen">⚙</button></div>
 </div>
 <div id="ctx"></div>
 <div id="bot" class="hud" style="display:none"><button id="next">Welle starten ▸</button><button id="veh" class="rnd" style="display:none">FZG<i id="vhT">rufen</i></button><button id="ammo" class="rnd">MUN.<i id="amT">Kinetik</i></button><button id="abil" class="rnd">SALVE<i id="abT"></i></button><button id="orb" class="rnd">ORBITAL<i id="orbT"></i></button></div>
@@ -186,9 +186,24 @@ const hemi=new THREE.HemisphereLight(0xffffff,0x202020,.9);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,2.6);sun.position.set(-60,95,-45);sun.castShadow=true;
 Object.assign(sun.shadow.camera,{left:-95,right:95,top:60,bottom:-60,near:10,far:260});sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);sun.shadow.bias=-.0006;sun.shadow.normalBias=.06;scene.add(sun);scene.add(sun.target);
 const cam={tx:0,tz:0,z:1,fit:120,tilt:.98,ox:0,oz:0,peekT:0};
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);composer.setSize(w,h);camera.aspect=w/h;
+/* ---------- Stromsparen ohne sichtbaren Verlust ----------
+ Bildrate: Handys mit 90/120 Hz rechneten bisher jedes Bild. auto = auf dem Handy 60 (bei 90 Hz 90, bei 144 Hz 72), nie darunter; spar = 30; frei = ohne Grenze.
+ Menue, Pause und Erklaerfenster laufen langsam, dort bewegt sich kaum etwas. */
+const PACE={q:'auto',hz:60,per:16.7,iv:[],r:0,l:0,n:0};try{const v=localStorage.getItem('ir-fps');if(['auto','spar','frei'].includes(v))PACE.q=v}catch(_){}
+const gfxHi=()=>{try{return gfxQ==='hoch'}catch(_){try{return localStorage.getItem('ir-gfx')==='hoch'}catch(_){return false}}};
+function pace(now,idle){const P=PACE,d=now-P.r;P.r=now;if(d>3&&d<40){P.iv.push(d);if(P.iv.length>=48){P.iv.sort((a,b)=>a-b);const h=1000/P.iv[10];P.iv.length=0;if(h>50){P.hz=[60,72,90,120,144,165,240].reduce((a,b)=>Math.abs(b-h)<Math.abs(a-h)?b:a);P.per=1000/P.hz}}}
+ let n=1;const H=P.hz;if(idle)n=Math.max(1,Math.round(H/(mobile?24:40)));else if(P.q==='spar')n=Math.max(1,Math.round(H/30));else if(P.q==='auto'&&mobile)n=Math.max(1,Math.floor(H/60+.1));
+ if(n>1&&now-P.l<(n-.4)*P.per)return false;P.l=now;P.n++;
+ /* Schatten in Neu/Alt auf dem Handy nur jedes zweite Bild neu berechnen */const sm=renderer.shadowMap,half=mobile&&!gfxHi()&&!idle&&P.hz/n>40;sm.autoUpdate=!half;if(half&&P.n%2)sm.needsUpdate=true;return true}
+function drawScene(){if(window.HDX&&HDX.on&&HDX.render)HDX.render();else composer.render()}
+/* Bedienebene: in Neu+ volle Schaerfe, sonst hoechstens doppelte */
+const odpr=()=>mobile&&!gfxHi()?Math.min(2,devicePixelRatio):devicePixelRatio;let ODP=1;
+/* Lage fester Anzeigen: nur ab und zu messen, jede Messung erzwingt sonst ein neues Seitenlayout */
+const RCT={},rectOf=id=>{const n=performance.now(),c=RCT[id];return c&&n-c.t<500?c.r:(RCT[id]={t:n,r:document.getElementById(id).getBoundingClientRect()}).r};
+function setupPace(){const b=document.getElementById('bFps');if(!b)return;const N={auto:'Bildrate: automatisch',spar:'Bildrate: sparsam (30 Bilder), schont Akku und bleibt kühl',frei:'Bildrate: unbegrenzt'},sh=()=>{b.textContent={auto:'⚡',spar:'🔋',frei:'∞'}[PACE.q];b.title=N[PACE.q]};sh();b.onclick=()=>{const o=['auto','spar','frei'];PACE.q=o[(o.indexOf(PACE.q)+1)%3];try{localStorage.setItem('ir-fps',PACE.q)}catch(_){}sh();toast(N[PACE.q],2400);tip('fps')}}
+function resize(){const w=innerWidth,h=innerHeight;ODP=odpr();for(const k in RCT)delete RCT[k];renderer.setSize(w,h,false);composer.setSize(w,h);camera.aspect=w/h;
  const vf=camera.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*camera.aspect);cam.fit=Math.max(72/Math.tan(hf/2),(40*Math.sin(cam.tilt)+8)/Math.tan(vf/2))*1.04;camera.updateProjectionMatrix();
- ov.width=w*devicePixelRatio;ov.height=h*devicePixelRatio;PSA&&(PSA.mat.uniforms.uH.value=PSN.mat.uniforms.uH.value=renderer.domElement.height)}
+ ov.width=w*ODP;ov.height=h*ODP;PSA&&(PSA.mat.uniforms.uH.value=PSN.mat.uniforms.uH.value=renderer.domElement.height)}
 function placeCam(){const d=cam.fit*cam.z,x=clamp(cam.tx+cam.ox,WX(260),WX(W-260)),z=clamp(cam.tz+cam.oz,WZ(150),WZ(H-60));camera.position.set(x,d*Math.sin(cam.tilt),z+d*Math.cos(cam.tilt));camera.lookAt(x,0,z);
  {const S=window.HDSUN;S?sun.position.set(x+S[0],S[1],z+S[2]):sun.position.set(x-60,95,z-45)}sun.target.position.set(x,0,z);const sc=Math.max(1,cam.z),sc2=sun.shadow.camera;if(sc2.right!==95*sc){Object.assign(sc2,{left:-95*sc,right:95*sc,top:62*sc,bottom:-62*sc});sc2.updateProjectionMatrix()}
  if(scene.fog){scene.fog.near=d*.95;scene.fog.far=d*2.1}}
@@ -516,7 +531,7 @@ const GOREOPT=()=>{try{return localStorage.getItem('ir-gore')||'ex'}catch(_){ret
 const SHAKEOPT=()=>{try{return localStorage.getItem('ir-shake')!=='0'}catch(_){return true}};
 const GORE_N={ex:'extrem',mi:'mittel',wenig:'wenig'},GORE_I={ex:'🩸³',mi:'🩸²',wenig:'🩸¹'};
 function setupMark(){const b=document.getElementById('bMark');if(!b)return;const sh=()=>{const v=MARKOPT();b.textContent=v==='aus'?'◌':v==='klar'?'◉':'◎'};sh();b.onclick=()=>{const o=['dezent','klar','aus'],n=o[(o.indexOf(MARKOPT())+1)%3];setMark(n);sh();toast('Freund-Feind-Markierung: '+MARK_N[n],1800)}}
-function setupFxOpts(){setupMark();const g=document.getElementById('bGore'),k=document.getElementById('bShk');if(!g||!k)return;
+function setupFxOpts(){setupMark();setupPace();const g=document.getElementById('bGore'),k=document.getElementById('bShk');if(!g||!k)return;
  const show=()=>{g.textContent=GORE_I[GOREOPT()]||'🩸³';g.title='Gore: '+(GORE_N[GOREOPT()]||'extrem');k.style.opacity=SHAKEOPT()?1:.4};show();
  g.onclick=()=>{const o=['ex','mi','wenig'],n=o[(o.indexOf(GOREOPT())+1)%3];try{localStorage.setItem('ir-gore',n)}catch(_){}show();if(typeof toast==='function')toast('Gore: '+GORE_N[n]+(n==='ex'?' – Körperteile fliegen ab':n==='mi'?' – Blut, keine abgetrennten Teile':' – kaum Blut'),2000)};
  k.onclick=()=>{const n=!SHAKEOPT();try{localStorage.setItem('ir-shake',n?'1':'0')}catch(_){}show();if(typeof toast==='function')toast('Kamera-Wackeln '+(n?'an':'aus'),1600)}}
@@ -1302,9 +1317,9 @@ function updNests(dt){if(G.over)return;const wl=G.wave<L.waves.length||G.ev.leng
  if(!c&&wl&&G.wave>=1&&n<NMAX&&G.t>(G.nWait||0)){const f=L.ops.filter(o=>(o.st==='site'||o.st==='ruin')&&G.t>=o.nS);f.sort((a,b)=>(b.st==='ruin')-(a.st==='ruin')||hyp(b.x-L.base[0],b.y-L.base[1])-hyp(a.x-L.base[0],a.y-L.base[1]));
   if(f[0]){c=G.nCand=f[0];c.nC=c.nC0=G.nN?NT1:NT0;G.nN=(G.nN||0)+1;toast(`☣ ${c.name} steht leer – in ${c.nC} s nistet sich die Brut ein!`,4000);tip('nest')}}
  if(c){c.near=h.alive&&hyp(h.x-c.x,h.y-c.y)<170;if(!c.near&&wl)c.nC-=dt;if(!wl){c.nC=null;G.nCand=null}else if(c.nC<=0){G.nCand=null;G.nWait=G.t+8;nestUp(c)}}}
-function drawNest(){const m=[];const c=G.nCand,mt=($('top').getBoundingClientRect().bottom||40)+22;if(c&&c.nC!=null)m.push([c.x,c.y,Math.ceil(c.nC),c.nC/c.nC0,'#b8ff5a',c.near]);for(const e of G.en)if(e.alive&&e.t.nest)m.push([e.x,e.y,'',e.hp/e.max,'#ff6a4a',0]);
+function drawNest(){const m=[];const c=G.nCand,mt=(rectOf('top').bottom||40)+22;if(c&&c.nC!=null)m.push([c.x,c.y,Math.ceil(c.nC),c.nC/c.nC0,'#b8ff5a',c.near]);for(const e of G.en)if(e.alive&&e.t.nest)m.push([e.x,e.y,'',e.hp/e.max,'#ff6a4a',0]);
  for(const[wx,wy,tx,f,col,hold]of m){let[x,y,z]=toScr(wx,wy,tx===''?13:11);const W2=innerWidth,H2=innerHeight,off=z>1||x<30||x>W2-30||y<mt||y>H2-30;
-  if(off){if(z>1){x=W2-x;y=H2}x=clamp(x,24,W2-24);y=clamp(y,mt,H2-78);for(const b of G.badges)if(x<b.x+b.r+18&&x>b.x-b.r-18&&Math.abs(y-b.y)<b.r+16)y=b.y+b.r+18;const q=$('mini').getBoundingClientRect();if(x<q.right+16&&y<q.bottom+16&&!G.badges.some(b=>b.x<q.right))y=q.bottom+18}else if(tx==='')continue;
+  if(off){if(z>1){x=W2-x;y=H2}x=clamp(x,24,W2-24);y=clamp(y,mt,H2-78);for(const b of G.badges)if(x<b.x+b.r+18&&x>b.x-b.r-18&&Math.abs(y-b.y)<b.r+16)y=b.y+b.r+18;const q=rectOf('mini');if(x<q.right+16&&y<q.bottom+16&&!G.badges.some(b=>b.x<q.right))y=q.bottom+18}else if(tx==='')continue;
   const r=13;ox.fillStyle='rgba(10,16,6,.82)';ox.beginPath();ox.arc(x,y,r,0,7);ox.fill();ox.lineWidth=3;ox.strokeStyle='rgba(255,255,255,.14)';ox.stroke();ox.strokeStyle=hold?'#5ae0ff':col;ox.beginPath();ox.arc(x,y,r,-Math.PI/2,-Math.PI/2+clamp(f,0,1)*Math.PI*2);ox.stroke();ox.fillStyle=hold?'#5ae0ff':col;ox.font='700 12px Chakra Petch,sans-serif';ox.textAlign='center';ox.fillText(tx===''?'☣':tx,x,y+4)}}
 function opBonus(o,dt){if(o.bo==='rep'){const h=G.hero,v=G.veh;if(h.alive&&hyp(h.x-o.x,h.y-o.y)<SRO*.6){if(v.on)v.hp=Math.min(VEH[v.lvl].hull,v.hp+VEH[v.lvl].hull*.03*dt);else h.hp=Math.min(h.max,h.hp+h.max*.03*dt)}if(v.own)garTick2(dt)}
  else if(o.bo==='trp'&&(G.ev.length||G.en.length)){o.sqT=(o.sqT??6)-dt;if(o.sqT<=0){o.sqT=20;const l=opLane(o);spawnSquad('inf',trMult(G.hq.tr||1),{pi:l.pi,rem:l.rem,ent:[o.x,o.y]})}}}
@@ -1417,7 +1432,7 @@ function drawBadges(){G.badges=[];const W2=innerWidth,H2=innerHeight;let next=!G
  const evs=next?((!G.prev||G.prevW!==G.wave)?(G.prev=parseWave(L.waves[G.wave]),G.prevW=G.wave,G.prev):G.prev):G.ev,t0=next?0:G.evT;
  for(const v of evs){const l=ln[v.p],T=ET[v.code];l.c[v.code]=(l.c[v.code]||0)+1;l.n++;l.eta=Math.min(l.eta,Math.max(0,v.t-t0)+L.paths[v.p].total/T.sp)}
  if(!next)for(const e of G.en){if(!e.alive||e.t.rift)continue;const l=ln[e.pi];l.c[e.k]=(l.c[e.k]||0)+1;l.n++;l.eta=Math.min(l.eta,(e.path.total-e.d)/Math.max(8,e.t.sp*(1-(e.slow||0))));l.front=Math.max(l.front,e.d/e.path.total)}
- const mini=$('mini').getBoundingClientRect(),placed=[],cx=W2/2,cy=H2/2,lm=40,rm=W2-40,tp=70,bt=H2-110,sm=W2<900;
+ const mini=rectOf('mini'),placed=[],cx=W2/2,cy=H2/2,lm=40,rm=W2-40,tp=70,bt=H2-110,sm=W2<900;
  ln.forEach((l,i)=>{if(!l.n)return;const ks=Object.entries(l.c).sort((a,b)=>b[1]-a[1]).slice(0,sm?2:3);const an=laneAnchor(i),sp=L.spawns[L.pr[i]];
   {const[tx,ty,tz]=toScr(an[0],an[1],L.paths[i].air?14:6);if(tz<1&&tx>20&&ty>60&&tx<W2-20&&ty<H2-20){ox.font='700 11px Chakra Petch,sans-serif';ox.textAlign='center';ox.fillStyle='rgba(10,9,13,.75)';ox.beginPath();ox.arc(tx,ty,9,0,7);ox.fill();ox.strokeStyle='#c060ff';ox.lineWidth=1.5;ox.stroke();ox.fillStyle='#e0b0ff';ox.fillText(LN(i).replace('✈',''),tx,ty+4)}}
   let[x,y,z]=toScr((sp[0]*2+an[0])/3,(sp[1]*2+an[1])/3,6);if(z>1){x=cx-(x-cx)*10;y=cy-(y-cy)*10}
@@ -1436,7 +1451,7 @@ function drawBadges(){G.badges=[];const W2=innerWidth,H2=innerHeight;let next=!G
   ox.globalAlpha=1});
  if(next&&placed.length){ox.font='600 10px Chakra Petch,sans-serif';ox.textAlign='left';ox.fillStyle='rgba(232,224,208,.75)';const r=placed[0];ox.fillText('NÄCHSTE WELLE',r[0]+4,r[1]-4)}}
 const vehBarH=()=>G.veh.on&&G.veh.obj&&G.veh.obj.userData.hdv?[0,6.5,7,9.5,11,14.5][G.veh.lvl]:0;
-function drawOv(){const d=devicePixelRatio;ox.setTransform(d,0,0,d,0,0);ox.clearRect(0,0,innerWidth,innerHeight);if(!G)return;drawSupply(performance.now()/1000);drawTips(performance.now()/1000);drawJn();drawSticks();drawAim();
+function drawOv(){const d=ODP;ox.setTransform(d,0,0,d,0,0);ox.clearRect(0,0,innerWidth,innerHeight);if(!G)return;drawSupply(performance.now()/1000);drawTips(performance.now()/1000);drawJn();drawSticks();drawAim();
  const bar=(x,y,w,f,c)=>{ox.fillStyle='rgba(0,0,0,.65)';ox.fillRect(x-w/2-1,y-1,w+2,5);ox.fillStyle=c;ox.fillRect(x-w/2,y,w*clamp(f,0,1),3)};
  const k=clamp(innerHeight/700,.6,1.3)/cam.z,on=(x,y,z)=>z<1&&x>-60&&x<innerWidth+60&&y>-60&&y<innerHeight+60;
  for(const e of G.en){if(!e.vis||(e.hp>=e.max&&!e.t.boss))continue;const[x,y,z]=toScr(e.x,e.y,(e.t.air?9:e.t.r*.18+2.4)+(e.t.boss?5:0));if(!on(x,y,z))continue;const f=e.hp/e.max;bar(x,y,(e.t.boss?90:24)*k,f,f>.5?'#7aff6a':f>.25?'#ffd040':'#ff4a3a')}
@@ -1496,6 +1511,7 @@ const CX=[
  {id:'badges',c:'Grundlagen',t:'Anmarsch-Anzeigen',w:'KORA',x:'Für jede Route (A, B, C … – ✈ sind Flugrouten) zeigt dir eine kleine Leiste am Rand: Buchstabe der Route, Gegnertypen mit Anzahl und rechts die Sekunden, bis der erste deine Basis erreicht. Die dünne Linie unten zeigt, wie weit der vorderste schon ist. Die Buchstaben stehen auch direkt auf dem Weg im Gelände. Die Symbole zeigen die Gegnertypen, der Farbring ihre Schwäche. Zwischen den Wellen steht dort die NÄCHSTE Welle mit ungefährer Ankunftszeit. Tippe ein Symbol an für Details.'},
  {id:'spots',c:'Grundlagen',t:'Taktische Hinweise ◇',w:'Kommandantin Vahn',x:'Die dezenten Rauten im Gelände markieren Plätze, von denen ein Turm besonders viel Weg abdeckt – gelb mit ▲ heißt zusätzlich Anhöhe. Du musst dich nicht daran halten, sie sind nur ein Vorschlag. Abschalten kannst du sie im Menü.'},
  {id:'hg',c:'Grundlagen',t:'Anhöhen',w:'Kommandantin Vahn',x:'Wer oben steht, gewinnt. Bauplätze mit goldenem Ring und ▲ liegen auf einer Anhöhe: +20 % Reichweite und +15 % Schaden für jeden Turm dort.'},
+ {id:'fps',c:'Grundlagen',t:'Bildrate und Akku',w:'KORA',x:'Unter ⚙ → ⚡ stellst du ein, wie viele Bilder pro Sekunde gezeichnet werden. ⚡ Automatisch: flüssig, ohne Strom zu verschwenden. 🔋 Sparsam: 30 Bilder, das Handy bleibt am kühlsten. ∞ Unbegrenzt: so viele Bilder, wie dein Bildschirm schafft. Die Schönheit der Grafik ändert sich dadurch nicht, nur wie flüssig sie läuft.'},
  {id:'offline',c:'Grundlagen',t:'Außenposten verloren',w:'Kommandantin Vahn',x:'Ein Außenposten ist gefallen. Türme mit roter ⚡-Markierung haben keine Energie mehr und schießen nicht. Schick ARES-7 hin und baue ihn wieder auf – das kostet weniger als ein neuer.'},
  {id:'hazard',c:'Grundlagen',t:'Lava & Säure',w:'KORA',x:'Lava verbrennt Bodentruppen, die hindurchlaufen. Säure macht sie verwundbar: Getroffene Gegner nehmen kurz 30 % mehr Schaden. Türme an solchen Stellen lohnen sich doppelt.'},
  {id:'lake',c:'Grundlagen',t:'Seen aus Lava, Säure & Kryo',w:'KORA',x:'Raus da! Lava, Säure und Kryoflüssigkeit fressen sich durch die Panzerung, solange ARES-7 darin steht. Hover-Bike, Hover-Quad und Hover-Jeep gleiten gefahrlos darüber – so werden Seen zur Abkürzung. Bauen kannst du dort nicht.'},
@@ -1515,7 +1531,7 @@ const CX=[
 function cxText(e){if(e.tk){const T=TT[e.tk];return T.d+' Schadensart: '+DT[T.ty].n+'. Ausbau: '+T.br.map(b=>b.n+' ('+b.d+')').join(' oder ')+'.'}return e.x}
 const cxById=id=>CX.find(e=>e.id===id);
 const tipQ=[];let tipOpen=false;
-function tip(...ids){if(window.__sim)return;save.seen=save.seen||{};for(const id of ids){if(save.seen[id]||save.noTips)continue;save.seen[id]=1;tipQ.push(id)}persist();if(!tipOpen)nextTip()}
+function tip(...ids){if(window.__sim)return;save.seen=save.seen||{};let nw=0;for(const id of ids){if(save.seen[id]||save.noTips)continue;save.seen[id]=1;tipQ.push(id);nw=1}if(nw)persist();if(!tipOpen)nextTip()}
 function nextTip(){const id=tipQ.shift();if(!id){tipOpen=false;$('tip').style.display='none';return}tipOpen=true;const e=cxById(id);
  $('tipW').textContent=e.w;$('tipT').textContent=e.t;$('tipX').textContent=cxText(e);$('tipK').innerHTML=e.k?`<span style="border-color:${DT[ET[e.k].wk].c};color:${DT[ET[e.k].wk].c}">Schwäche: ${DT[ET[e.k].wk].n}</span>`:e.tk?`<span style="border-color:${DT[TT[e.tk].ty].c};color:${DT[TT[e.tk].ty].c}">${DT[TT[e.tk].ty].n}</span>`:'';$('tip').style.display='flex';$('tipN').textContent=tipQ.length?'Weiter ('+tipQ.length+')':'Verstanden'}
 $('tipN').onclick=nextTip;$('tipS').onclick=()=>{save.noTips=1;persist();tipQ.length=0;nextTip();toast('Tipps aus – alles bleibt im Archiv nachlesbar.')};
@@ -1530,7 +1546,7 @@ const FAC={sc:'kollektiv',br:'kollektiv',ru:'vael',sh:'vael',fl:'vael',ju:'vael'
 
 /* ---------- loop ---------- */
 let last=performance.now(),miniT=0,warT=0;
-function frame(now){const t=now/1000;let dt=Math.min(.05,(now-last)/1000);last=now;
+function frame(now){if(!pace(now,!G||G.pause||G.over||tipOpen)){requestAnimationFrame(frame);return}const t=now/1000;let dt=Math.min(.05,(now-last)/1000);last=now;
  if(G&&!G.pause&&!G.over&&!tipOpen){pollPad();keysToCtl();for(let i=0;i<G.spd;i++)update(dt)}
  if(!G){cam.tx=Math.sin(t*.05)*90;cam.tz=Math.cos(t*.037)*35;cam.z=1.15;cam.ox=cam.oz=0}
  else{const h=G.hero,tx=WX(h.alive?h.x:L.base[0]),tz=WZ(h.alive?h.y:L.base[1]),f=Math.min(1,dt*4);cam.tx+=(tx-cam.tx)*f;cam.tz+=(tz-cam.tz)*f;
@@ -1540,14 +1556,14 @@ function frame(now){const t=now/1000;let dt=Math.min(.05,(now-last)/1000);last=n
  if(L){syncLevel(t,pdt);if(G)sync(t,pdt);else{for(let i=0;i<lines.length;i++)lines[i].visible=false}
   if(G&&L.mark.visible){L.mark.scale.setScalar(1+Math.sin(t*6)*.15);if(!G.hero.order)L.mark.visible=false}
   if(t-warT>.08){warT=t;drawWar()}}
- PSA.update(pdt);PSN.update(pdt);if(window.HDX)HDX.frame(t,pdt,G,L);composer.render();drawOv();if(G){updHudLive();if(t-miniT>.12){miniT=t;drawMini()}}requestAnimationFrame(frame)}
+ PSA.update(pdt);PSN.update(pdt);if(window.HDX)HDX.frame(t,pdt,G,L);drawScene();drawOv();if(G){if(now-hudL>90){hudL=now;updHudLive()}if(t-miniT>.12){miniT=t;drawMini()}}requestAnimationFrame(frame)}
 
 /* ---------- UI ---------- */
 function hideAll(){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));closePop()}
 function show(id){hideAll();$(id).classList.add('show')}
 function toast(s,ms=2800){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,ms)}
 function updHud(){if(!G)return;$('bSk').textContent=G.sp>0?'SKILLS +'+G.sp:'SKILLS';$('bSk').classList.toggle('on',G.sp>0);{const t=G.ammo||HW[curW()].ty;$('amT').textContent=DT[t].n;$('ammo').style.borderColor=DT[t].c}$('hS').textContent=G.scrap;$('hX').textContent=G.xen;$('hL').textContent=Math.max(0,G.lives);$('hWl').textContent=G.riftPh?'Risse':G.nPh?'Nester':'Welle';$('hW').textContent=(G.riftPh?G.en.filter(e=>e.alive&&e.t.rift&&!e.t.nest).length:G.nPh?G.en.filter(e=>e.alive&&e.t.nest).length:G.wave+'/'+L.waves.length)+(L.cap?' · ⌂'+G.tw.length+'/'+twCap():'');if($('pop').style.display==='block')refreshPop()}
-let lastScrap=-1;
+let lastScrap=-1,hudL=0;
 function updHudLive(){if(G&&G.veh){const v=G.veh;$('veh').style.display=v.lvl?'':'none';$('vhT').textContent=v.on?'aus':v.cd>0?Math.ceil(v.cd)+' s':'rufen';$('veh').classList.toggle('on',!!v.on)}if(G.scrap!==lastScrap){lastScrap=G.scrap;updHud()}const n=$('next');n.disabled=G.ev.length>0||G.wave>=L.waves.length;
  n.textContent=G.wave===0?'Welle starten ▸':G.timer>0?`Nächste Welle ${Math.ceil(G.timer)}s (+${Math.ceil(G.timer*2)})`:G.riftPh?'Risse schließen!':G.nPh?'Nester zerstören!':G.wave>=L.waves.length?'Letzte Welle':'Welle läuft…';
  $('orbT').textContent=G.orbCd>0?Math.ceil(G.orbCd)+'s':'bereit';$('orb').classList.toggle('on',G.orbMode);$('orb').disabled=G.orbCd>0;
@@ -1704,7 +1720,7 @@ function gfxApply(){if(!L)return;for(const o of lvlG.children.filter(o=>o.name==
 function trpSwap(){if(G)for(const b of G.bl)if(b.kind==='lt'&&b.alive){const o=b.obj,n=trpModel(b.u);n.position.copy(o.position);n.rotation.copy(o.rotation);n.visible=o.visible;entG.remove(o);entG.add(n);b.obj=n}}
 function unitSwap(){if(!G)return;trpSwap();for(const e of G.en)if(e.alive&&(e.k==='fl'||e.k==='ju')&&!e.obj.userData.hda){const o=e.obj,n=addRing(enObj(e.k),e.t);n.position.copy(o.position);n.rotation.copy(o.rotation);entG.remove(o);entG.add(n);e.obj=n}}
 function vehSwap(){if(G&&G.veh.on&&G.veh.obj){entG.remove(G.veh.obj);G.veh.obj=vehModel(G.veh.lvl);entG.add(G.veh.obj)}}
-$('bGfx').onclick=()=>{const o=['alt','mittel','hoch'];gfxQ=o[(o.indexOf(gfxQ)+1)%3];try{localStorage.setItem('ir-gfx',gfxQ)}catch(_){}gfxUI();if(!window.HDX){toast('Neue Grafik lädt noch …',1800);return}if(HDX.setQ(gfxQ))gfxApply();sndUI();toast({alt:'Alte Grafik und alter Ton zum Vergleich',mittel:'Neue Grafik',hoch:'Neue Grafik, höchste Qualität'}[gfxQ],2200)};
+$('bGfx').onclick=()=>{const o=['alt','mittel','hoch'];gfxQ=o[(o.indexOf(gfxQ)+1)%3];try{localStorage.setItem('ir-gfx',gfxQ)}catch(_){}gfxUI();resize();if(!window.HDX){toast('Neue Grafik lädt noch …',1800);return}if(HDX.setQ(gfxQ))gfxApply();sndUI();toast({alt:'Alte Grafik und alter Ton zum Vergleich',mittel:'Neue Grafik',hoch:'Neue Grafik, höchste Qualität'}[gfxQ],2200)};
 if(location.protocol!=='file:')import('./hd/hd.js').then(m=>m.initHD({shapes:RTSD.geo,unitSwap:()=>unitSwap(),renderer,scene,camera,composer,bloom,hemi,sun,mobile,q:gfxQ,cam,gy,WX,WZ,V3,R,PSA,PSN,PARTS,MT,wf,entG,setOpVis,blur,flash,plight,splat,visible,gToW,heights,TW,TH,W,H,MX,MY,
  gore:GOREOPT,sound:()=>sndM,setSun:v=>window.HDSUN=v,lvlG:()=>lvlG,lvl:()=>L?L.i:0,vehOn:()=>!!(G&&G.veh.on),vehGun:()=>!!(G&&G.veh.on&&VEH[G.veh.lvl].gun),
  redo:()=>gfxApply(),vehSwap:()=>vehSwap(),reach:(b,e)=>reach(b,e),shake:v=>{if(G)G.shake=Math.max(G.shake||0,v)},crater:(x,y,r)=>crater(x,y,r),bolt:(v,t,c)=>{const g=gToW(v.x,v.z);G.fx.push({k:'tr',a:[g[0],g[1],v.y],b:ab(t.x,t.y,2.2),l:.16,m:.16,c,w:.26})},scuff:(x,y,a)=>{if(mobile)return;ax.save();ax.translate(x,y);ax.rotate(a);ax.fillStyle='rgba(20,8,4,.22)';ax.beginPath();ax.ellipse(0,0,7,4,0,0,7);ax.fill();ax.restore();albDirty=1}})).then(h=>{window.HDX=h;h.setQ(gfxQ);if(h.active(L?L.i:0))gfxApply();sndUI()}).catch(e=>console.warn('Neue Grafik nicht geladen:',e));
@@ -1741,7 +1757,7 @@ function end(win){G.over=true;if(window.HDX)HDX.jingle(win?'win':'lose');closePo
   $('enD').textContent=win?`+${gain} Energiekerne · +${rel} Relikte ⟡ (1 Sieg${G.drills.length?' + '+G.drills.length+' intakte Bohrtürme':''}${st===3?' + 1 für drei Sterne':''}). Kerne investierst du in der Bastion, Relikte in Lackierungen.`:`Welle ${G.wave} von ${L.waves.length}. Tipp: Achte auf die Farbringe der Gegner und baue die passende Schadensart. Halte deine Außenposten – ARES-7 repariert sie.`;
   $('enNx').style.display=win&&L.i<4?'':'none';$('enNx').textContent='Nächster Einsatz ▸'},win?900:600)}
 $('enRe').onclick=()=>newGame(L.i);$('enNx').onclick=()=>brief(L.i+1);$('enMe').onclick=menu;
-window.__game={nestUp,updNests,baseScreen,opCost,mkNest,rtsKeys:()=>Object.keys(RBLD),garPick,openGar,garPanel,dmgHero:x=>dmgB(G.hero,x),dmgU:(b,x)=>dmgB(b,x),gy,rtsUnit,rtsBld,rtsVeh,RTSD,animRL,animVeh,gun:{tip:brlTip,tips:brlTips,tower:towerTips,unit:unitMz,step:brlStep,body:vehBody},spawnSquad,setOpVis,shots,update:dt=>update(dt),get G(){return G},get L(){return L},newGame,startWave,build,TT,ET,save,LV,salvo,cam,tap,claimOp,revealed,supplied,avail,parseWave,moveHero,siteErrC,mkSite,ctxMenu,toScr,drillErr,buildDrill,spawn:(c,p)=>spawn(c,p),startRifts,twCap,capErr,kill,mkSite,THREE,TPL,makeMech,makeTower,openHQ,hqPanel,openJn,vehToggle,breakThrough,squadAt,TRP,VEH,spawnSquad,trMult,vehModel,trpModel,rtsVeh,rtsUnit,PARTS,RIBS,factBoom,goreDie};
+window.__game={renderer,composer,PACE,nestUp,updNests,baseScreen,opCost,mkNest,rtsKeys:()=>Object.keys(RBLD),garPick,openGar,garPanel,dmgHero:x=>dmgB(G.hero,x),dmgU:(b,x)=>dmgB(b,x),gy,rtsUnit,rtsBld,rtsVeh,RTSD,animRL,animVeh,gun:{tip:brlTip,tips:brlTips,tower:towerTips,unit:unitMz,step:brlStep,body:vehBody},spawnSquad,setOpVis,shots,update:dt=>update(dt),get G(){return G},get L(){return L},newGame,startWave,build,TT,ET,save,LV,salvo,cam,tap,claimOp,revealed,supplied,avail,parseWave,moveHero,siteErrC,mkSite,ctxMenu,toScr,drillErr,buildDrill,spawn:(c,p)=>spawn(c,p),startRifts,twCap,capErr,kill,mkSite,THREE,TPL,makeMech,makeTower,openHQ,hqPanel,openJn,vehToggle,breakThrough,squadAt,TRP,VEH,spawnSquad,trMult,vehModel,trpModel,rtsVeh,rtsUnit,PARTS,RIBS,factBoom,goreDie};
 addEventListener('resize',resize);resize();menu();$('load').remove();requestAnimationFrame(frame);
 }
 </script>

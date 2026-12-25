@@ -69,7 +69,7 @@ function glyph(g,x,y,r){ox.beginPath();
 function drawBadges(){G.badges=[];if(G.spec||cam.z>2.2)return;const W2=innerWidth,H2=innerHeight,me=G.pl[G.me];if(!me.alive)return;const grp={};
  for(const u of G.un){if(!u.alive||u.vis||u.hero||u.mode!=='path'||!hostile(u.own,G.me))continue;const d=hyp(u.x-me.base[0],u.y-me.base[1]);if(d>1500)continue;
   const kk=u.own+'_'+u.e,g=grp[kk]||(grp[kk]={x:0,y:0,n:0,c:{},own:u.own});g.x+=u.x;g.y+=u.y;g.n++;const ck=u.code||'f'+u.own;g.c[ck]=(g.c[ck]||0)+1;g.t=g.t||{};g.t[ck]=u.t}
- const mini=$('mini').getBoundingClientRect(),cx=W2/2,cy=H2/2;
+ const mini=rectOf('mini'),cx=W2/2,cy=H2/2;
  for(const g of Object.values(grp)){let[x,y,z]=toScr(g.x/g.n,g.y/g.n,4);const l=44,r=W2-44,tp=110,bt=H2-130;if(z>1){x=cx-(x-cx)*10;y=cy-(y-cy)*10}
   let edge=false;if(x<l||x>r||y<tp||y>bt){edge=true;const dx=x-cx,dy=y-cy;let s=1e9;if(dx<0)s=Math.min(s,(l-cx)/dx);if(dx>0)s=Math.min(s,(r-cx)/dx);if(dy<0)s=Math.min(s,(tp-cy)/dy);if(dy>0)s=Math.min(s,(bt-cy)/dy);x=cx+dx*s;y=cy+dy*s}
   const ks=Object.entries(g.c).sort((a,b)=>b[1]-a[1]).slice(0,2),n=ks.length,gap=44;let x0=clamp(x-(n-1)*gap/2,30,W2-30-(n-1)*gap);if(mini.width&&x0<mini.right+26&&x0+(n-1)*gap>mini.left-26&&y<mini.bottom+30)x0=mini.right+30;
@@ -77,7 +77,7 @@ function drawBadges(){G.badges=[];if(G.spec||cam.z>2.2)return;const W2=innerWidt
   ks.forEach(([ck,m],j)=>{const T=g.t[ck],bx=x0+j*gap,cl=T.wk?DT[T.wk].c:'#888';ox.fillStyle='rgba(12,10,14,.9)';ox.beginPath();ox.arc(bx,y,18,0,7);ox.fill();ox.lineWidth=3.5;ox.strokeStyle=cl;ox.stroke();ox.lineWidth=2;ox.strokeStyle=g.own<0?NPCC:OWNC[g.own];ox.beginPath();ox.arc(bx,y,22,0,7);ox.stroke();ox.fillStyle='#fff';glyph(T.g||'o',bx,y,16);
    ox.font='700 13px Chakra Petch,sans-serif';ox.textAlign='center';const s=String(m),w=ox.measureText(s).width+10;ox.fillStyle=cl;ox.fillRect(bx-w/2,y+14,w,16);ox.fillStyle='#000';ox.fillText(s,bx,y+27);
    const who=g.own<0?L.nat:G.pl[g.own].name+' ('+FA[G.pl[g.own].fac].n+')';G.badges.push({x:bx,y,r:22,info:`${m}× ${T.n} von ${who} – schwach gegen ${T.wk?DT[T.wk].n:'–'}${T.rs?', widersteht '+DT[T.rs].n:''}.`})})}}
-function drawOv(){const d=devicePixelRatio;ox.setTransform(d,0,0,d,0,0);ox.clearRect(0,0,innerWidth,innerHeight);if(!G)return;
+function drawOv(){const d=ODP;ox.setTransform(d,0,0,d,0,0);ox.clearRect(0,0,innerWidth,innerHeight);if(!G)return;
  const bar=(x,y,w,f,c)=>{ox.fillStyle='rgba(0,0,0,.65)';ox.fillRect(x-w/2-1,y-1,w+2,5);ox.fillStyle=c;ox.fillRect(x-w/2,y,w*clamp(f,0,1),3)};
  const k=clamp(innerHeight/700,.6,1.3)/Math.max(.6,cam.z),on=(x,y,z)=>z<1&&x>-60&&x<innerWidth+60&&y>-60&&y<innerHeight+60,far=cam.z>2.2;
  if(!far)for(const p of G.pl){const v=p.veh,h=p.hero;if(!v||!v.on||!h.alive||!h.vis)continue;const V=VD(p),[x,y,z]=toScr(h.x,h.y,13);if(!on(x,y,z))continue;bar(x,y,44*k,v.hp/V.hull,'#ffcf4a');if(V.sh)bar(x,y-5,44*k,v.sh/V.sh,'#9ae8ff')}
