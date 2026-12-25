@@ -208,3 +208,11 @@
 - Kh'tar neu modelliert: `art/ktlib.py` (Libelle), `art/ktglo.py` (Leuchtkäfer), Bewegungen `hd/kt3.js`. Stahlbund-Flieger nutzt das Kampagnenmodell. Übrige Modelle sind noch Rostfront-Designs (`scout`, neu `sup` in `RUNI`).
 - Behoben: Truppen von Stahlbund und Arachnae schwebten 7 Einheiten über dem Boden und bekamen keinen Lavaschaden.
 - Balance: Stahlbund-Soldat 154 Leben/14,6 Schaden (Koloss k 1), Skarr 119, Lumen 104. Letzte sechs KI-Partien (überlebt): st 3/4, kt 4/4, sk 3/6, ar 2/4, lu 4/6 – kleine Stichprobe.
+
+## Standardtruppen in drei Varianten je Volk (nur Optik, gleiche Werte)
+- Skarr `art/skinf.py`, `hd/sk.js` + `hd/bip.js`: Reißer (r), Speerjäger (s), Laichträger (k, Laich platzt).
+- Stahlbund `art/troops.py inf` -> `hd/stinf*`: Sturmsoldat (a), Schildträger (b), Veteran mit Umhang (c); ersetzt `t_inf`, auch in der Kampagne.
+- Arachnae `art/arinf.py`, `hd/ar.js`: Springerin (j), Weberin (w), Zecke (z, Blutsack platzt); Bein-IK `spider` aus kt.js.
+- Lumen `art/luinf.py`, `hd/lu.js`: Klingengeist (f), Geißelgeist (p), Sonnenträger (u); Energiewolke `wispMat`, Tod mit Blitzentladung (`D.en`).
+- `userData.rim` geht als Text in den Shader; seit `float(...)` in world.js darf er ganzzahlig sein.
+- Noch offen: Skarr Grath (3 Handwaffen, Salven), Berserker, Sumpfhydra (3 Köpfe), Flugechse mit Reiter, Schamane; danach Helden/Sondertruppen Arachnae und Lumen, 15 Fahrzeuge, Gebäude/Türme/Terrain.

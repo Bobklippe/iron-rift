@@ -11,7 +11,7 @@ export function makeWorld(c,T){
  const COMMON=HEADV+'uniform float uHT;uniform sampler2D uNoise;uniform vec3 uMist;uniform float uMistA;uniform vec3 uRimC,uCl;uniform sampler2D uLM;uniform vec4 uAOB;uniform float uLMI;\n';
  /* Wolkenschatten + Bodendunst, danach erst Kriegsnebel */
  const END=(rim)=>`#include <opaque_fragment>
- {vec3 vd=normalize(cameraPosition-vHP);${rim?`float rf=pow(1.-clamp(dot(normalize(vHN),vd),0.,1.),3.);gl_FragColor.rgb+=uRimC*rf*${rim}*(.35+.65*clamp(vHN.y+.4,0.,1.));`:''}
+ {vec3 vd=normalize(cameraPosition-vHP);${rim?`float rf=pow(1.-clamp(dot(normalize(vHN),vd),0.,1.),3.);gl_FragColor.rgb+=uRimC*rf*float(${rim})*(.35+.65*clamp(vHN.y+.4,0.,1.));`:''}
  float cn=texture2D(uNoise,vHP.xz*.0055+uHT*vec2(.006,.0035)).g;gl_FragColor.rgb*=mix(vec3(.66),uCl,smoothstep(.36,.62,cn));
  vec3 lm=texture2D(uLM,(vHP.xz-uAOB.xy)/uAOB.zw).rgb;gl_FragColor.rgb+=lm*lm*uLMI*(diffuseColor.rgb+.012)*(${rim?'1.15-.5*vHN.y':'1.'});
  float mn=texture2D(uNoise,vHP.xz*.012+uHT*vec2(.011,.004)).r*.6+texture2D(uNoise,vHP.xz*.031-uHT*vec2(.009,-.013)).b*.4;
