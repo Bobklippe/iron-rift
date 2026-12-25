@@ -228,3 +228,8 @@ Status je Punkt hier abhaken.
 - Bodenbewuchs `scatter.js` in `rf.js` `H.level`.
 - Seite: beide Spiele teilen sich `td/hd` (web/build.sh legt `rts/hd/*` dorthin und biegt den Import um). Im ARTEFAKT liegt weiter alles unter `hd/`.
 - Tests: `window.__noauto=1` verhindert das automatische Senken der Grafik.
+
+## Freund-Feind-Markierung (25.12., Nutzer hat zugestimmt)
+- `updWR()` in `index.html`: Marken als InstancedMesh (`MKI.fr/foe/hero`), Bodenneigung je Figur gemerkt (`v.mk`). Freund = geschlossener Ring, Feind = zackig, Held mit Richtungspfeil; auch unter Gebäuden. Schmaler Innenring = Schwäche, nur bei Gegnern und ausgewählten eigenen Einheiten. Goldener Außenring = Juggernaut/Titan.
+- `setPC()` setzt `PCOL/PUI/PCK` nach jedem `newGame` aus Sicht von `ME`: ich türkis, Verbündete grün, Feinde rot/gelb/pink, Einheimische violett. Zuschauer behalten feste Spielerfarben (`PC0`), die Lobby ebenso. Reine Anzeige, Replays bleiben identisch.
+- Ab Kameraabstand 95: ● Freund, ▼ Feind (`drawOverlay`). Einstellung `CFG.mark` dezent/klar/aus im Menü, regelt auch das Randlicht (`HDR.neu.rim`).
