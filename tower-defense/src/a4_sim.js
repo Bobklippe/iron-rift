@@ -17,12 +17,18 @@ const ABL={st:{n:'Waffensalve',d:'Je Handwaffe eine andere: Sonnenlanze (Strahlg
 const tStats=tw=>{const A=AT[tw.type],F=FA[tw.fac],s={ty:F.ty[tw.type]||'K',dmg:A.dmg,range:A.range,rate:A.rate,splash:A.splash||0,slow:A.slow||0,air:A.air||0,ramp:A.ramp||0,chain:0};
  s.dmg*=Math.pow(1.45,tw.lvl-1)*F.td;s.range*=(1+.08*(tw.lvl-1))*F.tr;if(tw.br===0)s.dmg*=1.7;if(tw.br===1){s.range*=1.2;s.rate*=.72;s.ramp*=1.4;if(tw.type==='las')s.chain=2}if(tw.rad)s.range*=1.15;s.max=420*Math.pow(1.4,tw.lvl-1)*(tw.br!=null?1.3:1);s.fs=F.slow||0;return s};
 /* nur Einheimische fliegen; `air` bei Volkstruppen heisst: trifft Flieger */
-const flies=u=>u.own<0&&!!u.t.air;
+const flies=u=>!!u.t.fl||(u.own<0&&!!u.t.air);
 /* Fern- und Nahkampf: fm/nm = Schadensfaktor, mel = Nahkampfabstand, ch = stuermt lieber in den Nahkampf */
 const inMel=(u,tg)=>!!(u.t.mel&&hyp(tg.x-u.x,tg.y-u.y)-tR(tg)<=u.t.mel);
 const uStats=(fk,tl)=>{const U=FA[fk].u,F=FA[fk];return{n:U.n,m:U.m,hp:U.hp*Math.pow(1.22,tl)*F.uhp,dmg:U.dmg*Math.pow(1.2,tl),rate:U.rate,rng:U.rng,sp:U.sp,ty:U.ty,wk:U.wk,air:U.air||0,r:11,b:6+2*tl,slow:(U.slow||0)+(F.slow||0),bb:F.sb,mel:U.mel,fm:U.fm,nm:U.nm,ch:U.ch,bio:fk==='lu'?null:fk==='st'?'r':'g',g:fk==='kt'?'t':fk==='sk'?'s':fk==='ar'?'h':fk==='lu'?'w':'o',fly:fk==='lu'}};
 const JN={st:'Belagerungs-Mech',kt:'Brutkoloss',sk:'Kriegsechse',ar:'Brutmutter',lu:'Sternenkern'};
 const jugStats=(fk,tl)=>{const s=uStats(fk,tl);return{...s,n:JN[fk],hp:s.hp*7*FA[fk].j.k,dmg:s.dmg*2.4*FA[fk].j.k,rate:s.rate*1.3,sp:s.sp*.62,r:24,b:40+8*tl,jug:1,mel:36,...FA[fk].j}};
+/* Flieger und Heiler: gleiche Grundwerte fuer alle Voelker, dazu je eine kleine Eigenart (hp, dmg, sp, Reichweite) */
+const SPC={st:{fl:'Abfangjäger',md:'Kampfpriester',f:[1,.95,1,95]},kt:{fl:'Libelle',md:'Leuchtkäfer',f:[.88,1,1.15,80]},sk:{fl:'Flugechse',md:'Knochenschamane',f:[1.08,.95,.92,80]},ar:{fl:'Spinnendrohne',md:'Seidenpflegerin',f:[1,.88,1,85]},lu:{fl:'Lichtschwinge',md:'Lichtweber',f:[.88,1.12,1,88]}};
+const cStats=(fk,tl,c)=>{const s=uStats(fk,tl),q=SPC[fk],f=q.f,h=Math.pow(1.22,tl),m=Math.pow(1.2,tl);return c==='fl'?{...s,n:q.fl,cls:c,fl:1,air:1,fly:0,hp:72*h*f[0],dmg:9*m*f[1],rate:.8,sp:92*f[2],rng:f[3],mel:0,fm:1,nm:1,ch:0,bb:.6,r:9,b:8+2*tl,slow:fk==='ar'?.2:0}
+ :{...s,n:q.md,cls:c,md:1,hp:88*h,dmg:0,heal:9*m,rate:1,rng:0,mel:0,ch:0,sp:Math.min(s.sp,62),r:10,b:10+2*tl,hv:fk==='kt'?3:0}};
+/* wen heilt der Heiler? der Verletzteste in Reichweite */
+const HLR=125;function patient(u){let b=null,bs=.985;for(const v of G.un){if(v===u||!v.alive||!(v.own===u.own||(u.own>=0&&v.own>=0&&ally(u.own,v.own)))||v.t.md&&v.hp>v.max*.6)continue;const q=v.hp/v.max;if(q<bs&&hyp(v.x-u.x,v.y-u.y)<HLR){bs=q;b=v}}return b}
 const heroStats=(p)=>{const b=heroStats0(p),V=p.veh&&p.veh.on?VD(p):null;if(!V)return b;const m=1+.1*(p.hero.lvl-1);return V.w?{...b,sp:b.sp*V.sp,w:V.w,dmg:V.w.dmg*m*(sk(p,'a')>=1?1.15:1),rate:V.w.rate*(sk(p,'a')>=2?.8:1),rng:V.w.range,ty:V.w.ty}:{...b,sp:b.sp*V.sp}};
 const heroStats0=(p)=>{const h=p.hero,F=FA[p.fac],w=HWS[hwOf(p)]||HWF[p.fac],m=1+.1*(h.lvl-1);return{n:F.hero,hp:900*F.hhp*(w.hpm||1)*(1+.1*(h.lvl-1))*(sk(p,'s')>=1?1.2:1),dmg:w.dmg*m*(sk(p,'a')>=1?1.15:1),rate:w.rate*(sk(p,'a')>=2?.8:1),rng:w.range,sp:125*(sk(p,'m')>=1?1.2:1),ty:w.ty,wk:null,air:1,r:20,b:60,w,extra:has3(p,'a',0)?1:0,sb:has3(p,'a',1)?1.6:1,exe:sk(p,'a')>=4?1.5:1,arm:sk(p,'s')>=4?.75:1}};
 const SKT=[{k:'a',n:'Angriff',c:'#ff6a3a',s:[['Scharfschütze','+15 % Waffenschaden'],['Schnellfeuer','+25 % Feuerrate'],[['Durchschlag','Trifft ein weiteres Ziel'],['Gebäudebrecher','+60 % gegen Türme und Gebäude']],['Exekution','+50 % Schaden gegen Gegner unter 30 % Leben']]},
@@ -54,9 +60,9 @@ function newArena(cfg){buildArena(cfg.map);while(entG.children.length)entG.remov
  for(const v of L.veins){v.dr=null;v.seen=0;v.obj=mkVein(v.rich);V3(v.x,v.y,0,v.obj.position);entG.add(v.obj)}
  if(window.HDX)needPk(facPk());hideAll();for(const id of['top','bot','heroP','mini','pstrip'])$(id).style.display='';$('bSpd').style.display=G.net?'none':'';$('bPau').style.display=G.net?'none':'';cam.z=1;cam.ox=cam.oz=0;const h=G.pl[G.me].hero;cam.tx=WX(h.x);cam.tz=WZ(h.y);updHud();
  toast(L.n+' – halte deine Basis, nimm die Mitte, sei der Letzte!',4500);setTimeout(()=>G&&tip('a_intro','a_fac_'+G.pl[G.me].fac,'a_lanes','a_ctx','a_stick','a_troops','a_hive'),600)}
-function bodyObj(own,t,hero,code){const fk=own>=0?G.pl[own].fac:null;if(hero)return makeHeroModel(fk,own);if(window.HDX){if(own<0&&code){const h=HDX.enemy(code);if(h)return h}if(fk==='st'&&!t.jug){const h=HDX.troop('inf');if(h)return h}if(fk){const h=HDX.unit(fk,t.jug?'jug':t.gd?'guard':null);if(h)return h}}return(own>=0&&rtsUnit(fk,t.jug?'titan':'inf',OWNC[own],tplH(t.m)*(t.jug?1.1:1.05)))||cloneT(t.m)}
+function bodyObj(own,t,hero,code){const fk=own>=0?G.pl[own].fac:null;if(hero)return makeHeroModel(fk,own);if(window.HDX){if(own<0&&code){const h=HDX.enemy(code);if(h)return h}if(fk==='st'&&!t.jug&&!t.md){const h=HDX.troop(t.fl?'air':'inf');if(h)return h}if(fk){const h=HDX.unit(fk,t.jug?'jug':t.cls||(t.gd?'guard':null));if(h)return h}}return(own>=0&&rtsUnit(fk,t.jug?'titan':t.fl?'scout':t.md?'sup':'inf',OWNC[own],tplH(t.m)*(t.jug?1.1:t.fl?.8:1.05)))||cloneT(t.m)}
 function unitObj(own,t,hero,code){const o=bodyObj(own,t,hero,code),ex=hero;
- if(!hero){const rg=new THREE.Mesh(t.jug?ringBig:ringGeo,window.HDX?HDX.ring(RM[t.wk]||RM.K):RM[t.wk]||RM.K);rg.rotation.x=-Math.PI/2;rg.position.y=t.air&&!t.fly&&own<0?-.4:.2;rg.scale.setScalar(t.r/9);rg.renderOrder=3;o.add(rg);if(!t.wk)rg.visible=false}
+ if(!hero){const rg=new THREE.Mesh(t.jug?ringBig:ringGeo,window.HDX?HDX.ring(RM[t.wk]||RM.K):RM[t.wk]||RM.K);rg.rotation.x=-Math.PI/2;rg.position.y=t.fl||t.air&&!t.fly&&own<0?-.4:.2;rg.scale.setScalar(t.r/9);rg.renderOrder=3;o.add(rg);if(!t.wk)rg.visible=false}
  const og=new THREE.Mesh(!hero&&t.jug?ownBig:ownGeo,window.HDX?HDX.ring(OM[own]):OM[own]);og.rotation.x=-Math.PI/2;og.position.y=.15;og.scale.setScalar((hero?26:t.r)/(hero?SC*1.2:9));og.renderOrder=3;o.add(og);return o}
 function mkUnit(own,t,x,y,extra){const o=unitObj(own,t,extra&&extra.hero,extra&&extra.code);entG.add(o);const u={id:++G.eid,own,t,x,y,a:0,hp:t.hp,max:t.hp,e:-1,dir:1,d:0,off:R(-13,13),alive:1,cd:R(0,.5),re:0,tg:null,free:0,mode:'path',walk:R(0,6),slow:0,slowT:0,stun:0,cor:0,buffT:0,obj:o,vis:false,...extra};G.un.push(u);return u}
 function mkHero(p){const t0={n:'',hp:900,dmg:1,rate:1,rng:100,sp:125,ty:'K',wk:null,air:1,r:20,b:60};const[bx,by]=p.base,a=Math.atan2(HIVE.y-by,HIVE.x-bx);
@@ -84,7 +90,7 @@ function hurtU(u,d,ty,src){if(!u.alive)return;u.calm=0;if(ty){if(u.t.wk===ty)d*=
 function killU(u,src){u.alive=0;if(u.vis)uGore(u);u.obj.visible=false;
  if(src>=0&&src!==u.own){const p=G.pl[src],bb=Math.round(u.t.b*(sk(p,'m')>=4?1.2:1));p.scrap+=bb;p.kills++;p.st.kills++;gainXP(src,u.hero?150:u.t.b);
   if(src===G.me&&u.vis)G.tx.push({x:u.x,y:u.y,h:4,s:'+'+bb,c:'#ffc15a',l:1})}
- if(NETFX)netEv(['k',u.id],1);if(u.vis||u.hero){const bio=u.t.bio,bc=bio==='g'?'#6aff3a':'#ff3020';gore(u.x,u.y,u.t.r*(u.hero?2:1.3),bio,u.t.air&&!u.t.fly?7:1.5,u.own===-1||bio?bc:'#ffe070')}
+ if(NETFX)netEv(['k',u.id],1);if(u.vis||u.hero){const bio=u.t.bio,bc=bio==='g'?'#6aff3a':'#ff3020';gore(u.x,u.y,u.t.r*(u.hero?2:1.3),bio,flies(u)?7:1.5,u.own===-1||bio?bc:'#ffe070')}
  if(u.hero){const p=G.pl[u.own];u.rt=respT(p);p.st.deaths++;say(u.own,FA[p.fac].hero+' ist gefallen – Rückkehr in '+Math.ceil(u.rt)+' s. Danach wählst du, wo er erscheint.',4000);if(u.own===G.me)G.shake=.6;hint(u.own,'a_resp')}
  else if(u.tw)u.rt=10;else entG.remove(u.obj)}
 function gore(x,y,r,bio,h,c){if(hdOn()&&bio){splat(x,y,r,bio);return}G.nb=1;boom(x,y,r,bio?c:'#ff9a40',h);G.nb=0;if(bio){sparks(x,y,1.5,16,c,7,.6,.45);V3(x,y,1.5,_v);for(let k=0;k<6;k++)PSN.add(_v.x,_v.y,_v.z,R(-6,6),R(3,8),R(-6,6),R(.6,1),R(.5,.9),bio==='g'?'#3a6a1a':'#5a0a08',1,18)}
@@ -133,7 +139,9 @@ function econ(dt){for(const p of G.pl){if(!p.alive)continue;let inc=3;for(const 
   p.orbCd=Math.max(0,p.orbCd-dt);p.tpCd=Math.max(0,(p.tpCd||0)-dt);p.nsCd=Math.max(0,(p.nsCd||0)-dt);p.abCd=Math.max(0,p.abCd-dt);
   p.sqT-=dt;if(p.sqT<=0){p.sqT=16;const st=uStats(p.fac,p.tl),esc=1+Math.max(0,G.t-240)/220;st.hp*=esc;st.dmg*=Math.sqrt(esc);const n=FA[p.fac].u.n0+Math.min(4,Math.floor(G.t/180))+Math.min(2,opN(p.i,'trp'));p.sqN=(p.sqN||0)+1;
    if(G.t>200&&p.sqN%3===0){const e0=chooseEdge(p.i,p.i,-1);if(e0>=0){const J=jugStats(p.fac,p.tl);J.hp*=esc;const u=mkUnit(p.i,J,p.base[0],p.base[1],{jug:1});u.e=e0;u.dir=EDGES[e0].a===p.i?1:-1;u.d=-n*16-20;u.from=p.i;hint(p.i,'a_jug')}}
-   for(let k=0;k<n;k++){const e0=chooseEdge(p.i,p.i,-1);if(e0<0)break;const u=mkUnit(p.i,{...st},p.base[0],p.base[1]);u.e=e0;u.dir=EDGES[e0].a===p.i?1:-1;u.d=-k*16;u.from=p.i}}}}
+   for(let k=0;k<n;k++){const e0=chooseEdge(p.i,p.i,-1);if(e0<0)break;const u=mkUnit(p.i,{...st},p.base[0],p.base[1]);u.e=e0;u.dir=EDGES[e0].a===p.i?1:-1;u.d=-k*16;u.from=p.i}
+   /* jeder zweite Trupp bringt zwei Flieger mit, die anderen einen Heiler */
+   const cl=G.t>45?(p.sqN%2?'md':'fl'):null;if(cl)for(let k=0;k<(cl==='fl'?2:1);k++){const e0=chooseEdge(p.i,p.i,-1);if(e0<0)break;const c=cStats(p.fac,p.tl,cl);c.hp*=esc;c.dmg*=Math.sqrt(esc);if(c.heal)c.heal*=esc;const u=mkUnit(p.i,c,p.base[0],p.base[1]);u.e=e0;u.dir=EDGES[e0].a===p.i?1:-1;u.d=-n*16-k*22;u.from=p.i;hint(p.i,cl==='fl'?'a_fly':'a_med')}}}}
 function hiveWaves(dt){if(L.cen.st!=='hive')return;G.hiveT-=dt;if(G.hiveT>0)return;G.hiveT=G.mode==='coop'?20:24;const n=G.hiveW++,W0=L.waves,c=W0[Math.min(n,W0.length-1)],extra=Math.min(6,Math.floor(Math.max(0,n-W0.length+1)/2));
  const hm=(1+.08*n)*(G.mode==='coop'?1.6:1);
  for(const p of G.pl){if(!p.alive)continue;const e=p.i*6+1;let dd=0;for(let q=0;q<c.length;q+=2){const T=ET[c[q]],m=c[q+1]+extra;for(let k=0;k<m;k++){const t={...T,hp:T.hp*hm,dmg:T.atk,b:T.b,rate:.8,ty:null,m:T.m||c[q]};t.dmg=T.atk*.8;
@@ -144,7 +152,7 @@ function acquire(u,S){let best=null,bd=1e9;const own=u.own,p=own>=0?G.pl[own]:nu
  if(p&&p.focus&&u.mode==='path'){const f=p.focus;if(sAlive(f)&&hostile(own,f.own)&&hyp(f.x-u.x,f.y-u.y)<1200)return f;if(!sAlive(f))p.focus=null}
  if(u.t.jug){let bs=null,bd=1e9;for(const s of S){if(!hostile(own,s.own))continue;const d=hyp(s.x-u.x,s.y-u.y)-s.r;if(d<u.t.rng+120&&d<bd){bd=d;bs=s}}if(bs)return bs}
  const ag=u.mode==='guard'?160:u.hero?u.t.rng+60:Math.max(u.t.rng+70,120),cx=u.mode==='guard'?u.gx:u.x,cy=u.mode==='guard'?u.gy:u.y;
- for(const v of G.un){if(!v.alive||!hostile(own,v.own))continue;if(flies(v)&&!u.t.air)continue;const d=hyp(v.x-cx,v.y-cy)*(u.hero&&v===u.tt?.72:1);if(d<ag&&d<bd){bd=d;best=v}}
+ for(const v of G.un){if(!v.alive||!hostile(own,v.own))continue;if(flies(v)&&!u.t.air&&!v.t.fl)continue;const d=hyp(v.x-cx,v.y-cy)*(u.hero&&v===u.tt?.72:1);if(d<ag&&d<bd){bd=d;best=v}}
  if(best)return best;if(u.mode==='guard')return null;
  for(const s of S){if(!hostile(own,s.own))continue;const d=hyp(s.x-u.x,s.y-u.y)-s.r;if(d<ag+20&&d<bd){bd=d;best=s}}return best}
 const tAlive=t=>t&&(t.k?sAlive(t):t.alive);
@@ -156,7 +164,7 @@ function attack(u,tg,s){const isS=!!tg.k,far=u.t.rng>40&&!inMel(u,tg),ch=u.own>=
  else{sparks(tx,ty2,1.5,4,c,5,.25,.35);if(!isS&&tg.t.bio)sparks(tx,ty2,1.6,3,tg.t.bio==='g'?'#6aff3a':'#c01010',6,.4,.4);sfx('hit')}}
 /* Lauf einer Einheit erhitzen + Mündungsblitz und Rauch (auch beim Mitspieler) */
 function unitHot(u,mz,c){const fk=u.own>=0?G.pl[u.own].fac:null,r=u.hero?u.t.rate:u.t.rate||.8;hot(u,r,BHC[fk],u.t.jug||u.hero?1:.7);_v.set(WX(mz[0]),mz[2],WZ(mz[1]));flash(_v,u.t.jug?2.2:u.hero?1.6:.8,c,.06,3);if((fk==='st'||fk==='sk')&&Math.random()<(r>.8?.9:.25))puff(_v,u.a,r>.8?4:1,u.t.jug?1.3:.7)}
-const eh=e=>flies(e)?7.5:e.t.fly?2.5:e.t.r*.12+1;
+const eh=e=>e.t.fl?5.5:e.t.hv?e.t.hv+1:flies(e)?7.5:e.t.fly?2.5:e.t.r*.12+1;
 const ab=(x,y,h)=>[x,y,gy(x,y)+h];
 function updUnit(u,dt,S){
  if(!u.alive){if(u.hero&&G.pl[u.own].alive){const p=G.pl[u.own];u.rt-=dt;if(u.rt<=0){const pts=spawnPts(u.own);if(!pts.length)return;
@@ -170,7 +178,8 @@ function updUnit(u,dt,S){
  if(aim){u.a=Math.atan2(c.ay,c.ax);if(c.fire&&u.cd<=0){u.cd=u.t.rate;heroShot(u)}}
  if(aim&&!stick){u.moving=0;return}
  if(stick){const l=Math.min(1,hyp(c.mx,c.my));u.x=clamp(u.x+c.mx/Math.max(1,hyp(c.mx,c.my))*l*sp*dt,40,W-40);u.y=clamp(u.y+c.my/Math.max(1,hyp(c.mx,c.my))*l*sp*dt,40,H-40);if(!aim)u.a=Math.atan2(c.my,c.mx);u.walk+=sp*dt*.12;u.moving=1;u.hx=u.x;u.hy=u.y;u.order=0;if(!aim)autoFire(u,S,dt,true);return}
- u.re-=dt;if(u.re<=0||!tAlive(u.tg)){u.re=.3;u.tg=acquire(u,S)}
+ if(u.t.md){u.re-=dt;if(u.re<=0){u.re=.35;u.pt=patient(u);u.nr=G.un.some(v=>v.alive&&hostile(u.own,v.own)&&hyp(v.x-u.x,v.y-u.y)<115)}const q=u.pt;u.hl=!!(q&&q.alive&&q.hp<q.max&&hyp(q.x-u.x,q.y-u.y)<HLR+20);u.moving=0;if(u.hl){q.hp=Math.min(q.max,q.hp+u.t.heal*dt);if(!q.moving){u.a=Math.atan2(q.y-u.y,q.x-u.x);return}}if(u.nr)return;u.tg=null}
+ else{u.re-=dt;if(u.re<=0||!tAlive(u.tg)){u.re=.3;u.tg=acquire(u,S)}}
  if(u.hero&&u.order){const dx=u.hx-u.x,dy=u.hy-u.y,d=hyp(dx,dy);if(d>4){const st=Math.min(d,sp*dt);u.x+=dx/d*st;u.y+=dy/d*st;u.a=Math.atan2(dy,dx);u.walk+=st*.12;u.moving=1;if(!aim)autoFire(u,S,dt,true);return}u.order=0}
  u.moving=0;const tg=u.tg;
  if(tg&&tAlive(tg)){const d=hyp(tg.x-u.x,tg.y-u.y)-tR(tg);
@@ -334,7 +343,7 @@ function update(dt){if(G.over&&G.ended&&!G.net)return;G.t+=dt;
  const S=structs();G.S=S;
  G.offT-=dt;if(G.offT<=0){G.offT=.5;for(const tw of G.tw){tw.on=supplied(tw.x,tw.y,tw.own);tw.rad=radOn(tw.x,tw.y,tw.own)}}
  for(const u of G.un){const x0=u.x,y0=u.y,al=u.alive;updUnit(u,dt,S);if(u.hero&&u.own>=0&&al&&u.alive)heroInert(u,x0,y0,dt);if(u.sum!=null&&u.alive){u.sum-=dt;if(u.sum<=0)killU(u,-1)}}
- for(const u of G.un){if(!u.alive||u.t.fly||(u.t.air&&!u.hero))continue;for(const h of L.hz)if(hyp(u.x-h.x,u.y-h.y)<h.r){if(h.k==='lava')hurtU(u,16*dt,null,-1);else{hurtU(u,9*dt,null,-1);u.cor=2}if(u.own>=0&&u.hero&&!u.hzT){u.hzT=1;hint(u.own,'a_hazard')}}}
+ for(const u of G.un){if(!u.alive||u.t.fly||u.t.hv||flies(u))continue;for(const h of L.hz)if(hyp(u.x-h.x,u.y-h.y)<h.r){if(h.k==='lava')hurtU(u,16*dt,null,-1);else{hurtU(u,9*dt,null,-1);u.cor=2}if(u.own>=0&&u.hero&&!u.hzT){u.hzT=1;hint(u.own,'a_hazard')}}}
  for(const tw of G.tw)updTower(tw,dt);
  updForts(dt);
  for(const p of G.pr){p.l-=dt;if(p.tg&&p.tg.alive){p.tx=p.tg.x;p.ty=p.tg.y}const want=Math.atan2(p.ty-p.y,p.tx-p.x);let da=((want-p.a+Math.PI*3)%(Math.PI*2))-Math.PI;p.a+=clamp(da,-dt*7,dt*7);p.v=Math.min(520,p.v+dt*700);const st=p.v*dt;p.x+=Math.cos(p.a)*st;p.y+=Math.sin(p.a)*st;p.tr+=st;

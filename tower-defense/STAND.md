@@ -199,4 +199,12 @@
 - Modelle `art/ktman.py` (Wächter des Brutstocks, Geister-Mantis mit aufgeplatztem Rücken) und `art/ktsko.py` (Brutkoloss, Riesenskorpion mit Eiertraube); Bewegungen und Schlagprofile in `hd/kt2.js` (`manClips`, `skoClips`, `BLK2`). Werte unverändert.
 - `HDX.unit(f,'guard'|'jug')`: fehlt das Modell eines Volkes, kommt beim Wächter ein normaler Krieger, beim Koloss das alte Modell. Wächter tragen `t.gd=1` (auch nach dem Ausbau und beim Mitspieler, Netz-Art 3).
 - Kolosse haben einen schmalen Bodenring (`ringBig`, `ownBig`).
-- Als Nächstes: Libelle (Flieger) und Leuchtkäfer (Heiler) mit Gegenstücken für alle Völker (vom Nutzer mit „ja“ bestätigt), danach Skarr, Arachnae, Lumen nach den Auswahlen im Betrachter. Der Kampagnen-Boss „Behemoth“ könnte später das Skorpion-Modell bekommen (noch nicht entschieden).
+- Als Nächstes: Helden und Truppen von Skarr, Arachnae, Lumen nach den Auswahlen im Betrachter (mit Handwaffen, Salven, Nahkampf). Der Kampagnen-Boss „Behemoth“ könnte später das Skorpion-Modell bekommen (noch nicht entschieden).
+
+## Flieger und Heiler (Arena, alle Völker)
+- `SPC` und `cStats(fk,tl,'fl'|'md')` in `src/a4_sim.js`: gleiche Grundwerte, je Volk eine kleine Eigenart. Ab 45 s bringt jeder zweite Trupp 2 Flieger, die anderen 1 Heiler.
+- Flieger (`t.fl`): Raketentürme, Mörser und Lava treffen sie nicht, alle anderen Türme, Truppen und Helden schon. `flies(u)` ist die einzige Prüfung dafür, nie `t.air` (heißt nur „trifft Flieger“).
+- Heiler (`t.md`): greifen nicht an, `patient(u)` sucht den am schwersten Verletzten im Umkreis 125. Heilstrahl `healFx` in `a5_render.js`; der Mitspieler berechnet den Patienten selbst. Netz-Arten 4 (Flieger) und 5 (Heiler).
+- Kh'tar neu modelliert: `art/ktlib.py` (Libelle), `art/ktglo.py` (Leuchtkäfer), Bewegungen `hd/kt3.js`. Stahlbund-Flieger nutzt das Kampagnenmodell. Übrige Modelle sind noch Rostfront-Designs (`scout`, neu `sup` in `RUNI`).
+- Behoben: Truppen von Stahlbund und Arachnae schwebten 7 Einheiten über dem Boden und bekamen keinen Lavaschaden.
+- Balance: Stahlbund-Soldat 154 Leben/14,6 Schaden (Koloss k 1), Skarr 119, Lumen 104. Letzte sechs KI-Partien (überlebt): st 3/4, kt 4/4, sk 3/6, ar 2/4, lu 4/6 – kleine Stichprobe.

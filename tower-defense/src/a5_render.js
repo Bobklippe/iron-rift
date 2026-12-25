@@ -6,12 +6,15 @@ function lodSet(o,lo){o.traverse(m=>{const g=m.isMesh&&m.geometry;if(!g)return;c
 function lodU(u){const z=cam.z*(mobile?1.35:1),lo=z>(u.hero?1.7:u.t.jug?1.25:.8);if(u.lod!==lo){u.lod=lo;lodSet(u.obj,lo)}}
 function lodT(tw){const lo=cam.z*(mobile?1.3:1)>1.35;if(tw.lod!==lo||tw.lodo!==tw.obj){tw.lod=lo;tw.lodo=tw.obj;lodSet(tw.obj,lo)}}
 function lodB(){const lo=cam.z*(mobile?1.3:1)>1.9;if(L.lodb===lo&&L.lodn===gfxSwap.n)return;L.lodb=lo;L.lodn=gfxSwap.n;for(const b of L.bobj)lodSet(b,lo);for(const o of L.ops)lodSet(o.obj,lo)}
+/* Heilstrahl: haengender, pulsierender Faden vom Heiler zum Verletzten, dort steigen gruene Funken auf */
+const _h0=new THREE.Vector3(),_h1=new THREE.Vector3(),_h2=new THREE.Vector3(),_h3=new THREE.Vector3();
+function healFx(u,q,t){V3(u.x,u.y,u.t.hv?u.t.hv-.2:2.4,_h0);V3(q.x,q.y,eh(q),_h1);const n=mobile?5:8;_h2.copy(_h0);for(let i=1;i<=n;i++){const f=i/n;_h3.lerpVectors(_h0,_h1,f);_h3.y+=Math.sin(f*Math.PI)*(1.2+.25*Math.sin(t*5+u.off));_h3.x+=Math.sin(f*9-t*7)*.16*Math.sin(f*Math.PI);line(_h2,_h3,.09+.07*Math.max(0,Math.sin(f*8-t*9)),'#6affa0',2.2,.75);_h2.copy(_h3)}if(Math.random()<.35)PSA.add(_h1.x+R(-1,1),_h1.y+R(-1,.3),_h1.z+R(-1,1),0,R(1.5,3),0,.6,.3,'#7affb0',2.4)}
 function sync(t,dt){li=0;updFX(dt);const me=G.me;
  syncVeh(t);
  for(const u of G.un){const o=u.obj;if(!u.alive){if(u.hero&&o.userData.hda){if(visible(u.x,u.y))HDX.heroDown(u,dt);else o.visible=false}else o.visible=false;continue}u.vis=visible(u.x,u.y);o.visible=u.vis;if(!u.vis)continue;
   if(!u.hero&&u.own<0&&u.code&&!(save.seen||{})['en_'+u.code])tip('en_'+u.code);
   if(!u.hero&&u.own>=0&&hostile(u.own,me)&&!(save.seen||{})['a_fac_'+G.pl[u.own].fac])tip('a_fac_'+G.pl[u.own].fac);
-  const fly=u.t.fly,air=u.t.air&&!fly&&!u.hero;V3(u.x,u.y,air?7+Math.sin(t*3+u.off)*.6:fly?.8+Math.sin(t*4+u.off)*.3:0,o.position);if(u.hero){const d=o.userData,dx=u.x-(d.px??u.x),dy=u.y-(d.py??u.y),q=hyp(dx,dy);if(q>.4||d.px==null){d.px=u.x;d.py=u.y}if(q>.4&&q<60)u.ma=Math.atan2(dy,dx);if(!u.moving)u.ma=null;if(d.hda){if(!G.pl[u.own].veh.on||!d.ride&&!d.hda.queen)o.rotation.y=-u.a}else aimUnit(o,u.ma??u.a,u.a,u.moving&&u.ma!=null,dt)}else if(o.userData.hdt)aimUnit(o,u.a,u.a,!!u.moving,dt);else{o.rotation.y=-u.a;const d=o.userData;d.bd=u.a;if(d.top&&d.tw){d.tw=0;d.top.rotation.y=0}}
+  const fly=u.t.fly,air=flies(u);V3(u.x,u.y,u.t.hv?u.t.hv+Math.sin(t*2+u.off)*.4:air?(u.t.fl?4.8:7)+Math.sin(t*3+u.off)*.6:fly?.8+Math.sin(t*4+u.off)*.3:0,o.position);if(u.hero){const d=o.userData,dx=u.x-(d.px??u.x),dy=u.y-(d.py??u.y),q=hyp(dx,dy);if(q>.4||d.px==null){d.px=u.x;d.py=u.y}if(q>.4&&q<60)u.ma=Math.atan2(dy,dx);if(!u.moving)u.ma=null;if(d.hda){if(!G.pl[u.own].veh.on||!d.ride&&!d.hda.queen)o.rotation.y=-u.a}else aimUnit(o,u.ma??u.a,u.a,u.moving&&u.ma!=null,dt)}else if(o.userData.hdt)aimUnit(o,u.a,u.a,!!u.moving,dt);else{o.rotation.y=-u.a;const d=o.userData;d.bd=u.a;if(d.top&&d.tw){d.tw=0;d.top.rotation.y=0}}
   if(u.gh>0&&!(u.hero&&o.userData.hda&&o.userData.ride&&G.pl[u.own].veh.on)){const v=u.hero&&G.pl[u.own].veh;brlStep(u,v&&v.on&&(VD(G.pl[u.own])||{}).w?null:o.userData.hda?HDX.heroPv(u):o.userData.top||(o.userData.wpn??=o.getObjectByName('wpn')||0),dt,u.t.jug?1.3:u.hero?1:.6)}
   const L2=o.userData.legs||[];const mv=u.moving||u.tg;for(let i=0;i<L2.length;i++)L2[i].rotation.z=mv?Math.sin(u.walk+i*Math.PI*(L2.length>2?.5:1))*(L2.length>2?.35:.45):0;if(o.userData.rl){animRL(o,u.walk,t,mv,u.off);animPose(o,u.a,dt,u.lf,u.t.rng<=40,u.t.fly||o.userData.hov,mv)}
   if(o.userData.wings)o.userData.wings.forEach((w,i)=>w.rotation.x=(i?-1:1)*Math.sin(t*18+u.off)*.6);
@@ -22,6 +25,7 @@ function sync(t,dt){li=0;updFX(dt);const me=G.me;
   if(o.userData.hda)u.hero?HDX.syncHero(u,dt):HDX.syncEnemy(u,dt);else if(o.userData.hdt)HDX.syncTroop(u,dt);lodU(u);if(u.hero){const s=G.pl[u.own].sv;if(s&&s.k!=='veh'&&o.userData.hda&&HDX.on&&dt>0)svShow(u.own,s,u,o,dt)}else if(u.tc)whirled(u,o,u.tc.hero,u.tc.sv,dt,u.t.r);
   if(u.hero){if(G.pl[u.own].fac==='st'||o.userData.hda){if(!o.userData.hda)o.traverse(c=>{if(c.name==='thr')c.scale.setScalar(u.moving?1.4+Math.random()*.4:.8)})}else o.position.y+=Math.abs(Math.sin(u.walk*.5))*.4*(u.moving?1:0)}
   else if(!o.userData.hdt)o.scale.setScalar(u.code==='ju'?1.25:u.t.jug?3.2:u.code==='gh'&&o.userData.hda?1.12:1.45);
+  if(u.t.md){if(G.client){u.re=(u.re||0)-dt;if(u.re<=0){u.re=.35;u.pt=patient(u);u.hl=!!u.pt}}if(u.hl&&u.pt&&u.pt.alive)healFx(u,u.pt,t)}
   if(u.buffT>0&&Math.random()<.2)sparks(u.x,u.y,2,1,'#ff9a30',3,.4,.4)}
  placeVeh(t,dt);for(const p of G.pl)if(p.veh)vehShield(p.veh,VD(p),p.veh.on&&p.vo&&p.vo.visible?p.vo:null,SHC[p.fac],dt,()=>{const h=p.hero;let b=null,d=1e9;for(const u of G.un)if(u.alive&&hostile(p.i,u.own)){const q=hyp(u.x-h.x,u.y-h.y);if(q<d){d=q;b=u}}return b&&d<420?Math.atan2(b.y-h.y,b.x-h.x):null});
  if(G.garPend){const me=G.pl[G.me],h=me.hero;if(!h.alive)G.garPend=0;else if(hyp(h.x-me.base[0],h.y-me.base[1])<290){G.garPend=0;garPanel()}}

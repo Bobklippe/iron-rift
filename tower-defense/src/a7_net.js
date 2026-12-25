@@ -103,7 +103,7 @@ function encSnap(page,pages){const d=encDV;let o=0;const w8=v=>{d.setUint8(o,cla
  const T=G.tw.filter((t,i)=>i%pages===page);w8(T.length);
  for(const t of T){w16(t.id);w16(t.x*10);w16(t.y*10);w16(t.own|(TK.indexOf(t.type)<<2)|((t.lvl-1)<<5)|((t.br==null?0:t.br+1)<<7)|(t.on?512:0)|(t.nf?1024:0));t.nf=0;w8(t.hp/t.max*255);w8(angB(t.ang));w8(t.heat*255);w16(t.bt&&t.bt.alive?t.bt.id:0)}
  const U=G.un.filter((u,i)=>u.alive&&i%pages===page);w16(U.length);
- for(const u of U){const kind=u.hero?0:u.own<0?10+EK.indexOf(u.code):u.t.jug?2:u.mode==='guard'?3:1;w16(u.id);w8(kind);w8((u.own+1)|(u.moving?8:0)|(u.buffT>0?16:0)|(u.slow>0?32:0)|(u.mode==='hero'&&!u.hero?64:0));
+ for(const u of U){const kind=u.hero?0:u.own<0?10+EK.indexOf(u.code):u.t.jug?2:u.t.cls==='fl'?4:u.t.cls==='md'?5:u.mode==='guard'?3:1;w16(u.id);w8(kind);w8((u.own+1)|(u.moving?8:0)|(u.buffT>0?16:0)|(u.slow>0?32:0)|(u.mode==='hero'&&!u.hero?64:0));
   w16(u.x*10);w16(u.y*10);w8(u.hp/u.max*255);w8(angB(u.a));w8(u.e<0?255:u.e)}
  return b64(encU8,o)}
 /* Mitspieler: Schuss aus dem Lauf des Schützen zeichnen, den man selbst sieht */
@@ -123,7 +123,7 @@ function netHostSend(now){if(!NET.room||!NETFX||now-NET.sendT<80)return;NET.send
 function cUnit(id,kind,own){let u;
  if(kind===0){u=G.pl[own].hero;NET.um.delete(u.id);u.id=id;NET.um.set(id,u);return u}
  let t;if(kind>=10){const code=EK[kind-10]||EK[0],T0=ET[code];t={...T0,hp:T0.hp,dmg:T0.atk,b:T0.b,rate:.8,ty:null,m:T0.m||code}}
- else{const p=G.pl[own]||G.pl[0];t=kind===2?jugStats(p.fac,p.tl):uStats(p.fac,p.tl);if(kind===3)t.gd=1}
+ else{const p=G.pl[own]||G.pl[0];t=kind===2?jugStats(p.fac,p.tl):kind===4||kind===5?cStats(p.fac,p.tl,kind===4?'fl':'md'):uStats(p.fac,p.tl);if(kind===3)t.gd=1}
  u=mkUnit(own,t,0,0,kind===3?{mode:'guard'}:kind>=10?{code:EK[kind-10]||EK[0]}:{});u.id=id;NET.um.set(id,u);u.fresh=1;return u}
 function cTower(id,x,y,pk){const own=pk&3,type=TK[(pk>>2)&7]||'gat',p=G.pl[own];const tw={id,own,fac:p.fac,type,x,y,gry:gy(x,y),lvl:((pk>>5)&3)+1,br:((pk>>7)&3)?((pk>>7)&3)-1:null,ang:-1.57,cd:0,mf:0,heat:0,spin:0,re:0,tg:null,on:!!(pk&512),hit:0};
  tw.ty=FA[p.fac].ty[type];tw.max=tStats(tw).max;tw.hp=tw.max;const c=AT[type].cost;tw.spent=c+(tw.lvl>=2?Math.round(c*.75):0)+(tw.lvl>=3?Math.round(c*1.1):0)+(tw.br!=null?Math.round(c*1.8):0);if(type==='dri'){const v=L.veins.find(v=>hyp(v.x-x,v.y-y)<8);if(v){tw.vein=v.id;v.dr=tw;tw.max=v.rich?520:420}}makeTower(tw);G.tw.push(tw);NET.tm.set(id,tw);return tw}
@@ -160,7 +160,7 @@ function netApply(pr){let u8;try{u8=unb64(pr.s)}catch(_){return}const d=new Data
  }catch(err){console.warn('snapshot',err)}}
 let sfxT=0;
 function netPlay(e){const k=e[0],n=v=>+v||0,col=c=>'#'+String(c).replace(/[^0-9a-f]/gi,'').slice(0,6);
- if(k==='k'){const u=NET.um.get(e[1]);if(!u)return;if(e[2]!==0&&visible(u.x,u.y)){uGore(u);const bio=u.t.bio,bc=bio==='g'?'#6aff3a':'#ff3020';gore(u.x,u.y,u.t.r*(u.hero?2:1.3),bio,u.t.air&&!u.t.fly?7:1.5,u.own===-1||bio?bc:'#ffe070')}
+ if(k==='k'){const u=NET.um.get(e[1]);if(!u)return;if(e[2]!==0&&visible(u.x,u.y)){uGore(u);const bio=u.t.bio,bc=bio==='g'?'#6aff3a':'#ff3020';gore(u.x,u.y,u.t.r*(u.hero?2:1.3),bio,flies(u)?7:1.5,u.own===-1||bio?bc:'#ffe070')}
   if(u.hero){u.alive=0;u.obj.visible=false;if(u.own===G.me){toast(FA[G.pl[G.me].fac].hero+' ist gefallen – gleich wählst du, wo er zurückkehrt.',4000);G.shake=.6}}else{u.alive=0;entG.remove(u.obj);NET.um.delete(u.id);G.un=G.un.filter(q=>q!==u)}}
  else if(k==='K'){const tw=NET.tm.get(e[1]);if(!tw)return;G.tw=G.tw.filter(q=>q!==tw);entG.remove(tw.obj);NET.tm.delete(tw.id);if(e[2]!==0)boom(tw.x,tw.y,40,'#ff8a3a',3);if(G.sel&&G.sel.ref===tw)closePop()}
  else if(k==='m'){if(e[1]===G.me)toast(String(e[2]).slice(0,200),Math.min(8000,n(e[3])||2800))}
