@@ -11,6 +11,7 @@ import {makeVehicles} from './vehicles.js';
 import {TH} from './themes.js';
 import {makeForge} from './forge.js';
 import {makeBeasts} from './beasts.js';
+import {warClips,BLK} from './kt.js';
 const V=THREE.Vector3,_v=new V(),_n=new V();
 let LT=TH[0].lt,T=TH[0];
 export async function initHD(c){
@@ -86,6 +87,12 @@ export async function initHD(c){
   for(let k=0;k<9;k++){const a=k/9*6.283,m=new THREE.Mesh(shardG,shardM);m.position.set(Math.cos(a)*r*R(.9,1.35),R(-.2,.4),Math.sin(a)*r*R(.5,.95));m.scale.setScalar(R(.35,.75)*r/3);m.rotation.set(Math.sin(a)*.45,R(0,6),-Math.cos(a)*.45);m.castShadow=true;if(own)o.add(m)}
   pl.onBeforeRender=()=>{const t=shT.value;for(const[m,p,f]of fl){m.position.y=p.y+Math.sin(t*1.3+f)*.25;m.rotation.y=f+t*.7}};g.add(o);return true};
  H.enemy=k=>{const D=KD[k];if(!H.on||!D)return null;const o=new THREE.Group(),a=new Actor(D.M,D.m,D.c,true);a.D=D;o.add(a.obj);o.userData={legs:[],hda:a};if(D.sh){const b=new THREE.Mesh(shG,shM('#ff9a1c','#fff0b0',.5));b.position.y=2;b.renderOrder=5;o.add(b);a.sh=b}return o};
+ /* Einheiten der Voelker (Arena), laden erst, wenn das Volk mitspielt. H.unit gibt null, solange nichts da ist */
+ const UD={},UP={};let un=0;
+ const view=(M,k)=>({...M,geo:{body:M.geo[k],body_lod:M.geo[k+'_lod']||M.geo[k]}});
+ const loadU={kt:async()=>{const M=await loadModel(base,'ktinf',mobile?1:4,mobile?1024:0,mobile?'ktinf_lod':'ktinf');UD.kt=[['v',2.3,'#9dff2a',1.54,2.6],['p',1.9,'#c8ff3a',1.54,2.6],['b',2.1,'#86d818',1.54,.85]].map(([k,lift,gl,st,gI])=>{const V_=view(M,k),m=actorMat(M,{glow:gl,glowI:gI,lift});m.userData.rim=.9;c.wf(m);return{M:V_,m,bl:BLK[k],c:warClips(V_,k),st,at:1,gb:k==='b'?.6:.38,bk:'g',hs:.5,eggs:k==='b'?1:0,vs:k==='b'?1.3:k==='p'?1.2:1.2}})}};
+ H.units=f=>!loadU[f]||UD[f]?Promise.resolve():UP[f]||(UP[f]=loadU[f]().catch(e=>{UP[f]=null;console.warn('Einheiten nicht geladen:',f,e)}));
+ H.unit=(f,v)=>{const l=UD[f];if(!H.on||!l)return null;const D=l[v??[0,1,0,2,1,0,2][un++%7]],o=new THREE.Group(),a=new Actor(D.M,D.m,D.c,true);a.D=D;a.obj.scale.setScalar(D.vs*R(.93,1.08));o.add(a.obj);o.userData={legs:[],hda:a};return o};
  H.tower=(tw,y0)=>H.on?BD.tower(tw,y0):(BD.old(tw),false);H.syncTower=BD.sync;H.rocket=m=>BD.rocket(m,H.on);
  H.hero=(w,paint)=>{if(!H.on)return null;for(const m of[mA,mW]){const U=m.userData.ext.U;U.uPaintOn.value=paint?1:0;if(paint)U.uPaint.value.set(paint)}const a=new Ares(MA,mA,cA,w,MW,mW);a.obj.userData.legs=[];a.obj.userData.hda=a;return a.obj};
  /* Fahrzeuge kommen nach dem Start im Hintergrund nach, damit der Spielstart nicht laenger dauert */
@@ -101,7 +108,8 @@ export async function initHD(c){
  function throwPart(a,g,e,p){if(a.gone[g]||!a.b[GB[g]])return;const o=a.chunk(g);a.hide(g);scene.add(o);const an=R(0,6.28),h=R(3,8)*p;if(c.PARTS.length>=(mobile?30:60)){const q=c.PARTS.shift();scene.remove(q.o)}c.PARTS.push({o,vx:Math.cos(an)*h,vy:R(5,11)*p,vz:Math.sin(an)*h,wx:R(-9,9),wy:R(-6,6),wz:R(-9,9),bk:a.D.mech?'metal':a.D.bk==='g'?'chitin':Math.random()<.6?'flesh':'metal',t:0,rest:false,life:R(20,32)})}
  H.die=(e)=>{const a=e.obj.userData.hda||e.obj.userData.hdt,D=a.D,gr=D.bk==='g',o=e.obj,g=c.gore();AU.sfx('borg',D.big?1:.9,gr?1.5:D.big?.7:1);AU.sfx('splat',.8);if(!gr&&Math.random()<.5)AU.sfx('metal');
   c.V3(e.x,e.y,1.6,_v);if(g!=='wenig')for(let i=0;i<(g==='ex'?26:12);i++)c.PSN.add(_v.x,_v.y,_v.z,R(-6,6),R(3,10),R(-6,6),R(.5,1.1),R(.18,.5),gr?(Math.random()<.8?'#4a9a14':'#23500a'):Math.random()<.8?'#6a0705':'#2a0504',1.3,18);for(let i=0;i<10;i++)c.PSA.add(_v.x,_v.y,_v.z,R(-7,7),R(2,9),R(-7,7),R(.2,.6),R(.15,.32),gr?(D.sh?'#ffd060':'#50e0ff'):'#ffb040',3,20);
-  const gib=g==='ex'&&Math.random()<D.gb;if(gib){a.obj.updateWorldMatrix(true,true);for(const p of['head','armR','armL','legR','legL','torso'])throwPart(a,p,e,p==='torso'?.45:1.05);if(!gr||D.sh)W.boom(_v,D.big?34:16,D.sh?'#ffc040':'#ff7a20');for(let i=0;i<4;i++)c.splat(e.x+R(-22,22),e.y+R(-22,22),R(5,10)*(D.big?1.5:1),D.bk);return}
+  if(D.eggs&&g!=='wenig'){/* Eiersaecke platzen nacheinander */const n=mobile?3:6;for(let k=0;k<n;k++)ME.later(k*.09,()=>{c.V3(e.x+R(-14,14),e.y+R(-14,14),R(1.6,3.4),_v);c.flash(_v,1.8,'#b4ff2c',.1,3);W.wave(_v.clone(),2.2,'#8ad020',.3);for(let i=0;i<(mobile?7:16);i++){c.PSN.add(_v.x,_v.y,_v.z,R(-8,8),R(3,11),R(-8,8),R(.5,1),R(.2,.55),i%3?'#7ac020':'#d8e08a',1.2,20);if(i%2)c.PSA.add(_v.x,_v.y,_v.z,R(-6,6),R(2,9),R(-6,6),R(.3,.6),R(.15,.35),'#c8ff40',2.6,18)}c.splat(e.x+R(-20,20),e.y+R(-20,20),R(6,11),'g');AU.sfx('splat',.7)})}
+ const gib=g==='ex'&&Math.random()<D.gb;if(gib){a.obj.updateWorldMatrix(true,true);for(const p of['head','armR','armL','legR','legL','torso'])throwPart(a,p,e,p==='torso'?.45:1.05);if(!gr||D.sh)W.boom(_v,D.big?34:16,D.sh?'#ffc040':'#ff7a20');for(let i=0;i<4;i++)c.splat(e.x+R(-22,22),e.y+R(-22,22),R(5,10)*(D.big?1.5:1),D.bk);return}
   for(let i=o.children.length-1;i>=0;i--)if(o.children[i]!==a.obj)o.remove(o.children[i]);if(dead.length>=(mobile?14:28)){const q=dead.shift();scene.remove(q.o)}
   if(g==='ex'&&Math.random()<.4)throwPart(a,Math.random()<.5?'head':'armL',e,.8);a.play('die'+(Math.random()*3|0),.08,true);scene.add(o);if(D.boss){for(let k=0;k<5;k++)setTimeout(()=>{c.V3(e.x+R(-30,30),e.y+R(-30,30),R(2,5),_v);W.boom(_v,34,'#ff40b0');AU.sfx('boom',.9,.6);for(let i=0;i<5;i++)c.splat(e.x+R(-50,50),e.y+R(-50,50),R(10,18),D.bk)},k*260)}else if(D.big||D.mech)W.boom(_v,20,'#ff7a20');dead.push({o,a,t:0,x:e.x,y:e.y,b:0,vy:0})};
  H.heroFire=(b,mz)=>{const a=b.obj.userData.hda;if(!a||c.vehGun(b))return mz;a.fire();if(a.w==='blade'){a.bt=!!mz;AU.sfx(a.heavy||a.combo===3?'whb':'whs',1,a.heavy?.8:.9)}if(c.vehOn(b)&&b.obj.userData.ride){a.muzzle(_v)}else{a.obj.position.set(c.WX(b.x),c.gy(b.x,b.y),c.WZ(b.y));a.obj.rotation.set(0,-b.a,0);a.obj.updateWorldMatrix(true,true);a.muzzle(_v)}const g=c.gToW(_v.x,_v.z);AU.heat=Math.min(1,AU.heat+.008);
@@ -111,7 +119,7 @@ export async function initHD(c){
  H.arenaBase=(b,on,st,col)=>BD.arenaBase(b,on,st,col);
  const vnM=new THREE.MeshStandardMaterial({color:0x1f8f78,roughness:.08,metalness:.35,emissive:0x0a7a5c,emissiveIntensity:.42,flatShading:true});vnM.userData.rim=1;c.wf(vnM);
  H.vein=rich=>{if(!H.on)return null;const g=new THREE.Group(),n=rich?15:10;for(let k=0;k<n;k++){const a=k*2.4,r=k?Math.sqrt(k)*.85:0,s=(k<3?1:.62)*(rich?1.25:1)*R(.8,1.15),m=new THREE.Mesh(shardG,vnM);m.position.set(Math.cos(a)*r,s*.9,Math.sin(a)*r);m.scale.setScalar(s*.78);m.rotation.set(Math.sin(a)*r*.16,R(0,6),-Math.cos(a)*r*.16);m.castShadow=true;g.add(m)}const d=new THREE.Object3D();d.material={opacity:0};g.userData.glow=d;return g};
- H.forge=async fks=>{if(!H.FG){const nm=new Map(Object.entries(c.shapes).map(([a,b])=>[b,a]));H.FG=await makeForge(base,{mobile,name:q=>typeof q==='string'?q:nm.get(q)});H.FG.look=f=>LK[f]||{};H.FG.rim=.6}window.FORGE=H.FG;H.FG.on=H.on;await Promise.all(fks.map(f=>H.FG.load(f)))};
+ H.forge=async fks=>{if(!H.FG){const nm=new Map(Object.entries(c.shapes).map(([a,b])=>[b,a]));H.FG=await makeForge(base,{mobile,name:q=>typeof q==='string'?q:nm.get(q)});H.FG.look=f=>LK[f]||{};H.FG.rim=.6}window.FORGE=H.FG;H.FG.on=H.on;await Promise.all([...fks.map(f=>H.FG.load(f)),...fks.map(f=>H.units(f))])};
  let hp0=null;
  H.heroPv=b=>{const a=b.obj.userData.hda;if(!a||a.w==='blade'||!a.b.weapon)return null;a.b.weapon.userData.tips=WT[a.w]||WT.rifle;return a.b.weapon};
  const WT={rifle:[[2.95,.12,0,.13,1.1]],gat:[[2.8,.12,0,.24,1.3]]};

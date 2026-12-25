@@ -27,7 +27,7 @@ const S=Math.sin,Co=Math.cos,PI=Math.PI,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)
 /* Stuetzstellen weich verbinden: [[t,wert],...] */
 const key=(ks,t)=>{if(t<=ks[0][0])return ks[0][1];for(let i=1;i<ks.length;i++)if(t<=ks[i][0]){const f=sm((t-ks[i-1][0])/(ks[i][0]-ks[i-1][0]));return lp(ks[i-1][1],ks[i][1],f)}return ks[ks.length-1][1]};
 export function clip(M,name,dur,fps,fn){const n=Math.max(2,Math.round(dur*fps)),times=[],R={},hp=[];const names=M.bones.map(b=>b[0]),rest=M.bones.find(b=>b[0]==='hips'),pr=M.bones[rest[1]][2],q=new Q(),e=new E();
- for(let i=0;i<=n;i++){const u=i/n,p=fn(u,u*dur);times.push(u*dur);for(const b of names){if(b==='root'&&!p.root)continue;const r=p[b];if(!R[b]){R[b]=[];for(let k=0;k<i;k++)R[b].push(0,0,0,1)}e.set(...(r||[0,0,0]),'YZX');q.setFromEuler(e);R[b].push(q.x,q.y,q.z,q.w)}
+ for(let i=0;i<=n;i++){const u=i/n,p=fn(u,u*dur);times.push(u*dur);for(const b of names){if(b==='root'&&!p.root)continue;const r=p[b];if(!R[b]){R[b]=[];for(let k=0;k<i;k++)R[b].push(0,0,0,1)}if(r&&r.isQuaternion)q.copy(r);else{e.set(...(r||[0,0,0]),'YZX');q.setFromEuler(e)}R[b].push(q.x,q.y,q.z,q.w)}
   const h=p.pos||[0,0,0];hp.push(rest[2][0]-pr[0]+h[0],rest[2][1]-pr[1]+h[1],rest[2][2]-pr[2]+h[2])}
  const tr=[new THREE.VectorKeyframeTrack('hips.position',times,hp)];for(const b in R)if(!/^(weapon|rifle|gat|blade|cape)/.test(b))tr.push(new THREE.QuaternionKeyframeTrack(b+'.quaternion',times,R[b]));return new THREE.AnimationClip(name,dur,tr)}
 export function rig(M){const B={};for(const[b,p,q]of M.bones)B[b]=q;const L1=B.thighR[1]-B.shinR[1],L2=B.shinR[1]-B.footR[1],ank=B.footR[1],hipY=B.thighR[1];
@@ -89,7 +89,7 @@ export function aresClips(M){const K=rig(M);
 
 /* ---------- Figur im Spiel ---------- */
 const _q=new Q(),_q2=new Q(),_v=new V(),_a=new V(),_b=new V(),_h=new V(),_x=new V(),_m=new THREE.Matrix4(),AY=new V(0,1,0),AZ=new V(0,0,1);
-const GROUPS={head:/^(head|jaw)/,armR:/^(armU|armL|hand)R/,armL:/^(armU|armL|hand)L/,legR:/^(thigh|shin|foot)R/,legL:/^(thigh|shin|foot)L/,torso:/^(hips|spine|chest|neck|cape|tail|robe|halo|orb)/};
+const GROUPS={head:/^(head|jaw|ten|tex)/,armR:/^(armU|armL|hand)R/,armL:/^((armU|armL|hand)L|wh\d)/,legR:/^(thigh|shin|foot)R/,legL:/^(thigh|shin|foot)L/,torso:/^(hips|spine|chest|neck|cape|tail|robe|halo|orb|maw|ton)/};
 export const GB={head:'head',armR:'armUR',armL:'armUL',legR:'thighR',legL:'thighL',torso:'chest'};
 export class Actor{
  constructor(M,mat,clips,lod){this.M=M;this.obj=new THREE.Group();this.inner=new THREE.Group();this.obj.add(this.inner);this.b={};const bs=M.bones.map(([n,p,q])=>{const b=new THREE.Bone();b.name=n;this.b[n]=b;return b}),inv=[];

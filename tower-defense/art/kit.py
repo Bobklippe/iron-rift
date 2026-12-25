@@ -189,13 +189,15 @@ def bolts(pts,r,mat,bone,axis='x'):
 # ---------- Zusammenfuegen, UV, Backen ----------
 BEV=.03; AOD=.6
 GLP=()
-def finish(name,bones,size=1024,samples=12,margin=.004,groups=None,lod=0):
+def finish(name,bones,size=1024,samples=12,margin=.004,groups=None,lod=0,variants='',scale=1,full=1):
     """bones: {name:(parent,(x,y,z))}. groups: Knochen -> eigenes Teilnetz (z. B. Waffen)"""
     t0=time.time(); bn=list(bones)
     off={g:np.array([(i+1)*24.,0,0]) for i,g in enumerate(groups or [])} # Einzelteile auseinanderruecken, damit sie sich beim Backen nicht verschatten
     for o,sm,w in parts:
         if o['bone'] in off:
             for v in o.data.vertices: v.co.x+=off[o['bone']][0]
+    for o,sm,w in parts: # Varianten (o['var']): eigene Koerper auf gemeinsamem Skelett und gemeinsamer Textur; Gewichte vor dem Auseinanderruecken
+        if variants: a=o.data.attributes.new('vr','INT','POINT'); a.data.foreach_set('value',[variants.index(o['var'])]*len(o.data.vertices))
     for o,sm,w in parts:
         me=o.data; bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.triangulate(bm,faces=bm.faces); bm.to_mesh(me); bm.free()
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.shade_smooth_by_angle(angle=math.radians(sm))
@@ -207,7 +209,10 @@ def finish(name,bones,size=1024,samples=12,margin=.004,groups=None,lod=0):
         else:
             me.attributes['bi'].data.foreach_set('value',[bn.index(gid)]*nv); me.attributes['b1'].data.foreach_set('value',[bn.index(gid)]*nv)
     bpy.ops.object.select_all(action='DESELECT')
-    for o,_,_ in parts: o.select_set(True)
+    for o,_,_ in parts:
+        o.select_set(True)
+        if variants:
+            for v in o.data.vertices: v.co.x+=40*variants.index(o['var'])
     bpy.context.view_layer.objects.active=parts[0][0]; bpy.ops.object.join(); o=bpy.context.object
     gs=[i for i,x in enumerate(o.material_slots) if x.material and x.material.name in GLP] # reine Leuchtflaechen teilen sich ein Texturfeld: spart Platz, kein Ausbluten auf Nachbarn
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
@@ -241,7 +246,20 @@ def finish(name,bones,size=1024,samples=12,margin=.004,groups=None,lod=0):
         bi=np.zeros(len(me.vertices),np.int32); me.attributes['bi'].data.foreach_get('value',bi); co=np.zeros(len(me.vertices)*3,np.float32); me.vertices.foreach_get('co',co); co=co.reshape(-1,3)
         for g,d in off.items(): co[bi==bn.index(g)]-=d
         me.vertices.foreach_set('co',co.ravel()); me.update()
-    D=dict(name=name,bones=[[b,(bn.index(p) if p else -1),[round(c,4) for c in q]] for b,(p,q) in bones.items()],meshes={})
+    if variants or scale!=1:
+        co=np.zeros(len(me.vertices)*3,np.float32); me.vertices.foreach_get('co',co); co=co.reshape(-1,3)
+        if variants: vr=np.zeros(len(me.vertices),np.int32); me.attributes['vr'].data.foreach_get('value',vr); co[:,0]-=40*vr
+        me.vertices.foreach_set('co',(co*scale).ravel()); me.update()
+    D=dict(name=name,bones=[[b,(bn.index(p) if p else -1),[round(c*scale,4) for c in q]] for b,(p,q) in bones.items()],meshes={})
+    if variants: # je Variante einzeln schreiben und vereinfachen (Grenzen zuerst fuer alle gemeinsam)
+        P=co*scale; lo=P.min(0)-.02; hi=P.max(0)+.02; D['lo']=[float(lo[0]),float(lo[2]),float(-hi[1])]; D['hi']=[float(hi[0]),float(hi[2]),float(-lo[1])]
+        for i,k in enumerate(variants):
+            q=o.copy(); q.data=o.data.copy(); bpy.context.scene.collection.objects.link(q); bm=bmesh.new(); bm.from_mesh(q.data); L=bm.verts.layers.int['vr']; bmesh.ops.delete(bm,geom=[v for v in bm.verts if v[L]!=i],context='VERTS'); bm.to_mesh(q.data); bm.free(); q.data.update()
+            D2=dict(D,meshes={})
+            for r_,suf in (((1,'_ref'),) if full<1 else ())+((full,''),(lod/full,'_lod')): # _ref: Vorlage fuer fixlod, fliegt danach raus
+                if r_ and r_<1: bpy.ops.object.select_all(action='DESELECT'); q.select_set(True); bpy.context.view_layer.objects.active=q; md=q.modifiers.new('d','DECIMATE'); md.ratio=r_; bpy.ops.object.modifier_apply(modifier='d')
+                if r_: write(q,D2,bn,[],suf); D['meshes'][k+suf]=D2['meshes']['body'+suf]
+        json.dump(D,open(os.path.join(OUT,name+'.json'),'w'),separators=(',',':')); print(name,'fertig',round(time.time()-t0,1),'s'); return o
     write(o,D,bn,groups or [],'')
     if lod:
         md=o.modifiers.new('d','DECIMATE'); md.ratio=lod; bpy.ops.object.modifier_apply(modifier='d'); write(o,D,bn,groups or [],'_lod')

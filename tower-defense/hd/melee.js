@@ -6,8 +6,8 @@ const V=THREE.Vector3,PI=Math.PI,S=Math.sin,Co=Math.cos,lp=(a,b,t)=>a+(b-a)*t,zz
 const EZ={i:f=>Math.pow(f,2.4),o:f=>1-Math.pow(1-f,2.4)},sm=f=>f*f*(3-2*f);
 export const kk=(ks,t)=>{if(t<=ks[0][0])return ks[0][1];for(let i=1;i<ks.length;i++)if(t<=ks[i][0]){const f=(t-ks[i-1][0])/(ks[i][0]-ks[i-1][0]);return lp(ks[i-1][1],ks[i][1],(EZ[ks[i][2]]||sm)(f))}return ks[ks.length-1][1]};
 /* Schlagkurve: Ruhe, Ausholen, Treffer, Nachschwingen. Treffer immer bei HIT */
-const HIT=.52,W0=.43;
-const blow=u=>(r,w,h,o=h)=>kk([[0,r],[.34,w,'o'],[W0,w+(w-r)*.06],[HIT,h,'i'],[.61,o,'o'],[.72,lp(o,r,.12)],[1,r]],u);
+export const HIT=.52,W0=.43;
+export const blow=u=>(r,w,h,o=h)=>kk([[0,r],[.34,w,'o'],[W0,w+(w-r)*.06],[HIT,h,'i'],[.61,o,'o'],[.72,lp(o,r,.12)],[1,r]],u);
 /* Standbein drueckt, Schrittbein stampft im Moment des Treffers auf */
 const legs=(p,K,T)=>{const y0=-(K.hipY-K.ank),h=p.hips;for(const n of['R','L']){const t=T[n],r=K.leg(t[0]-p.pos[0],y0-p.pos[1]+t[1],t[2]||0);p['thigh'+n]=[(t[3]||0)-h[0],-h[1],r[0]-h[2]];p['shin'+n]=zz(r[1]);p['foot'+n]=zz(r[2])}};
 const step=(u,a,w,b,lift)=>[kk([[0,a],[.16,a],[.38,w],[HIT-.01,b,'i'],[.74,b],[.94,a],[1,a]],u),kk([[0,0],[.16,0],[.36,lift,'o'],[W0,lift],[HIT-.01,0,'i'],[.74,0],[.84,lift*.3],[.94,0],[1,0]],u)];
@@ -35,7 +35,7 @@ export function brecherStrikes(M){const K=rig(M);
  return[a,c]}
 /* Schuetzen schlagen nicht zu, sie schiessen auch aus naechster Naehe. Der Schuss faellt bei u=0, danach Rueckstoss, Sammeln, Vorschnellen.
    Psi-Waechter: beide Haende ziehen Kraft an die Brust, der Koerper spannt sich und stoesst sie nach vorn */
-const shot=u=>(r,h,k,c)=>kk([[0,h],[.09,k,'o'],[.34,r],[.55,r],[.86,c,'o'],[.93,c],[1,h,'i']],u);
+export const shot=u=>(r,h,k,c)=>kk([[0,h],[.09,k,'o'],[.34,r],[.55,r],[.86,c,'o'],[.93,c],[1,h,'i']],u);
 export function psiShots(M){return[clip(M,'attackS',1,36,u=>{const w=u*2*PI,b=shot(u),p={pos:[b(0,.22,-.1,-.2),b(.22,.14,.24,.42),0],hips:zz(b(-.02,-.16,.08,.16)),spine:zz(b(0,-.1,.08,.12)),chest:zz(b(0,-.2,.16,.24)),neck:zz(b(.05,.16,-.05,-.1)),head:zz(b(0,.2,.05,-.12)),robe:zz(b(0,.12,-.1,-.12)),robe2:zz(b(0,.18,-.2,-.22)),halo:[w,0,0],orb:[0,-w*2,0]};
   p.armUR=[b(-.35,-.12,-.3,-.75),0,b(.55,1.6,1.75,.35)];p.armUL=[b(.35,.12,.3,.75),0,b(.55,1.6,1.75,.35)];p.armLR=[b(.1,0,0,.75),0,b(1.15,.05,.5,1.75)];p.armLL=[b(-.1,0,0,-.75),0,b(1.15,.05,.5,1.75)];p.handR=p.handL=zz(b(.35,.9,.5,-.3));return p})]}
 /* Brecher als Schuetze (Arena): breiter Stand, beide Armgeschuetze voraus, Rueckstoss geht durch den ganzen Rumpf */
@@ -116,6 +116,7 @@ export function makeMelee(c,H,W,AU){
  /* zeitversetzte Ausbrueche (laufen im Spieltakt, nicht per Timer) */
  const Q=[];
  M.t=0;M.frame=dt=>{M.t+=dt;for(const m of SC)if(m.visible){const l=m.material.uniforms.l.value+=dt/m.userData.d;if(l>=1)m.visible=false}for(let i=Q.length-1;i>=0;i--)if((Q[i].t-=dt)<=0)Q.splice(i,1)[0].f()};
+ M.later=(t,f)=>Q.push({t,f});
  const burst=(x,y,s,col='#b8440c')=>{c.V3(x,y,.4,v2);W.fire(v2,1.15*s,.32,col,5);for(let i=0;i<(mob?3:7);i++)c.PSN.add(v2.x+R(-.4,.4)*s,v2.y,v2.z+R(-.4,.4)*s,R(-3,3),R(7,14)*Math.sqrt(s),R(-3,3),R(.6,1.1),R(.18,.45)*s,'#2a1d16',1,26);for(let i=0;i<(mob?3:7);i++)c.PSA.add(v2.x,v2.y,v2.z,R(-4,4),R(6,15),R(-4,4),R(.25,.6),R(.14,.3),i%2?'#ff9a30':'#fff0c0',3.4,20)};
  const dust=(P,n,e0,s)=>{for(let i=0;i<n;i++){const w=i/n*6.283+R(-.15,.15),e=e0*R(.8,1.25);c.PSN.add(P.x+Math.cos(w)*.8,P.y,P.z+Math.sin(w)*.8,Math.cos(w)*e,R(.6,2.4),Math.sin(w)*e,R(.7,1.3),R(1.1,2)*s,H.dust||'#6a5444',1,.5,2.4)}};
  M.scar=scar;M.burst=burst;
