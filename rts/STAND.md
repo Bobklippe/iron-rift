@@ -200,4 +200,5 @@ Status je Punkt hier abhaken.
   → Beim nächsten Aktualisieren des RTS-Artefakts hd/hd.js NUR zusammen mit hd/beasts.js (+ Daten hd/ktva*, hd/ktvb*) per publish_files schicken.
 - Im TD neu, im RTS (noch) nicht: Fahrer zielt mit Oberkörper, drehende Turbinen, Staub, Fahrzeug-Trägheit, Garage, Fahrzeugrollen mit Energieschild,
   neu modellierte Kh'tar-Fahrzeuge (beasts.js), Ganzkörper-Nahkampf (hd/melee.js), Salven je Handwaffe (hd/salvo.js), neue ARES-Handwaffen (hd/aresw.*).
-  Geteilte hd/actor.js, hd/audio.js und Modell-JSONs (LOD) am 24.12. erneut geändert → beim RTS-Artefakt-Update mitschicken. Nutzer gefragt, ob Optik-Teile ins RTS sollen (Trägheit/Rollen würden Simulation ändern) – Antwort offen.
+  Neue Kh'tar-Designs im TD (25.12.): Schwarmkrieger „Fleischparasit“ (3 Varianten, hd/ktinf*, hd/kt.js), Königin Ixa „Bleiches Gesicht“ (hd/ixa*, hd/ixa.js);
+  web/build.sh kopiert sie noch nicht nach rts/hd. Geteilte hd/actor.js, hd/audio.js und Modell-JSONs (LOD) am 24./25.12. erneut geändert → beim RTS-Artefakt-Update mitschicken. Nutzer gefragt, ob Optik-Teile ins RTS sollen (Trägheit/Rollen würden Simulation ändern) – Antwort offen.
