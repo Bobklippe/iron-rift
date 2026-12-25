@@ -8,7 +8,7 @@ import{skullMesh}from'./skull.js';
 import{hydClips,fleClips,BLKH,BLKF}from'./sk2.js';import{mechClips,kraClips,droClips,motClips,BLKA2}from'./ar2.js';
 import{BLOW,makeMelee,droneStrikes,hunterStrikes,brecherStrikes,psiShots,brecherShots,flyStrikes,juggStrikes}from'./melee.js';
 import {loadModel,actorMat,Actor,Ares,droneClips,aresClips,hunterClips,brecherClips,psiClips,flyClips,juggClips,infClips,hvyClips,tnkClips,airClips,Trooper,GB} from './actor.js';
-import {makeWorld,placeProps} from './world.js';
+import {makeWorld,placeProps} from './world.js';import {scatter} from './scatter.js';
 import {makeAudio} from './audio.js';
 import {makeBuild} from './build.js';
 import {makeVehicles} from './vehicles.js';
@@ -65,7 +65,7 @@ export async function initHD(c){
   for(const l of L.lakes||[]){pool(l.k,fan(l.poly,l.x,l.y,l.h));GL.push([l.x,l.y,l.r*1.9,T.lakeL,1]);EM.push({x:c.WX(l.x),y:l.h,z:c.WZ(l.y),s:l.r/10,k:'lake',px:l.x,py:l.y,t:0})}
   if(L.i||i)for(const v of L.veins)GL.push([v.x,v.y,45,'#18b0a0',.6]);if(c.arena){const C=['#2070c0','#c06018','#a02090','#50a020'];(L.keep||[]).forEach((b,k)=>GL.push([b[0],b[1],k<4?150:330,k<4?C[k]:L.alien?'#7020d0':'#c02408',k<4?.5:.75]))}else GL.push([L.base[0],L.base[1],150,'#2070c0',.55]);
   W.glows(GL);
-  const g=placeProps(MP,mP,mR,mergeGeometries,out,mobile);g.name='hdprops';c.lvlG().add(g);if(out2.length){const g2=placeProps(WD[i].M,WD[i].m,mR,mergeGeometries,out2,mobile);g2.name='hdprops';c.lvlG().add(g2)}H.props=out.length+out2.length};
+  const g=placeProps(MP,mP,mR,mergeGeometries,out,mobile);g.name='hdprops';c.lvlG().add(g);if(out2.length){const g2=placeProps(WD[i].M,WD[i].m,mR,mergeGeometries,out2,mobile);g2.name='hdprops';c.lvlG().add(g2)}const sg=scatter({id:T.id,n:mobile?900:2600,W:GW,H:GH,rnd:r,free:(x,y)=>L.np(x,y)>30&&!L.hz.some(o=>Math.hypot(o.x-x,o.y-y)<o.r*1.1)&&!(L.lakes||[]).some(o=>Math.hypot(o.x-x,o.y-y)<o.r*1.15)&&!(L.keep||[]).some(k=>Math.hypot(k[0]-x,k[1]-y)<k[2]*.6),y:(x,y)=>c.gy(x,y),wx:c.WX,wz:c.WZ,wf:c.wf});sg.name='hdprops';c.lvlG().add(sg);H.props=out.length+out2.length};
  /* Fluessigkeitsflaeche: h gesetzt = waagerechter See, sonst legt sie sich auf den Boden */
  const LM=[],liqM=k=>{if(!LM[k]){const m=LM[k]=new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,roughness:.1,metalness:0,envMapIntensity:1.3});m.userData.liq={value:k};c.wf(m)}return LM[k]};
  function fan(P,x,y,h){const n=P.length*3,at=i=>{const a=i/3,j=Math.floor(a),f=a-j,p=P[j%P.length],q=P[(j+1)%P.length];return[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f]},v=[],ix=[],R_=5;for(let j=0;j<=R_;j++)for(let i=0;i<n;i++){const[a,b]=at(i),k=j/R_,X=x+(a-x)*k,Y=y+(b-y)*k;v.push(c.WX(X),h!=null?h:c.gy(X,Y)+.16-(j===R_?.3:0),c.WZ(Y));if(j){const A=(j-1)*n+i,B=(j-1)*n+(i+1)%n,C=j*n+i,D=j*n+(i+1)%n;ix.push(A,B,C,B,D,C)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();if(g.attributes.normal.getY(n)<0){for(let q=0;q<ix.length;q+=3){const w=ix[q];ix[q]=ix[q+1];ix[q+1]=w}g.setIndex(ix);g.computeVertexNormals()}return g}
@@ -145,9 +145,10 @@ export async function initHD(c){
  H.arenaBase=(b,on,st,col,fb)=>BD.arenaBase(b,on,st,col,fb);
  /* Bauwerke je Volk (ktta/kttb …), laden mit den Einheiten */
  const FBP={};H.blds=f=>FBP[f]||(FBP[f]=Promise.all((f==='st'?['stta']:[f+'ta',f+'tb']).map(n=>loadModel(base,n,mobile?2:8,mobile?1024:0,mobile?n+'_lod':n))).then(([a,b])=>BD.setF(f,a,b||a)).catch(e=>{FBP[f]=null;console.warn('Bauwerke nicht geladen:',f,e)}));
+ const NP={cyb:'ncta',ali:'nata'},NPP={};H.nestL=k=>NPP[k]||(NPP[k]=loadModel(base,NP[k],mobile?2:8,mobile?1024:0,mobile?NP[k]+'_lod':NP[k]).then(M=>BD.setN(k,M)).catch(e=>{NPP[k]=null;console.warn('Hauptlager nicht geladen:',k,e)}));
  const vnM=new THREE.MeshStandardMaterial({color:0x1f8f78,roughness:.08,metalness:.35,emissive:0x0a7a5c,emissiveIntensity:.42,flatShading:true});vnM.userData.rim=1;c.wf(vnM);
  H.vein=rich=>{if(!H.on)return null;const g=new THREE.Group(),n=rich?15:10;for(let k=0;k<n;k++){const a=k*2.4,r=k?Math.sqrt(k)*.85:0,s=(k<3?1:.62)*(rich?1.25:1)*R(.8,1.15),m=new THREE.Mesh(shardG,vnM);m.position.set(Math.cos(a)*r,s*.9,Math.sin(a)*r);m.scale.setScalar(s*.78);m.rotation.set(Math.sin(a)*r*.16,R(0,6),-Math.cos(a)*r*.16);m.castShadow=true;g.add(m)}const d=new THREE.Object3D();d.material={opacity:0};g.userData.glow=d;return g};
- H.forge=async fks=>{if(!H.FG){const nm=new Map(Object.entries(c.shapes).map(([a,b])=>[b,a]));H.FG=await makeForge(base,{mobile,name:q=>typeof q==='string'?q:nm.get(q)});H.FG.look=f=>LK[f]||{};H.FG.rim=.6}window.FORGE=H.FG;H.FG.on=H.on;await Promise.all([...fks.filter(f=>!c.arena||!['kt','sk','ar','lu'].includes(f)).map(f=>H.FG.load(f)),...fks.map(f=>H.units(f)),...(c.arena?fks.map(f=>f==='hum'?'st':f).filter(f=>'stktskarlu'.includes(f)).map(f=>H.blds(f)):[])])};
+ H.forge=async fks=>{if(!H.FG){const nm=new Map(Object.entries(c.shapes).map(([a,b])=>[b,a]));H.FG=await makeForge(base,{mobile,name:q=>typeof q==='string'?q:nm.get(q)});H.FG.look=f=>LK[f]||{};H.FG.rim=.6}window.FORGE=H.FG;H.FG.on=H.on;await Promise.all([...fks.filter(f=>!c.arena||!['kt','sk','ar','lu'].includes(f)).map(f=>H.FG.load(f)),...fks.map(f=>H.units(f)),...(c.arena?fks.map(f=>f==='hum'?'st':f).filter(f=>'stktskarlu'.includes(f)).map(f=>H.blds(f)):[]),...(c.arena?fks.filter(f=>f==='cyb'||f==='ali').map(f=>H.nestL(f)):[])])};
  let hp0=null;
  H.heroPv=b=>{const a=b.obj.userData.hda;if(!a||a.w==='blade'||!a.b.weapon)return null;a.b.weapon.userData.tips=WT[a.w]||WT.rifle;return a.b.weapon};
  const WT={rifle:[[2.95,.12,0,.13,1.1]],gat:[[2.8,.12,0,.24,1.3]]};

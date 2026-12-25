@@ -262,3 +262,11 @@
 - Test: `vhx.js volk out zoom stufen` (Scratchpad) filmt Stehen/Fahren/Schießen je Stufe.
 - Noch offen in dieser Nacht: Gebäude/Türme/Terrain, neue Modelle in Rostfront, Endbalance beider Spiele.
 - **Modelldateien gepackt** (`art/pack.py`, letzter Schritt in `art/bake.sh`): Netze als Differenzen + gzip im Feld `z`, verlustfrei. Grund: Artefakt darf höchstens 256 MiB groß sein (jetzt ~208 MB). Zum Nachbearbeiten mit fixlod/lodsplit erst `python art/pack.py -u name`. `hd/actor.js` liest beide Formate. Keine .bin/.gz-Dateien ins Artefakt (könnte die Freigabe nach außen sperren).
+
+## Bauwerke der Völker (Arena) und Gelände – 25.12.
+- Modelle: `art/<kt|sk|ar|lu>bau.py` (Pakete `<volk>ta` Türme, `<volk>tb` Stützbauten/Posten/Festung), `art/stbau.py` (`stta`), Rahmen `art/bau.py`. Backen: `BPY=… sh art/bake.sh ktta ktbau "back a"`.
+- Einheimische: `art/ncbau.py` (`ncta`, Kollektiv: Totenkopf-Kathedrale), `art/nabau.py` (`nata`, Vael-Brut: Brutmutter). Laden über `HDX.nestL`, Aufbau `BD.nest`, Einbau `hiveHD()` in `src/a2_world.js`.
+- Einbau: `hd/build.js` `B.fb/fop/fhq` (Tabellen FT/FL/FP), Lader `HDX.blds`, `src/a3_models.js makeFB`. `tw.rt` = Aufbauzeit (nicht `tw.bt`, das ist das Strahlziel).
+- Die Arena lädt `hd/f_kt/f_sk/f_ar/f_lu*` nicht mehr (nur noch Rostfront braucht sie) → im TD-Artefakt entfernt (Grenze 256 MiB).
+- Gelände (`hd/world.js`, gilt für beide Spiele): Gesteinsschichten, abgewetzte Kanten (AO-Textur Kanal g = Wölbung), große Farbflächen. `hd/scatter.js`: Bewuchs/Splitter je Welt als Instanzen, Halme wiegen im Wind.
+- Materialkopien (`clone`) brauchen `userData.wf:0`, sonst fehlt der Shader.

@@ -48,7 +48,7 @@ function sync(t,dt){li=0;updFX(dt);const me=G.me;
 function syncLevel(t,dt){lodB();
  terrMat.emissiveIntensity=1.3+Math.sin(t*2)*.3;
  L.hz.forEach((h,i)=>{L.hzL[i].intensity=(hdOn()?.16:1)*(h.k==='lava'?220:160)*(1+Math.sin(t*3+i)*.2);if(Math.random()<.2){V3(h.x+R(-h.r,h.r)*.6,h.y+R(-h.r,h.r)*.6,.4,_v);PSA.add(_v.x,_v.y,_v.z,0,R(1,3),0,.9,R(.3,.6),h.k==='lava'?'#ffa040':'#b0ff60',2)}});
- const c=L.cen;if(c.st==='hive'){const hv=c.parts.hive,s=1+Math.sin(t*2.2)*.04*(1+(1-c.hp/c.max)*2);hv.scale.set(s,1/s,s);hv.getObjectByName('heart').rotation.y=t;c.parts.light.intensity=260+Math.sin(t*4)*80;if(Math.random()<.4){V3(c.x+R(-60,60),c.y+R(-60,60),R(2,10),_v);PSA.add(_v.x,_v.y,_v.z,0,R(1,4),0,1.2,R(.4,.9),L.alien?'#c060ff':'#ff4020',2)}}
+ const c=L.cen;if(c.st==='hive'){const hv=c.parts.hive,s=1+Math.sin(t*2.2)*.04*(1+(1-c.hp/c.max)*2);const ne=c.parts.nest;if(ne&&!L.alien)hv.scale.set(1,1,1);else hv.scale.set(s,1/s,s);if(ne){const q=ne.userData.s;if(L.alien){q.rotation.y=Math.sin(t*.7)*.07;q.scale.y=1+Math.sin(t*1.1)*.05}else q.rotation.y=t*.25}hv.getObjectByName('heart').rotation.y=t;c.parts.light.intensity=(260+Math.sin(t*4)*80)*(ne?.38:1);if(Math.random()<.4){V3(c.x+R(-60,60),c.y+R(-60,60),R(2,10),_v);PSA.add(_v.x,_v.y,_v.z,0,R(1,4),0,1.2,R(.4,.9),L.alien?'#c060ff':'#ff4020',2)}}
  else c.parts.light.intensity=c.st==='on'?120:0;
  for(const o of L.ops)o.parts.beam.material.opacity=(hdOn()?.35:1)*(o.st==='site'?.2:.3)+Math.sin(t*2+o.id)*.07;
  if(G)for(const p of G.pl){const bs=L.bobj[p.i].getObjectByName('bshield');bs.visible=p.alive&&!L.bobj[p.i].userData.hd;if(!p.alive&&L.bobj[p.i].userData.hd)for(const n of['hdsh','hdbase']){const q=L.bobj[p.i].getObjectByName(n);if(q)q.visible=false}bs.material.opacity=.04+.14*p.hp/p.max}
