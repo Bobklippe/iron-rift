@@ -123,7 +123,7 @@ function netHostSend(now){if(!NET.room||!NETFX||now-NET.sendT<80)return;NET.send
 function cUnit(id,kind,own){let u;
  if(kind===0){u=G.pl[own].hero;NET.um.delete(u.id);u.id=id;NET.um.set(id,u);return u}
  let t;if(kind>=10){const code=EK[kind-10]||EK[0],T0=ET[code];t={...T0,hp:T0.hp,dmg:T0.atk,b:T0.b,rate:.8,ty:null,m:T0.m||code}}
- else{const p=G.pl[own]||G.pl[0];t=kind===2?jugStats(p.fac,p.tl):uStats(p.fac,p.tl)}
+ else{const p=G.pl[own]||G.pl[0];t=kind===2?jugStats(p.fac,p.tl):uStats(p.fac,p.tl);if(kind===3)t.gd=1}
  u=mkUnit(own,t,0,0,kind===3?{mode:'guard'}:kind>=10?{code:EK[kind-10]||EK[0]}:{});u.id=id;NET.um.set(id,u);u.fresh=1;return u}
 function cTower(id,x,y,pk){const own=pk&3,type=TK[(pk>>2)&7]||'gat',p=G.pl[own];const tw={id,own,fac:p.fac,type,x,y,gry:gy(x,y),lvl:((pk>>5)&3)+1,br:((pk>>7)&3)?((pk>>7)&3)-1:null,ang:-1.57,cd:0,mf:0,heat:0,spin:0,re:0,tg:null,on:!!(pk&512),hit:0};
  tw.ty=FA[p.fac].ty[type];tw.max=tStats(tw).max;tw.hp=tw.max;const c=AT[type].cost;tw.spent=c+(tw.lvl>=2?Math.round(c*.75):0)+(tw.lvl>=3?Math.round(c*1.1):0)+(tw.br!=null?Math.round(c*1.8):0);if(type==='dri'){const v=L.veins.find(v=>hyp(v.x-x,v.y-y)<8);if(v){tw.vein=v.id;v.dr=tw;tw.max=v.rich?520:420}}makeTower(tw);G.tw.push(tw);NET.tm.set(id,tw);return tw}

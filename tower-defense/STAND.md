@@ -194,3 +194,9 @@
 - Handwaffen (Wechsel nur an der Basis, nicht während einer Salve): `klaue` Sensenklauen (Nahkampf, 3 Schläge), `dorn` Dornenwerfer (durchschlägt), `schlund` Säureschlund (Kegel, bremst).
 - Brutsalve je Waffe: Sensentanz (lenkbar, heilt), Fressschwarm (jagt Gegner), Todesschrei (Kegel); im Fahrzeug mit Kanone Säurebälle. Dazu schlüpfen 3 Krieger (5 mit Skill).
 - Vom Nutzer freigegeben, noch offen: Wächter (Gottesanbeterin), Brutkoloss (Riesenskorpion), danach neue Truppenarten Flieger (Libelle) und Heiler (Leuchtkäfer) mit Gegenstücken für alle Völker, dann Helden/Truppen von sk, ar, lu.
+
+## Kh'tar: Wächter und Brutkoloss (Arena)
+- Modelle `art/ktman.py` (Wächter des Brutstocks, Geister-Mantis mit aufgeplatztem Rücken) und `art/ktsko.py` (Brutkoloss, Riesenskorpion mit Eiertraube); Bewegungen und Schlagprofile in `hd/kt2.js` (`manClips`, `skoClips`, `BLK2`). Werte unverändert.
+- `HDX.unit(f,'guard'|'jug')`: fehlt das Modell eines Volkes, kommt beim Wächter ein normaler Krieger, beim Koloss das alte Modell. Wächter tragen `t.gd=1` (auch nach dem Ausbau und beim Mitspieler, Netz-Art 3).
+- Kolosse haben einen schmalen Bodenring (`ringBig`, `ownBig`).
+- Als Nächstes: Libelle (Flieger) und Leuchtkäfer (Heiler) mit Gegenstücken für alle Völker (vom Nutzer mit „ja“ bestätigt), danach Skarr, Arachnae, Lumen nach den Auswahlen im Betrachter. Der Kampagnen-Boss „Behemoth“ könnte später das Skorpion-Modell bekommen (noch nicht entschieden).

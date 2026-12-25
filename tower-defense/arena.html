@@ -1112,7 +1112,7 @@ function vehModelF(fk,l,tc){if(fk==='st'){const h=window.HDX&&HDX.vehicle(l);if(
 /* ========== ARENA: simulation ========== */
 const entG=new THREE.Group();scene.add(entG);
 const rocketPool=[];function rocketMesh(){let m=rocketPool.pop();if(!m){m=new THREE.Group();P(Cy(.13,.13,.9,6),MT.white,0,0,0,m).rotation.z=Math.PI/2;P(Sp(.18,6,4),MT.eOr,-.5,0,0,m)}if(window.HDX)HDX.rocket(m);entG.add(m);return m}
-const ringGeo=new THREE.RingGeometry(.78,1,28),ownGeo=new THREE.RingGeometry(1.05,1.25,28),RM={},OM={};
+const ringGeo=new THREE.RingGeometry(.78,1,28),ownGeo=new THREE.RingGeometry(1.05,1.25,28),ringBig=new THREE.RingGeometry(.86,.92,56),ownBig=new THREE.RingGeometry(.95,1.02,56),RM={},OM={};
 const addMat=c=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(1.8),transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
 for(const k in DT)RM[k]=addMat(DT[k].c);OWNC.forEach((c,i)=>OM[i]=addMat(c));OM[-1]=addMat(NPCC);
 const HWF={st:{n:'Strahlgewehr',ty:'E',dmg:44,rate:.7,range:175},kt:{n:'Sensenklauen',ty:'T',dmg:44,rate:.45,range:50,cleave:55},sk:{n:'Flammenwerfer',ty:'F',dmg:13,rate:.12,range:115,cone:1},
@@ -1165,10 +1165,10 @@ function newArena(cfg){buildArena(cfg.map);while(entG.children.length)entG.remov
  for(const v of L.veins){v.dr=null;v.seen=0;v.obj=mkVein(v.rich);V3(v.x,v.y,0,v.obj.position);entG.add(v.obj)}
  if(window.HDX)needPk(facPk());hideAll();for(const id of['top','bot','heroP','mini','pstrip'])$(id).style.display='';$('bSpd').style.display=G.net?'none':'';$('bPau').style.display=G.net?'none':'';cam.z=1;cam.ox=cam.oz=0;const h=G.pl[G.me].hero;cam.tx=WX(h.x);cam.tz=WZ(h.y);updHud();
  toast(L.n+' – halte deine Basis, nimm die Mitte, sei der Letzte!',4500);setTimeout(()=>G&&tip('a_intro','a_fac_'+G.pl[G.me].fac,'a_lanes','a_ctx','a_stick','a_troops','a_hive'),600)}
-function bodyObj(own,t,hero,code){const fk=own>=0?G.pl[own].fac:null;if(hero)return makeHeroModel(fk,own);if(window.HDX){if(own<0&&code){const h=HDX.enemy(code);if(h)return h}if(fk==='st'&&!t.jug){const h=HDX.troop('inf');if(h)return h}if(fk&&!t.jug){const h=HDX.unit(fk);if(h)return h}}return(own>=0&&rtsUnit(fk,t.jug?'titan':'inf',OWNC[own],tplH(t.m)*(t.jug?1.1:1.05)))||cloneT(t.m)}
+function bodyObj(own,t,hero,code){const fk=own>=0?G.pl[own].fac:null;if(hero)return makeHeroModel(fk,own);if(window.HDX){if(own<0&&code){const h=HDX.enemy(code);if(h)return h}if(fk==='st'&&!t.jug){const h=HDX.troop('inf');if(h)return h}if(fk){const h=HDX.unit(fk,t.jug?'jug':t.gd?'guard':null);if(h)return h}}return(own>=0&&rtsUnit(fk,t.jug?'titan':'inf',OWNC[own],tplH(t.m)*(t.jug?1.1:1.05)))||cloneT(t.m)}
 function unitObj(own,t,hero,code){const o=bodyObj(own,t,hero,code),ex=hero;
- if(!hero){const rg=new THREE.Mesh(ringGeo,window.HDX?HDX.ring(RM[t.wk]||RM.K):RM[t.wk]||RM.K);rg.rotation.x=-Math.PI/2;rg.position.y=t.air&&!t.fly&&own<0?-.4:.2;rg.scale.setScalar(t.r/9);rg.renderOrder=3;o.add(rg);if(!t.wk)rg.visible=false}
- const og=new THREE.Mesh(ownGeo,window.HDX?HDX.ring(OM[own]):OM[own]);og.rotation.x=-Math.PI/2;og.position.y=.15;og.scale.setScalar((hero?26:t.r)/(hero?SC*1.2:9));og.renderOrder=3;o.add(og);return o}
+ if(!hero){const rg=new THREE.Mesh(t.jug?ringBig:ringGeo,window.HDX?HDX.ring(RM[t.wk]||RM.K):RM[t.wk]||RM.K);rg.rotation.x=-Math.PI/2;rg.position.y=t.air&&!t.fly&&own<0?-.4:.2;rg.scale.setScalar(t.r/9);rg.renderOrder=3;o.add(rg);if(!t.wk)rg.visible=false}
+ const og=new THREE.Mesh(!hero&&t.jug?ownBig:ownGeo,window.HDX?HDX.ring(OM[own]):OM[own]);og.rotation.x=-Math.PI/2;og.position.y=.15;og.scale.setScalar((hero?26:t.r)/(hero?SC*1.2:9));og.renderOrder=3;o.add(og);return o}
 function mkUnit(own,t,x,y,extra){const o=unitObj(own,t,extra&&extra.hero,extra&&extra.code);entG.add(o);const u={id:++G.eid,own,t,x,y,a:0,hp:t.hp,max:t.hp,e:-1,dir:1,d:0,off:R(-13,13),alive:1,cd:R(0,.5),re:0,tg:null,free:0,mode:'path',walk:R(0,6),slow:0,slowT:0,stun:0,cor:0,buffT:0,obj:o,vis:false,...extra};G.un.push(u);return u}
 function mkHero(p){const t0={n:'',hp:900,dmg:1,rate:1,rng:100,sp:125,ty:'K',wk:null,air:1,r:20,b:60};const[bx,by]=p.base,a=Math.atan2(HIVE.y-by,HIVE.x-bx);
  const h=mkUnit(p.i,t0,bx+Math.cos(a)*90,by+Math.sin(a)*90,{hero:1,mode:'hero',lvl:1,xp:0,rt:0,hx:null,hy:null});p.hero=h;h.t=heroStats(p);h.hp=h.max=h.t.hp;h.hx=h.x;h.hy=h.y;return h}
@@ -1363,10 +1363,10 @@ function buildDrill(pi,vi){const v=L.veins[vi],p=G.pl[pi];if(!v||drillErr(v,pi))
 function updDrill(tw,dt){const v=L.veins[tw.vein];tw.hit-=dt;tw.spin+=dt*(tw.on?9:1);if(tw.tur)tw.tur.rotation.y=tw.spin;if(!tw.on)return;
  tw.acc+=dt;const per=v&&v.rich?4.5:7;if(tw.acc>=per){tw.acc-=per;const p=G.pl[tw.own];p.xen=Math.min(250,(p.xen||0)+1);ftx(tw.own,{x:tw.x,y:tw.y,h:9,s:'+1 ✦',c:'#3fffc8',l:1.1})}
  const h=G.pl[tw.own].hero;if(h.alive&&hyp(h.x-tw.x,h.y-tw.y)<90&&tw.hp<tw.max)tw.hp=Math.min(tw.max,tw.hp+25*dt)}
-function makeGuards(tw){const p=G.pl[tw.own];let best=null,bd=1e9;for(const e of L.edges)for(const q of e.p.pts){const d=hyp(q[0]-tw.x,q[1]-tw.y);if(d<bd){bd=d;best=q}}const st=uStats(p.fac,p.tl);st.hp*=1.3;tw.gd=[];
+function makeGuards(tw){const p=G.pl[tw.own];let best=null,bd=1e9;for(const e of L.edges)for(const q of e.p.pts){const d=hyp(q[0]-tw.x,q[1]-tw.y);if(d<bd){bd=d;best=q}}const st=uStats(p.fac,p.tl);st.hp*=1.3;st.gd=1;tw.gd=[];
  for(let k=0;k<FA[p.fac].u.n0-(p.fac==='kt'?1:0);k++){const a=k*2.1,u=mkUnit(tw.own,{...st},tw.x,tw.y,{mode:'guard',tw,gx:best[0]+Math.cos(a)*16,gy:best[1]+Math.sin(a)*16,rt:0});tw.gd.push(u)}}
 function upTower(tw,br){if(tw.type==='dri')return false;const p=G.pl[tw.own],T=AT[tw.type];const c=br!=null?Math.round(T.cost*1.8):Math.round(T.cost*(tw.lvl===1?.75:1.1));if(p.scrap<c)return false;if(br!=null&&(p.xen||0)<XB)return false;if(br==null&&tw.lvl>=3)return false;if(br!=null&&(tw.lvl<3||tw.br!=null))return false;
- p.scrap-=c;tw.spent+=c;if(br!=null){tw.br=br;p.xen-=XB}else tw.lvl++;const m=tStats(tw).max;tw.hp+=m-tw.max;tw.max=m;makeTower(tw);if(tw.gd)for(const g of tw.gd){g.t={...uStats(p.fac,p.tl)};g.t.hp*=1.3*(1+.15*(tw.lvl-1));g.max=g.t.hp;g.hp=g.max}if(tw.own===G.me){sfx('build');fxBuild(tw)}return true}
+ p.scrap-=c;tw.spent+=c;if(br!=null){tw.br=br;p.xen-=XB}else tw.lvl++;const m=tStats(tw).max;tw.hp+=m-tw.max;tw.max=m;makeTower(tw);if(tw.gd)for(const g of tw.gd){g.t={...uStats(p.fac,p.tl),gd:1};g.t.hp*=1.3*(1+.15*(tw.lvl-1));g.max=g.t.hp;g.hp=g.max}if(tw.own===G.me){sfx('build');fxBuild(tw)}return true}
 function sellTower(tw){const p=G.pl[tw.own];p.scrap+=Math.round(tw.spent*.6);G.tw=G.tw.filter(t=>t!==tw);entG.remove(tw.obj);for(const g of tw.gd||[]){g.alive=0;entG.remove(g.obj);if(NETFX)netEv(['k',g.id,0],1)}G.un=G.un.filter(u=>u.tw!==tw);if(NETFX)netEv(['K',tw.id,0],1);if(tw.own===G.me)sfx('sell')}
 function fxBuild(tw){V3(tw.x,tw.y,1,_v);for(let k=0;k<30;k++){const a=k/30*6.28;PSA.add(_v.x,_v.y,_v.z,Math.cos(a)*8,R(1,5),Math.sin(a)*8,.5,.5,OWNC[tw.own],2)}flash(_v,4,OWNC[tw.own],.3,2)}
 function tIn(tw,s,v){return v.alive&&hostile(tw.own,v.own)&&(s.air||!flies(v))&&hyp(v.x-tw.x,v.y-tw.y)<=s.range+v.t.r*.5}
@@ -2032,7 +2032,7 @@ function netHostSend(now){if(!NET.room||!NETFX||now-NET.sendT<80)return;NET.send
 function cUnit(id,kind,own){let u;
  if(kind===0){u=G.pl[own].hero;NET.um.delete(u.id);u.id=id;NET.um.set(id,u);return u}
  let t;if(kind>=10){const code=EK[kind-10]||EK[0],T0=ET[code];t={...T0,hp:T0.hp,dmg:T0.atk,b:T0.b,rate:.8,ty:null,m:T0.m||code}}
- else{const p=G.pl[own]||G.pl[0];t=kind===2?jugStats(p.fac,p.tl):uStats(p.fac,p.tl)}
+ else{const p=G.pl[own]||G.pl[0];t=kind===2?jugStats(p.fac,p.tl):uStats(p.fac,p.tl);if(kind===3)t.gd=1}
  u=mkUnit(own,t,0,0,kind===3?{mode:'guard'}:kind>=10?{code:EK[kind-10]||EK[0]}:{});u.id=id;NET.um.set(id,u);u.fresh=1;return u}
 function cTower(id,x,y,pk){const own=pk&3,type=TK[(pk>>2)&7]||'gat',p=G.pl[own];const tw={id,own,fac:p.fac,type,x,y,gry:gy(x,y),lvl:((pk>>5)&3)+1,br:((pk>>7)&3)?((pk>>7)&3)-1:null,ang:-1.57,cd:0,mf:0,heat:0,spin:0,re:0,tg:null,on:!!(pk&512),hit:0};
  tw.ty=FA[p.fac].ty[type];tw.max=tStats(tw).max;tw.hp=tw.max;const c=AT[type].cost;tw.spent=c+(tw.lvl>=2?Math.round(c*.75):0)+(tw.lvl>=3?Math.round(c*1.1):0)+(tw.br!=null?Math.round(c*1.8):0);if(type==='dri'){const v=L.veins.find(v=>hyp(v.x-x,v.y-y)<8);if(v){tw.vein=v.id;v.dr=tw;tw.max=v.rich?520:420}}makeTower(tw);G.tw.push(tw);NET.tm.set(id,tw);return tw}

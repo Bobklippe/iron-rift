@@ -13,6 +13,7 @@ import {makeForge} from './forge.js';
 import {makeBeasts} from './beasts.js';
 import {warClips,BLK} from './kt.js';
 import {Ixa} from './ixa.js';
+import {manClips,skoClips,BLK2} from './kt2.js';
 const V=THREE.Vector3,_v=new V(),_n=new V();
 let LT=TH[0].lt,T=TH[0];
 export async function initHD(c){
@@ -91,10 +92,10 @@ export async function initHD(c){
  /* Einheiten der Voelker (Arena), laden erst, wenn das Volk mitspielt. H.unit gibt null, solange nichts da ist */
  const UD={},UP={};let un=0;
  const view=(M,k)=>({...M,geo:{body:M.geo[k],body_lod:M.geo[k+'_lod']||M.geo[k]}});
- const loadU={kt:async()=>{const M=await loadModel(base,'ktinf',mobile?1:4,mobile?1024:0,mobile?'ktinf_lod':'ktinf');UD.kt=[['v',2.3,'#9dff2a',1.54,2.6],['p',1.9,'#c8ff3a',1.54,2.6],['b',2.1,'#86d818',1.54,.85]].map(([k,lift,gl,st,gI])=>{const V_=view(M,k),m=actorMat(M,{glow:gl,glowI:gI,lift});m.userData.rim=.9;c.wf(m);return{M:V_,m,bl:BLK[k],c:warClips(V_,k),st,at:1,gb:k==='b'?.6:.38,bk:'g',hs:.5,eggs:k==='b'?1:0,vs:k==='b'?1.3:k==='p'?1.2:1.2}});const I=await loadModel(base,'ixa',mobile?2:8,mobile?1024:0,mobile?'ixa_lod':'ixa');for(const k of'bsdm')I.geo[k+'_lod']??=I.geo[k];const m=actorMat(I,{glow:'#a8ff30',glowI:2.2,lift:1.9});m.userData.rim=.8;c.wf(m);QN={M:I,m}}};
+ const loadU={kt:async()=>{const M=await loadModel(base,'ktinf',mobile?1:4,mobile?1024:0,mobile?'ktinf_lod':'ktinf');UD.kt=[['v',2.3,'#9dff2a',1.54,2.6],['p',1.9,'#c8ff3a',1.54,2.6],['b',2.1,'#86d818',1.54,.85]].map(([k,lift,gl,st,gI])=>{const V_=view(M,k),m=actorMat(M,{glow:gl,glowI:gI,lift});m.userData.rim=.9;c.wf(m);return{M:V_,m,bl:BLK[k],c:warClips(V_,k),st,at:1,gb:k==='b'?.6:.38,bk:'g',hs:.5,eggs:k==='b'?1:0,vs:k==='b'?1.3:k==='p'?1.2:1.2}});const X=await Promise.all([['ktman',mobile?1024:0],['ktsko',mobile?1024:0]].map(([n,q])=>loadModel(base,n,mobile?1:4,q,mobile?n+'_lod':n)));[['guard',manClips,2.68,BLK2.man,{vs:1.02,lift:2.4,g:'#b4ff2c',gI:2.8,gb:.4,hs:.35}],['jug',skoClips,2.76,BLK2.sko,{vs:.36,lift:1.8,g:'#a8ff30',gI:1.7,gb:0,big:1,eggs:1,hs:.12,sc:1.15}]].forEach(([k,f,st,bl,o],i)=>{const M_=X[i];M_.geo.body_lod??=M_.geo.body;const m=actorMat(M_,{glow:o.g,glowI:o.gI,lift:o.lift});m.userData.rim=.9;c.wf(m);UD.kt[k]={M:M_,m,bl,c:f(M_),st,at:1,bk:'g',eggs:0,...o}});const I=await loadModel(base,'ixa',mobile?2:8,mobile?1024:0,mobile?'ixa_lod':'ixa');for(const k of'bsdm')I.geo[k+'_lod']??=I.geo[k];const m=actorMat(I,{glow:'#a8ff30',glowI:2.2,lift:1.9});m.userData.rim=.8;c.wf(m);QN={M:I,m}}};
  let QN=null;H.queen=w=>{if(!H.on||!QN)return null;const a=new Ixa(QN.M,QN.m,w);a.obj.userData={legs:[],hda:a,hd:a};return a.obj};
  H.units=f=>!loadU[f]||UD[f]?Promise.resolve():UP[f]||(UP[f]=loadU[f]().catch(e=>{UP[f]=null;console.warn('Einheiten nicht geladen:',f,e)}));
- H.unit=(f,v)=>{const l=UD[f];if(!H.on||!l)return null;const D=l[v??[0,1,0,2,1,0,2][un++%7]],o=new THREE.Group(),a=new Actor(D.M,D.m,D.c,true);a.D=D;a.obj.scale.setScalar(D.vs*R(.93,1.08));o.add(a.obj);o.userData={legs:[],hda:a};return o};
+ H.unit=(f,v)=>{const l=UD[f];if(!H.on||!l)return null;if(v==='jug'&&!l.jug)return null;if(v==='guard'&&!l.guard)v=null;const D=l[v??[0,1,0,2,1,0,2][un++%7]],o=new THREE.Group(),a=new Actor(D.M,D.m,D.c,true);a.D=D;a.obj.scale.setScalar(D.vs*(D.big?1:R(.93,1.08)));o.add(a.obj);o.userData={legs:[],hda:a};return o};
  H.tower=(tw,y0)=>H.on?BD.tower(tw,y0):(BD.old(tw),false);H.syncTower=BD.sync;H.rocket=m=>BD.rocket(m,H.on);
  H.hero=(w,paint)=>{if(!H.on)return null;for(const m of[mA,mW]){const U=m.userData.ext.U;U.uPaintOn.value=paint?1:0;if(paint)U.uPaint.value.set(paint)}const a=new Ares(MA,mA,cA,w,MW,mW);a.obj.userData.legs=[];a.obj.userData.hda=a;return a.obj};
  /* Fahrzeuge kommen nach dem Start im Hintergrund nach, damit der Spielstart nicht laenger dauert */
