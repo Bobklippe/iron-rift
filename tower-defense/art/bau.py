@@ -25,14 +25,14 @@ def zusammen():
         bm=bmesh.new(); [bm.from_mesh(o.data) for o in os_]
         for o in os_: me=o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
         _add(bm,m,b,smooth=sm)
-def run(mats,F,pre,colr,extra=None,alias=()):
+def run(mats,F,pre,colr,extra=None,alias=(),size=2048):
     reset(); kit.BEV=.03; kit.AOD=.5; mats(); [kit.MATS.setdefault(a,kit.MATS[b]) for a,b in alias]; shapes_glow(colr); a=sys.argv[1:]; I=Matrix.Identity(4)
     def bau(ts,pl=1):
         if pl and 'pl' in F: F['pl'](); F.get('l2',lambda:0)(); F.get('l3',lambda:0)()
         for t in ts: F[t]()
         zusammen()
     if a[0]=='back':
-        bau([t for t in(extra or(TA if a[1]=='a' else TB)) if t in F],a[1]=='a'); N=[]; [N.append(o['bone']) for o,_,_ in parts if o['bone'] not in N]; finish(pre+'t'+a[1],{'root':(None,(0,0,0)),**{k:('root',(0,0,0)) for k in N}},size=2048,samples=6,groups=N,margin=.002,lod=.36); return
+        bau([t for t in(extra or(TA if a[1]=='a' else TB)) if t in F],a[1]=='a'); N=[]; [N.append(o['bone']) for o,_,_ in parts if o['bone'] not in N]; finish(pre+'t'+a[1],{'root':(None,(0,0,0)),**{k:('root',(0,0,0)) for k in N}},size=size,samples=6,groups=N,margin=.002*2048/size,lod=.36); return
     ts=a[1].split(','); bau(ts); N=[]; [N.append(o['bone']) for o,_,_ in parts if o['bone'] not in N]; inst={}; big='hq' in ts; w=19 if big else 11 if 'op' in ts else 6.6; c=min(len(ts),3) if not big else len(ts); rw=(len(ts)+c-1)//c
     for i,t in enumerate(ts):
         X=Matrix.Translation(Vector(((i//c-(rw-1)/2)*-w*1.05,0,((i%c)-(c-1)/2)*w))) # Kamera schaut von +x

@@ -42,6 +42,8 @@ for(const f in RS)BEAST['r'+f]={files:['rt'+f.slice(0,2)],...RG[f],S:[null,...RS
 const HW={kt:['klaue','klaue','dorn'],sk:['spalter','spalter','flamm'],ar:['harfe','netz','harfe'],lu:['funke','prisma','prisma'],hum:['rifle','gat','rifle']};
 const HH={kt:5.2,sk:5.6,ar:5.4,lu:5.8,hum:5.2};
 /* Gebaeude -> [Paket (a Tuerme, b Versorgung), Teil, Massstab, Drehpunkt-Hoehe, Laufbuendel [vor, hoch], Muendung [vor, hoch]] */
+/* Lagerbeiwerk: Winkel, Abstand, Teil, Groesse */
+const NDK=[[34,7.9,'ka_b',.8],[64,7.7,'kb_b',.78],[117,7.9,'kc_b',.8],[147,7.8,'ka_b',.74],[214,7.8,'kb_b',.8],[242,7.8,'ka_b',.8],[297,7.9,'kc_b',.78],[327,7.9,'ka_b',.76]];
 const BM={hq:['b','hq',.72],ref:['b','rec',1.32],fac:['b','cmp',1.24],depot:['b','gen',1.14],ext:['b','dri',.86],spec:['b','rep',1.16],tl:['a','gat',.92],th:['a','roc',1.02]};
 const TP={kt:{gat:[2.35,[.95,.62],[2.1,.62]],roc:[1.75,null,[1.35,2.05]]},sk:{gat:[2.4,[0,.62],[1.8,.62]],roc:[1.8,null,[1.05,2]]},ar:{gat:[2.4,[0,.65],[1.8,.65]],roc:[1.8,null,[.85,1.95]]},lu:{gat:[2.3,[0,.95],[1.6,.95]],roc:[1.8,null,[.8,1.75]]}};
 const HO={kt:[0,10,0],sk:[0,10.4,0],ar:[-.4,11.6,0],lu:[-1.6,10.4,0]},FL={kt:['#9dff2a',2.1,1.7],sk:['#ff7a1c',1.5,1.9],ar:['#b050ff',2.1,1.9],lu:['#ffc24a',1.2,1.7],hum:['#4ad8ff',1.05,3]};
@@ -65,7 +67,7 @@ export function makeNeu(c,H,W,AU,X,base){
  /* ---- Laden je Volk: erst Figuren, dann Bauwerke, dann Fahrzeuge ---- */
  const BP=N.BP={},LP={};N.has=f=>!!K.UD[f];
  const LU={};N.load=f=>LU[f]||(LU[f]=Promise.all([H.units(f),RS[f]?bu(.5).load('r'+f):0]).then(()=>c.swap()));N.full=f=>!!LP[f];
- N.more=f=>LP[f]||(LP[f]=(async()=>{const n=f==='hum'?['stta','towers1','base']:f==='cyb'?['ncta']:f==='ali'?['nata']:[f+'ta',f+'tb'];
+ N.more=f=>LP[f]||(LP[f]=(async()=>{const n=f==='hum'?['stta','towers1','base']:f==='cyb'?['ncta','nctb']:f==='ali'?['nata','natb']:[f+'ta',f+'tb'];
   BP[f]=await Promise.all(n.map(q=>loadModel(base,q,mob?2:4,1024,mob&&!/^(towers|base)/.test(q)?q+'_lod':q)));c.swap();
   if(f==='hum'){const M=await Promise.all(['veha','vehb'].map(q=>loadModel(base,q,mob?2:4,1024)));VH=makeVehicles(c3,H,M,K.LN.hum.m.userData.ext.U);c.swap()}else if(BV.has(f))await BV.load(f)})().catch(e=>{console.warn('Neue Modelle nicht geladen:',f,e)}));
  /* ---- Figuren ---- */
@@ -143,7 +145,11 @@ export function makeNeu(c,H,W,AU,X,base){
  const mesh=(M,n,p,m,par)=>{if(!M.geo[n])return null;const o=new THREE.Mesh(geo(M,n,p),m);if(o.geometry.userData.lo)o.userData.hi=o.geometry;o.position.set(...p);o.castShadow=o.receiveShadow=true;par.add(o);return o};
  const spin=(o,f)=>{if(o)o.onBeforeRender=()=>f(o,N.t)};
  N.bld=(b,f,col)=>{const P=BP[f];if(!H.on||!P)return null;const root=new THREE.Group(),g=new THREE.Group(),v={root,tur:null,dish:null,mz:0,muz:null,neu:1};root.add(g);const T=b.type;
-  if(f==='cyb'||f==='ali'){if(T!=='hq')return null;const M=P[0],m=own(bm(M,f==='cyb'?'#a03cff':'#ff2c8c',f==='cyb'?2.6:1.9,2),col);g.scale.setScalar(.8);g.rotation.y=-1.25;mesh(M,'hq_b',[0,0,0],m,g);const s=mesh(M,'hq_s',[0,0,0],m,g);if(f==='ali')spin(s,(o,t)=>o.scale.setScalar(1+.025*Math.sin(t*2.2)));const t=new THREE.Group();t.position.y=6.6;root.add(t);v.tur=t;v.mz=2;return v}
+  if(f==='cyb'||f==='ali'){const L=P[1],q=f==='cyb'?[3.7,.23,2.63]:[3.4,.8,2.4],mk=M=>own(bm(M,f==='cyb'?'#a03cff':'#ff2c8c',f==='cyb'?2.6:1.9,2),col);
+   /* Wachturm der Einheimischen */if(T==='tl'||T==='th'){if(!L)return null;const m=mk(L),s=T==='th'?1.08:.94;g.scale.setScalar(s);mesh(L,'tl_b',[0,0,0],m,g);const t=new THREE.Group();t.position.y=q[0];g.add(t);const o=mesh(L,'tl_t',[0,q[0],0],m,t);o&&o.position.set(0,0,0);v.tur=t;v.mz=q[2]*s;v.muz=[q[2]*s,(q[0]+q[1])*s,0];return v}
+   if(T!=='hq')return null;const M=P[0],m=mk(M);
+   /* Beiwerk rund ums Lager, steht auf dem Gelaende */if(L){const Y=(x,y)=>c2.V3(x,y,0,_v).y,r=b.r*.6,y0=Math.max(Y(b.x,b.y),Y(b.x-r,b.y),Y(b.x+r,b.y),Y(b.x,b.y-r),Y(b.x,b.y+r))-.3,l=mk(L);NDK.forEach(([w,d,k,z])=>{const a=w*PI/180,x=Math.cos(a)*d,y=Math.sin(a)*d,h=Y(b.x+x*10,b.y+y*10)-y0;if(Math.abs(h)>2.2)return;const o=mesh(L,k,[0,0,0],l,root);if(o){o.position.set(x,h,y);o.scale.setScalar(z);o.rotation.y=-a}})}
+   g.scale.setScalar(.8);g.rotation.y=-1.25;mesh(M,'hq_b',[0,0,0],m,g);const s=mesh(M,'hq_s',[0,0,0],m,g);if(f==='ali')spin(s,(o,t)=>o.scale.setScalar(1+.025*Math.sin(t*2.2)));const t=new THREE.Group();t.position.y=6.6;root.add(t);v.tur=t;v.mz=2;return v}
   const q=BM[T],F=FL[f];if(!q)return null;
   if(f==='hum'){const[S,T1,B]=P;if(T==='hq'){const m=own(bm(B,F[0],3,1.05),col);g.scale.setScalar(.72);mesh(B,'hq',[0,0,0],m,g);for(const n of['hq_2','hq_3'])mesh(B,n,[0,0,0],m,g);spin(mesh(B,'hq_r',[0,9.2,0],m,g),(o,t)=>o.rotation.y=t*.35);spin(mesh(B,'hq_s',[0,4.6,0],m,g),(o,t)=>o.rotation.y=-t*.8);const t=new THREE.Group();t.position.y=6;root.add(t);v.tur=t;v.mz=2;return v}
    if(T==='tl'||T==='th'){const m=own(bm(T1,F[0],3,1.05),col),s=1.0,gt=T==='tl',p=gt?2.1:1.75;g.scale.setScalar(s);mesh(T1,'plinth',[0,0,0],m,g);mesh(T1,gt?'gat_b':'bunk',[0,0,0],m,g);const t=new THREE.Group();t.position.y=p;g.add(t);for(const n of gt?['gat_t','gat_2']:['roc_t','roc_2']){const o=mesh(T1,n,[0,p,0],m,t);o&&o.position.set(0,0,0)}if(gt){const o=mesh(T1,'gat_s',[1.3,p+.62,0],m,t);if(o){o.position.set(1.3,.62,0);v.sp=o}}v.tur=t;v.mz=2.6*s;v.muz=[2.6*s,(p+.7)*s,0];return v}}

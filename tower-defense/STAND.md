@@ -199,7 +199,7 @@
 - Modelle `art/ktman.py` (Wächter des Brutstocks, Geister-Mantis mit aufgeplatztem Rücken) und `art/ktsko.py` (Brutkoloss, Riesenskorpion mit Eiertraube); Bewegungen und Schlagprofile in `hd/kt2.js` (`manClips`, `skoClips`, `BLK2`). Werte unverändert.
 - `HDX.unit(f,'guard'|'jug')`: fehlt das Modell eines Volkes, kommt beim Wächter ein normaler Krieger, beim Koloss das alte Modell. Wächter tragen `t.gd=1` (auch nach dem Ausbau und beim Mitspieler, Netz-Art 3).
 - Kolosse haben einen schmalen Bodenring (`ringBig`, `ownBig`).
-- Als Nächstes: Helden und Truppen von Skarr, Arachnae, Lumen nach den Auswahlen im Betrachter (mit Handwaffen, Salven, Nahkampf). Der Kampagnen-Boss „Behemoth“ könnte später das Skorpion-Modell bekommen (noch nicht entschieden).
+- Als Nächstes: Helden und Truppen von Skarr, Arachnae, Lumen nach den Auswahlen im Betrachter (mit Handwaffen, Salven, Nahkampf). Der Kampagnen-Boss „Behemoth“ ist seit 25.12. ganz neu modelliert (`art/jugg.py`, gleiches Skelett, Gang und Schläge unverändert; rund 80.000 Dreiecke nah, Fernmodell automatisch).
 
 ## Flieger und Heiler (Arena, alle Völker)
 - `SPC` und `cStats(fk,tl,'fl'|'md')` in `src/a4_sim.js`: gleiche Grundwerte, je Volk eine kleine Eigenart. Ab 45 s bringt jeder zweite Trupp 2 Flieger, die anderen 1 Heiler.

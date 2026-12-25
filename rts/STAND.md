@@ -233,3 +233,9 @@ Status je Punkt hier abhaken.
 - `updWR()` in `index.html`: Marken als InstancedMesh (`MKI.fr/foe/hero`), Bodenneigung je Figur gemerkt (`v.mk`). Freund = geschlossener Ring, Feind = zackig, Held mit Richtungspfeil; auch unter Gebäuden. Schmaler Innenring = Schwäche, nur bei Gegnern und ausgewählten eigenen Einheiten. Goldener Außenring = Juggernaut/Titan.
 - `setPC()` setzt `PCOL/PUI/PCK` nach jedem `newGame` aus Sicht von `ME`: ich türkis, Verbündete grün, Feinde rot/gelb/pink, Einheimische violett. Zuschauer behalten feste Spielerfarben (`PC0`), die Lobby ebenso. Reine Anzeige, Replays bleiben identisch.
 - Ab Kameraabstand 95: ● Freund, ▼ Feind (`drawOverlay`). Einstellung `CFG.mark` dezent/klar/aus im Menü, regelt auch das Randlicht (`HDR.neu.rim`).
+
+## Lager der Einheimischen (25.12.)
+- Neue Pakete `nctb` (Kollektiv, `art/ncwt.py`) und `natb` (Vael-Brut, `art/nawt.py`): Wachturm `tl_b/tl_t`, Beiwerk `ka_b/kb_b/kc_b`. Backen: `BPY=… sh art/bake.sh nctb ncwt "back b"` (1024er Texturen, 1 Minute).
+- `N.bld` in `hd/neu.js`: Turm mit drehbarem Kopf; Beiwerk (`NDK`: Winkel, Abstand, Teil, Größe) hängt am Hauptlager, steht auf Geländehöhe, ist reine Optik (keine Kollision) und verschwindet mit dem Lager.
+- Behemoth (`jugg`) ganz neu, gilt auch für die Vael-Brut hier.
+- Achtung Platz: Das Rostfront-Artefakt hat jetzt rund 255,7 von 256 MiB. Vor neuen Modellen erst Platz schaffen (z. B. `rf_ali`/`rf_cyb` erneut kürzen).
