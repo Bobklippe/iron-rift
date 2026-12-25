@@ -634,7 +634,7 @@ function svTick(s,dt,list,hurt,whirl){s.t+=dt;s.tk-=dt;if(s.tk>0)return;
  if(s.k==='dorn'){s.tk=.15;for(const e of list)if(e.alive&&hyp(e.x-s.cx,e.y-s.cy)<s.r*.95+e.t.r*.5)hurt(e,21*s.m);return}
  if(s.k==='schlund'){s.tk=.12;s.pu=(s.pu||0)+1;const L=s.len*.95;for(const e of list){if(!e.alive)continue;const d=hyp(e.x-s.x,e.y-s.y);if(d<L+e.t.r*.5&&(d<30||Math.abs(wrapA(Math.atan2(e.y-s.y,e.x-s.x)-s.a))<.62)){hurt(e,15*s.m);if(e.alive&&s.pu%5===1)whirl(e)}}return}
  if(s.k==='flamm'){s.tk=.12;const L=s.len*1.02;for(const e of list){if(!e.alive)continue;const d=hyp(e.x-s.x,e.y-s.y);if(d<L+e.t.r*.5&&(d<30||Math.abs(wrapA(Math.atan2(e.y-s.y,e.x-s.x)-s.a))<.52))hurt(e,(d<L*.5?19:14)*s.m)}return}
- if(s.k==='spalter'){s.tk+=SVJ;for(const e of list){const d=hyp(e.x-s.x,e.y-s.y);if(e.alive&&d<s.r*1.05+e.t.r*.5){hurt(e,(d<s.r*.5?96:68)*s.m);if(e.alive)whirl(e)}}return}
+ if(s.k==='spalter'){s.tk+=SVJ;for(const e of list){const d=hyp(e.x-s.x,e.y-s.y);if(e.alive&&d<s.r*1.05+e.t.r*.5){hurt(e,(d<s.r*.5?84:58)*s.m);if(e.alive)whirl(e)}}return}
  if(s.k==='schaedel'){s.tk=.15;for(const e of list)if(e.alive&&hyp(e.x-s.cx,e.y-s.cy)<s.r*1.05+e.t.r*.5)hurt(e,18*s.m);return}
  const g=s.k==='gat';s.tk=g?.08:.1;const co=Math.cos(s.a),si=Math.sin(s.a);for(const e of list){if(!e.alive)continue;const dx=e.x-s.x,dy=e.y-s.y,t=dx*co+dy*si;if(t<-6||t>s.len+e.t.r*.5)continue;if(Math.abs(dy*co-dx*si)<s.w*(g?.4+.6*t/s.len:1)+e.t.r*.6)hurt(e,(g?7.5:20)*s.m)}}
 /* Fressschwarm: sucht sich in Blickrichtung das naechste Opfer, sonst schwebt er voraus. Gastgeber und Mitspieler rechnen gleich */

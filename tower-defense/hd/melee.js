@@ -35,7 +35,7 @@ export function brecherStrikes(M){const K=rig(M);
  return[a,c]}
 /* Schuetzen schlagen nicht zu, sie schiessen auch aus naechster Naehe. Der Schuss faellt bei u=0, danach Rueckstoss, Sammeln, Vorschnellen.
    Psi-Waechter: beide Haende ziehen Kraft an die Brust, der Koerper spannt sich und stoesst sie nach vorn */
-export const shot=u=>(r,h,k,c)=>kk([[0,h],[.09,k,'o'],[.34,r],[.55,r],[.86,c,'o'],[.93,c],[1,h,'i']],u);
+export const shot=u=>(r,h,k,c=(r+h)/2)=>kk([[0,h],[.09,k,'o'],[.34,r],[.55,r],[.86,c,'o'],[.93,c],[1,h,'i']],u);
 export function psiShots(M){return[clip(M,'attackS',1,36,u=>{const w=u*2*PI,b=shot(u),p={pos:[b(0,.22,-.1,-.2),b(.22,.14,.24,.42),0],hips:zz(b(-.02,-.16,.08,.16)),spine:zz(b(0,-.1,.08,.12)),chest:zz(b(0,-.2,.16,.24)),neck:zz(b(.05,.16,-.05,-.1)),head:zz(b(0,.2,.05,-.12)),robe:zz(b(0,.12,-.1,-.12)),robe2:zz(b(0,.18,-.2,-.22)),halo:[w,0,0],orb:[0,-w*2,0]};
   p.armUR=[b(-.35,-.12,-.3,-.75),0,b(.55,1.6,1.75,.35)];p.armUL=[b(.35,.12,.3,.75),0,b(.55,1.6,1.75,.35)];p.armLR=[b(.1,0,0,.75),0,b(1.15,.05,.5,1.75)];p.armLL=[b(-.1,0,0,-.75),0,b(1.15,.05,.5,1.75)];p.handR=p.handL=zz(b(.35,.9,.5,-.3));return p})]}
 /* Brecher als Schuetze (Arena): breiter Stand, beide Armgeschuetze voraus, Rueckstoss geht durch den ganzen Rumpf */

@@ -216,3 +216,11 @@
 - Lumen `art/luinf.py`, `hd/lu.js`: Klingengeist (f), Geißelgeist (p), Sonnenträger (u); Energiewolke `wispMat`, Tod mit Blitzentladung (`D.en`).
 - `userData.rim` geht als Text in den Shader; seit `float(...)` in world.js darf er ganzzahlig sein.
 - Noch offen: Skarr Grath (3 Handwaffen, Salven), Berserker, Sumpfhydra (3 Köpfe), Flugechse mit Reiter, Schamane; danach Helden/Sondertruppen Arachnae und Lumen, 15 Fahrzeuge, Gebäude/Türme/Terrain.
+
+## Skarr fertig umgebaut (Grath + Sondertruppen)
+- **Grath** (`art/grath.py`, `hd/grath.js`): Drachenschlund (`flamm`, Kegel), Knochenspalter (`spalter`, Nahkampf breit), Schädelmörser (`schaedel`, Bogen + Fläche). Salven in `hd/salvo.js`: Feuersturm, Erdspalter, Totenregen. Helden je Volk laufen über `H.lord(fk,waffe)` und `LN[fk]`; Name des Volks in `a.lord`.
+- **Sondertruppen**: Dornen-Berserker (Schlächter-Garde, `sksp` Variante b), Knochenschamane (`sksp` m), Sumpfhydra mit 3 Köpfen (`skhyd`, ersetzt die Kriegsechse), Flugechse mit Reiter (`skfl`). Bewegungen: `hd/sk.js` (b, m) und `hd/sk2.js`.
+- `hd/skull.js`: brennender Schädel für Mörser und Totenregen.
+- `shot()` in `hd/melee.js` hat jetzt einen Standardwert für die 4. Haltung. Vorher ergab ein fehlender Wert ungültige Zahlen: Wächter und Brutkoloss zerfielen beim Schießen kurz. Neue Clips immer auf ungültige Zahlen prüfen.
+- Alle fünf Völker haben drei Krieger-Varianten (nur Optik). Grath nach KI-Messung leicht abgeschwächt (Knochenspalter 70 Schaden, Mörser 38, Erdspalter 84/58).
+- Offen: Arachnae- und Lumen-Helden mit Sondertruppen, Stahlbund-Koloss/Heiler prüfen, 15 Fahrzeuge (sk/ar/lu), Gebäude/Türme/Terrain.

@@ -41,5 +41,10 @@ def wrap(a,b_,r,n,bone,mat='le'):
     a,b_=V3(a),V3(b_); d=b_-a; L_=np.linalg.norm(d); rz=math.degrees(math.atan2(d[1],d[0]))-90
     for i in range(n): torus(r,r*.32,tuple(a+d*(i+.5)/n),mat,bone,rot=(0,0,rz+8*(-1)**i),seg=12,ring=5)
 def skullbit(p,s,b,pitch=0,horns=False): bigskull(p,s,b,'bo',pitch=pitch,horns=horns,jaw=False)
+def rune(p,u,v,s,b,k=0,r=.03):
+    """Eingeritzte Glut-Rune aus duennen Strichen; u,v = Achsen der Flaeche"""
+    p,u,v=V3(p),V3(u),V3(v)
+    for Q in (((( -.3,-1),(-.3,1),(.35,.45),(-.3,.05)),((-.3,-.2),(.4,-1))),(((0,-1),(0,1)),((-.5,.35),(0,.9),(.5,.35)),((-.45,-.35),(0,.1),(.45,-.35))),(((-.45,1),(.4,.3),(-.4,-.3),(.45,-1)),))[k%3]:
+        for a,c in zip(Q,Q[1:]): tube([tuple(p+u*a[0]*s+v*a[1]*s),tuple(p+u*c[0]*s+v*c[1]*s)],r,'gl',b,seg=5,r2=r*.6,sub=1)
 def feather(p,d,l,b,mat='cl'):
     p,d=V3(p),V3(d)/np.linalg.norm(d); n=np.cross(d,V3((0,0,1))); n=n/np.linalg.norm(n) if np.linalg.norm(n)>.1 else V3((0,1,0)); fin([tuple(p+n*.02),tuple(p+d*l*.5+n*l*.14),tuple(p+d*l)],[tuple(p-n*.02),tuple(p+d*l*.5-n*l*.12),tuple(p+d*l*.98)],.03,mat,b,nu=8,nv=2,edge=.4)
