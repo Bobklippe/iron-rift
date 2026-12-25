@@ -220,7 +220,9 @@ Status je Punkt hier abhaken.
   Rollen-Zuordnung in `RM`, Heldenwaffen `HW` (nach `load.w`), Gebäude `BM`. Fahrzeuge mit VK=.76 verkleinert. Fehlt etwas, bleibt das alte Modell (`v.act` = neue Figur, `v.neu` = neues Gebäude).
 - Laden: `HDR.neu.load(f)` Figuren (alle Völker zuerst), dann `HDR.neu.more(f)` Gebäude + Fahrzeuge. Gemeinsames Lademodul `tower-defense/hd/crew.js` (Schalter `c.rts`).
 - Alle Rollen der fünf spielbaren Völker sind neu. `RB`/`RS` in `neu.js` = Geschütze und Kolosse ohne Skelett (Pakete `rtkt/rtsk/rtar/rtlu/rthu`, Skripte `tower-defense/art/rt*.py`), Technik aus `hd/beasts.js` (Fußsetzung, Turm, Schweif, Flügel) in einer um 1/k vergrößerten Welt (`crawl`). Alle Beine eines Tiers = ein Zeichenaufruf je Teil (`T.legs`, `T.tear` reißt eins ab). Kampfpriester/Assassine: Paket `stsp`.
-- Alte Pakete `rf_{hum,kt,sk,ar,lu}` sind leer (nichts greift mehr zu, Test `miss.js`), nur Einheimische `rf_cyb/rf_ali` haben noch Inhalt. Erzeugt mit `rts/tools/prune-packs.js` (neu laufen lassen, wenn sich `RM`/`RB` ändert).
+- Einheimische ebenfalls neu: Pakete `rtcy` (Sprinter, Schrottsammler, EMP-Läufer, Mörserläufer, Synod) und `rtal` (Brutpfleger, Sprengkäfer, Spucker, Brutmutter Ysh'Kara), Skripte `tower-defense/art/rtcy.py`, `rtal.py`.
+- Füße: `ak` in `beasts.js` = Sohlenhöhe aus der Fußgeometrie (Sohle statt Knöchel auf dem Boden), gilt auch für die TD-Fahrzeuge.
+- Alte Pakete `rf_{hum,kt,sk,ar,lu}` sind leer (nichts greift mehr zu, Test `miss.js`), `rf_cyb/rf_ali` enthalten nur noch Lagergebäude und Kleinteile. Erzeugt mit `rts/tools/prune-packs.js` (neu laufen lassen, wenn sich `RM`/`RB` ändert).
 - Eigene Basis wird direkt nach den eigenen Figuren geladen (`hdModels`).
 - Balance 25.12. (160 KI-Partien): Stahlbund 48, Kh'tar 56, Skarr 46, Arachnae 46, Lumen 51 %. Kampagne mit KI-Spieler je 8: M1 6, M2 6, M3 5/5, M4 5, M5 3 Siege. Neue Zielwerte in `CAMP`: `q` = Schonzeit in s, `tw` = Starttürme, `hp` = Lager-Lebenspunkte.
 - Bodenbewuchs `scatter.js` in `rf.js` `H.level`.
