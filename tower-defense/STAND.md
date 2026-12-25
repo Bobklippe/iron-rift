@@ -240,4 +240,9 @@
 - `HDX.render` (hd/world.js `render`): Szene, Leuchten, dann alles in EINEM Durchgang. Gegen den Composer geprueft (mittlere Abweichung 0,7 von 255). Wer `grade` oder `bloom` aendert: `same.js` vergleichen. Rostfront nutzt weiter den Composer, koennte `render` uebernehmen.
 - Neu/Alt auf dem Handy: Schatten jedes zweite Bild, Bedienebene hoechstens doppelte Aufloesung. Neu+ behaelt 4x Kantenglaettung und volle Schatten.
 - Figuren weit ausserhalb des Bildes: Animation 10x je Sekunde. `rectOf()` statt `getBoundingClientRect` je Bild; `tip()` speichert nur bei neuen Tipps. HUD-Texte ca. 11x je Sekunde.
-- Sel'Vyra: Modell und `hd/selv.js` liegen bereit, sind aber noch nicht eingehaengt.
+
+## Nachtauftrag 25.12. (alles ohne Nachfragen fertig bauen, beide Spiele, am Ende balancen)
+- Rostfront: Strom sparen erledigt (siehe rts/STAND.md).
+- **Sel'Vyra fertig** (`art/selvyra.py`, `hd/selv.js`, Salven `hd/salvo2.js`): Nadelharfe (`harfe`, Faeden auf bis zu 8 Ziele), Schicksalsspindel (`spindel`, Nahkampf, Seidenwirbel), Netzwerfer (`netz`, Bogen + Verlangsamung, Weltennetz). Neue Voelker: Salven-Register wie `silk(X)` in eigener Datei, in `hd/salvo.js` in `MK` aufnehmen; Narbenfarbe g=3 (Gold) ist fuer Lumen vorbereitet.
+- Film-Test `svs.js waffe bild zoom volk [m]` sucht selbst offenes, flaches Gelaende (m = Nahkampf ohne Salve).
+- **Reihenfolge danach:** Arachnae-Sondertruppen (Waechterin = Skorpion-Mech mit Laserstachel, Flieger = Flug-Spinnendrohne, Heilerin = Reparatur-Krabbler, Brutmutter = Titan A mit Stelzenbeinen von C) -> Lumen (Aion + Sondertruppen) -> 15 Fahrzeuge -> Gebaeude/Tuerme/Terrain -> neue Modelle in Rostfront -> Balance (Skarr 0 von 8 Siegen, anheben und nachmessen).
