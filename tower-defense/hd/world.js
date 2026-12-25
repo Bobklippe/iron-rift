@@ -31,7 +31,7 @@ export function makeWorld(c,T){
  ['#include <normal_fragment_maps>',`{vec3 wn=hN;vec2 g=(gN.xy*2.-1.)*(1.-wet*.6)*(1.-pud*.85);wn+=vec3(g.x,0.,g.y)*(1.-rk)*.62;vec2 a=rX.xy*2.-1.,b=rZ.xy*2.-1.;wn+=(vec3(0.,a.y,a.x)*wS.x+vec3(b.x,b.y,0.)*wS.y)*rk*1.15;normal=normalize((viewMatrix*vec4(normalize(wn),0.)).xyz);}`]];
  const ROCK=[['#include <map_fragment>',`#include <map_fragment>
  vec3 hN=normalize(vHN);vec3 w3=pow(abs(hN),vec3(3.));w3/=w3.x+w3.y+w3.z;vec4 rX=texture2D(uRN,vHP.zy*.13),rY=texture2D(uRN,vHP.xz*.13),rZ=texture2D(uRN,vHP.xy*.13);vec3 rC=texture2D(uRC,vHP.zy*.13).rgb*w3.x+texture2D(uRC,vHP.xz*.13).rgb*w3.y+texture2D(uRC,vHP.xy*.13).rgb*w3.z;float rH=rX.b*w3.x+rY.b*w3.y+rZ.b*w3.z;
- float du=smoothstep(.55,.95,hN.y+(rH-.5)*.3);diffuseColor.rgb=mix(rC*uRT,mix(texture2D(uGC,vHP.xz*.12).rgb,vec3(1.),uDW)*uDT,du*.8);`],
+ float du=smoothstep(.55,.95,hN.y+(rH-.5)*.3);diffuseColor.rgb*=mix(rC*uRT,mix(texture2D(uGC,vHP.xz*.12).rgb,vec3(1.),uDW)*uDT,du*.8);`],
   ['#include <roughnessmap_fragment>','float roughnessFactor=mix(.95,.6,rH);'],['#include <metalnessmap_fragment>','float metalnessFactor=0.;'],
   ['#include <normal_fragment_maps>','{vec2 a=rX.xy*2.-1.,q=rY.xy*2.-1.,b=rZ.xy*2.-1.;normal=normalize((viewMatrix*vec4(normalize(hN+(vec3(0.,a.y,a.x)*w3.x+vec3(q.x,0.,q.y)*w3.y+vec3(b.x,b.y,0.)*w3.z)*.9),0.)).xyz);}']];
  const GEN=[

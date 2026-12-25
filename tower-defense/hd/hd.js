@@ -142,10 +142,12 @@ export async function initHD(c){
   if(a.w!=='blade'){c.flash(_v,a.w==='gat'?2.3:3.8,a.w==='gat'?'#ffb040':'#7ad8ff',.07,3);c.plight(_v,a.w==='gat'?0xffa040:0x50b0ff,a.w==='gat'?110:230,.1);if(a.w==='gat')c.PSN.add(_v.x-Math.cos(b.a)*2,_v.y,_v.z-Math.sin(b.a)*2,R(-1,1)+Math.sin(b.a)*3,R(3,5),R(-1,1)-Math.cos(b.a)*3,.7,.16,'#e8b040',2,24)}return[g[0],g[1],_v.y]};
  /* Schmiede: feine Modelle der fuenf Fraktionen (Arena), Pakete werden je Fraktion geladen */
  const LK={kt:{lift:1.9},sk:{lift:1.5},ar:{lift:1.5},lu:{lift:1.15,gl:.6},hum:{lift:1.7},cyb:{lift:1.8},ali:{lift:2}};
- H.arenaBase=(b,on,st,col)=>BD.arenaBase(b,on,st,col);
+ H.arenaBase=(b,on,st,col,fb)=>BD.arenaBase(b,on,st,col,fb);
+ /* Bauwerke je Volk (ktta/kttb …), laden mit den Einheiten */
+ const FBP={};H.blds=f=>FBP[f]||(FBP[f]=Promise.all((f==='st'?['stta']:[f+'ta',f+'tb']).map(n=>loadModel(base,n,mobile?2:8,mobile?1024:0,mobile?n+'_lod':n))).then(([a,b])=>BD.setF(f,a,b||a)).catch(e=>{FBP[f]=null;console.warn('Bauwerke nicht geladen:',f,e)}));
  const vnM=new THREE.MeshStandardMaterial({color:0x1f8f78,roughness:.08,metalness:.35,emissive:0x0a7a5c,emissiveIntensity:.42,flatShading:true});vnM.userData.rim=1;c.wf(vnM);
  H.vein=rich=>{if(!H.on)return null;const g=new THREE.Group(),n=rich?15:10;for(let k=0;k<n;k++){const a=k*2.4,r=k?Math.sqrt(k)*.85:0,s=(k<3?1:.62)*(rich?1.25:1)*R(.8,1.15),m=new THREE.Mesh(shardG,vnM);m.position.set(Math.cos(a)*r,s*.9,Math.sin(a)*r);m.scale.setScalar(s*.78);m.rotation.set(Math.sin(a)*r*.16,R(0,6),-Math.cos(a)*r*.16);m.castShadow=true;g.add(m)}const d=new THREE.Object3D();d.material={opacity:0};g.userData.glow=d;return g};
- H.forge=async fks=>{if(!H.FG){const nm=new Map(Object.entries(c.shapes).map(([a,b])=>[b,a]));H.FG=await makeForge(base,{mobile,name:q=>typeof q==='string'?q:nm.get(q)});H.FG.look=f=>LK[f]||{};H.FG.rim=.6}window.FORGE=H.FG;H.FG.on=H.on;await Promise.all([...fks.map(f=>H.FG.load(f)),...fks.map(f=>H.units(f))])};
+ H.forge=async fks=>{if(!H.FG){const nm=new Map(Object.entries(c.shapes).map(([a,b])=>[b,a]));H.FG=await makeForge(base,{mobile,name:q=>typeof q==='string'?q:nm.get(q)});H.FG.look=f=>LK[f]||{};H.FG.rim=.6}window.FORGE=H.FG;H.FG.on=H.on;await Promise.all([...fks.filter(f=>!c.arena||!['kt','sk','ar','lu'].includes(f)).map(f=>H.FG.load(f)),...fks.map(f=>H.units(f)),...(c.arena?fks.map(f=>f==='hum'?'st':f).filter(f=>'stktskarlu'.includes(f)).map(f=>H.blds(f)):[])])};
  let hp0=null;
  H.heroPv=b=>{const a=b.obj.userData.hda;if(!a||a.w==='blade'||!a.b.weapon)return null;a.b.weapon.userData.tips=WT[a.w]||WT.rifle;return a.b.weapon};
  const WT={rifle:[[2.95,.12,0,.13,1.1]],gat:[[2.8,.12,0,.24,1.3]]};
