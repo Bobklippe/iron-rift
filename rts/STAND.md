@@ -244,3 +244,11 @@ Status je Punkt hier abhaken.
 - Dieselbe Schildblase wie im Tower Defense, je Volk eigener Look. Shader liegen in `tower-defense/hd/vshield.js`, das erzeugt `python3 tower-defense/src/mkshield.py` aus `tower-defense/index.html` (nicht von Hand ändern).
 - `shield()` in `rts/hd/neu.js`: Stärke = `u.vhp/u.mvhp`, reine Optik, Simulation unberührt. Treffer kommen aus Richtung des Schützen (`hitBy`, gefüllt in `N.fire`). Sperre > 20 s nach dem Verlassen = zerstört (Blase platzt), sonst blendet sie aus. Unter 35 % färbt sie sich rot.
 - Töne `shu/shh/shb` über `sfx`. Nur Neu und Neu+, die alte Grafik (niedrig) hat keinen Schild.
+
+## Artefakt-Speicher (2026-12-26, IN ARBEIT, RTS-Chat)
+- Nutzerwunsch „mach Platz im Rostfront-Artefakt“ (255,7/256 MiB). Analyse: fast alle 450 json/webp unter hd/ werden gebraucht.
+- Nutzer wählte: Modelle/Texturen in den Upload-Speicher (assets, 1 GiB) umziehen. Capability assets am Artefakt V5Hm… deklariert (db/room/tts erhalten).
+- Ablauf: 450 Dateien als Assets hochladen (Batches b0..b18 im Scratchpad), danach hdmap.js (Dateiname → /_blob/id, per sha256 aus list_assets zuordnen)
+  + kleiner Umleiter in index.html (fetch + Image.src: …/hd/<name> → /_blob/…), dann json/webp aus der Artefakt-Version entfernen (publish_files remove).
+  JS-Module bleiben normale Artefakt-Dateien. GitHub Pages unverändert (hdmap.js fehlt dort → keine Umleitung).
+- Neue Modelle künftig: als Asset hochladen und in hdmap.js eintragen (nicht mehr als Version-Datei).
