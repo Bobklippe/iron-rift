@@ -2,6 +2,7 @@
    Achsen: +X vorne, +Y oben, +Z rechts. Wird nach dem Start nachgeladen. */
 import * as THREE from 'three';
 import {actorMat} from './actor.js';
+import {jetKit} from './rotor.js';
 const V=THREE.Vector3,PI=Math.PI,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),wr=a=>Math.atan2(Math.sin(a),Math.cos(a)),lp=(a,b,t)=>a+(b-a)*t;
 /* hov Schwebehoehe, seat Sitzpunkt [x,y], tp Turm-Drehpunkt, tips Muendungen im Turm [x,y,z,Radius,Laenge], noz Duesen [x,y,z,Radius], len halber Abstand fuer Hangneigung, turn Drehtempo */
 export const SPEC=[null,
@@ -12,8 +13,7 @@ export const SPEC=[null,
  {M:1,b:'v5',hov:0,tp:[-.9,6.3],tur:'v5t',gun:'v5g',tips:[[8.75,.72,-.98,.3,2.7],[8.75,.72,.98,.3,2.7]],mort:[.35,3.7,0],rec:.8,noz:[[-6.55,3.75,.62,.5],[-6.55,3.75,-.62,.5]],smoke:[[-5,7.1,1.95],[-5,7.1,-1.95],[-3.9,7.5,2.2],[-3.9,7.5,-2.2]],turn:3.6,leg:{k:'v5',y:4.15,hip:[[3.1,1.9,48],[-2.9,1.9,132]],K:[2.35,1.75],F:[4,-3.05],T:.26,lift:1.35,ank:1.1,w:2}}];
 export function makeVehicles(c,H,Ms,uPaint){
  const mats=Ms.map(M=>{const m=actorMat(M,{glow:'#ff2408',glowI:3.6,lift:1.6,env:1.35}),U=m.userData.ext.U;U.uPaint=uPaint.uPaint;U.uPaintOn=uPaint.uPaintOn;m.userData.rim=.9;c.wf(m);return m});
- const FG=new THREE.CylinderGeometry(.02,1,1,14,4,true).rotateZ(PI/2).translate(-.5,0,0);{const p=FG.attributes.position,a=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const t=1+p.getX(i);a[i*3]=t*t*1.5;a[i*3+1]=Math.pow(t,3)*.75;a[i*3+2]=Math.pow(t,5)*.45}FG.setAttribute('color',new THREE.BufferAttribute(a,3))}
- const FM=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
+ const{FG,FM,smT,smG}=jetKit();
  const _a=new V(),_b=new V(),_h=new V(),R=c.R;
  /* Schaufelblaetter und Mantel der Turbinen aus dem fertigen Netz trennen (zusammenhaengende Teile suchen), damit sie sich drehen koennen */
  const split=(M,k,C,rz,Rd,keep)=>{const g=M.geo[k],p=g.attributes.position.array,n=p.length/3,ix=g.index.array,f=new Int32Array(n),W=new Map(),F=a=>{while(f[a]!==a){f[a]=f[f[a]];a=f[a]}return a};for(let i=0;i<n;i++)f[i]=i;
@@ -25,7 +25,6 @@ export function makeVehicles(c,H,Ms,uPaint){
   const mk=l=>{const q=new THREE.BufferGeometry();for(const a in g.attributes)q.setAttribute(a,g.attributes[a]);q.setIndex(l);q.boundingSphere=g.boundingSphere;return q};if(!B.length)return;M.geo[k+'f']=mk(B);if(keep)M.geo[k+'r']=mk(D);M.geo[k]=mk(A)};
  if(!Ms[0].geo.v1f){split(Ms[0],'v1',[3.55,1.35,0],-8*PI/180,.82);split(Ms[0],'v2p',[0,0,0],0,1.12,1)}
  /* Schlieren der schnell drehenden Schaufeln */
- const smT=(()=>{const q=document.createElement('canvas');q.width=q.height=128;const x=q.getContext('2d');x.translate(64,64);for(let i=0;i<110;i++){const a=i/110*6.283,l=Math.random();x.fillStyle=l>.82?`rgba(255,120,50,${.25+l*.3})`:`rgba(${20+l*40|0},${18+l*34|0},${17+l*30|0},${.25+l*.5})`;x.beginPath();x.arc(0,0,60,a,a+.075);x.arc(0,0,21,a+.13,a+.055,true);x.fill()}const t=new THREE.CanvasTexture(q);t.colorSpace=THREE.SRGBColorSpace;return t})(),smG=new THREE.PlaneGeometry(2,2).rotateX(-PI/2);
  const T={};
  T.make=l=>{const S=SPEC[l],M=Ms[S.M],m=mats[S.M],o=new THREE.Group(),bd=new THREE.Group();o.add(bd);m.envMap=H.on?null:H.W.envMap(H.LT);m.needsUpdate=true;
   const mesh=(n,p,par)=>{const q=new THREE.Mesh(M.geo[n],m);q.position.set(-p[0],-p[1],-p[2]);q.castShadow=q.receiveShadow=true;par.add(q);return q};

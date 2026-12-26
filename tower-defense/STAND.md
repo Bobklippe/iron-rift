@@ -276,3 +276,10 @@
 - Kampfpriester (`HDX.troop('md')`) und Cyborg-Assassine (`'guard'`, Kasernenwache) in der Arena aus Paket `stsp`, geladen in `hd.js` nur bei `c.arena`.
 - Arena-Balance 25.12. (letzte 20 KI-Partien, Endwerte): Siege Stahlbund 6/16, Skarr 5/16, Lumen 4/16, Arachnae 3/16, Kh'tar 2/16, mittlerer Platz 2,19–2,94 (ausgeglichen wäre 4/16 und 2,5). Kh'tar ggf. weiter beobachten. Werte in `src/a1_data.js`, Skript-Idee: 20 Partien `ffa`, jede Vierer-Kombination viermal, nur Karten 0 und 1.
 - `hd/beasts.js`: Beine werden gesammelt gezeichnet (`u.im`), `S.arm` = Wurfarm, `v.ram/rp/hp` = Rammstoß, `c.pk` = gemeinsamer Paketspeicher für mehrere Maßstäbe.
+
+## Rotoren und Abwind (26.12.)
+- Wunsch: bei allem mit Turbinen in beiden Spielen nachsehen; was sich nicht dreht oder keinen Staub aufwirbelt, nachanimieren.
+- `tower-defense/hd/rotor.js` (beide Spiele): `rotorBones` hängt die Schaufelblätter fertiger Modelle beim Laden an eigene Knochen (`fanR/fanL`, Tabelle `ROT`), `rotorKit`/`rotorSpin` = Schlieren, Schubflammen, Drehzahl nach Fahrt; `downwash` = Bodenstaub. `jetKit` teilt sich vehicles.js damit.
+- Stahlbund-Gleiter (`t_air`): Rotoren, Flamme, Staub. Arachnae-Drohne: Rotoren drehten schon, Staub neu. Flag `wash` in crew.js/hd.js = Stärke des Abwinds.
+- Einfache Modelle (niedrige Stufe): drehende Rotorblätter für Schädel- und Spinnendrohne (`ax:'rotor'`), in Rostfront und in den gebackenen TD-Daten `RUNI`.
+- Schon vorher in Ordnung: ARES-Fahrzeuge Stufe 1–3 (Turbinen), alle schwebenden Fahrzeuge/Geschütze (`fly` in beasts.js, Staub). Flügeltiere bekommen bewusst keinen Staub.

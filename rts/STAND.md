@@ -252,3 +252,11 @@ Status je Punkt hier abhaken.
   + kleiner Umleiter in index.html (fetch + Image.src: …/hd/<name> → /_blob/…), dann json/webp aus der Artefakt-Version entfernen (publish_files remove).
   JS-Module bleiben normale Artefakt-Dateien. GitHub Pages unverändert (hdmap.js fehlt dort → keine Umleitung).
 - Neue Modelle künftig: als Asset hochladen und in hdmap.js eintragen (nicht mehr als Version-Datei).
+
+## Rotoren und Abwind (26.12.)
+- Wunsch: bei allem mit Turbinen in beiden Spielen nachsehen; was sich nicht dreht oder keinen Staub aufwirbelt, nachanimieren.
+- `tower-defense/hd/rotor.js` (beide Spiele): `rotorBones` hängt die Schaufelblätter fertiger Modelle beim Laden an eigene Knochen (`fanR/fanL`, Tabelle `ROT`), `rotorKit`/`rotorSpin` = Schlieren, Schubflammen, Drehzahl nach Fahrt; `downwash` = Bodenstaub. `jetKit` teilt sich vehicles.js damit.
+- Stahlbund-Gleiter (`t_air`): Rotoren, Flamme, Staub. Arachnae-Drohne: Rotoren drehten schon, Staub neu. Flag `wash` in crew.js/hd.js = Stärke des Abwinds.
+- Einfache Modelle (niedrige Stufe): drehende Rotorblätter für Schädel- und Spinnendrohne (`ax:'rotor'`), in Rostfront und in den gebackenen TD-Daten `RUNI`.
+- Schon vorher in Ordnung: ARES-Fahrzeuge Stufe 1–3 (Turbinen), alle schwebenden Fahrzeuge/Geschütze (`fly` in beasts.js, Staub). Flügeltiere bekommen bewusst keinen Staub.
+- Rauch/Staub-Shader: Rand weicher (`smoothstep(1.,.45,d)`), Wolken waren eckig abgeschnitten.

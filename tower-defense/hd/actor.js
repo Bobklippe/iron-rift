@@ -1,6 +1,7 @@
 /* Figuren mit Skelett: laedt die in Blender gebauten Modelle (hd/*.json + Texturen) und spielt Animationen ab.
    Achsen: +X vorne, +Y oben, +Z rechts. Alle Knochen haben in Ruhe keine Drehung. */
 import * as THREE from 'three';
+import {rotorBones,rotorKit} from './rotor.js';
 const Q=THREE.Quaternion,V=THREE.Vector3,E=THREE.Euler;
 const dec=(b,T)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new T(u.buffer)};
 /* gepackte Netze (art/pack.py): Differenzen, nach Bytes sortiert, gzip */
@@ -19,7 +20,7 @@ export async function loadModel(base,name,an=4,max=0,js=name){
   const sk=m.sk,si=new Uint8Array(n*4),sw=new Float32Array(n*4);for(let i=0;i<n;i++){si[i*4]=sk[i*4];si[i*4+1]=sk[i*4+1];sw[i*4]=sk[i*4+2]/255;sw[i*4+1]=sk[i*4+3]/255}
   g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(nf,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));g.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));
   g.setIndex(new THREE.BufferAttribute(m.ix,1));g.boundingSphere=new THREE.Sphere(new V(0,2.5,0),7);M.geo[k]=g;m.p=m.nr=m.uv=m.sk=m.ix=null}
- return M}
+ rotorBones(M);return M}
 /* Material: R des Leucht-Bildes = Glut, G = lackierte Flaeche (umfaerbbar) */
 export function actorMat(M,o={}){const t=M.tx,m=new THREE.MeshStandardMaterial({map:t.alb,normalMap:t.nrm,roughnessMap:t.orm,metalnessMap:t.orm,aoMap:t.orm,emissiveMap:t.emi,emissive:0xffffff,roughness:1,metalness:1,envMapIntensity:o.env??1.25});
  m.userData.ext={key:'actor',U:{uGlow:{value:new THREE.Color(o.glow||'#ff3a1a').multiplyScalar(o.glowI||5)},uPaint:{value:new THREE.Color(o.paint||'#ffffff')},uPaintOn:{value:o.paint?1:0},uLift:{value:o.lift??1.5},uTeam:{value:new THREE.Color(0,0,0)}},
@@ -31,7 +32,7 @@ export function actorMat(M,o={}){const t=M.tx,m=new THREE.MeshStandardMaterial({
 const S=Math.sin,Co=Math.cos,PI=Math.PI,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},lp=(a,b,t)=>a+(b-a)*t;
 /* Stuetzstellen weich verbinden: [[t,wert],...] */
 const key=(ks,t)=>{if(t<=ks[0][0])return ks[0][1];for(let i=1;i<ks.length;i++)if(t<=ks[i][0]){const f=sm((t-ks[i-1][0])/(ks[i][0]-ks[i-1][0]));return lp(ks[i-1][1],ks[i][1],f)}return ks[ks.length-1][1]};
-export function clip(M,name,dur,fps,fn){const n=Math.max(2,Math.round(dur*fps)),times=[],R={},hp=[];const names=M.bones.map(b=>b[0]),rest=M.bones.find(b=>b[0]==='hips'),pr=M.bones[rest[1]][2],q=new Q(),e=new E();
+export function clip(M,name,dur,fps,fn){const n=Math.max(2,Math.round(dur*fps)),times=[],R={},hp=[];const names=M.bones.map(b=>b[0]).filter(n=>!n.startsWith('fan')),rest=M.bones.find(b=>b[0]==='hips'),pr=M.bones[rest[1]][2],q=new Q(),e=new E();
  for(let i=0;i<=n;i++){const u=i/n,p=fn(u,u*dur);times.push(u*dur);for(const b of names){if(b==='root'&&!p.root)continue;const r=p[b];if(!R[b]){R[b]=[];for(let k=0;k<i;k++)R[b].push(0,0,0,1)}if(r&&r.isQuaternion)q.copy(r);else{e.set(...(r||[0,0,0]),'YZX');q.setFromEuler(e)}R[b].push(q.x,q.y,q.z,q.w)}
   const h=p.pos||[0,0,0];hp.push(rest[2][0]-pr[0]+h[0],rest[2][1]-pr[1]+h[1],rest[2][2]-pr[2]+h[2])}
  const tr=[new THREE.VectorKeyframeTrack('hips.position',times,hp)];for(const b in R)if(!/^(weapon|rifle|gat|blade|cape)/.test(b))tr.push(new THREE.QuaternionKeyframeTrack(b+'.quaternion',times,R[b]));return new THREE.AnimationClip(name,dur,tr)}
@@ -101,7 +102,7 @@ export class Actor{
   M.bones.forEach(([n,p,q],i)=>{const r=p<0?[0,0,0]:M.bones[p][2];bs[i].position.set(q[0]-r[0],q[1]-r[1],q[2]-r[2]);if(p<0)this.inner.add(bs[i]);else bs[p].add(bs[i]);inv.push(new THREE.Matrix4().makeTranslation(-q[0],-q[1],-q[2]))});
   this.rest={};for(const n in this.b)this.rest[n]=this.b[n].position.clone();this.sk=new THREE.Skeleton(bs,inv);this.mat=mat;this.mesh=new THREE.SkinnedMesh(lod&&M.geo.body_lod||M.geo.body,mat);this.mesh.boundingSphere=new THREE.Sphere(new V(0,2.5,0),7);this.mesh.castShadow=this.mesh.receiveShadow=true;this.inner.add(this.mesh);this.mesh.bind(this.sk,new THREE.Matrix4());
   this.mix=new THREE.AnimationMixer(this.inner);this.act={};for(const c of clips){const a=this.mix.clipAction(c);if(/^die|attack/.test(c.name)){a.setLoop(c.name.startsWith('attack')?THREE.LoopRepeat:THREE.LoopOnce);a.clampWhenFinished=true}this.act[c.name]=a}
-  this.cur=null;this.ph=Math.random();this.low=0;this.gone={};this.play('idle',0);this.obj.userData.hd=this;this.mix.update(Math.random()*3)}
+  this.cur=null;this.ph=Math.random();this.low=0;this.gone={};this.play('idle',0);this.obj.userData.hd=this;rotorKit(this);this.mix.update(Math.random()*3)}
  play(n,f=.2,reset){if(this.cur===n&&!reset)return;const a=this.act[n],o=this.act[this.cur];if(!a)return;a.reset();a.enabled=true;a.setEffectiveWeight(1);a.play();if(o&&o!==a&&f>0)a.crossFadeFrom(o,f,false);else if(o&&o!==a)o.stop();this.cur=n}
  /* Schritt aus zurueckgelegtem Weg: stride = Spielmeter pro Zyklus */
  stride(d,stride){const a=this.act.run;this.ph=((this.ph+d/stride)%1+1)%1;a.time=this.ph;a.timeScale=0}
