@@ -258,7 +258,8 @@ Status je Punkt hier abhaken.
 - `tower-defense/hd/rotor.js` (beide Spiele): `rotorBones` hängt die Schaufelblätter fertiger Modelle beim Laden an eigene Knochen (`fanR/fanL`, Tabelle `ROT`), `rotorKit`/`rotorSpin` = Schlieren, Schubflammen, Drehzahl nach Fahrt; `downwash` = Bodenstaub. `jetKit` teilt sich vehicles.js damit.
 - Stahlbund-Gleiter (`t_air`): Rotoren, Flamme, Staub. Arachnae-Drohne: Rotoren drehten schon, Staub neu. Flag `wash` in crew.js/hd.js = Stärke des Abwinds.
 - Einfache Modelle (niedrige Stufe): drehende Rotorblätter für Schädel- und Spinnendrohne (`ax:'rotor'`), in Rostfront und in den gebackenen TD-Daten `RUNI`.
-- Schon vorher in Ordnung: ARES-Fahrzeuge Stufe 1–3 (Turbinen), alle schwebenden Fahrzeuge/Geschütze (`fly` in beasts.js, Staub). Flügeltiere bekommen bewusst keinen Staub.
+- Schon vorher in Ordnung: ARES-Fahrzeuge Stufe 1–3 (Turbinen), alle schwebenden Fahrzeuge/Geschütze (`fly` in beasts.js, Staub).
+- Flügeltiere (Nutzerwunsch, 26.12.): Flugechse und Lichtengel stoßen je Flügelschlag eine Staubwolke los (`flap` = Schläge je Ablauf in crew.js, `beat` in rotor.js, Stoß im Abschlag); Libelle, Schwarmflieger und Einheimischen-Flieger haben gleichmäßigen leichten Abwind (`wash` < 1).
 - Rauch/Staub-Shader: Rand weicher (`smoothstep(1.,.45,d)`), Wolken waren eckig abgeschnitten.
 - ✅ Artefakt-Speicher-Umzug fertig (Commit 0fb45c8): 450 json/webp im Upload-Speicher, Zuordnung rts/hdmap.js, Umleiter oben in rts/index.html.
   Neue Modelle fürs Artefakt: upload_asset + Eintrag in rts/hdmap.js, keine json/webp mehr als Version-Dateien.

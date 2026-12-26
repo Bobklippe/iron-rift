@@ -28,5 +28,9 @@ export function rotorSpin(a,dt,run,fine){const K=a.rotor;if(!K)return;const off=
  for(const f of K.j){f.visible=fine&&!off;const r=f.userData.r,l=(.45+run*1.5)*R(.8,1.2);f.scale.set(l*(.6+r),r*R(.9,1),r*.95)}}
 /* Abwind: ringfoermig weggeblasener Staub unter dem Flieger, beim Anfliegen und Bremsen mehr. st: eigener Zustand je Figur; P: Partikel; gy(x,z): Bodenhoehe; k: Groesse */
 const _c=new THREE.Color(),_w=new THREE.Color('#e6cdb0'),CM=new Map(),col=d=>{d=d||'#8a5636';let v=CM.get(d);if(!v)CM.set(d,v='#'+_c.set(d).lerp(_w,.34).getHexString());return v};
-export function downwash(st,P,gy,x,z,run,dt,k,dustC,mob){if(!(dt>0))return;const ac=Math.abs(run-(st.dr??run))/dt;st.dr=run;st.ac=Math.max((st.ac||0)-dt*1.6,Math.min(1,ac*.25));st.dw=(st.dw??R(0,1))-dt*(1+run*1.4+st.ac*4);if(st.dw>0)return;st.dw=R(.55,1.1);
- const n=mob?3:6,a0=R(0,6.28),c=col(dustC);for(let i=0;i<n;i++){const a=a0+i/n*6.283+R(-.3,.3),q=R(2.4,4.2)*k,X=x+Math.cos(a)*.9*k,Z=z+Math.sin(a)*.9*k;P.add(X,gy(X,Z)+.6*k,Z,Math.cos(a)*q,R(.25,.8),Math.sin(a)*q,R(.6,1.05),R(.8,1.3)*k,c,1,.5,1.8)}}
+export function downwash(st,P,gy,x,z,run,dt,k,dustC,mob,ph){if(!(dt>0))return;
+ /* grosse Schwingen: ein Stoss je Fluegelschlag, genau im Abschlag */if(ph!=null){const q=(ph+.48)%1,l=st.fp;st.fp=q;if(l==null||q>=l)return;puff(P,gy,x,z,mob?5:10,k*(1.15+run*.15),1.5,dustC);return}
+ const ac=Math.abs(run-(st.dr??run))/dt;st.dr=run;st.ac=Math.max((st.ac||0)-dt*1.6,Math.min(1,ac*.25));st.dw=(st.dw??R(0,1))-dt*(1+run*1.4+st.ac*4);if(st.dw>0)return;st.dw=R(.55,1.1);puff(P,gy,x,z,(mob?3:6)-(k<1?mob?1:2:0),k,1,dustC)}
+function puff(P,gy,x,z,n,k,f,dustC){const a0=R(0,6.28),c=col(dustC);for(let i=0;i<n;i++){const a=a0+i/n*6.283+R(-.3,.3),q=R(2.4,4.2)*k*f,X=x+Math.cos(a)*.9*k,Z=z+Math.sin(a)*.9*k;P.add(X,gy(X,Z)+.6*k,Z,Math.cos(a)*q,R(.25,.8),Math.sin(a)*q,R(.6,1.05),R(.8,1.3)*k,c,1,.5,1.8)}}
+/* Stellung im Fluegelschlag (0 bis 1); D.flap = Schlaege je Bewegungsablauf. Ohne flap: gleichmaessiger Abwind */
+export const beat=a=>{const n=a.D.flap&&a.D.flap[a.cur];if(!n)return a.D.flap?0:null;const A=a.act[a.cur];return A.time/A.getClip().duration*n%1};

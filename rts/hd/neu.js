@@ -7,7 +7,7 @@ import {makeMelee,HIT} from './melee.js';
 import {makeBeasts,BEAST} from './beasts.js';
 import {makeVehicles} from './vehicles.js';
 import {shieldKit} from './vshield.js';
-import {rotorSpin,downwash} from './rotor.js';
+import {rotorSpin,downwash,beat} from './rotor.js';
 const V=THREE.Vector3,_v=new V(),_w=new V(),PI=Math.PI,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),wr=a=>Math.atan2(Math.sin(a),Math.cos(a)),W0=.43;
 /* Rolle -> [Figur, Hoehe in Weltmassen, Flughoehe]; Figur null = drei Krieger gemischt */
 const RM={kt:{inf:[null,3.1],scout:['fl',2.1,2.6],sup:['md',2.6,1.2],elite:['guard',3.9],titan:['jug',9]},
@@ -105,7 +105,7 @@ export function makeNeu(c,H,W,AU,X,base){
    else if(!v.ml&&eng&&a.b.chest)a.b.chest.rotation.y-=aim*.8;
    if(a.hitT>0){a.hitT-=dt;const k=Math.max(0,a.hitT/.18)*(D.hs||1);a.b.chest.rotation.z+=.45*k;a.b.chest.rotation.y+=a.hitS*.5*k;a.b.head&&(a.b.head.rotation.z+=.4*k)}}
   ME.tick(a,dt);
-  /* Rotoren drehen, Abwind wirbelt Staub auf */if(D.wash||a.rotor){const q=v.rn=(v.rn||0)+((mv?1:0)-(v.rn||0))*Math.min(1,dt*4);rotorSpin(a,dt,q,v.near!==false);if(D.wash&&!off&&z<2.2)downwash(v,X.PSN,gyW,x,y,q,dt,D.wash*v.sc*.85,H.T.dust,mob)}
+  /* Rotoren drehen, Abwind wirbelt Staub auf */if(D.wash||a.rotor){const q=v.rn=(v.rn||0)+((mv?1:0)-(v.rn||0))*Math.min(1,dt*4);rotorSpin(a,dt,q,v.near!==false);if(D.wash&&!off&&z<2.2)downwash(v,X.PSN,gyW,x,y,q,dt,D.wash*1.25,H.T.dust,mob,beat(a))}
   if(D.big&&mv&&!off&&!D.air&&Math.floor(a.ph*2)!==v.fs){v.fs=Math.floor(a.ph*2);const s=v.fs?1:-1,g=u.r*.05;_v.set(x-Math.sin(v.fa)*g*s,r.position.y+.2,y+Math.cos(v.fa)*g*s);for(let i=0;i<(mob?3:6);i++)X.PSN.add(_v.x+R(-1,1),_v.y,_v.z+R(-1,1),R(-2,2),R(.4,1.4),R(-2,2),.9,1.1,H.T.dust||'#6a5444',1,.6,1.6)}
   return true};
  const f0=v=>v.f==='cyb',gyW=(X_,Z_)=>c2.V3(X_*10,Z_*10,0,_v).y;
