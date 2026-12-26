@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="de">
-<head>
+<head><script src="hdmap.js"></script><script>/* Online-Artefakt: Modelle/Texturen liegen im Upload-Speicher; hdmap.js (nur dort vorhanden) ordnet hd/<Datei> → /_blob/<id> zu */
+(()=>{const M=window.__HDMAP;if(!M)return;const map=u=>{try{const s=typeof u==='string'?u:u&&u.url;const m=s&&s.match(/\/hd\/([^?#\/]+)(?:[?#].*)?$/);return m&&M[m[1]]||null}catch(e){return null}};
+const F=window.fetch.bind(window);window.fetch=(i,o)=>{const r=map(i);return r?F(r,o):F(i,o)};
+const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{get(){return d.get.call(this)},set(v){d.set.call(this,map(v)||v)},configurable:true});
+const sa=Element.prototype.setAttribute;Element.prototype.setAttribute=function(n,v){if(n==='src'&&this instanceof HTMLImageElement)v=map(v)||v;return sa.call(this,n,v)}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Rostfront RTS-Prototyp</title>
