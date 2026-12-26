@@ -245,7 +245,7 @@ Status je Punkt hier abhaken.
 - `shield()` in `rts/hd/neu.js`: Stärke = `u.vhp/u.mvhp`, reine Optik, Simulation unberührt. Treffer kommen aus Richtung des Schützen (`hitBy`, gefüllt in `N.fire`). Sperre > 20 s nach dem Verlassen = zerstört (Blase platzt), sonst blendet sie aus. Unter 35 % färbt sie sich rot.
 - Töne `shu/shh/shb` über `sfx`. Nur Neu und Neu+, die alte Grafik (niedrig) hat keinen Schild.
 
-## Artefakt-Speicher (2026-12-26, IN ARBEIT, RTS-Chat)
+## Artefakt-Speicher (2026-12-26, ✅ ERLEDIGT, RTS-Chat)
 - Nutzerwunsch „mach Platz im Rostfront-Artefakt“ (255,7/256 MiB). Analyse: fast alle 450 json/webp unter hd/ werden gebraucht.
 - Nutzer wählte: Modelle/Texturen in den Upload-Speicher (assets, 1 GiB) umziehen. Capability assets am Artefakt V5Hm… deklariert (db/room/tts erhalten).
 - Ablauf: 450 Dateien als Assets hochladen (Batches b0..b18 im Scratchpad), danach hdmap.js (Dateiname → /_blob/id, per sha256 aus list_assets zuordnen)
@@ -260,3 +260,6 @@ Status je Punkt hier abhaken.
 - Einfache Modelle (niedrige Stufe): drehende Rotorblätter für Schädel- und Spinnendrohne (`ax:'rotor'`), in Rostfront und in den gebackenen TD-Daten `RUNI`.
 - Schon vorher in Ordnung: ARES-Fahrzeuge Stufe 1–3 (Turbinen), alle schwebenden Fahrzeuge/Geschütze (`fly` in beasts.js, Staub). Flügeltiere bekommen bewusst keinen Staub.
 - Rauch/Staub-Shader: Rand weicher (`smoothstep(1.,.45,d)`), Wolken waren eckig abgeschnitten.
+- ✅ Artefakt-Speicher-Umzug fertig (Commit 0fb45c8): 450 json/webp im Upload-Speicher, Zuordnung rts/hdmap.js, Umleiter oben in rts/index.html.
+  Neue Modelle fürs Artefakt: upload_asset + Eintrag in rts/hdmap.js, keine json/webp mehr als Version-Dateien.
+- 26.12.: Zufallskarten-Generator schiebt Seen aus Bergkämmen (sonst verkleinern/entfernen) – Nutzer sah Wand mitten durch Säuresee. Feste Karten unverändert.
